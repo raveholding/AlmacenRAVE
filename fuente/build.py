@@ -205,6 +205,8 @@ if 'p34-caja.js' in parts and EX('p36-orden.js'): parts.append('p36-orden.js')
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p37-factura-qr.js') and 'p4e-factura.js' in parts: parts.append('p37-factura-qr.js')
 # V27.55 · historial de precios por artículo y pantallas largas en secciones plegables (celular)
 if 'p34-caja.js' in parts and EX('p38-precios-secciones.js') and 'p17-gestion.js' in parts: parts.append('p38-precios-secciones.js')
+# V27.56 · Vender con el celular (escáner con la cámara) y pantallas de secciones de a una
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p39-escaner-movil.js'): parts.append('p39-escaner-movil.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
