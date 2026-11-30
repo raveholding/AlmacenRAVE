@@ -120,6 +120,87 @@ function almBase(d){
   {id:'t3',title:'Controlar vencimientos de lácteos y fiambres',puestoId:'pu_rep',freq:'weekly',dow:1,active:true},
   {id:'t4',title:'Hacer el pedido a proveedores',puestoId:'pu_soc',freq:'weekly',dow:4,active:true},
   {id:'t5',title:'Cobrar las libretas (cuenta corriente)',puestoId:'pu_caj',freq:'weekly',dow:6,active:true}];}
+
+/* V27.48 · Demo «Carnicería» (DEMO_CATALOGO=carniceria): carnicería, pollería y pescadería de barrio.
+   Casi todo se vende por kilo con PLU de 5 cifras para la balanza (lee el peso sola y también las etiquetas EAN-13 20-PLU-peso),
+   algunos productos por unidad (huevos, carbón, chimichurri) y un combo parrillero. Precios por kilo de ejemplo. Todo rotulado «ejemplo». */
+function carnCats(){return[
+ {id:'c-vac',name:'Carne vacuna',color:'#9b1c2c',mNom:'Vacuno',mTitle:'Carne vacuna',layout:'rows',alcohol:false},
+ {id:'c-cer',name:'Cerdo',color:'#d0697d',mNom:'Cerdo',mTitle:'Cerdo',layout:'rows',alcohol:false},
+ {id:'c-pol',name:'Pollería',color:'#d39b28',mNom:'Pollería',mTitle:'Pollería',layout:'rows',alcohol:false},
+ {id:'c-pes',name:'Pescadería',color:'#1f7fae',mNom:'Pescadería',mTitle:'Pescados y mariscos',layout:'rows',alcohol:false},
+ {id:'c-emb',name:'Embutidos y achuras',color:'#6b3e2e',mNom:'Achuras',mTitle:'Embutidos y achuras',layout:'rows',alcohol:false},
+ {id:'c-ela',name:'Elaborados',color:'#4f7a5a',mNom:'Elaborados',mTitle:'Milanesas, hamburguesas y elaborados',layout:'grid',alcohol:false},
+ {id:'c-alm',name:'Almacén parrillero',color:'#5a6e8c',mNom:'Parrilla',mTitle:'Todo para la parrilla',layout:'grid',alcohol:false}];}
+/* [id, nombre, detalle, categoría, precio $ (por kilo o unidad), stock, unidad, PLU] */
+function carnProds(){return[
+ ['c-asado','Asado de tira','por kilo','c-vac',13900,84.5,'kg','00101'],['c-vacio','Vacío','por kilo','c-vac',15800,46.2,'kg','00102'],
+ ['c-bife','Bife de chorizo','por kilo','c-vac',17900,22.8,'kg','00103'],['c-nalga','Nalga','por kilo','c-vac',16500,38,'kg','00104'],
+ ['c-cuadril','Cuadril','por kilo','c-vac',15200,12.4,'kg','00105'],['c-matambre','Matambre','por kilo','c-vac',16900,18.6,'kg','00106'],
+ ['c-roast','Roast beef','por kilo','c-vac',12400,26,'kg','00107'],['c-osobuco','Osobuco','por kilo','c-vac',7900,31,'kg','00108'],
+ ['c-picada','Carne picada común','por kilo','c-vac',9800,61,'kg','00109'],['c-picada-esp','Carne picada especial','por kilo','c-vac',12600,24,'kg','00110'],
+ ['c-colita','Colita de cuadril','por kilo','c-vac',17200,9.5,'kg','00111'],['c-entrana','Entraña','por kilo','c-vac',18900,6.2,'kg','00112'],
+ ['c-costeleta','Costeleta de cerdo','por kilo','c-cer',9500,27.3,'kg','00201'],['c-bondiola','Bondiola','por kilo','c-cer',11200,16.1,'kg','00202'],
+ ['c-matcerdo','Matambre de cerdo','por kilo','c-cer',12900,8.4,'kg','00203'],['c-pechito','Pechito de cerdo','por kilo','c-cer',8900,19,'kg','00204'],
+ ['c-pollo','Pollo entero','por kilo','c-pol',4900,52,'kg','00301'],['c-pechuga','Pechuga','por kilo','c-pol',8900,19.5,'kg','00302'],
+ ['c-patamuslo','Pata y muslo','por kilo','c-pol',5600,34,'kg','00303'],['c-suprema','Suprema','por kilo','c-pol',10900,14,'kg','00304'],
+ ['c-alitas','Alitas','por kilo','c-pol',3900,22,'kg','00305'],['c-menudos','Menudos de pollo','por kilo','c-pol',2800,4.5,'kg','00306'],
+ ['c-huevos','Huevos de campo','maple x30','c-pol',8500,24,'u',''],
+ ['c-merluza','Filet de merluza','por kilo','c-pes',9900,18,'kg','00401'],['c-salmon','Salmón rosado','por kilo','c-pes',32900,5.8,'kg','00402'],
+ ['c-trucha','Trucha entera','por kilo','c-pes',16800,7,'kg','00403'],['c-pejerrey','Pejerrey','por kilo','c-pes',11500,6.5,'kg','00404'],
+ ['c-langost','Langostinos','por kilo','c-pes',26500,4,'kg','00405'],['c-rabas','Rabas (anillas de calamar)','por kilo','c-pes',18900,5.2,'kg','00406'],
+ ['c-chorizo','Chorizo parrillero','por kilo','c-emb',8900,26,'kg','00501'],['c-morcilla','Morcilla','por kilo','c-emb',7200,14,'kg','00502'],
+ ['c-mollejas','Mollejas','por kilo','c-emb',21900,3.6,'kg','00503'],['c-chinchu','Chinchulines','por kilo','c-emb',6900,7.8,'kg','00504'],
+ ['c-riñon','Riñón','por kilo','c-emb',4200,5,'kg','00505'],
+ ['c-mila-nalga','Milanesa de nalga','por kilo','c-ela',14900,14,'kg','00601'],['c-mila-pollo','Milanesa de pollo','por kilo','c-ela',10900,12,'kg','00602'],
+ ['c-hambur','Hamburguesas caseras','caja x4','c-ela',5600,30,'u',''],['c-arrollado','Arrollado de pollo','por kilo','c-ela',13500,4,'kg','00603'],
+ ['c-carbon','Carbón vegetal','bolsa 4 kg','c-alm',5900,40,'u',''],['c-sal','Sal gruesa parrillera','1 kg','c-alm',1400,36,'u',''],
+ ['c-chimi','Chimichurri casero','frasco 250 ml','c-alm',3800,18,'u',''],['c-lena','Leña de quebracho','bolsa 10 kg','c-alm',7900,12,'u','']];}
+/* foto de ejemplo liviana (SVG): fondo del color de la categoría con el ícono del producto */
+function carnImg(cat,ic){const c=(carnCats().find(x=>x.id===cat)||{}).color||'#9b1c2c';
+ /* se dibuja en un canvas y se guarda como WebP (la tienda online sólo acepta fotos PNG/JPEG/WebP) */
+ try{const W=240,H=160,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle=c;g.fillRect(0,0,W,H);const r=g.createRadialGradient(W*.3,H*.25,4,W*.3,H*.25,W*.8);r.addColorStop(0,'rgba(255,255,255,.36)');r.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(W/2,H/2,56,0,Math.PI*2);g.fill();
+  g.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(ic,W/2,H/2+4);
+  let u=cv.toDataURL('image/webp',0.8);if(!/^data:image\/webp/.test(u))u=cv.toDataURL('image/jpeg',0.82);return u;}catch(e){return '';}}
+function carnIc(){return{'c-vac':'🥩','c-cer':'🥓','c-pol':'🍗','c-pes':'🐟','c-emb':'🌭','c-ela':'🍖','c-alm':'🔥',
+ 'c-huevos':'🥚','c-langost':'🦐','c-rabas':'🦑','c-salmon':'🍣','c-hambur':'🍔','c-sal':'🧂','c-chimi':'🌿','c-lena':'🪵','c-mila-pollo':'🍗','c-morcilla':'🌭','c-pollo':'🐔','c-picada':'🥩'};}
+function carnCatalog(){
+ const L=carnProds().map(([id,name,sub,cat,price,stock,unit,plu],i)=>({id,name,sub:unit==='kg'?'':sub,img:carnImg(cat,carnIc()[id]||carnIc()[cat]),grupo:'',rubro:cat,price:price*100,cost:Math.round(price*0.68/10)*10*100,stock,unit,
+  barcode:unit==='kg'?'':kiniEan(300+i),plu:plu||'',menu:true,active:true,desc:'',featured:['c-asado','c-vacio','c-pollo','c-merluza','c-chorizo','c-mila-nalga'].includes(id),demo:true,pres:[]}));
+ L.push({id:'c-combo-asado',name:'Combo parrillero para 4',sub:'1,5 kg de asado + 500 g de chorizo + 500 g de morcilla + carbón',grupo:'',rubro:'c-alm',price:3690000,cost:0,stock:0,unit:'u',barcode:'',plu:'',menu:true,active:true,featured:true,img:carnImg('c-vac','🔥'),
+  desc:'Se descuenta cada artículo del stock',demo:true,kit:[{pid:'c-asado',qty:1.5},{pid:'c-chorizo',qty:0.5},{pid:'c-morcilla',qty:0.5},{pid:'c-carbon',qty:1}]});
+ return L;}
+function carnCustomers(){const t0=now()-40*86400000;
+ const mk=(id,num,name,last,o)=>Object.assign({id,num,name,last,birth:'',wa:'+54938700'+String(30000+num*151).slice(-5),dni:'',cards:[],cardSecrets:{},origin:'ejemplo',
+  consent:{club:true,comm:true,analytics:false,version:'v1-2026-demo',ts:t0},ts:t0,status:'activo',limit:0,secret:'carn-ej-'+id+'-0000000000',notes:'',channel:'minorista',taxid:'',term:0,zone:'',seller:'',example:true},o);
+ return[mk('cc1',1,'Parrilla El Gaucho','',{taxid:'30712345678',limit:60000000,term:15,notes:'Cuenta corriente: retira asado y vacío martes y viernes'}),
+  mk('cc2',2,'Rotisería Don Pepe','',{taxid:'20123456786',limit:25000000,term:7,notes:'Cuenta corriente: pollo y milanesas para la semana'}),
+  mk('cc3',3,'Marta','Rodríguez',{birth:'1972-04-18',limit:4000000,term:30,notes:'Libreta: paga a fin de mes'}),
+  mk('cc4',4,'Luis','Fernández',{birth:'1985-10-03',notes:'Del Club: junta puntos'}),
+  mk('cc5',5,'Carla','Méndez',{birth:'1993-06-27',limit:2500000,term:15,notes:'Libreta: compra pescado los viernes'}),
+  mk('cc6',6,'Restaurante La Posta','',{taxid:'30709876543',limit:80000000,term:30,notes:'Pedido semanal por WhatsApp'})];}
+function carnBase(d){
+ const keep=d.rubros.filter(r=>r.kind!=='rubro');
+ d.rubros=carnCats().map(c=>Object.assign({owner:'',reparte:false,kind:'rubro',mHint:''},c)).concat(keep);
+ d.products=carnCatalog();d.customers=carnCustomers();d.agreements=[];
+ if(d.cfg.wholesale){d.cfg.wholesale.on=false;d.cfg.wholesale.only=false;d.cfg.wholesale.example=false;}
+ d.cfg.scaleMode='peso';
+ d.tenant=Object.assign({},d.tenant,{address:'Av. Belgrano 1450, Salta (ejemplo)',phone:'(0387) 400-1450',wa:'5493874484132'});
+ d.menu=Object.assign({},d.menu,{pitch:{es:'Pedí por kilo desde el celular: **cortamos y pesamos al momento**, lo **retirás** o **te lo llevamos** (ejemplo).',en:'Order by the kilo from your phone: **cut and weighed on the spot**, pick it up or get it delivered (example).'},
+  promo:{on:true,es:'**Viernes de pescado**: 10 % en pescados y mariscos (ejemplo).',en:'**Fish Friday**: 10 % off seafood (example).'},clubOn:true});
+ d.coupons=[{id:'cp1',code:'ASADO10',type:'pct',value:10,min:3000000,from:'',to:'',maxUses:0,perCust:1,aud:'todos',active:true,note:'10 % en compras desde $ 30.000 (ejemplo)',uses:[]}];
+ d.loyalty=Object.assign({},d.loyalty,{reward:'Un kilo de chorizo de regalo cada 10 compras (ejemplo)',ledger:[],usedOtp:{}});
+ d.employees=[{id:'e1',name:'Hernán (maestro carnicero, ejemplo)',puestoId:'pu_car',rate:320000,pin:'1234',active:true},{id:'e2',name:'Valeria (caja, ejemplo)',puestoId:'pu_caj',rate:260000,pin:'4321',active:true},
+  {id:'e3',name:'Ramiro (ayudante, ejemplo)',puestoId:'pu_car',rate:240000,pin:'5678',active:true}];
+ d.puestos=[{id:'pu_soc',name:'Dueño',parent:'',holders:''},{id:'pu_car',name:'Mostrador y corte',parent:'pu_soc',holders:''},{id:'pu_caj',name:'Caja',parent:'pu_soc',holders:''}];
+ d.tasks=[{id:'t1',title:'Encender y calibrar la balanza (tara en cero)',puestoId:'pu_car',freq:'daily',active:true},
+  {id:'t2',title:'Controlar la temperatura de cámaras y exhibidoras',puestoId:'pu_car',freq:'daily',active:true},
+  {id:'t3',title:'Desposte de la media res y carga del stock por corte',puestoId:'pu_car',freq:'weekly',dow:2,active:true},
+  {id:'t4',title:'Pedido al frigorífico, la avícola y la pesquera',puestoId:'pu_soc',freq:'weekly',dow:4,active:true},
+  {id:'t5',title:'Cobrar cuentas corrientes (parrillas y rotiserías)',puestoId:'pu_caj',freq:'weekly',dow:6,active:true},
+  {id:'t6',title:'Limpieza y desinfección de sierra, picadora y mesadas',puestoId:'pu_car',freq:'daily',active:true}];}
 function kiniPeople(d){
  d.employees=[{id:'e1',name:'Empleado de depósito (ejemplo)',puestoId:'pu_dep',rate:250000,pin:'1234',active:true},{id:'e2',name:'Vendedor de mostrador (ejemplo)',puestoId:'pu_most',rate:250000,pin:'4321',active:true}];
  d.puestos=[{id:'pu_soc',name:'Dueño',parent:'',holders:''},{id:'pu_most',name:'Mostrador y ventas',parent:'pu_soc',holders:''},{id:'pu_dep',name:'Depósito y entregas',parent:'pu_soc',holders:''}];
@@ -161,7 +242,7 @@ function kiniBase(d){
   d.menu=Object.assign({},d.menu,{title:D.nombre.toUpperCase(),sub:{es:D.slogan,en:D.slogan},footer:{es:D.nombre+' · demo de Vincular Business',en:D.nombre+' · Vincular Business demo'}});
   if(d.cfg.wholesale&&D.canal==='both')d.cfg.wholesale.only=false;
   if(d.cfg.wholesale&&D.canal==='may'&&D.cli)d.cfg.wholesale.cli=true; /* V27.9 · demo Mayorista: sólo comercios con CUIT */
-  d.cfg.plan=D.plan||'total';d.cfg.mods=Object.assign({},d.cfg.mods||{});(D.mods||[]).forEach(k=>{d.cfg.mods[k]=true;});if(D.catalogo==='almacen')almBase(d);}
+  d.cfg.plan=D.plan||'total';d.cfg.mods=Object.assign({},d.cfg.mods||{});(D.mods||[]).forEach(k=>{d.cfg.mods[k]=true;});if(D.catalogo==='almacen')almBase(d);if(D.catalogo==='carniceria')carnBase(d);}
  const t=Math.max(Date.now()-2*3600000,new Date().setHours(0,5,0,0));
  d.sessions=[{id:'k-s1',caja:1,regId:'r1',regName:'Caja 1',branchId:'',openedBy:'ADMIN',openedAt:t,opening:15000000,closedAt:0},
   {id:'k-s2',caja:2,regId:'r2',regName:'Caja 2',branchId:'',openedBy:'Mostrador (ejemplo)',openedAt:t,opening:10000000,closedAt:0},
@@ -170,19 +251,19 @@ function kiniBase(d){
 /* historial de ejemplo de la distribuidora (reemplaza al del almacén): ventas minoristas y mayoristas por presentación,
    algunas a cuenta corriente de los comercios. Marcadas «demo»: no tocan stock ni caja. */
 function kiniExtras(){if(!isKiniBuild())return;
- S.customers=(window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='almacen')?almCustomers():kiniCustomers();if(S.cfg.wholesale&&S.cfg.wholesale.cli)S.customers=S.customers.filter(c=>c.taxid);S.loyalty.ledger=[];S.members=[];S.plans=[];
+ S.customers=(window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='almacen')?almCustomers():(window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='carniceria')?carnCustomers():kiniCustomers();if(S.cfg.wholesale&&S.cfg.wholesale.cli)S.customers=S.customers.filter(c=>c.taxid);S.loyalty.ledger=[];S.members=[];S.plans=[];
  S.coupons.forEach(c=>{c.uses=[];});
  S.sales=S.sales.filter(s=>!(s.demo&&/^hs/.test(s.id)));
  let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
- const pool=S.products.filter(p=>p.active&&p.unit==='u'&&!isKit(p));const lvName=id=>((S.cfg.wholesale&&S.cfg.wholesale.levels)||[]).find(l=>l.id===id)||{name:id};
+ const CARN=!!(window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='carniceria');const pool=S.products.filter(p=>p.active&&(p.unit==='u'||CARN&&p.unit==='kg')&&!isKit(p));const lvName=id=>((S.cfg.wholesale&&S.cfg.wholesale.levels)||[]).find(l=>l.id===id)||{name:id};
  const hs=S.sessions.find(s=>s.id==='hist-demo');if(!hs)S.sessions.push({id:'hist-demo',caja:S.tenant.caja,openedBy:'ADMIN',openedAt:Date.now()-12*86400000,opening:0,closedAt:Date.now()-86400000,demo:true});
  const mays=S.customers.filter(c=>c.channel==='mayorista');const metM=['transferencia','transferencia','efectivo','fiado'],metm=['efectivo','efectivo','debito','credito','qr','transferencia'];
  const cj=S.tenant.caja;const dbt={};
- for(let d=10;d>=0;d--){const n=d?4+Math.floor(rnd()*5):3;for(let k=0;k<n;k++){const wOn=!!(S.cfg.wholesale&&S.cfg.wholesale.on);const ws=wOn&&S.cfg.wholesale.only?true:wOn&&rnd()<0.45;const items=[];const nl=1+Math.floor(rnd()*(ws?3:2));
+ for(let d=10;d>=0;d--){const n=d?4+Math.floor(rnd()*5):3;for(let k=0;k<n;k++){const wOn=!!(S.cfg.wholesale&&S.cfg.wholesale.on);const ws=wOn&&S.cfg.wholesale.only?true:wOn&&rnd()<0.45;const items=[];const nl=1+Math.floor(rnd()*(ws?3:CARN?4:2));
   for(let j=0;j<nl;j++){const p=pool[Math.floor(rnd()*pool.length)];if(items.some(i=>i.pid===p.id))continue;
    if(ws&&p.pres&&p.pres.length){const sm=p.pres.filter(x=>x.qty<=48);const pr=(sm.length?sm:p.pres)[Math.floor(rnd()*(sm.length||1))];const m=1+Math.floor(rnd()*4);
     items.push({pid:p.id,name:p.name+(p.sub?' ('+p.sub+')':''),rubro:p.rubro,qty:pr.qty*m,price:pr.unit,cost:p.cost,list:p.price,disc:0,lr:'P-'+pr.lv,ll:lvName(pr.lv).name,lb:p.price});}
-   else items.push({pid:p.id,name:p.name+(p.sub?' ('+p.sub+')':''),rubro:p.rubro,qty:1+Math.floor(rnd()*3),price:p.price,cost:p.cost,list:p.price,disc:0,...(ws?{lr:'L1',ll:'',lb:p.price}:{})});}
+   else items.push({pid:p.id,name:p.name+(p.unit==='kg'?'':(p.sub?' ('+p.sub+')':'')),rubro:p.rubro,qty:p.unit==='kg'?Math.round((0.35+rnd()*2.4)*200)/200:1+Math.floor(rnd()*3),...(p.unit==='kg'?{unit:'kg'}:{}),price:p.price,cost:p.cost,list:p.price,disc:0,...(ws?{lr:'L1',ll:'',lb:p.price}:{})});}
   if(!items.length)continue;
   const total=items.reduce((a,i)=>a+Math.round(i.qty*i.price),0);S.seq[cj]=(S.seq[cj]||0)+1;const ts=Date.now()-d*86400000-Math.floor(rnd()*8*3600000)-3*3600000;
   const lib=S.customers.filter(c=>c.limit>0&&c.channel!=='mayorista');const cu=ws&&(S.cfg.wholesale&&S.cfg.wholesale.cli||!(S.cfg.wholesale&&S.cfg.wholesale.only&&rnd()<0.3))?mays[Math.floor(rnd()*mays.length)]:(!ws&&lib.length&&rnd()<0.18?lib[Math.floor(rnd()*lib.length)]:null);let m=cu?metM[Math.floor(rnd()*metM.length)]:metm[Math.floor(rnd()*metm.length)];
@@ -248,8 +329,20 @@ async function kiniSeedAsync(){if(!isKiniBuild()||!S.cfg||S.cfg.kiniSeeded)retur
   const P=[['Bebidas del Norte S.A. (ejemplo)','30712345671','Responsable Inscripto','ventas@ejemplo.com','(0387) 400-0001','Parque industrial, lote 4 (ejemplo)'],
    ['Vinos Andinos S.R.L. (ejemplo)','30698765433','Responsable Inscripto','pedidos@ejemplo.com','(0261) 400-0002','Mendoza (ejemplo)'],
    ['Aguas del Valle (ejemplo)','20301234563','Monotributista','','(0387) 400-0003','Salta (ejemplo)']];
+  const CARN=!!(window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='carniceria');
+  if(CARN){P.length=0;P.push(['Frigorífico del Norte S.A. (ejemplo)','30712345671','Responsable Inscripto','ventas@ejemplo.com','(0387) 400-0001','Ruta 9 km 1605, Salta (ejemplo)'],
+   ['Avícola Valle de Lerma S.R.L. (ejemplo)','30698765433','Responsable Inscripto','pedidos@ejemplo.com','(0387) 400-0002','Cerrillos, Salta (ejemplo)'],
+   ['Pesquera del Sur (ejemplo)','20301234563','Monotributista','','(0223) 400-0003','Mar del Plata (ejemplo)']);}
   const ids=[];
   for(const [rs,cuit,iva,mail,tel,dir] of P){if(!arcaCuitOk(cuit))continue;const r=await LOCAL.supSave({razon_social:rs,cuit,condicion_iva:iva,email:mail||undefined,telefono:tel,direccion:dir});ids.push(r.id);}
+  if(CARN){const R=(k,pr,tipo,nro,its)=>LOCAL.recibir({idempotency_key:k,proveedor_id:pr,tipo_comprobante:tipo,nro_comprobante:nro,condicion_pago:'credito',observaciones:'Compra de ejemplo a cuenta corriente',
+    items:its.filter(([id])=>prod(id)).map(([id,q])=>({producto_id:id,cantidad:q,precio_costo:cost(prod(id))}))});
+   if(ids[0])await R('carn-ej-rem-1',ids[0],'Factura','0003-00004521',[['c-asado',60],['c-vacio',35],['c-nalga',30],['c-picada',40]]);
+   if(ids[1])await R('carn-ej-rem-2',ids[1],'Remito','R-0002210',[['c-pollo',80],['c-pechuga',20],['c-patamuslo',30]]);
+   if(ids[2])await R('carn-ej-rem-3',ids[2],'Remito','R-0000877',[['c-merluza',20],['c-rabas',6]]);
+   if(ids[0])await LOCAL.ocSave({idempotency_key:'carn-ej-oc-1',proveedor_id:ids[0],estado:'Solicitada',observaciones:'Media res para el desposte del martes (ejemplo)',
+    items:[['c-asado',45],['c-bife',20],['c-cuadril',15]].map(([id,q])=>({producto_id:id,cantidad:q,precio_costo_pactado:cost(prod(id))}))});}
+  else{
   if(ids[0])await LOCAL.recibir({idempotency_key:'kini-ej-rem-1',proveedor_id:ids[0],tipo_comprobante:'Factura',nro_comprobante:'0001-00001234',condicion_pago:'credito',observaciones:'Compra de ejemplo a cuenta corriente',
    items:['k-gas-cola','k-gas-lima','k-agua-sab'].map(id=>prod(id)||pick(0)).map(p=>({producto_id:p.id,cantidad:120,precio_costo:cost(p)}))});
   if(ids[1])await LOCAL.recibir({idempotency_key:'kini-ej-rem-2',proveedor_id:ids[1],tipo_comprobante:'Remito',nro_comprobante:'R-0008821',condicion_pago:'credito',observaciones:'Remito de ejemplo',
@@ -258,7 +351,7 @@ async function kiniSeedAsync(){if(!isKiniBuild()||!S.cfg||S.cfg.kiniSeeded)retur
    items:[{producto_id:(prod('k-agua')||pick(5)).id,cantidad:120,precio_costo:850}]});
   if(ids[0])await LOCAL.ocSave({idempotency_key:'kini-ej-oc-1',proveedor_id:ids[0],estado:'Solicitada',observaciones:'Orden de ejemplo pendiente de recibir',
    items:['k-cer-lata','k-cer-negra'].map(id=>prod(id)||pick(2)).map(p=>({producto_id:p.id,cantidad:240,precio_costo_pactado:cost(p)}))});
- }catch(e){console.warn('kiniSeed',e&&e.message);}
+ }}catch(e){console.warn('kiniSeed',e&&e.message);}
  user=prev;audit('DEMO_EJEMPLOS','Kini: proveedores, deudas y orden de ejemplo');save();try{demoDistriSeed();}catch(e){console.warn('distri',e&&e.message);}}
 /* «Borrar todo y empezar vacío»: sin productos, clientes, proveedores, ventas ni cajas abiertas. Quedan los usuarios, las cajas definidas y la configuración */
 function emptyState(){const d=DEF();

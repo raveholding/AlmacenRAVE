@@ -190,7 +190,7 @@ function scaleRead(timeout){return new Promise(res=>{const t0=Date.now();const i
  if(sc.stableKg!=null&&sc.stableKg>SCALE_ZERO&&Date.now()-(sc.lastT||0)<1000){clearInterval(iv);res(sc.stableKg);}else if(Date.now()-t0>(timeout||3000)){clearInterval(iv);res(null);}},100);});}
 /* toma el peso para una línea pasando por la guardia anti-duplicado */
 function scaleTake(i,kg,devId){pos.sg=pos.sg||scaleDupNew();const t=Date.now();const c=scaleDupCheck(pos.sg,kg,t);
- const go=()=>{scaleDupMark(pos.sg,kg,Date.now());const L=pos.lines[i];if(L){L.src='balanza';if(devId)L.dev=devId;}lineEdit(i,'qty',String(kg));const L2=pos.lines[i];if(L2){L2.src='balanza';if(devId)L2.dev=devId;}};
+ const go=()=>{scaleDupMark(pos.sg,kg,Date.now());const L=pos.lines[i];if(L){L.src='balanza';if(devId)L.dev=devId;}lineEdit(i,'qty',kg);const L2=pos.lines[i];if(L2){L2.src='balanza';if(devId)L2.dev=devId;}};
  if(c.ok)return go();
  modal('Confirmar el peso',`<p>${esc(c.why)}</p><p class="sm mut">Si es el mismo producto pesado dos veces, cancelá. Si son dos productos distintos que pesan lo mismo, confirmá.</p>`,{okText:'Sí, es otro producto',onOk:()=>{audit('BALANZA_CONFIRMADO',(c.same?'peso repetido ':'sin volver a cero ')+numAR(kg,3)+' kg');go();}});}
 A.pesar=async el=>{const i=+el.dataset.i;const L=pos.lines[i];if(!L)return;const d=devList().find(x=>x.type==='scale'&&x.status==='conectado');if(!d)return toast('No hay balanza conectada.',1);

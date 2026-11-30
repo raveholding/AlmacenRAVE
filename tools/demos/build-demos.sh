@@ -5,6 +5,11 @@
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbd}"; cd "$H/../../fuente"
 mk(){ rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; }
+if [ "$2" = "carniceria" ]; then mk carniceria
+KINI_LOGO="$H/carniceria.svg" KINI_LOGO_TICKET="$H/carniceria-ticket.svg" KINI_C1='#0b0b0c' KINI_C2='#e0475b' KINI_C3='#b8283d' DEMO_ID=vb-demo-carniceria PUBLIC_URL=https://raveholding.github.io/VB-Demo-Carniceria/ \
+ DEMO_NOMBRE="Carnicería Demo" DEMO_SLOGAN="Carnicería, pollería y pescadería · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=carniceria DEMO_FIJO=1 \
+ DEMO_MODS=pos_hold,price_hist,price_bulk,labels QA=1 POS3=1 python3 build.py kini "$OUT/carniceria/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#0b0b0c' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \
@@ -13,3 +18,5 @@ KINI_LOGO="$H/mayorista.svg" KINI_LOGO_TICKET="$H/mayorista-ticket.svg" KINI_C1=
  DEMO_NOMBRE="Mayorista Demo" DEMO_SLOGAN="Mayorista y minorista · demo de Vincular Business" DEMO_CANAL=both DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales DEMO_PLAN=mayorista python3 build.py kini "$OUT/mayorista/index.html" | tail -1
 KINI_LOGO="$H/distribuidora.svg" KINI_LOGO_TICKET="$H/distribuidora-ticket.svg" KINI_C1='#0b0b0c' KINI_C2='#2fa8f0' KINI_C3='#1c84c6' DEMO_ID=vb-demo-distribuidora PUBLIC_URL=https://raveholding.github.io/VB-Demo-Distribuidora/ DEMO_FIJO=1 \
  DEMO_NOMBRE="Distribuidora Demo" DEMO_SLOGAN="Distribuidora con preventa y reparto · demo de Vincular Business" DEMO_CANAL=may DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline DEMO_PLAN=mayorista python3 build.py kini "$OUT/distribuidora/index.html" | tail -1
+# V27.48 · Carnicería, pollería y pescadería: venta por kilo con balanza automática (Systel/Kretz), PLU y etiquetas EAN-13.
+# Se compila aparte: sh tools/demos/build-demos.sh <salida> carniceria
