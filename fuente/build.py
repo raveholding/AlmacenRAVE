@@ -197,6 +197,8 @@ if EX('p29-crud.js'): parts.append('p29-crud.js')
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p33-inventario.js'): parts.append('p33-inventario.js')
 # V27.50 · Caja más corta y rápida (acciones arriba, rubros y filtros plegados, tarjetas en celular): sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p34-caja.js'): parts.append('p34-caja.js')
+# V27.51 · Mermas y devoluciones: «Cargar merma» en la pantalla, contadores en 0 ocultos y tarjetas en celular
+if 'p34-caja.js' in parts and EX('p35-mermas.js'): parts.append('p35-mermas.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
