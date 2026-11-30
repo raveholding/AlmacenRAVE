@@ -201,6 +201,10 @@ if (V=='cliente' or os.environ.get('IV')=='1') and EX('p34-caja.js'): parts.appe
 if 'p34-caja.js' in parts and EX('p35-mermas.js'): parts.append('p35-mermas.js')
 # V27.53 · orden del contenido en todas las pantallas (celular): título y acción principal, Exportar en un botón, ayudas plegadas, números compactos
 if 'p34-caja.js' in parts and EX('p36-orden.js'): parts.append('p36-orden.js')
+# V27.54 · Cargar factura: QR de ARCA con la cámara, foto/PDF sin inventar datos, origen de cada dato
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p37-factura-qr.js') and 'p4e-factura.js' in parts: parts.append('p37-factura-qr.js')
+# V27.55 · historial de precios por artículo y pantallas largas en secciones plegables (celular)
+if 'p34-caja.js' in parts and EX('p38-precios-secciones.js') and 'p17-gestion.js' in parts: parts.append('p38-precios-secciones.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
