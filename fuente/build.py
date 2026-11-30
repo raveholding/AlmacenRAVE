@@ -195,6 +195,8 @@ vbj='const VB_BANNER="data:image/webp;base64,'+base64.b64encode(open('assets/vb-
 if EX('p29-crud.js'): parts.append('p29-crud.js')
 # V27.49 · Inventario rápido y legible (de a 60, tarjetas en celular, «Más filtros»): sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p33-inventario.js'): parts.append('p33-inventario.js')
+# V27.50 · Caja más corta y rápida (acciones arriba, rubros y filtros plegados, tarjetas en celular): sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p34-caja.js'): parts.append('p34-caja.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
