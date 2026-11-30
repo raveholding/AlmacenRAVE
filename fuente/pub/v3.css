@@ -187,3 +187,14 @@ footer.v3-foot .v3-vb a{color:var(--gold-ink,var(--gold));text-decoration:underl
 #v3-loc .vl-wa a{background:#fff;color:#0b6b36;border-color:#fff}
 #v3-loc .vl-ic{font-size:22px}
 @media (min-width:760px){#v3-loc{grid-template-columns:1.6fr 1fr;align-items:stretch}#v3-loc .vl-map{min-height:300px}}
+
+/* V27.47 · datos fiscales, QR de Data Fiscal y botón de arrepentimiento en el pie */
+footer.v3-foot .v3-fis{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px auto 8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--raise);max-width:560px;text-align:left}
+footer.v3-foot .v3-df{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);font:600 11px Poppins,sans-serif}
+footer.v3-foot .v3-df svg{width:92px;height:92px;border-radius:6px;background:#fff}
+footer.v3-foot .v3-fd{display:flex;flex-direction:column;gap:2px;font:12.5px/1.45 Poppins,sans-serif;color:var(--ink);min-width:0}
+footer.v3-foot .v3-fd b{font-size:13.5px}
+footer.v3-foot .v3-fd a{color:var(--gold-ink,var(--gold))}
+footer.v3-foot .v3-arrep{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto}
+footer.v3-foot .v3-arrep button{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--gold);background:transparent;color:var(--gold-ink,var(--gold));font:700 14px Poppins,sans-serif;cursor:pointer}
+footer.v3-foot .v3-arrep small{font:11.5px/1.4 Poppins,sans-serif;color:var(--muted);max-width:420px}

@@ -134,6 +134,12 @@
     ft.innerHTML='<div class="v3-fb">'+esc(ttl.toUpperCase())+'</div><div>'+esc((typeof s.sub==='string'?s.sub:'')||(($('header .brand-sub')||{}).textContent)||'')+(addr?' · '+esc(addr):'')+'</div>'
       +(acts?'<div class="v3-acts">'+acts+'</div>':'')+(soc?'<div class="v3-soc">'+soc+'</div>':'')
       +'<div class="v3-links">'+(dLegal?'<button type="button" data-v3="legal">'+L('Términos y privacidad','Terms & privacy')+'</button><button type="button" data-v3="arrep">'+L('Botón de arrepentimiento','Cancellation button')+'</button>':'')+'</div>'
+      +(function(){ var F=s.fiscal||null; if(!F) return ''; var h='<div class="v3-fis">';
+        if(F.qr&&F.df) h+='<a class="v3-df" href="'+esc(F.df)+'" target="_blank" rel="noopener noreferrer" aria-label="Data Fiscal en ARCA">'+F.qr+'<span>Data Fiscal</span></a>';
+        h+='<div class="v3-fd">'+(F.razon?'<b>'+esc(F.razon)+'</b>':'')+(F.cuit?'<span>CUIT '+esc(F.cuit)+'</span>':'')+(F.iva?'<span>'+esc(F.iva)+'</span>':'')
+          +(F.tel||F.email?'<span>'+[F.tel?esc(F.tel):'',F.email?'<a href="mailto:'+esc(F.email)+'">'+esc(F.email)+'</a>':''].filter(Boolean).join(' · ')+'</span>':'')+(addr?'<span>'+esc(addr)+'</span>':'')+'</div></div>';
+        return h; })()
+      +($('#arrep-btn')?'<div class="v3-arrep"><button type="button" data-v3="arrepgo">↩️ '+L('Botón de arrepentimiento','Withdrawal button')+'</button><small>'+L('Podés cancelar tu compra dentro de los 10 días corridos desde que la recibiste (Ley 24.240, art. 34).','You can cancel your purchase within 10 calendar days of receiving it.')+'</small></div>':'')
       +'<p class="v3-small"><b>🔞 '+L('Prohibida su venta a menores de 18 años. Beber con moderación.','Sale to minors under 18 is prohibited. Drink responsibly.')+'</b></p>'
       +'<p class="v3-small">🧾 '+L('Los precios publicados incluyen impuestos; el total se confirma por WhatsApp.','Prices include taxes; the total is confirmed on WhatsApp.')+'</p>';
     if(lang) ft.appendChild(lang); if(team) ft.appendChild(team);
@@ -142,5 +148,5 @@
       var fine=document.createElement('p'); fine.className='v3-small v3-vb'; fine.innerHTML='“Tu idea, en buenas manos.” · <a href="https://wa.me/5493874484132?text='+encodeURIComponent('Hola Vincular Business! Vi un menú digital de Vincular Business y quiero un sistema para mi negocio.')+'" target="_blank" rel="noopener noreferrer">(387) 4484132</a> · <a href="mailto:vincularbusiness@gmail.com">vincularbusiness@gmail.com</a>'; ft.appendChild(fine);
       b.addEventListener('click',function(){ var o=!dc.classList.contains('open'); dc.classList.toggle('open',o); b.setAttribute('aria-expanded',String(o)); if(o) setTimeout(function(){ dc.scrollIntoView({behavior:'smooth'}); },30); }); }
     ft.addEventListener('click',function(e){ var b=e.target.closest('[data-v3]'); if(!b) return; var k=b.dataset.v3;
-      if(k==='legal'&&dLegal) open(dLegal); else if(k==='arrep'&&dLegal){ open(dLegal,$('#arrep-btn')); var ab=$('#arrep-btn'); if(ab){ ab.scrollIntoView({block:'center'}); } } else if(k==='wifi'&&dWifi) open(dWifi); }); })();
+      if(k==='legal'&&dLegal) open(dLegal); else if(k==='arrep'&&dLegal){ open(dLegal,$('#arrep-btn')); var ab=$('#arrep-btn'); if(ab){ ab.scrollIntoView({block:'center'}); } } else if(k==='wifi'&&dWifi) open(dWifi); else if(k==='arrepgo'){ var ab2=$('#arrep-btn'); if(ab2) ab2.click(); } }); })();
 })();

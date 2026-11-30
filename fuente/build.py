@@ -71,8 +71,13 @@ parts=[p for p in parts if EX(p)]
 # V26.77 · Precios y etiquetas profesionales (p18-etiquetas.js), mismo criterio. raveV2 y raveV3 no lo llevan.
 # V27.41 · botones grandes en Inicio y barra inferior clara en el celular: sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('QA')=='1') and EX('p2h-acciones.js'): parts.insert(parts.index('p2g-launch.js')+1,'p2h-acciones.js')
+# V27.46 · vender fraccionado por peso o medida: sólo Almacén RAVE (después de p31 para que su «¿Cuánto?» vaya primero)
+FR_ON=(V=='cliente' or os.environ.get('FR')=='1')
+# V27.47 · datos fiscales y QR de Data Fiscal en el pie de la tienda: sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('FS')=='1') and EX('p8b-fiscal.js') and 'p8-legal.js' in parts: parts.insert(parts.index('p8-legal.js')+1,'p8b-fiscal.js')
 # V27.39 · Vender más visual (más vendidos, tarjetas con foto, barra del celular): por ahora sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('POS3')=='1') and EX('p31-posv3.js'): parts.insert(parts.index('p3n-posquick.js')+1,'p31-posv3.js')
+if FR_ON and EX('p32-fraccion.js'): parts.insert(parts.index('p31-posv3.js')+1 if 'p31-posv3.js' in parts else parts.index('p3n-posquick.js')+1,'p32-fraccion.js')
 # V27.32 · calculador de eventos (Ventas → Eventos y «Armá tu evento» en el menú): por ahora sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('EV')=='1') and EX('p30-eventos.js'): parts.insert(parts.index('p5c-menusec.js'),'p30-eventos.js')
 if EX('p17-gestion.js') and (KINI or V=='cliente' or os.environ.get('GI')=='1') and os.environ.get('GI')!='0':
