@@ -7,7 +7,7 @@
    - En celular, números en 2 columnas y las tablas (movimientos, rubros) como tarjetas.
    Ayudas reutilizables para los próximos módulos: vbCards(tabla) y vbFold(elemento, título, abierto). */
 function vbCards(tb){if(!tb||tb.classList.contains('vbc'))return;const th=[...tb.querySelectorAll('thead th')].map(t=>t.textContent.replace(/[↕▲▼]/g,'').trim());
- tb.querySelectorAll('tbody tr').forEach(tr=>{const c=[...tr.children];if(c.length===1)return tr.classList.add('vbc-full');c.forEach((td,i)=>{if(th[i])td.setAttribute('data-l',th[i]);if(td.querySelector('button,[data-act]'))td.classList.add('vbc-act');});});
+ tb.querySelectorAll('tbody tr').forEach(tr=>{const c=[...tr.children];if(c.length===1)return tr.classList.add('vbc-full');c.forEach((td,i)=>{if(th[i])td.setAttribute('data-l',th[i]);if(!th[i]&&i>0&&td.querySelector('button,[data-act]'))td.classList.add('vbc-act');});});
  tb.classList.add('vbc');}
 const VB_FOLD={};
 function vbFold(el,key,title,open){if(!el||el.closest('details.vbf'))return null;const d=document.createElement('details');d.className='vbf';d.dataset.k=key;
@@ -66,7 +66,7 @@ details.vbf-h>summary{font-size:1.05rem}
  nav.ux-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
  table.vbc,table.vbc tbody{display:block;width:100%}
  table.vbc thead{display:none}
- table.vbc tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .8rem;padding:.6rem .75rem;margin:0 0 .45rem;border:1px solid var(--line);border-radius:10px}
+ table.vbc tr{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .7rem;padding:.5rem .65rem;margin:0 0 .4rem;font-size:13.5px;border:1px solid var(--line);border-radius:10px}
  table.vbc tr.vbc-full{border:0;padding:.3rem 0}
  table.vbc td{display:block;padding:0;border:0;text-align:left;min-width:0;font-variant-numeric:tabular-nums}
  table.vbc td:first-child{flex:1 1 100%;font-weight:700}

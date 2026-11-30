@@ -6,7 +6,7 @@
      (rojo = sin stock o negativo, amarillo = bajo), costo y margen en chico y los botones Editar · Stock · Eliminar en una fila.
    - Filtros secundarios (precio desde/hasta, orden, agrupar, stock bajo, archivados) plegados en «Más filtros».
    - Chip rápido «⚠️ Stock bajo» al lado de los rubros. */
-const INV_STEP=60;let invCap=INV_STEP,invCapOn=false,invFullN=0,invSig='',invMoreOpen=false;
+const INV_STEP=window.innerWidth<=820?30:60;let invCap=INV_STEP,invCapOn=false,invFullN=0,invSig='',invMoreOpen=false;
 const invNarrow=()=>window.innerWidth<=820;
 {const _s=invSortL;invSortL=function(L){const r=_s.apply(this,arguments);if(!invCapOn)return r;invFullN+=r.length;return r.length>invCap?r.slice(0,invCap):r;};}
 function invSigNow(){return JSON.stringify([invF.q,invF.rub,invF.low,invF.arch,invF.pmin,invF.pmax,invF.sort]);}
