@@ -73,6 +73,8 @@ parts=[p for p in parts if EX(p)]
 if (V=='cliente' or os.environ.get('QA')=='1') and EX('p2h-acciones.js'): parts.insert(parts.index('p2g-launch.js')+1,'p2h-acciones.js')
 # V27.46 · vender fraccionado por peso o medida: sólo Almacén RAVE (después de p31 para que su «¿Cuánto?» vaya primero)
 FR_ON=(V=='cliente' or os.environ.get('FR')=='1')
+# V27.48 · aviso por voz y notificación de transferencias aprobadas de Mercado Pago: sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('MA')=='1') and EX('p7f-mpaviso.js') and 'p7e-fin2.js' in parts: parts.insert(parts.index('p7e-fin2.js')+1,'p7f-mpaviso.js')
 # V27.47 · datos fiscales y QR de Data Fiscal en el pie de la tienda: sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('FS')=='1') and EX('p8b-fiscal.js') and 'p8-legal.js' in parts: parts.insert(parts.index('p8-legal.js')+1,'p8b-fiscal.js')
 # V27.39 · Vender más visual (más vendidos, tarjetas con foto, barra del celular): por ahora sólo Almacén RAVE

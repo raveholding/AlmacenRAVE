@@ -4,6 +4,7 @@
 //   MP_COMERCIO (código del comercio, p. ej. almacen-rave)
 //   POST ?c=webhook        notificación de Mercado Pago (se valida la firma x-signature); trae el pago por la API y lo guarda en mp_pagos
 //   POST {accion:'estado'} ¿está configurada? (sin datos)
+//   POST {accion:'buscar'} trae los cobros recientes (transferencias a alias/CVU incluidas) · lo llama pg_cron cada minuto
 // Sólo guarda importe (en centavos), estado, medio, terminal, referencia y fecha. Nunca datos de la tarjeta ni del pagador.
 export type Entorno = { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_KEY: string; MP_ACCESS_TOKEN?: string; MP_WEBHOOK_SECRET?: string; MP_COMERCIO?: string; MP_API?: string };
 type F = typeof fetch; type J = any;
@@ -23,20 +24,41 @@ export async function manejar(req: Request, env: Entorno, f: F = fetch): Promise
   const ok = !!(env.MP_ACCESS_TOKEN && env.MP_WEBHOOK_SECRET && env.MP_COMERCIO);
   if (req.method !== "POST") return R({ error: "método no permitido" }, 405);
   const url = new URL(req.url); let b: J = {}; try { const t = await req.text(); if (t.length > 8000) return R({ error: "demasiado grande" }, 413); b = t ? JSON.parse(t) : {}; } catch { return R({ error: "JSON inválido" }, 400); }
-  if (url.searchParams.get("c") !== "webhook") return b.accion === "estado" ? R({ ok: true, configurado: ok }) : R({ error: "acción desconocida" }, 400);
+  if (url.searchParams.get("c") !== "webhook") {
+    if (b.accion === "estado") return R({ ok: true, configurado: ok });
+    if (b.accion === "buscar") return (env.MP_ACCESS_TOKEN && env.MP_COMERCIO) ?R(await buscar(env, f)) : R({ ok: false, error: "Mercado Pago no está configurado" }, 503);
+    return R({ error: "acción desconocida" }, 400);
+  }
   if (!ok) return R({ ok: false, error: "Mercado Pago no está configurado" }, 503);
   const dataId = String(url.searchParams.get("data.id") ?? b?.data?.id ?? "");
   if (!(await firmaOk(env.MP_WEBHOOK_SECRET!, req.headers.get("x-signature") ?? "", req.headers.get("x-request-id") ?? "", dataId))) return R({ error: "firma inválida" }, 401);
   const tipo = String(url.searchParams.get("type") ?? b.type ?? b.topic ?? ""); if (tipo !== "payment" || !/^\d{1,24}$/.test(dataId)) return R({ ok: true, ignorado: true });
   const pr = await f(`${env.MP_API ?? "https://api.mercadopago.com"}/v1/payments/${dataId}`, { headers: { authorization: "Bearer " + env.MP_ACCESS_TOKEN } });
   if (!pr.ok) return R({ error: "no se pudo leer el pago (" + pr.status + ")" }, 502);   // Mercado Pago reintenta solo
-  const p = await pr.json(); const base = env.SUPABASE_URL.replace(/\/$/, ""); const SR = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "content-type": "application/json" };
-  const cr = await f(`${base}/rest/v1/comercios?select=id&slug=eq.${encodeURIComponent(env.MP_COMERCIO!.toLowerCase())}`, { headers: SR }); const ca = cr.ok ? await cr.json() : []; if (!ca[0]) return R({ error: "comercio no encontrado" }, 500);
-  const c = (n: unknown) => Math.round((+(n as number) || 0) * 100);
-  const fila = { id: String(p.id ?? dataId), comercio_id: ca[0].id, monto: c(p.transaction_amount), neto: p.transaction_details?.net_received_amount != null ? c(p.transaction_details.net_received_amount) : null,
+  const p = await pr.json(); const g = await guardar(env, f, [p]);
+  return g.ok ? R({ ok: true }) : R({ error: g.error }, 500);
+}
+const cent = (n: unknown) => Math.round((+(n as number) || 0) * 100);
+export function filaDe(p: J, comercio: string) {
+  return { id: String(p.id), comercio_id: comercio, monto: cent(p.transaction_amount), neto: p.transaction_details?.net_received_amount != null ? cent(p.transaction_details.net_received_amount) : null,
     estado: String(p.status ?? "").slice(0, 30), medio: String(p.payment_type_id ?? p.payment_method_id ?? "").slice(0, 30),
     terminal: String(p.point_of_interaction?.device?.serial_number ?? p.point_of_interaction?.type ?? "").slice(0, 60) || null, referencia: p.external_reference ? String(p.external_reference).slice(0, 80) : null,
     fecha: p.date_approved ?? p.date_created ?? new Date().toISOString() };
-  const ins = await f(`${base}/rest/v1/mp_pagos?on_conflict=comercio_id,id`, { method: "POST", headers: { ...SR, prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(fila) });
-  return ins.ok ? R({ ok: true }) : R({ error: "no se pudo guardar (" + ins.status + ")" }, 500);
+}
+async function guardar(env: Entorno, f: F, pagos: J[]): Promise<{ ok: boolean; error?: string; n?: number }> {
+  const base = env.SUPABASE_URL.replace(/\/$/, ""); const SR = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY, "content-type": "application/json" };
+  const cr = await f(`${base}/rest/v1/comercios?select=id&slug=eq.${encodeURIComponent(env.MP_COMERCIO!.toLowerCase())}`, { headers: SR }); const ca = cr.ok ? await cr.json() : []; if (!ca[0]) return { ok: false, error: "comercio no encontrado" };
+  const filas = pagos.filter((p) => /^\d{1,24}$/.test(String(p?.id ?? ""))).map((p) => filaDe(p, ca[0].id)); if (!filas.length) return { ok: true, n: 0 };
+  const ins = await f(`${base}/rest/v1/mp_pagos?on_conflict=comercio_id,id`, { method: "POST", headers: { ...SR, prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(filas) });
+  return ins.ok ? { ok: true, n: filas.length } : { ok: false, error: "no se pudo guardar (" + ins.status + ")" };
+}
+/* V27.48 · {accion:'buscar'}: lo llama pg_cron cada minuto. Trae los cobros de la cuenta de los últimos 20 minutos (transferencias a alias/CVU,
+   QR, Point, links) con la búsqueda de pagos de Mercado Pago, porque las transferencias recibidas no siempre generan aviso (webhook). */
+export async function buscar(env: Entorno, f: F = fetch, ahora = Date.now()) {
+  const desde = new Date(ahora - 20 * 60_000).toISOString(), hasta = new Date(ahora + 60_000).toISOString();
+  const q = new URLSearchParams({ sort: "date_created", criteria: "desc", range: "date_created", begin_date: desde, end_date: hasta, limit: "50" });
+  const r = await f(`${env.MP_API ?? "https://api.mercadopago.com"}/v1/payments/search?${q}`, { headers: { authorization: "Bearer " + env.MP_ACCESS_TOKEN } });
+  if (!r.ok) return { ok: false, error: "Mercado Pago respondió " + r.status };
+  const j = await r.json(); const g = await guardar(env, f, Array.isArray(j?.results) ? j.results : []);
+  return g.ok ? { ok: true, n: g.n } : { ok: false, error: g.error };
 }
