@@ -168,24 +168,29 @@ function carnIc(){return{'c-vac':'🥩','c-cer':'🥓','c-pol':'🍗','c-pes':'�
  'c-huevos':'🥚','c-langost':'🦐','c-rabas':'🦑','c-salmon':'🍣','c-hambur':'🍔','c-sal':'🧂','c-chimi':'🌿','c-lena':'🪵','c-mila-pollo':'🍗','c-morcilla':'🌭','c-pollo':'🐔','c-picada':'🥩'};}
 function carnCatalog(){
  const L=carnProds().map(([id,name,sub,cat,price,stock,unit,plu],i)=>({id,name,sub:unit==='kg'?'':sub,img:carnImg(cat,carnIc()[id]||carnIc()[cat]),grupo:'',rubro:cat,price:price*100,cost:Math.round(price*0.68/10)*10*100,stock,unit,
-  barcode:unit==='kg'?'':kiniEan(300+i),plu:plu||'',menu:true,active:true,desc:'',featured:['c-asado','c-vacio','c-pollo','c-merluza','c-chorizo','c-mila-nalga'].includes(id),demo:true,pres:[]}));
+  barcode:unit==='kg'?'':kiniEan(300+i),plu:plu||'',menu:true,active:true,desc:'',featured:['c-asado','c-vacio','c-pollo','c-merluza','c-chorizo','c-mila-nalga'].includes(id),demo:true,
+  pres:unit!=='kg'?[]:(cat==='c-pes'?[[5,.92]]:[[5,.93],[10,.88],[20,.83]]).map(([q,f])=>({lv:'k'+q,qty:q,unit:Math.round(price*f/10)*10*100,barcode:''}))}));
  L.push({id:'c-combo-asado',name:'Combo parrillero para 4',sub:'1,5 kg de asado + 500 g de chorizo + 500 g de morcilla + carbón',grupo:'',rubro:'c-alm',price:3690000,cost:0,stock:0,unit:'u',barcode:'',plu:'',menu:true,active:true,featured:true,img:carnImg('c-vac','🔥'),
   desc:'Se descuenta cada artículo del stock',demo:true,kit:[{pid:'c-asado',qty:1.5},{pid:'c-chorizo',qty:0.5},{pid:'c-morcilla',qty:0.5},{pid:'c-carbon',qty:1}]});
  return L;}
 function carnCustomers(){const t0=now()-40*86400000;
  const mk=(id,num,name,last,o)=>Object.assign({id,num,name,last,birth:'',wa:'+54938700'+String(30000+num*151).slice(-5),dni:'',cards:[],cardSecrets:{},origin:'ejemplo',
   consent:{club:true,comm:true,analytics:false,version:'v1-2026-demo',ts:t0},ts:t0,status:'activo',limit:0,secret:'carn-ej-'+id+'-0000000000',notes:'',channel:'minorista',taxid:'',term:0,zone:'',seller:'',example:true},o);
- return[mk('cc1',1,'Parrilla El Gaucho','',{taxid:'30712345678',limit:60000000,term:15,notes:'Cuenta corriente: retira asado y vacío martes y viernes'}),
-  mk('cc2',2,'Rotisería Don Pepe','',{taxid:'20123456786',limit:25000000,term:7,notes:'Cuenta corriente: pollo y milanesas para la semana'}),
+ return[mk('cc1',1,'Parrilla El Gaucho','',{channel:'mayorista',zone:'Centro',taxid:'30712345678',limit:150000000,term:15,notes:'Cuenta corriente: retira asado y vacío martes y viernes'}),
+  mk('cc2',2,'Rotisería Don Pepe','',{channel:'mayorista',zone:'Centro',taxid:'20123456786',limit:25000000,term:7,notes:'Cuenta corriente: pollo y milanesas para la semana'}),
   mk('cc3',3,'Marta','Rodríguez',{birth:'1972-04-18',limit:4000000,term:30,notes:'Libreta: paga a fin de mes'}),
   mk('cc4',4,'Luis','Fernández',{birth:'1985-10-03',notes:'Del Club: junta puntos'}),
   mk('cc5',5,'Carla','Méndez',{birth:'1993-06-27',limit:2500000,term:15,notes:'Libreta: compra pescado los viernes'}),
-  mk('cc6',6,'Restaurante La Posta','',{taxid:'30709876543',limit:80000000,term:30,notes:'Pedido semanal por WhatsApp'})];}
+  mk('cc6',6,'Restaurante La Posta','',{channel:'mayorista',zone:'Centro',taxid:'30709876543',limit:200000000,term:30,notes:'Pedido semanal por WhatsApp'}),
+  mk('cc7',7,'Hotel Plaza Salta','',{channel:'mayorista',zone:'Centro',taxid:'30715556665',limit:250000000,term:30,notes:'Compra pescado y pollo para el desayuno y el restaurante'}),
+  mk('cc8',8,'Carnicería La Esquina (reventa)','',{channel:'mayorista',zone:'Zona norte',taxid:'20298887771',limit:50000000,term:7,notes:'Revende: compra cortes por caja'})];}
 function carnBase(d){
  const keep=d.rubros.filter(r=>r.kind!=='rubro');
  d.rubros=carnCats().map(c=>Object.assign({owner:'',reparte:false,kind:'rubro',mHint:''},c)).concat(keep);
  d.products=carnCatalog();d.customers=carnCustomers();d.agreements=[];
- if(d.cfg.wholesale){d.cfg.wholesale.on=false;d.cfg.wholesale.only=false;d.cfg.wholesale.example=false;}
+ const D0=(typeof window!=='undefined'&&window.RAVE_DEMO)||{};
+ if(D0.canal==='min'){if(d.cfg.wholesale){d.cfg.wholesale.on=false;d.cfg.wholesale.only=false;d.cfg.wholesale.example=false;}}
+ else d.cfg.wholesale=Object.assign({},d.cfg.wholesale||{},{on:true,only:false,example:false,allowClub:false,grace:5,levels:[{id:'k5',name:'Desde 5 kg'},{id:'k10',name:'Caja 10 kg'},{id:'k20',name:'Bulto 20 kg'}]});
  d.cfg.scaleMode='peso';
  d.tenant=Object.assign({},d.tenant,{address:'Av. Belgrano 1450, Salta (ejemplo)',phone:'(0387) 400-1450',wa:'5493874484132'});
  d.menu=Object.assign({},d.menu,{pitch:{es:'Pedí por kilo desde el celular: **cortamos y pesamos al momento**, lo **retirás** o **te lo llevamos** (ejemplo).',en:'Order by the kilo from your phone: **cut and weighed on the spot**, pick it up or get it delivered (example).'},
@@ -261,7 +266,7 @@ function kiniExtras(){if(!isKiniBuild())return;
  const cj=S.tenant.caja;const dbt={};
  for(let d=10;d>=0;d--){const n=d?4+Math.floor(rnd()*5):3;for(let k=0;k<n;k++){const wOn=!!(S.cfg.wholesale&&S.cfg.wholesale.on);const ws=wOn&&S.cfg.wholesale.only?true:wOn&&rnd()<0.45;const items=[];const nl=1+Math.floor(rnd()*(ws?3:CARN?4:2));
   for(let j=0;j<nl;j++){const p=pool[Math.floor(rnd()*pool.length)];if(items.some(i=>i.pid===p.id))continue;
-   if(ws&&p.pres&&p.pres.length){const sm=p.pres.filter(x=>x.qty<=48);const pr=(sm.length?sm:p.pres)[Math.floor(rnd()*(sm.length||1))];const m=1+Math.floor(rnd()*4);
+   if(ws&&p.pres&&p.pres.length){const sm=p.pres.filter(x=>x.qty<=48);const pr=(sm.length?sm:p.pres)[Math.floor(rnd()*(sm.length||1))];const m=1+Math.floor(rnd()*(CARN?2:4));
     items.push({pid:p.id,name:p.name+(p.sub?' ('+p.sub+')':''),rubro:p.rubro,qty:pr.qty*m,price:pr.unit,cost:p.cost,list:p.price,disc:0,lr:'P-'+pr.lv,ll:lvName(pr.lv).name,lb:p.price});}
    else items.push({pid:p.id,name:p.name+(p.unit==='kg'?'':(p.sub?' ('+p.sub+')':'')),rubro:p.rubro,qty:p.unit==='kg'?Math.round((0.35+rnd()*2.4)*200)/200:1+Math.floor(rnd()*3),...(p.unit==='kg'?{unit:'kg'}:{}),price:p.price,cost:p.cost,list:p.price,disc:0,...(ws?{lr:'L1',ll:'',lb:p.price}:{})});}
   if(!items.length)continue;

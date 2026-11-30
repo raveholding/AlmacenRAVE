@@ -37,16 +37,16 @@ function priceResolve(p,qty,ctx){
   const ag=cust?wsAgreement(cust.id,p):null;
  if(ag){R.price=ag.price>0?ag.price:Math.round(p.price*(1-ag.pct/100));R.rule='ACU';R.list='ACU';R.agr=ag.id;R.why='Acuerdo especial'+(ag.pid?'':' ('+RW()+')')+' · '+(ag.price>0?money(ag.price):ag.pct+' % off');return fin();}
  if(chan!=='mayorista')return fin();
- R.why='Unidad (precio de venta)';
+ R.why=p.unit&&p.unit!=='u'?'Precio por '+(p.unit==='kg'?'kilo':p.unit)+' (de venta)':'Unidad (precio de venta)';
  /* cobro POR TRAMOS: cada presentación completa va a su precio por unidad y el resto suelto al precio de venta (nunca se cobra todo al precio de la presentación) */
  const P=wsPres(p).filter(k=>k.unit<p.price).reverse();let rem=qty,nx=null;const tr=[];
  for(const k of P){const n=Math.floor(rem/k.qty+1e-9);if(n>0){tr.push({qty:Math.round(n*k.qty*1000)/1000,price:k.unit,rule:'P-'+k.lv,lst:wsLvName(k.lv)});rem=Math.round((rem-n*k.qty)*1000)/1000;}}
  for(const k of wsPres(p)){if(k.unit<p.price&&qty<k.qty-1e-9){nx=k;break;}}
- if(tr.length){if(rem>1e-9)tr.push({qty:rem,price:p.price,rule:'L1',lst:'Unidad'});
+ if(tr.length){if(rem>1e-9)tr.push({qty:rem,price:p.price,rule:'L1',lst:p.unit&&p.unit!=='u'?'suelto':'Unidad'});
   R.amt=tr.reduce((a,t)=>a+Math.round(t.qty*t.price),0);R.tr=tr;R.price=Math.round(R.amt/qty);
   R.rule=tr.length===1?tr[0].rule:'MIX';R.list=tr.length===1?tr[0].lst:'Mixto';
-  R.why=tr.map(t=>numAR(t.qty,3)+' u '+t.lst+' a '+money(t.price)).join(' + ');}
- if(nx)R.missing='Faltan '+numAR(nx.qty-qty,3)+' u para el precio '+wsLvName(nx.lv)+' ('+money(nx.unit)+' por unidad)';
+  const uu=p.unit&&p.unit!=='u'?' '+p.unit+' ':' u ';R.why=tr.map(t=>numAR(t.qty,3)+uu+t.lst+' a '+money(t.price)).join(' + ');}
+ if(nx){const kg=p.unit&&p.unit!=='u';R.missing='Faltan '+numAR(nx.qty-qty,3)+(kg?' '+p.unit:' u')+' para el precio '+wsLvName(nx.lv)+' ('+money(nx.unit)+(kg?' el '+(p.unit==='kg'?'kilo':p.unit):' por unidad')+')';}
  return fin();}
 /* recalcula las líneas del ticket en curso (las que no tienen precio puesto a mano) */
 function wsRecalc(){if(!wsOn()||typeof pos==='undefined')return;
@@ -121,7 +121,7 @@ function wsLineInfo(l,i){if(!wsOn())return'';const p=prod(l.pid);let h='';
  if(l.miss)h+=`<div class="sm mut">${esc(l.miss)}</div>`;
  if(p){
   if(p.floor>0&&l.price<p.floor)h+=`<div class="tag bad" style="margin-top:.3rem">Debajo del piso (${money(p.floor)})${l.flrOk?' · autorizado':''}</div>${!l.flrOk&&can('price_lists')?` <button class="btn sm" data-act="wsFloor" data-i="${i}">Autorizar</button>`:''}`;
-  const pk=wsPres(p);if(pk.length&&wsChan()==='mayorista')h+=`<div class="row" style="margin-top:.3rem;flex-wrap:wrap">${pk.map(k=>`<button class="btn sm" data-act="wsPack" data-i="${i}" data-k="${esc(k.lv)}">+ ${esc(wsLvName(k.lv))} (${numAR(k.qty,3)} u)</button>`).join('')}</div>`;}
+  const pk=wsPres(p);if(pk.length&&wsChan()==='mayorista')h+=`<div class="row" style="margin-top:.3rem;flex-wrap:wrap">${pk.map(k=>`<button class="btn sm" data-act="wsPack" data-i="${i}" data-k="${esc(k.lv)}">+ ${esc(wsLvName(k.lv))} (${numAR(k.qty,3)} ${p.unit&&p.unit!=='u'?esc(p.unit):'u'})</button>`).join('')}</div>`;}
  return h;}
 const wsLineTag=l=>(wsOn()&&l.why&&l.rule&&l.rule!=='L1')?`<small class="mut"> · ${esc(l.rule==='MAN'?'a mano':(l.list||l.rule))}</small>`:'';
 function wsClubOff(){return`<p class="sm mut">Venta mayorista: no se aplican cupones, membresía ni sellos del Club (se puede habilitar en Configuración → Mayorista).</p>`;}

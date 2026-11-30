@@ -24,7 +24,7 @@ function saleRuleTxt(it){const r=it.lr||'L1';
 function saleItemPres(it){ /* cantidad en la presentación de venta, si la hay */
  const r=it.lr||'';if(!r.startsWith('P-')||typeof wsPres!=='function')return '';
  const p=prod(it.pid);if(!p)return '';let k=null;try{k=wsPres(p).find(x=>x.lv===r.slice(2));}catch(e){}
- if(!k||!(k.qty>0))return '';const n=it.qty/k.qty;return numAR(n,3)+' '+(it.ll||wsLvName(k.lv))+' (de '+numAR(k.qty,3)+' u)';}
+ if(!k||!(k.qty>0))return '';const n=it.qty/k.qty;return numAR(n,3)+' '+(it.ll||wsLvName(k.lv))+' (de '+numAR(k.qty,3)+' '+(it.unit&&it.unit!=='u'?it.unit:'u')+')';}
 function saleItemCode(it){const p=prod(it.pid);return p?(p.barcode||p.sku||String(p.id||'').slice(0,8)):String(it.pid||'').slice(0,8);}
 function saleDiscTotal(s){return(s.items||[]).reduce((a,i)=>a+(i.disc||0),0);}
 function saleSellerTxt(s){return s.user||'';}
