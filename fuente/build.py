@@ -193,6 +193,8 @@ def solo_brand(h,v3=False):
 vbj='const VB_BANNER="data:image/webp;base64,'+base64.b64encode(open('assets/vb-banner.webp','rb').read()).decode()+'";\n'
 # V27.28 · kit CRUD (editar, borrar con deshacer, selección múltiple): va al final, después de todos los módulos.
 if EX('p29-crud.js'): parts.append('p29-crud.js')
+# V27.49 · Inventario rápido y legible (de a 60, tarjetas en celular, «Más filtros»): sólo Almacén RAVE
+if (V=='cliente' or os.environ.get('IV')=='1') and EX('p33-inventario.js'): parts.append('p33-inventario.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
