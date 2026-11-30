@@ -6,7 +6,7 @@ set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbd}"; cd "$H/../../fuente"
 mk(){ rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; }
 if [ "$2" = "carniceria" ]; then mk carniceria
-KINI_LOGO="$H/carniceria.svg" KINI_LOGO_TICKET="$H/carniceria-ticket.svg" KINI_C1='#0b0b0c' KINI_C2='#e0475b' KINI_C3='#b8283d' DEMO_ID=vb-demo-carniceria PUBLIC_URL=https://raveholding.github.io/VB-Demo-Carniceria/ \
+KINI_LOGO="$H/carniceria.svg" KINI_LOGO_TICKET="$H/carniceria-ticket.svg" KINI_C1='#0b0b0c' KINI_C2='#e0475b' KINI_C3='#b8283d' DEMO_ID=vb-demo-carniceria PUBLIC_URL=https://raveholding.github.io/SVB-Carniceria.Balanzas/ \
  DEMO_NOMBRE="Carnicería Demo" DEMO_SLOGAN="Carnicería, pollería y pescadería · por menor y por mayor · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=mayorista DEMO_CATALOGO=carniceria DEMO_FIJO=1 \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales QA=1 POS3=1 python3 build.py kini "$OUT/carniceria/index.html" | tail -1
 exit 0; fi
