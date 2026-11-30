@@ -16,7 +16,7 @@ function vbFold(el,key,title,open){if(!el||el.closest('details.vbf'))return null
 const cjNarrow=()=>window.innerWidth<=820;
 function cjFiltersOn(){try{return !!(CJF.ch||CJF.st||CJF.med||CJF.q||CJF.vend||CJF.h1||CJF.h2);}catch(e){return false;}}
 function cjFoldSales(){const f=document.querySelector('#cj-sales .cjflt');if(!f)return;vbFold(f,'cjflt','🔎 Filtros y búsqueda de ventas'+(cjFiltersOn()?' <b class="vbf-dot">activos</b>':''),cjFiltersOn());}
-{const _r=cjRefresh;cjRefresh=function(){const r=_r.apply(this,arguments);try{cjFoldSales();}catch(e){}return r;};}
+{const _r=cjRefresh;cjRefresh=function(){const r=_r.apply(this,arguments);try{cjFoldSales();vbAutoCards(document.getElementById('cj-sales'));}catch(e){}return r;};}
 function cjPost(){const v=$('#view');if(!v)return;const s=typeof openSess==='function'?openSess():null;if(!s)return;
  // 1) acciones rápidas arriba
  const io=[...v.querySelectorAll('.row')].find(r=>r.querySelector('[data-act=mov][data-type=ingreso]'));
@@ -35,6 +35,12 @@ function cjPost(){const v=$('#view');if(!v)return;const s=typeof openSess==='fun
  v.querySelectorAll('.card').forEach(c=>{const h=c.querySelector('h3');if(h&&/^Movimientos/.test(h.textContent))c.querySelectorAll('table').forEach(vbCards);});
  cjFoldSales();
  v.classList.add('cj2');}
+/* V27.52 · en celular, toda tabla que no entra en la pantalla pasa sola a tarjetas (todos los módulos, salvo Vender) */
+const VB_NOCARDS=new Set(['vender','pos','arqueo']);
+function vbAutoCards(root){if(!cjNarrow()||VB_NOCARDS.has(curScreen))return;const v=root||$('#view');if(!v)return;
+ v.querySelectorAll('table:not(.vbc):not(.inv):not(.nocards)').forEach(tb=>{if(tb.closest('.ov,#modal-root,[data-nocards]'))return;const w=tb.closest('.tw')||tb.parentElement;
+  const cols=tb.querySelectorAll('thead th').length;if(cols<3)return;if(tb.scrollWidth>(w.clientWidth||v.clientWidth)+4||cols>=5){vbCards(tb);if(w&&w.classList.contains('tw'))w.classList.add('vbc-w');}});}
+{const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{vbAutoCards();requestAnimationFrame(()=>{try{vbAutoCards();}catch(e){}});setTimeout(()=>{try{vbAutoCards();}catch(e){}},350);}catch(e){}return r;};}
 {const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{if(curScreen==='caja')cjPost();else{const v=$('#view');if(v)v.classList.remove('cj2');}}catch(e){}return r;};}
 (function(){const st=document.createElement('style');st.textContent=`
 .cj-quick{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:.5rem;margin:.8rem 0}
@@ -56,6 +62,8 @@ details.vbf-h>summary{font-size:1.05rem}
  .cj-hide-m{display:none!important}
  .cj-quick .btn.gold{grid-column:1/-1}
  .cj2 .tw:has(table.vbc){overflow:visible}
+ .tw.vbc-w{overflow:visible}
+ nav.ux-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
  table.vbc,table.vbc tbody{display:block;width:100%}
  table.vbc thead{display:none}
  table.vbc tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .8rem;padding:.6rem .75rem;margin:0 0 .45rem;border:1px solid var(--line);border-radius:10px}
