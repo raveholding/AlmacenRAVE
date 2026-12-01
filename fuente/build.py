@@ -207,6 +207,8 @@ if (V=='cliente' or os.environ.get('IV')=='1') and EX('p37-factura-qr.js') and '
 if 'p34-caja.js' in parts and EX('p38-precios-secciones.js') and 'p17-gestion.js' in parts: parts.append('p38-precios-secciones.js')
 # V27.56 · Vender con el celular (escáner con la cámara) y pantallas de secciones de a una
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p39-escaner-movil.js'): parts.append('p39-escaner-movil.js')
+# V27.57 · diseño profesional en todas las pantallas (ayudas y notas técnicas plegadas, sin [VERIFICAR], tablas y tarjetas parejas)
+if 'p34-caja.js' in parts and EX('p40-diseno.js'): parts.append('p40-diseno.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

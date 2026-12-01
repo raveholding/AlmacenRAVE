@@ -70,7 +70,7 @@ details.vbf-h>summary{font-size:1.05rem}
  table.vbc tr.vbc-full{border:0;padding:.3rem 0}
  table.vbc td{display:block;padding:0;border:0;text-align:left;min-width:0;font-variant-numeric:tabular-nums}
  table.vbc td:first-child{flex:1 1 100%;font-weight:700}
- table.vbc td[data-l]:not(:first-child):not(.vbc-act)::before{content:attr(data-l) ': ';font-size:11.5px;color:var(--muted);font-weight:400}
+ table.vbc td[data-l]:not(:first-child):not(.vbc-act)::before{content:attr(data-l) ': ';font-size:11.5px;color:var(--mut);font-weight:400}
  table.vbc td.vbc-act{flex:1 1 100%}
  table.vbc td.vbc-act .btn{min-height:40px}
 }`;document.head.appendChild(st);})();

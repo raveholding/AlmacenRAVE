@@ -17,6 +17,11 @@ function invPost(){const v=$('#view');if(!v)return;const tb=v.querySelector('tab
  const th=[...tb.querySelectorAll('thead th')].map(t=>t.textContent.replace(/[↕▲▼]/g,'').trim());
  tb.querySelectorAll('tbody tr:not(.rgroup)').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(th[i]!=null)td.setAttribute('data-l',th[i]);if(i===tr.children.length-1&&td.querySelector('[data-act]'))td.classList.add('inv-act');});});
  tb.classList.add('inv2');
+ // columnas que no aportan: «Precios por presentación» si ningún artículo visible tiene presentaciones
+ const pi=th.findIndex(t=>/^Precios por/i.test(t));if(pi>=0){const cells=[...tb.querySelectorAll('tbody tr:not(.rgroup)')].map(tr=>tr.children[pi]).filter(Boolean);
+  if(cells.length&&cells.every(td=>/^(sin presentaciones|—|-|)$/i.test((td.textContent||'').trim()))){const h=tb.querySelectorAll('thead th')[pi];if(h)h.classList.add('inv-hidecol');cells.forEach(td=>td.classList.add('inv-hidecol'));}}
+ // agrupado por rubro: la columna «Rubro» repite el título del grupo
+ const ri=th.findIndex(t=>t==='Rubro');if(ri>=0&&invF.group&&!invF.rub){const h=tb.querySelectorAll('thead th')[ri];if(h)h.classList.add('inv-grpcol');tb.querySelectorAll('tbody tr:not(.rgroup)').forEach(tr=>{const c=tr.children[ri];if(c)c.classList.add('inv-grpcol');});}
  // contador real y «ver más»
  const shown=tb.querySelectorAll('tbody tr:not(.rgroup)').length;const n=invFullN;
  const lv=v.querySelector('.card .row span.sm.mut[aria-live]');if(lv)lv.textContent=n+' resultado'+(n===1?'':'s');
@@ -51,6 +56,16 @@ details.inv-more>summary::-webkit-details-marker{display:none}
 .inv-more-b select,.inv-more-b .chk,.inv-more-b .btn{grid-column:1/-1}
 .inv-more-b input,.inv-more-b select{max-width:none!important;width:100%}
 table.inv2 td.r,table.inv2 [data-l="Precio"],table.inv2 [data-l="Costo"],table.inv2 [data-l="Stock"]{font-variant-numeric:tabular-nums}
+@media (min-width:821px){
+ table.inv2 td.inv-act{white-space:nowrap}
+ table.inv2 td.inv-act>*{display:inline-flex;vertical-align:middle;margin:0 0 0 .25rem}
+ table.inv2 td.rb{min-width:185px}
+ table.inv2 .inv-hidecol,table.inv2 .inv-grpcol{display:none}
+ table.inv2 td.inv-act .btn{padding:0 .55rem;min-height:34px}
+ table.inv2 td[data-l="Rubro"]{max-width:150px}
+ table.inv2 td[data-l="Rubro"] .tag,table.inv2 td[data-l="Rubro"]>span{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+ table.inv2 td[data-l^="Precios por"]{font-size:12px;color:var(--mut);max-width:120px}
+}
 @media (max-width:820px){
  .inv-frow #iq{max-width:none!important;flex:1 1 100%;min-height:46px;font-size:16px}
  .inv-hide-m{display:none}
@@ -68,7 +83,7 @@ table.inv2 td.r,table.inv2 [data-l="Precio"],table.inv2 [data-l="Costo"],table.i
  table.inv2 td.rb{flex:1 1 220px;font-size:15px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
  table.inv2 td[data-l="Precio"]{order:2;font-size:18px;font-weight:800;margin-right:auto}
  table.inv2 td[data-l="Stock"]{order:3;font-weight:700}
- table.inv2 td[data-l="Costo"],table.inv2 td[data-l="Margen"],table.inv2 td[data-l="Menú"]{order:4;font-size:12.5px;color:var(--muted)}
+ table.inv2 td[data-l="Costo"],table.inv2 td[data-l="Margen"],table.inv2 td[data-l="Menú"]{order:4;font-size:12.5px;color:var(--mut)}
  table.inv2 td[data-l="Costo"]::before{content:'Costo '}
  table.inv2 td[data-l="Margen"]::before{content:'Margen '}
  table.inv2 td[data-l="Menú"]:not(:has(.tag))::before{content:'Menú: '}

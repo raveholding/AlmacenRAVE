@@ -14,7 +14,7 @@ header .top-tools .share-top{min-width:44px;min-height:44px;padding:0 10px!impor
 header .top-tools .share-top .st-txt{display:none}
 header .theme-top{min-width:44px;min-height:44px}
 header #alc-pill{grid-area:pill;margin:8px 0 0!important;justify-self:start}
-header .v3-open{grid-area:pill;justify-self:end;margin-top:8px;font:600 12px/1.3 Poppins,sans-serif;color:var(--muted)}
+header .v3-open{grid-area:pill;justify-self:end;margin-top:8px;font:600 12px/1.3 Poppins,sans-serif;color:var(--mut)}
 
 /* lo que alargaba la página sin vender: queda en el pie o en ventanas */
 .sheet > p.pitch,.sheet > .price-note,.sheet > #alc-legend,.sale-fab,.sheet > .info-block{display:none!important}
@@ -28,7 +28,7 @@ header .v3-open{grid-area:pill;justify-self:end;margin-top:8px;font:600 12px/1.3
 /* «Armá tu evento»: tarjeta finita debajo del banner */
 #ev-block.v3-ev{display:flex;align-items:center;gap:10px;margin:0 12px 8px!important;padding:10px 12px!important;border-radius:14px;border:1px solid var(--line);background:var(--raise);text-align:left}
 #ev-block.v3-ev h2{font:700 14.5px/1.25 Poppins,sans-serif!important;margin:0!important}
-#ev-block.v3-ev .club-sub{font:12px/1.35 Poppins,sans-serif!important;margin:2px 0 0!important;color:var(--muted)}
+#ev-block.v3-ev .club-sub{font:12px/1.35 Poppins,sans-serif!important;margin:2px 0 0!important;color:var(--mut)}
 #ev-block.v3-ev .v3-ev-t{flex:1;min-width:0}
 #ev-block.v3-ev .ev-open{flex:none;width:auto!important;min-height:44px!important;margin:0!important;padding:0 14px!important;border-radius:12px!important;font:700 13px Poppins,sans-serif!important;background:transparent!important;border:1px solid var(--gold)!important;color:var(--gold-ink,var(--gold))!important}
 
@@ -90,13 +90,13 @@ body.v3-cart #rv-chat-fab{bottom:calc(104px + env(safe-area-inset-bottom,0px))!i
 @media (min-width:900px){#club-mini{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;padding:28px!important;align-items:center}}
 #club-mini .ch-k{font:700 12px/1 Poppins,sans-serif;letter-spacing:2px;color:var(--gold-ink,var(--gold));margin-bottom:8px}
 #club-mini h2{font:800 clamp(22px,3.2vw,34px)/1.15 Poppins,sans-serif!important;margin:0 0 8px!important;text-align:left!important;color:var(--ink)!important}
-#club-mini .ch-p{font:14px/1.5 Poppins,sans-serif;margin:0 0 14px;color:var(--muted)}
+#club-mini .ch-p{font:14px/1.5 Poppins,sans-serif;margin:0 0 14px;color:var(--mut)}
 #club-mini .ch-ben{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
 @media (min-width:520px){#club-mini .ch-ben{grid-template-columns:1fr 1fr}}
 #club-mini .ch-b{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--cream)}
 #club-mini .ch-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(201,150,62,.16);font-size:18px}
 #club-mini .ch-b b{display:block;font:700 14px Poppins,sans-serif;color:var(--ink)}
-#club-mini .ch-b small{display:block;font:12.5px/1.4 Poppins,sans-serif;color:var(--muted);margin-top:2px}
+#club-mini .ch-b small{display:block;font:12.5px/1.4 Poppins,sans-serif;color:var(--mut);margin-top:2px}
 #club-mini .v3-row{display:flex;gap:8px;flex-wrap:wrap}
 #club-mini button{flex:1 1 180px;min-height:48px;border-radius:12px;font:700 14px Poppins,sans-serif;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold-ink,var(--gold))}
 #club-mini button.pri{background:linear-gradient(135deg,var(--gold-deep),var(--gold));color:#161310;border-color:transparent;box-shadow:0 10px 24px rgba(201,150,62,.25)}
@@ -117,7 +117,7 @@ body.v3-cart #rv-chat-fab{bottom:calc(104px + env(safe-area-inset-bottom,0px))!i
 #club-mini .ch-x2{border:1.5px dashed rgba(232,201,141,.6)}
 #club-mini .ch-bx small{display:block;font:700 10.5px Poppins,sans-serif;letter-spacing:1.2px;color:#e8c98d}
 #club-mini .ch-bx b{display:block;font:800 15px/1.25 Poppins,sans-serif;color:#fff;margin-top:3px;overflow-wrap:anywhere}
-#club-mini .ch-ej{font:12px Poppins,sans-serif;color:var(--muted);margin:8px 2px 0;text-align:center}
+#club-mini .ch-ej{font:12px Poppins,sans-serif;color:var(--mut);margin:8px 2px 0;text-align:center}
 #club-more[hidden]{display:none!important}
 
 /* 7) pie compacto */
@@ -131,9 +131,9 @@ footer.v3-foot .v3-soc a{display:inline-flex;align-items:center;justify-content:
 footer.v3-foot .v3-soc svg{width:20px;height:20px;fill:currentColor}
 footer.v3-foot .v3-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:8px 0}
 footer.v3-foot .v3-links button,footer.v3-foot .v3-links a{background:none;border:0;padding:8px 2px;min-height:40px;color:var(--gold-ink,var(--gold));font:600 12.5px Poppins,sans-serif;text-decoration:underline;cursor:pointer}
-footer.v3-foot .v3-small{font-size:11.5px;color:var(--muted);margin:4px 0}
+footer.v3-foot .v3-small{font-size:11.5px;color:var(--mut);margin:4px 0}
 footer.v3-foot .lang-toggle{display:inline-flex;margin:6px auto 0}
-footer.v3-foot .v3-dev{display:block;margin:10px auto 0;padding:8px;min-height:40px;background:none;border:0;color:var(--muted);font:500 11.5px Poppins,sans-serif;cursor:pointer}
+footer.v3-foot .v3-dev{display:block;margin:10px auto 0;padding:8px;min-height:40px;background:none;border:0;color:var(--mut);font:500 11.5px Poppins,sans-serif;cursor:pointer}
 footer.v3-foot .v3-dev b{color:var(--ink)}
 footer.v3-foot .v3-vb a{color:var(--gold-ink,var(--gold));text-decoration:underline}
 .dev-credit.v3-col{display:none!important}
@@ -179,7 +179,7 @@ footer.v3-foot .v3-vb a{color:var(--gold-ink,var(--gold));text-decoration:underl
 #v3-loc .vl-side{display:grid;grid-template-rows:1fr 1fr;gap:10px}
 #v3-loc .vl-card{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--raise);color:var(--ink);text-align:left}
 #v3-loc .vl-card b{font:700 15px Poppins,sans-serif}
-#v3-loc .vl-card small{font:13px/1.4 Poppins,sans-serif;color:var(--muted)}
+#v3-loc .vl-card small{font:13px/1.4 Poppins,sans-serif;color:var(--mut)}
 #v3-loc .vl-card a{align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:700 13.5px Poppins,sans-serif;text-decoration:none;border:1px solid var(--gold);color:var(--gold-ink,var(--gold))}
 #v3-loc .vl-stars{color:var(--gold);font-size:18px;letter-spacing:2px}
 #v3-loc .vl-wa{background:#0b6b36;border-color:#0b6b36;color:#fff}
@@ -197,4 +197,4 @@ footer.v3-foot .v3-fd b{font-size:13.5px}
 footer.v3-foot .v3-fd a{color:var(--gold-ink,var(--gold))}
 footer.v3-foot .v3-arrep{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px auto}
 footer.v3-foot .v3-arrep button{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--gold);background:transparent;color:var(--gold-ink,var(--gold));font:700 14px Poppins,sans-serif;cursor:pointer}
-footer.v3-foot .v3-arrep small{font:11.5px/1.4 Poppins,sans-serif;color:var(--muted);max-width:420px}
+footer.v3-foot .v3-arrep small{font:11.5px/1.4 Poppins,sans-serif;color:var(--mut);max-width:420px}
