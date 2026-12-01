@@ -209,6 +209,7 @@ if 'p34-caja.js' in parts and EX('p38-precios-secciones.js') and 'p17-gestion.js
 if (V=='cliente' or os.environ.get('IV')=='1') and EX('p39-escaner-movil.js'): parts.append('p39-escaner-movil.js')
 # V27.57 · diseño profesional en todas las pantallas (ayudas y notas técnicas plegadas, sin [VERIFICAR], tablas y tarjetas parejas)
 if 'p34-caja.js' in parts and EX('p40-diseno.js'): parts.append('p40-diseno.js')
+if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.59 · fotos en el ticket + Apariencia
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

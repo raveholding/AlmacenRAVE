@@ -4,6 +4,12 @@ Sistema de gestión (POS + inventario + caja + clientes + menú público) para *
 Un solo archivo HTML5 (`index.html`): menú digital adelante, panel del equipo detrás de **Acceso del equipo** (`/#acceso`).
 Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. **El proyecto Supabase anterior ya no existe: hay que crear uno nuevo** (ver «Conectar la nube»); no queda ninguna clave vieja que rotar.
 
+
+## V27.59 — Fotos en el ticket de Vender y Apariencia nueva
+- **Ticket/carrito de Vender:** cada línea muestra la foto del producto (miniatura a la izquierda del nombre). Si el producto no tiene foto, se ve su inicial.
+- **Configuración → Apariencia:** Claro / Oscuro / Sistema como interruptores y control nuevo **Tamaño de letra** (Pequeña / Mediana / Grande). Las dos cosas se guardan en cada equipo.
+- Capa nueva `fuente/modulos/ventas/p41-foto-apariencia.js`: no cambia cómo se cobra, se descuenta stock ni se guarda nada del negocio.
+
 ## V27.45 — Atención: botón «Enviar» con WhatsApp integrado (sólo Almacén RAVE)
 - Con el canal en modo integrado (API oficial), el botón dice **«Enviar ➤»** y el aviso explica que la respuesta sale directo al cliente; antes decía «Abrir WhatsApp y registrar» aunque ya enviaba por la API.
 - Sin modo integrado sigue igual («Abrir WhatsApp y registrar»).
