@@ -31,7 +31,10 @@ function cartImgs(){if(typeof pos==='undefined'||!pos.lines)return;const L=docum
  L.forEach((el,i)=>{const l=pos.lines[i];const row=el.querySelector('.row');if(!l||!row||row.querySelector('.cl-img'))return;
   const p=typeof prod==='function'?prod(l.pid):null;let n;
   if(p&&p.img){n=document.createElement('img');n.src=p.img;n.alt='';n.loading='lazy';n.decoding='async';}
-  else{n=document.createElement('span');n.setAttribute('aria-hidden','true');n.textContent=String(l.name||'?').trim().charAt(0).toUpperCase()||'?';}
+  else{n=document.createElement('span');n.setAttribute('aria-hidden','true');const nm=String(l.name||'');
+   /* sin foto: el mismo ícono y color suave que usa la grilla de Vender (si el sistema lo trae), si no la inicial */
+   const hit=typeof PV_IC!=='undefined'?PV_IC.find(x=>x[0].test(nm)):null;n.textContent=hit?hit[1]:(nm.trim().charAt(0).toUpperCase()||'?');
+   if(typeof PV_COL!=='undefined'){let h=0;for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;n.style.background=PV_COL[h%PV_COL.length];n.style.color='#5a4a3a';}}
   n.className='cl-img';row.insertBefore(n,row.firstChild);});}
 if(typeof posCart==='function'){const _pc=posCart;posCart=function(){const r=_pc.apply(this,arguments);try{cartImgs();}catch(e){}return r;};}
 
