@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-01 00:15 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-01 14:58 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -17983,7 +17983,7 @@ async function esOpen(){if(!esCan())return toast('Este navegador no puede leer c
    if(!raw){if(++gone>3)last='';}else{gone=0;const t=Date.now();if(raw!==last){last=raw;lastT=t;add(raw);}}}catch(e){}busy=false;},180);}
 A.esOpen=()=>esOpen();
 function esBtn(){const s=$('#psearch');if(!s||$('#es-btn'))return;const b=document.createElement('button');b.type='button';b.id='es-btn';b.className='btn es-btn';b.dataset.act='esOpen';
- b.innerHTML='📷 <span>Escanear</span>';b.title=esCan()?'Leer códigos con la cámara':'Tu navegador no lee códigos con la cámara (usá Chrome en Android)';if(!esCan())b.classList.add('es-off');s.after(b);}
+ b.innerHTML='📷 <span>Escanear</span>';b.title=esCan()?'Leer códigos con la cámara':'Tu navegador no lee códigos con la cámara (usá Chrome en Android)';if(!esCan()){b.classList.add('es-off');if(!cjNarrow())return;}s.after(b);}
 /* ---------- secciones de a una ---------- */
 {const _l=uxCgLoad;uxCgLoad=function(id){if(UX_CG[id])return _l.apply(this,arguments);let s='';try{s=localStorage.getItem('rave.ux.sec.'+id)||'';}catch(e){}return /^(\d+|all)$/.test(s)?s:'0';};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ux-secnav [data-sec]');if(!b||UX_CG[curScreen])return;try{localStorage.setItem('rave.ux.sec.'+curScreen,b.dataset.sec);}catch(x){}},true);
@@ -18024,7 +18024,9 @@ function vbTechNotes(v){const cand=[...v.querySelectorAll('p, .warnbox, .okbox, 
 function vbHelpWide(v){if(cjNarrow())return;const longP=p=>vbMovable(p)&&(p.classList.contains('mut')||p.classList.contains('sm'))&&(p.textContent||'').trim().length>170&&!p.classList.contains('ux-sub');
  const done=new Set();[...v.querySelectorAll('p')].forEach(p=>{if(done.has(p)||!longP(p))return;const grp=[p];let n=p.nextElementSibling;while(n&&n.tagName==='P'&&longP(n)){grp.push(n);n=n.nextElementSibling;}
   grp.forEach(x=>done.add(x));const box=document.createElement('div');p.before(box);grp.forEach(x=>box.appendChild(x));vbFold(box,'ayuda:'+curScreen+':'+done.size,'ℹ️ Ayuda',false);});}
-function vbPro(){vbTopA11y();if(VB_SKIP_PRO.has(curScreen))return;const v=$('#view');if(!v)return;try{vbStripVerif(v);}catch(e){}try{vbTechNotes(v);}catch(e){}try{vbHelpWide(v);}catch(e){}v.classList.add('vb-pro');}
+function vbPosTop(){try{const tp=$('#top');if(tp)document.documentElement.style.setProperty('--topH',(tp.offsetHeight||56)+'px');if(curScreen!=='vender')return;const fb=$('#fbar');const fx=e=>e&&/fixed|sticky/.test(getComputedStyle(e).position)?e.offsetHeight:0;document.documentElement.style.setProperty('--pos3-top',(fx(tp)+fx(fb))+'px');}catch(e){}}
+let vbRz=0;window.addEventListener('resize',()=>{clearTimeout(vbRz);vbRz=setTimeout(vbPosTop,120);});
+function vbPro(){vbTopA11y();vbPosTop();requestAnimationFrame(vbPosTop);if(VB_SKIP_PRO.has(curScreen))return;const v=$('#view');if(!v)return;try{vbStripVerif(v);}catch(e){}try{vbTechNotes(v);}catch(e){}try{vbHelpWide(v);}catch(e){}v.classList.add('vb-pro');}
 {const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{vbPro();}catch(e){}return r;};}
 (function(){const st=document.createElement('style');st.textContent=`
 /* tarjetas y títulos */

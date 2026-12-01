@@ -36,7 +36,7 @@ async function esOpen(){if(!esCan())return toast('Este navegador no puede leer c
    if(!raw){if(++gone>3)last='';}else{gone=0;const t=Date.now();if(raw!==last){last=raw;lastT=t;add(raw);}}}catch(e){}busy=false;},180);}
 A.esOpen=()=>esOpen();
 function esBtn(){const s=$('#psearch');if(!s||$('#es-btn'))return;const b=document.createElement('button');b.type='button';b.id='es-btn';b.className='btn es-btn';b.dataset.act='esOpen';
- b.innerHTML='📷 <span>Escanear</span>';b.title=esCan()?'Leer códigos con la cámara':'Tu navegador no lee códigos con la cámara (usá Chrome en Android)';if(!esCan())b.classList.add('es-off');s.after(b);}
+ b.innerHTML='📷 <span>Escanear</span>';b.title=esCan()?'Leer códigos con la cámara':'Tu navegador no lee códigos con la cámara (usá Chrome en Android)';if(!esCan()){b.classList.add('es-off');if(!cjNarrow())return;}s.after(b);}
 /* ---------- secciones de a una ---------- */
 {const _l=uxCgLoad;uxCgLoad=function(id){if(UX_CG[id])return _l.apply(this,arguments);let s='';try{s=localStorage.getItem('rave.ux.sec.'+id)||'';}catch(e){}return /^(\d+|all)$/.test(s)?s:'0';};}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ux-secnav [data-sec]');if(!b||UX_CG[curScreen])return;try{localStorage.setItem('rave.ux.sec.'+curScreen,b.dataset.sec);}catch(x){}},true);
