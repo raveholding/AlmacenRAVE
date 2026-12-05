@@ -291,7 +291,10 @@ reg('cartelera','Cartelera TV','list','edit_products',()=>{const L=tvsL();
  <p class="sm mut">Los precios y el «AGOTADO» se redibujan cada 2 segundos con los datos del equipo. En el mismo equipo de la caja el cambio es inmediato; en otro equipo, apenas llega la sincronización de la nube. Si ese equipo se reinicia, al entrar vuelve a reproducir solo.</p></div>`;});
 /* si el equipo quedó reproduciendo una pantalla, vuelve solo al iniciar sesión */
 {const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{if(!TVP&&user){const id=localStorage.getItem('rave.tv.id');if(id&&tvsL().some(t=>t.id===id))setTimeout(()=>tvPlay(id,false),300);}}catch(e){}return r;};}
-try{QS_OF.estudio='Menú y web';QS_OF.cartelera='Menú y web';QS_EMO.estudio='🎨';QS_EMO.cartelera='📺';}catch(e){}
+/* menú lateral: dentro de «Productos y stock», debajo de «Precios y etiquetas» */
+try{QS_OF.estudio=QS_OF.cartelera='Productos y stock';QS_EMO.estudio='🎨';QS_EMO.cartelera='📺';if(typeof UX_SEC_OF!=='undefined'){UX_SEC_OF.estudio=UX_SEC_OF.cartelera='Productos y stock';}
+ if(typeof NAV!=='undefined'){for(let i=NAV.length-1;i>=0;i--)if(NAV[i][0]==='estudio'||NAV[i][0]==='cartelera')NAV.splice(i,1);
+  let at=-1;['etiquetas','precios'].some(k=>{at=NAV.findIndex(x=>x[0]===k);return at>=0;});const sec=at>=0?NAV[at][1]:'Productos y stock';const ins=[['estudio',sec],['cartelera',sec]];if(at>=0)NAV.splice(at+1,0,...ins);else NAV.push(...ins);}}catch(e){}
 (function(){const st=document.createElement('style');st.textContent=`
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;margin-top:.6rem}
 .st-card{display:flex;flex-direction:column;gap:.35rem;margin:0}.st-th{width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:10px;background:#000}

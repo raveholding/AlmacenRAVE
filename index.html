@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-05 03:54 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-05 04:01 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -18606,7 +18606,10 @@ reg('cartelera','Cartelera TV','list','edit_products',()=>{const L=tvsL();
  <p class="sm mut">Los precios y el «AGOTADO» se redibujan cada 2 segundos con los datos del equipo. En el mismo equipo de la caja el cambio es inmediato; en otro equipo, apenas llega la sincronización de la nube. Si ese equipo se reinicia, al entrar vuelve a reproducir solo.</p></div>`;});
 /* si el equipo quedó reproduciendo una pantalla, vuelve solo al iniciar sesión */
 {const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{if(!TVP&&user){const id=localStorage.getItem('rave.tv.id');if(id&&tvsL().some(t=>t.id===id))setTimeout(()=>tvPlay(id,false),300);}}catch(e){}return r;};}
-try{QS_OF.estudio='Menú y web';QS_OF.cartelera='Menú y web';QS_EMO.estudio='🎨';QS_EMO.cartelera='📺';}catch(e){}
+/* menú lateral: dentro de «Productos y stock», debajo de «Precios y etiquetas» */
+try{QS_OF.estudio=QS_OF.cartelera='Productos y stock';QS_EMO.estudio='🎨';QS_EMO.cartelera='📺';if(typeof UX_SEC_OF!=='undefined'){UX_SEC_OF.estudio=UX_SEC_OF.cartelera='Productos y stock';}
+ if(typeof NAV!=='undefined'){for(let i=NAV.length-1;i>=0;i--)if(NAV[i][0]==='estudio'||NAV[i][0]==='cartelera')NAV.splice(i,1);
+  let at=-1;['etiquetas','precios'].some(k=>{at=NAV.findIndex(x=>x[0]===k);return at>=0;});const sec=at>=0?NAV[at][1]:'Productos y stock';const ins=[['estudio',sec],['cartelera',sec]];if(at>=0)NAV.splice(at+1,0,...ins);else NAV.push(...ins);}}catch(e){}
 (function(){const st=document.createElement('style');st.textContent=`
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;margin-top:.6rem}
 .st-card{display:flex;flex-direction:column;gap:.35rem;margin:0}.st-th{width:100%;height:auto;max-height:240px;object-fit:contain;border-radius:10px;background:#000}
