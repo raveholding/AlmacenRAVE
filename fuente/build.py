@@ -211,6 +211,8 @@ if (V=='cliente' or os.environ.get('IV')=='1') and EX('p39-escaner-movil.js'): p
 if 'p34-caja.js' in parts and EX('p40-diseno.js'): parts.append('p40-diseno.js')
 # V27.60 · tema «RAVE Noche» (negro + naranja) por defecto en Almacén RAVE
 if (V=='cliente' or os.environ.get('RN')=='1') and EX('p41-tema-noche.js'): parts.append('p41-tema-noche.js')
+# V27.61 · vencimientos y lotes (FEFO) + formulario de producto ordenado
+if (V=='cliente' or os.environ.get('LT')=='1') and EX('p42-lotes.js'): parts.append('p42-lotes.js')
 if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.59 · fotos en el ticket + Apariencia
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
