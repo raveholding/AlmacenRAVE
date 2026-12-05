@@ -18,9 +18,9 @@ JS=r"""(()=>{const P=s=>{const m=s.match(/[\d.]+/g);return m?m.map(Number):[0,0,
  return bad;})()"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']);pg=b.new_page(viewport={'width':1400,'height':900});ev=pg.evaluate;pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
-    pg.goto(URL+'#acceso');pg.wait_for_timeout(900);ev("localStorage.removeItem('rave.theme')");pg.reload();pg.wait_for_timeout(900)
+    pg.goto(URL+'#acceso');pg.wait_for_timeout(900);ev("localStorage.setItem('rave.theme','light');localStorage.removeItem('rave.theme.rn60')");pg.reload();pg.wait_for_timeout(900)
     pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]');pg.wait_for_timeout(600)
-    chk(ev("document.documentElement.getAttribute('data-theme')")=='dark','sin preferencia guardada abre en «RAVE Noche» (oscuro)')
+    chk(ev("document.documentElement.getAttribute('data-theme')")=='dark','abre en «RAVE Noche» aunque el equipo tuviera «Claro» de antes (una sola vez)')
     v=ev("[getComputedStyle(document.body).backgroundColor,getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(),getComputedStyle(document.documentElement).getPropertyValue('--card').trim()]")
     chk(v[0]=='rgb(11, 11, 13)' and v[1].upper()=='#FF841A' and v[2].upper()=='#141417','paleta: fondo #0B0B0D, naranja #FF841A, tarjetas #141417 (%s)'%v)
     tot={};

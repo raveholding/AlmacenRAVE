@@ -6,6 +6,8 @@
    - Los dorados escritos a mano en los módulos se pasan a naranja en el modo oscuro (se recorren las hojas de estilo una vez).
    Sólo cambia colores, bordes y sombras: no toca ninguna función. */
 const RN={bg:'#0B0B0D',card:'#141417',card2:'#1B1B1F',or:'#FF841A',or2:'#E86F05',onOr:'#0B0B0D',ink:'#FFFFFF',mut:'#A1A1AA',line:'#27272A'};
+/* una sola vez por equipo: pasar a RAVE Noche aunque antes hubiera elegido Claro o Sistema; después se respeta lo que elija */
+try{if(!localStorage.getItem('rave.theme.rn60')){localStorage.setItem('rave.theme','dark');localStorage.setItem('rave.theme.rn60','1');}}catch(e){}
 {const _tp=themePref;themePref=function(){let v=null;try{v=localStorage.getItem('rave.theme');}catch(e){}return v&&THEMES[v]?v:'dark';};}
 function rnGoldToOrange(){if(document.getElementById('rn-or'))return;
  /* dorados del diseño claro → naranja (CSSOM los da como rgb()/rgba()) */

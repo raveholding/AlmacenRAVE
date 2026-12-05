@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-05 03:27 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-05 03:28 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -18066,6 +18066,8 @@ details.vbf[data-k^="ayuda"]>summary::after,details.vbf[data-k^="tech"]>summary:
    - Los dorados escritos a mano en los módulos se pasan a naranja en el modo oscuro (se recorren las hojas de estilo una vez).
    Sólo cambia colores, bordes y sombras: no toca ninguna función. */
 const RN={bg:'#0B0B0D',card:'#141417',card2:'#1B1B1F',or:'#FF841A',or2:'#E86F05',onOr:'#0B0B0D',ink:'#FFFFFF',mut:'#A1A1AA',line:'#27272A'};
+/* una sola vez por equipo: pasar a RAVE Noche aunque antes hubiera elegido Claro o Sistema; después se respeta lo que elija */
+try{if(!localStorage.getItem('rave.theme.rn60')){localStorage.setItem('rave.theme','dark');localStorage.setItem('rave.theme.rn60','1');}}catch(e){}
 {const _tp=themePref;themePref=function(){let v=null;try{v=localStorage.getItem('rave.theme');}catch(e){}return v&&THEMES[v]?v:'dark';};}
 function rnGoldToOrange(){if(document.getElementById('rn-or'))return;
  /* dorados del diseño claro → naranja (CSSOM los da como rgb()/rgba()) */
