@@ -51,7 +51,7 @@ if V=='demo': cfg=cfg.replace('</script>','(function(){/* V27.6 · Reiniciar dem
 if V=='demo': cfg=cfg.replace('</script>',"(function(){/* V27.11 · demo siempre al día: si se publicó una versión nueva, se borran SÓLO los datos de esta demo guardados en el navegador y arranca con los ejemplos de la versión nueva */var B=window.RAVE_BUILD;if(!B||B.variant!=='demo'||!window.__vbNS)return;var ns=window.__vbNS,k='__build',cur=String(B.ver||'');try{if(localStorage.getItem(k)===cur)return;var ks=[];for(var i=0;i<localStorage.length;i++){var x=localStorage.key(i);if(x&&x.indexOf(ns)===0)ks.push(x);}ks.forEach(function(x){localStorage.removeItem(x);});try{sessionStorage.clear();}catch(e){}try{indexedDB.deleteDatabase(B.db);indexedDB.deleteDatabase('rave-card');}catch(e){}localStorage.setItem(k,cur);}catch(e){}})();"+'</script>',1)
 if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO[k] for k in ('nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli')},ensure_ascii=False),1)
 head=B('p1-head.html')
-head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org"+((" http://127.0.0.1:*" if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') else ""))).replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
+head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org"+((" http://127.0.0.1:*" if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') else " http://127.0.0.1:52181"))).replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
 if V=='cliente':
     # SEO del menú público (V26.33): título, descripción, dirección canónica y datos del local para buscadores.
     # Reemplaza en Google la dirección vieja (raveholding.github.io/menu-rave) por la actual.
@@ -217,6 +217,8 @@ if (V=='cliente' or os.environ.get('LT')=='1') and EX('p42-lotes.js'): parts.app
 if (V=='cliente' or os.environ.get('ED')=='1') and EX('p43-estudio.js'): parts.append('p43-estudio.js')
 # V27.63 · lector de huellas digitales ZKTeco (Periféricos, Vender y fichaje): sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') and 'p4f-rrhh.js' in parts: parts.append('p44-huella.js')
+# V27.60: las demos usan el lector con modo demostración rotulado (p7e); el sistema cliente usa el módulo propio (p44) — nunca los dos
+elif EX('p7e-huella.js') and 'p7d-nfc.js' in parts: parts.insert(parts.index('p7d-nfc.js')+1,'p7e-huella.js')
 if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.59 · fotos en el ticket + Apariencia
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
