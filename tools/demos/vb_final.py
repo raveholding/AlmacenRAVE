@@ -8,7 +8,7 @@ p41=open(os.path.join(F,'caja','p41-tema-noche.js'),encoding='utf8').read()
 p50=open(os.path.join(F,'perfiles','p50-vb-final.js'),encoding='utf8').read()
 p46=open(os.path.join(F,'sistema','p46-login-local.js'),encoding='utf8').read()
 plan=sys.argv[1];assert plan in('esencial','mayorista','pro','total')
-EX=os.environ.get('VBF_EXTRA');ex=open(EX,encoding='utf8').read() if EX else ''
+EX=os.environ.get('VBF_EXTRA','');ex='\n'.join(open(x,encoding='utf8').read() for x in EX.split(':') if x)
 SHIM="""/* V27.64 · datos mínimos para la capa final en demos de fuente vieja (sin panel de Módulos) */
 (function(){var t=document.title||'Demo';if(!window.RAVE_DEMO&&!window.VBF_DEMO)window.VBF_DEMO={nombre:t.split(/[·|-]/)[0].trim(),plan:'%s'};
  if(typeof GI_PLANS==='undefined'){window.GI_PLANS={esencial:{t:'VB Base',d:''},mayorista:{t:'VB Crecer',d:''},pro:{t:'VB Pro',d:''},total:{t:'VB Total',d:''}};window.GI_PORD=['esencial','mayorista','pro','total'];window.GI_EXIST=[];
