@@ -37,7 +37,7 @@ if KINI and os.environ.get('DEMO_ID'):
     DEMO={'id':os.environ['DEMO_ID'],'nombre':os.environ.get('DEMO_NOMBRE','Demo'),'slogan':os.environ.get('DEMO_SLOGAN','Demo de Vincular Business'),
           'canal':os.environ.get('DEMO_CANAL','may'),'mods':[m for m in os.environ.get('DEMO_MODS','').split(',') if m],
           'plan':os.environ.get('DEMO_PLAN','total'),'catalogo':os.environ.get('DEMO_CATALOGO',''),'fijo':os.environ.get('DEMO_FIJO','')=='1','cli':os.environ.get('DEMO_CLIENTE','')=='1','pantallas':[m for m in os.environ.get('DEMO_PANTALLAS','').split(',') if m]}
-    if DEMO['plan'] not in ('esencial','mayorista','total'): sys.exit('DEMO_PLAN inválido: '+DEMO['plan'])
+    if DEMO['plan'] not in ('esencial','mayorista','pro','total'): sys.exit('DEMO_PLAN inválido: '+DEMO['plan'])
     pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/'+DEMO['id']+'/')
 build={'ver':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')+' UTC','variant':V,'db':'rave-almacenrave-v1' if V=='cliente' else {'kini':'rave-kini-demo-v2','solo':'rave-solo-demo-v1','v3':'rave-v3-demo-v2'}.get(PROFILE,'rave-cliente-v3'),'publicUrl':pub}
 if PROFILE: build['profile']=PROFILE
@@ -220,6 +220,9 @@ if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') and 'p4f-
 # V27.60: las demos usan el lector con modo demostración rotulado (p7e); el sistema cliente usa el módulo propio (p44) — nunca los dos
 elif EX('p7e-huella.js') and 'p7d-nfc.js' in parts: parts.insert(parts.index('p7d-nfc.js')+1,'p7e-huella.js')
 if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.59 · fotos en el ticket + Apariencia
+# V27.64 · demos VB: estética final (como el PDV), planes Base/Crecer/Pro/Total, módulos Pro y funciones que se prenden y apagan; y elegir el rubro al entrar
+if DEMO and EX('p50-vb-final.js'): parts.append('p50-vb-final.js')
+if DEMO and EX('p51-vb-rubros.js'): parts.append('p51-vb-rubros.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

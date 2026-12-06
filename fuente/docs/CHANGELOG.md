@@ -5,6 +5,16 @@ Un solo archivo HTML5 (`index.html`): menú digital adelante, panel del equipo d
 Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. **El proyecto Supabase anterior ya no existe: hay que crear uno nuevo** (ver «Conectar la nube»); no queda ninguna clave vieja que rotar.
 
 
+
+## V27.64 · Demos VB con la estética final de Vincular Business, planes de la web y elegir el rubro (06/12/2026)
+Sólo demos de Vincular Business (Mostrador, Mayorista, Distribuidora y Carnicería). Almacén RAVE no cambia.
+- **Estética final** (como el Punto de Venta gratis): negro #0B0B0D, tarjetas #141417, naranja #FF841A en todas, letra sin serifa, menú lateral sobrio, barra superior liviana. `modulos/perfiles/p50-vb-final.js`.
+- **Configuración como el PDV**: título arriba, secciones a la izquierda (Negocio, Funciones, Ventas y cobros, Clientes y Club, Usuario y seguridad, Apariencia, Respaldo y datos) y un panel con filas «título | control» e interruptores.
+- **Funciones que se prenden y apagan** (Configuración → Funciones): detalle de cobros digitales, recargos y descuentos por medio de pago, fiado y cuenta corriente (apagado no aparece al cobrar), ticket en espera, historial y actualización masiva de precios, verificador de precios y lector de huellas. Cada cambio queda en Auditoría.
+- **Planes iguales a la web**: VB Base · Crecer · Pro · Total (Mostrador = Base, Mayorista y Carnicería = Crecer, Distribuidora = Pro). Módulos sólo Pro y Total: Launch pad, Centro inteligente, Estudio de diseño, Cartelera TV, Notificaciones push y Finanzas (con Contabilidad); Portero y seguridad es opcional desde Pro. Asistente de voz e IA sólo en Total. En «Módulos» se ve el plan y una vista previa de los cuatro.
+- **Elegir el rubro al entrar** (`p51-vb-rubros.js`): Mostrador (almacén, kiosco, verdulería, ferretería, librería, autoservicio), Carnicería (carnicería, pollería, pescadería, granja, fiambrería), Mayorista (bebidas, almacén, golosinas, limpieza) y Distribuidora (bebidas, alimentos, limpieza, golosinas). La demo se arma con los productos, precios y nombre del rubro; «Cambiar rubro» en el ingreso y en Configuración → Negocio.
+- Las demos llevan lo último de Almacén RAVE (lotes, estudio de diseño, escáner, acciones, POS V3). Armado completo sin publicar: `sh tools/demos/armar-demos.sh <salida>`. Prueba: `fuente/pruebas/vbfinal1.py <salida>` (88 controles).
+
 ## V27.59 — Fotos en el ticket de Vender y Apariencia nueva
 - **Ticket/carrito de Vender:** cada línea muestra la foto del producto (miniatura a la izquierda del nombre). Si el producto no tiene foto, se ve su inicial.
 - **Configuración → Apariencia:** Claro / Oscuro / Sistema como interruptores y control nuevo **Tamaño de letra** (Pequeña / Mediana / Grande). Las dos cosas se guardan en cada equipo.
