@@ -6,6 +6,7 @@ import sys,os,re
 F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','fuente','modulos')
 p41=open(os.path.join(F,'caja','p41-tema-noche.js'),encoding='utf8').read()
 p50=open(os.path.join(F,'perfiles','p50-vb-final.js'),encoding='utf8').read()
+p46=open(os.path.join(F,'sistema','p46-login-local.js'),encoding='utf8').read()
 plan=sys.argv[1];assert plan in('esencial','mayorista','pro','total')
 EX=os.environ.get('VBF_EXTRA');ex=open(EX,encoding='utf8').read() if EX else ''
 SHIM="""/* V27.64 · datos mínimos para la capa final en demos de fuente vieja (sin panel de Módulos) */
@@ -16,7 +17,7 @@ SHIM="""/* V27.64 · datos mínimos para la capa final en demos de fuente vieja 
 for P in sys.argv[2:]:
     s=open(P,encoding='utf8').read()
     s=re.sub(r'<script id="vb-final">.*?</script>\n?','',s,flags=re.S)
-    js=SHIM+'\n'+('' if 'Tema «RAVE Noche»' in s else p41)+'\n'+p50+'\n'+ex
+    js=SHIM+'\n'+('' if 'Tema «RAVE Noche»' in s else p41)+'\n'+p50+'\n'+p46+'\n'+ex
     js=js.replace('</script','<\\/script')
     i=s.rindex('</body>');s=s[:i]+'<script id="vb-final">'+js+'</script>\n'+s[i:]
     open(P,'w',encoding='utf8').write(s);print('OK',P)

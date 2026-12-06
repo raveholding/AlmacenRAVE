@@ -225,6 +225,8 @@ if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.5
 # V27.64 · demos VB: estética final (como el PDV), planes Base/Crecer/Pro/Total, módulos Pro y funciones que se prenden y apagan; y elegir el rubro al entrar
 if DEMO and EX('p50-vb-final.js'): parts.append('p50-vb-final.js')
 if DEMO and EX('p51-vb-rubros.js'): parts.append('p51-vb-rubros.js')
+# V27.66 · Acceso del equipo con el diseño de Almacén RAVE en todas las versiones con usuario y PIN (demos)
+if V!='cliente' and EX('p46-login-local.js'): parts.append('p46-login-local.js')
 if DEMO and EX('p52-vb-frente.js'): parts.append('p52-vb-frente.js')  # V27.65 · frente de la tienda según el rubro
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
