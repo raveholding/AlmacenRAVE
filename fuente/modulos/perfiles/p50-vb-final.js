@@ -8,7 +8,7 @@
       Notificaciones push y Finanzas (con Contabilidad). En Base y Crecer no aparecen en el menú y se ven en «Módulos» bloqueados.
    3) Funciones opcionales (Configuración → Funciones): cada una se prende o apaga y queda en Auditoría. */
 (function(){
-const D=(typeof window!=='undefined'&&window.RAVE_DEMO)||null;if(!D)return;
+const D=(typeof window!=='undefined'&&(window.RAVE_DEMO||window.VBF_DEMO))||null;if(!D)return;
 const g=window;
 
 /* ---------- 2 · planes ---------- */
@@ -60,10 +60,11 @@ const FX=[
 const fxVis=f=>{if(['pos_hold','price_hist','price_bulk','kiosk'].includes(f[0]))return typeof giMod==='function'&&!!giMod(f[0])&&enPlan(giMod(f[0]).plan);
  if(f[0]==='huella')return typeof VBHuella!=='undefined';return true;};
 function sw(on,attrs){return`<button type="button" class="vbf-sw${on?' on':''}" role="switch" aria-checked="${on?'true':'false'}" ${attrs}></button>`;}
-function fxCard(){if(!user||user.role!=='admin')return'';const L=FX.filter(fxVis);
+const fxAll=()=>FX.concat(Array.isArray(g.VBF_FX)?g.VBF_FX:[]);
+function fxCard(){if(!user||user.role!=='admin')return'';const L=fxAll().filter(fxVis);
  return`<div class="card" id="vbf-fx"><h3>Funciones del sistema</h3><p class="sm mut">Prendé sólo lo que usás. Apagar una función no borra datos: vuelven al prenderla. Cada cambio queda en Auditoría.</p>
  <div class="vbf-rows">${L.map(f=>{let on=false;try{on=!!f[3]();}catch(e){}return`<div class="vbf-row"><div class="vbf-rt"><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div>${sw(on,`data-act="vbfFx" data-k="${f[0]}" aria-label="${esc(f[1])}"`)}</div>`;}).join('')}</div></div>`;}
-A.vbfFx=el=>{if(!user||user.role!=='admin')return toast('Sólo el administrador cambia las funciones',1);const f=FX.find(x=>x[0]===el.dataset.k);if(!f)return;
+A.vbfFx=el=>{if(!user||user.role!=='admin')return toast('Sólo el administrador cambia las funciones',1);const f=fxAll().find(x=>x[0]===el.dataset.k);if(!f)return;
  let on=false;try{on=!!f[3]();}catch(e){}const r=f[4](!on);if(typeof r==='string'&&r)return toast(r,1);
  audit('FUNCION_'+(on?'APAGADA':'PRENDIDA'),f[1]);save();marcar();toast(f[1]+(on?': apagado':': prendido'));rerender();};
 /* fiado apagado: no se ofrece al cobrar ni se puede elegir */
@@ -122,6 +123,8 @@ setInterval(marcar,2000);
 const C={bg:'#0B0B0D',card:'#141417',card2:'#1B1B1F',or:'#FF841A',line:'#27272A',line2:'#222225',mut:'#A1A1AA',ink:'#FFFFFF'};
 const CSS=`
 html.vbf{--vbf-panel:#141417;--vbf-line:#27272A;--vbf-line2:#222225;--vbf-hov:#121215;--vbf-on:#18181B;--vbf-onb:#2A2A2E;--vbf-txt:#D4D4D8;--vbf-off:#27272A;--vbf-knob:#A1A1AA}
+html.vbf{--gold:#FF841A!important;--gold2:#E86F05!important}
+html.vbf[data-theme=light]{--gold-ink:#B8430A}
 html.vbf[data-theme=light]{--vbf-panel:#fff;--vbf-line:#E4E4E7;--vbf-line2:#EDEDEF;--vbf-hov:#F4F4F5;--vbf-on:#F4F4F5;--vbf-onb:#E4E4E7;--vbf-txt:#3F3F46;--vbf-off:#E4E4E7;--vbf-knob:#fff}
 html.vbf body,html.vbf button,html.vbf input,html.vbf select,html.vbf textarea{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 html.vbf body *:not(code):not(kbd):not(pre):not(samp):not(.mono):not(svg *){font-family:inherit!important}
@@ -135,7 +138,7 @@ html.vbf #side .brand{padding:.9rem .5rem 1rem}
 html.vbf #side .brand span{font-weight:800;font-size:1.05rem}
 html.vbf #side a[data-act=nav]:not(.ux-pos-btn){border-radius:12px;padding:.55rem .75rem;margin:1px 0;font-weight:550;font-size:.95rem;color:#D4D4D8;border:1px solid transparent;line-height:1.25}
 html.vbf #side a[data-act=nav]:not(.ux-pos-btn):hover{background:#141417;color:#fff}
-html.vbf #side a[data-act=nav].on:not(.ux-pos-btn){background:#18181B;border-color:#2A2A2E;color:#fff;font-weight:700;box-shadow:inset 3px 0 0 ${C.or}}
+html.vbf #side a[data-act=nav].on:not(.ux-pos-btn){background:#18181B!important;border-color:#2A2A2E!important;color:#fff!important;font-weight:700;box-shadow:inset 3px 0 0 ${C.or}!important}
 html.vbf #side .ux-sec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#71717A;padding:1.1rem .75rem .35rem;background:none}
 html.vbf #side .ux-pos-btn{border-radius:14px;box-shadow:0 8px 22px rgba(255,132,26,.18)!important;margin:.2rem 0 .7rem}
 /* barra superior liviana */
