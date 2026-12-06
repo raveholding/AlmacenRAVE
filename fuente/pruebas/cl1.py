@@ -6,8 +6,8 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']);errs=[]
     pg=b.new_page();pg.on('pageerror',lambda e:errs.append(str(e)[:200]));pg.route('**/*.supabase.co/**',lambda r:r.abort())
     pg.goto('file:///tmp/rave/out_cliente.html#acceso');pg.wait_for_timeout(1200)
-    chk(pg.locator('[data-act=cloudMode][data-mode=ayuda]').inner_text().strip()=='Olvidé mi clave','el acceso tiene «Olvidé mi clave»')
-    pg.click('[data-act=cloudMode][data-mode=ayuda]');pg.wait_for_timeout(300)
+    chk(pg.locator('.lg-aux [data-act=cloudMode][data-mode=ayuda]').inner_text().strip()=='¿Olvidaste tu clave?','el acceso tiene «¿Olvidaste tu clave?»')
+    pg.click('.lg-aux [data-act=cloudMode][data-mode=ayuda]');pg.wait_for_timeout(300)
     t=pg.inner_text('#login')
     chk('administrador de tu comercio' in t and 'Usuarios y permisos' in t,'indica pedírsela al administrador del comercio')
     chk(pg.locator('#cl-sc').count()==0 and pg.locator('#cl-go').count()==0,'ya no envía el pedido al soporte del desarrollador')
