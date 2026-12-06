@@ -7,7 +7,7 @@
 (function(){
 if(typeof showLogin!=='function'||(window.RAVE_BUILD&&window.RAVE_BUILD.variant==='cliente'))return;
 const css=`
-#login:has(.lgin){display:block;padding:0;min-height:100vh;min-height:100dvh;background:var(--lg-bg)}
+#login:has(.lgin):not([hidden]){display:block;padding:0;min-height:100vh;min-height:100dvh;background:var(--lg-bg)}
 .lgin{width:100%;--lg-bg:#0B0B0D;--lg-card:rgba(20,20,23,.82);--lg-bd:rgba(255,255,255,.09);--lg-tx:#F4F4F5;--lg-mu:#A1A1AA;--lg-ac:#FF841A;--lg-ac2:#FF9A42;--lg-on:#0B0B0D;--lg-in:#101013;--lg-er:#FF8A80;
  font-family:'Plus Jakarta Sans',Inter,Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--lg-tx);background:var(--lg-bg);min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1fr;position:relative}
 html[data-theme=light] .lgin{--lg-bg:#F6F6F7;--lg-card:rgba(255,255,255,.92);--lg-bd:rgba(0,0,0,.10);--lg-tx:#18181B;--lg-mu:#52525B;--lg-ac:#E36A00;--lg-ac2:#F27A12;--lg-on:#fff;--lg-in:#fff;--lg-er:#B3261E}
@@ -89,7 +89,7 @@ html[data-theme=light] .lgin{--lg-bg:#F6F6F7;--lg-card:rgba(255,255,255,.92);--l
 .lg-card .vb-rst-login{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 0}
 .lg-card .vb-rst{font-size:12.5px;width:auto!important;margin:0!important;padding:.45rem .7rem!important}
 .lgin select{width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--lg-bd);background:var(--lg-in);color:var(--lg-tx);font:inherit;font-size:16px}
-#login:has(.lgin){display:block!important;padding:0!important;background:var(--lg-bg)}`;
+#login:has(.lgin):not([hidden]){display:block!important;padding:0!important;background:var(--lg-bg)}#login[hidden]{display:none!important}`;
 if(!document.getElementById('lg-css')){const st=document.createElement('style');st.id='lg-css';st.textContent=css;document.head.appendChild(st);}
 else{const st=document.createElement('style');st.id='lg-css2';st.textContent=css.slice(css.indexOf('.lg-demo'));document.head.appendChild(st);}
 const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
