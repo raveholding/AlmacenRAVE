@@ -1,0 +1,117 @@
+/* ===== V27.65 · Demos VB: frente de la tienda online según el rubro =====
+   La tienda pública (menú en el marco #pubframe) suma arriba un frente moderno hecho para cada rubro: barra con la marca,
+   portada con título y colores del rubro, beneficios, «Comprá por categoría», «Lo más pedido» con botón Agregar (usa el
+   carrito de siempre), «Cómo comprar» y pie con contacto. Abajo sigue la tienda de siempre (buscador, categorías, productos,
+   carrito y pedido por WhatsApp): no se cambia ninguna función. Sólo en las demos de Vincular Business. */
+(function(){
+const D=(typeof window!=='undefined'&&window.RAVE_DEMO)||null;if(!D||typeof buildPubDoc!=='function')return;
+const FAM=D.catalogo==='almacen'?'mostrador':D.catalogo==='carniceria'?'carniceria':D.canal==='may'?'distribuidora':'mayorista';
+/* [color principal, color oscuro, ícono, etiqueta, título, bajada] */
+const T={
+ almacen:['#2F8F4E','#0F3A22','🛒','Almacén de barrio','Todo lo de todos los días, <em>a la vuelta de tu casa</em>','Almacén, lácteos, fiambres por kilo, bebidas y limpieza. Pedí por WhatsApp y retiralo o te lo llevamos.'],
+ kiosco:['#E0457B','#4A0F2A','🍬','Kiosco y maxikiosco','Lo que se te antoja, <em>al paso</em>','Golosinas, bebidas frías, snacks y helados. Armá tu pedido y pasá a retirarlo sin hacer fila.'],
+ verduleria:['#3FA34D','#123D1A','🥬','Verdulería y frutería','Fresco del día, <em>elegido a mano</em>','Frutas y verduras de estación por kilo. Pedí online, la elegimos fresca y te la llevamos.'],
+ ferreteria:['#F2A30F','#2A2112','🔧','Ferretería','Todo para tu obra, <em>en un solo lugar</em>','Herramientas, tornillería, electricidad, plomería y pintura. Consultá stock y precio al instante.'],
+ libreria:['#2F6FDE','#0E2250','📚','Librería escolar y comercial','La lista del cole, <em>lista para retirar</em>','Útiles escolares, oficina, arte y fotocopias. Mandanos la lista y te la armamos.'],
+ autoservicio:['#E03C31','#4A100C','🏪','Autoservicio','Tu compra completa, <em>sin vueltas</em>','Almacén, congelados, panadería, bebidas y bazar. Comprá online y retirá lista o te la llevamos.'],
+ carniceria:['#B3263A','#3D0A13','🥩','Carnicería','Cortes frescos, <em>cortados al momento</em>','Vacuno, cerdo, pollo, achuras y todo para el asado. Precio por kilo, por cantidad y por caja.'],
+ polleria:['#E39B1B','#4A2E06','🍗','Pollería','Pollo fresco, <em>trozado como quieras</em>','Pollo entero, trozados, elaborados y huevos de campo. Lo cortamos y pesamos al momento.'],
+ pescaderia:['#1F7FAE','#082A3D','🐟','Pescadería','Del mar a tu mesa, <em>fresco cada día</em>','Pescados, mariscos y rebozados. Lo limpiamos y fileteamos sin cargo.'],
+ granja:['#7A9A3A','#26330F','🐓','Granja','Productos de campo, <em>directo a tu casa</em>','Pollo de campo, huevos, quesos, miel y embutidos caseros.'],
+ fiambreria:['#9B3B2E','#3A120C','🧀','Fiambrería y quesería','Picadas y fiambres, <em>cortados al momento</em>','Fiambres y quesos por kilo, picadas armadas y panificados.'],
+ bebidas:['#1F5FD6','#0A1E47','🥤','Bebidas por mayor','Bebidas por mayor, <em>al mejor precio</em>','Gaseosas, aguas, cervezas, vinos y aperitivos por unidad, display, fardo o pallet.'],
+ almacenm:['#2F8F4E','#0F3A22','🛒','Almacén por mayor','Almacén por mayor, <em>para tu negocio</em>','Yerba, azúcar, fideos, aceite, conservas y desayuno por bulto, con precio por cantidad.'],
+ golosinas:['#E0457B','#4A0F2A','🍭','Golosinas por mayor','Golosinas por mayor, <em>para tu kiosco</em>','Alfajores, chocolates, caramelos y snacks por display y por caja.'],
+ limpieza:['#1A9BB0','#07323A','🧴','Limpieza por mayor','Limpieza e higiene, <em>por bulto</em>','Lavandina, detergente, papel, perfumería e insumos con precio por cantidad.']};
+const DEF={mostrador:'almacen',carniceria:'carniceria',mayorista:'bebidas',distribuidora:'bebidas'}[FAM];
+const BEN={mostrador:[['🛍️','Retiro en el local','Sin cargo y sin fila'],['🛵','Envío a domicilio','Te lo llevamos en el día'],['💳','Todos los medios','Efectivo, débito, crédito, QR y transferencia'],['⭐','Club de clientes','Sumá puntos en cada compra']],
+ carniceria:[['🔪','Cortado al momento','Como lo pidas, sin cargo'],['⚖️','Precio por kilo','Con balanza a la vista'],['🛵','Envío a domicilio','Te lo llevamos en el día'],['⭐','Club de clientes','Sumá puntos en cada compra']],
+ mayorista:[['📦','Precio por cantidad','Display, fardo y pallet'],['🧾','Factura A y B','Para tu negocio'],['🚚','Entrega a comercios','Coordinamos por WhatsApp'],['💳','Cuenta corriente','Para clientes habituales']],
+ distribuidora:[['📦','Precio por bulto','Display, fardo y pallet'],['🧑‍💼','Preventista','Te visitamos con el pedido'],['🚚','Reparto programado','Hoja de ruta por zona'],['💳','Cuenta corriente','Para comercios habituales']]}[FAM];
+window.vbFrenteProds=function(){try{const R={};(S.rubros||[]).forEach(r=>{R[r.id]=r.name;});return S.products.map(p=>({id:p.id,name:p.name,price:p.price,unit:p.unit,cat:R[p.rubro]||''}));}catch(e){return[];}};
+window.vbFrenteCfg=function(){let k='';try{k=localStorage.getItem('vbr.rubro')||'';}catch(e){}if(!T[k])k=DEF;const t=T[k];const tn=(typeof S==='object'&&S&&S.tenant)||{};
+ return{k,acc:t[0],dark:t[1],ic:t[2],kick:t[3],h1:t[4],sub:t[5],ben:BEN,may:FAM==='mayorista'||FAM==='distribuidora',
+  name:tn.name||D.nombre,slogan:tn.slogan||'',addr:tn.address||'',phone:tn.phone||'',wa:String(tn.wa||'').replace(/\D/g,'')};};
+/* lo que corre dentro de la tienda */
+const FRONT=function(){
+ var P=window.parent,C;try{C=P.vbFrenteCfg();}catch(e){return;}if(!C)return;
+ var d=document;function q(s,r){return(r||d).querySelector(s);}function qa(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s));}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function money(n){return '$ '+Math.round(n).toLocaleString('es-AR');}
+ var PR=null;function prod(id){if(!PR){PR={};try{(P.vbFrenteProds()||[]).forEach(function(p){PR[p.id]=p;});}catch(e){}}return PR[id];}
+ function pn(f){var p=prod(f.dataset.id);return p?p.name:(f.dataset.name||'');}
+ function pp(f){var p=prod(f.dataset.id);return p?{v:p.price/100,kg:p.unit==='kg'}:{v:+f.dataset.price||0,kg:f.dataset.u==='kg'};}
+ var EM=[[/yerba|mate/,'🧉'],[/az[uú]car/,'🍬'],[/fideo/,'🍝'],[/arroz/,'🍚'],[/harina/,'🌾'],[/aceite/,'🫒'],[/leche/,'🥛'],[/yogur/,'🥛'],[/manteca/,'🧈'],[/caf[eé]/,'☕'],[/t[eé] /,'🍵'],[/cola|lima|naranja|gaseosa/,'🥤'],[/agua|soda/,'💧'],[/cervez/,'🍺'],[/vino|fernet|sidra/,'🍷'],[/alfajor/,'🍫'],[/chicle|caramel|chupet|pastill/,'🍬'],[/papas/,'🍟'],[/man[ií]/,'🥜'],[/galletit|oblea/,'🍪'],[/helad|palito|cono|bomb[oó]n/,'🍦'],[/pila/,'🔋'],[/encendedor/,'🔥'],[/lavandina|detergente|desinfect/,'🧴'],[/jab[oó]n|shampoo/,'🧼'],[/papel|rollo|servillet/,'🧻'],[/pasta dental/,'🪥'],[/martillo/,'🔨'],[/destornill|llave/,'🔧'],[/taladro|mecha/,'🛠️'],[/clavo|tornill|tarugo|bul[oó]n/,'🔩'],[/cable|tomacorr|l[aá]mpara|zapatilla/,'💡'],[/ca[nñ]o|codo|canilla/,'🚰'],[/pintura|esmalte|rodillo|pincel/,'🎨'],[/cuaderno|repuesto|resma/,'📒'],[/l[aá]piz|birome|resaltad/,'✏️'],[/manzana/,'🍎'],[/banana/,'🍌'],[/naranja|mandarina/,'🍊'],[/pera/,'🍐'],[/lim[oó]n/,'🍋'],[/frutilla/,'🍓'],[/palta/,'🥑'],[/papa/,'🥔'],[/cebolla/,'🧅'],[/tomate/,'🍅'],[/zanahoria/,'🥕'],[/zapallo/,'🎃'],[/morr[oó]n/,'🫑'],[/ajo/,'🧄'],[/lechuga|acelga|espinaca|perejil|albahaca/,'🥬'],[/huevo/,'🥚'],[/queso|ricota/,'🧀'],[/jam[oó]n|salame|fiambre|mortadela|paleta|bondiola|lomito/,'🥓'],[/pan|baguette|medialuna|factura|bud[ií]n/,'🥐'],[/vacun|carne/,'🥩'],[/cerdo/,'🐖'],[/pollo|poller|ave/,'🍗'],[/pesc|marisc/,'🐟'],[/achura|embutid/,'🌭'],[/elaborad|hamburg/,'🍔'],[/parrill|carb/,'🔥'],[/cervez/,'🍺'],[/vino|aperit/,'🍷'],[/jugo|energ/,'🧃'],[/gaseos|bebida|agua/,'🥤'],[/l[aá]cte|queso/,'🧀'],[/fiambre/,'🥓'],[/picada/,'🍱'],[/panader|panific/,'🥖'],[/kiosco|golosin|caramel/,'🍬'],[/alfajor|chocolat/,'🍫'],[/galletit/,'🍪'],[/snack/,'🍿'],[/helad/,'🍦'],[/limpiez|hogar/,'🧴'],[/perfum|higien/,'🧼'],[/papel/,'🧻'],[/ropa/,'👕'],[/insumo/,'🧤'],[/fruta/,'🍎'],[/verdura/,'🥕'],[/hoja|arom/,'🥬'],[/huevo/,'🥚'],[/herramient/,'🔨'],[/tornill|fijac/,'🔩'],[/electric/,'💡'],[/plomer/,'🚰'],[/pintur/,'🎨'],[/escolar/,'✏️'],[/oficina/,'📎'],[/arte|manualid/,'🖍️'],[/fotocop|impresi/,'🖨️'],[/congelad/,'❄️'],[/bazar/,'🍽️'],[/infusi/,'🧉'],[/seco/,'🍝'],[/aceite|aderez/,'🫒'],[/conserva/,'🥫'],[/desayun/,'☕'],[/campo|granja/,'🌾'],[/rebozad/,'🍤'],[/varios/,'🔋'],[/almac/,'🛒']];
+ var EMC=EM.slice(EM.map(function(x){return String(x[0]);}).indexOf('/vacun|carne/'));
+ function emo(t,L){t=String(t).toLowerCase();L=L||EM;for(var i=0;i<L.length;i++)if(L[i][0].test(t))return L[i][1];return C.ic;}
+ function go(el){if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-70,behavior:'smooth'});}
+ var root=d.documentElement;root.style.setProperty('--fx-acc',C.acc);root.style.setProperty('--fx-dark',C.dark);root.classList.add('vbfx');
+ function build(){if(q('#vbfx'))return;var sheet=q('.sheet');var tb=q('#toolbar');if(!sheet||!tb)return;
+  var wa=C.wa?'https://wa.me/'+C.wa+'?text='+encodeURIComponent('Hola '+C.name+', quiero hacer un pedido'):'';
+  var chips=qa('#cat-filter .cat-chip').slice(1);
+  var feats=qa('.featured[data-id], .card[data-id]').slice(0,8);
+  var imgOf=function(el){var i=q('img',el);var s=i?i.getAttribute('src'):'';return /^data:image\/svg/.test(s)?'':s;};
+  var tile=function(f){var p=prod(f.dataset.id)||{};var e=emo(p.name||f.dataset.name||'');if(e===C.ic)e=emo(p.cat||'');return '<span class="fx-tile">'+e+'</span>';};
+  var h='<div id="vbfx">'
+   +'<nav class="fx-bar"><div class="fx-in"><b class="fx-brand"><span>'+C.ic+'</span>'+esc(C.name)+'</b><span class="fx-links"><a href="#" data-go="cats">Categorías</a><a href="#" data-go="best">'+(C.may?'Más pedidos':'Lo más pedido')+'</a><a href="#" data-go="shop">'+(C.may?'Lista de precios':'Productos')+'</a><a href="#" data-go="how">Cómo comprar</a></span><span class="fx-tools"><button type="button" class="fx-ib" data-px="#share-menu" aria-label="Compartir">⤴</button><button type="button" class="fx-ib" data-px="#theme-btn" aria-label="Tema">◐</button><button type="button" class="fx-cart" data-cart>🛒 <span>Pedido</span></button></span></div></nav>'
+   +'<header class="fx-hero"><div class="fx-in fx-hg"><div><p class="fx-k">'+esc(C.kick)+(C.addr?' · '+esc(C.addr.split(',')[1]||C.addr):'')+'</p><h1>'+C.h1+'</h1><p class="fx-s">'+esc(C.sub)+'</p>'
+   +'<div class="fx-cta"><a href="#" class="fx-b1" data-go="shop">'+(C.may?'Ver lista de precios':'Ver productos')+' →</a>'+(wa?'<a class="fx-b2" target="_blank" rel="noopener" href="'+wa+'">Pedir por WhatsApp</a>':'')+'</div></div>'
+   +'<div class="fx-art" aria-hidden="true">'+feats.slice(0,3).map(function(f,i){var s=imgOf(f);return '<div class="fx-pic p'+i+'">'+(s?'<img src="'+s+'" alt="">':tile(f))+'<b>'+esc(pn(f))+'</b></div>';}).join('')+'</div></div></header>'
+   +'<section class="fx-ben"><div class="fx-in">'+C.ben.map(function(b){return '<div><span>'+b[0]+'</span><b>'+esc(b[1])+'</b><small>'+esc(b[2])+'</small></div>';}).join('')+'</div></section>'
+   +(chips.length?'<section class="fx-sec" id="fx-cats"><div class="fx-in"><h2>Comprá por categoría</h2><div class="fx-cats">'+chips.map(function(b,i){var em=q('.v3-em',b);var n=q('.chip-count',b);var t=b.textContent.replace(n?n.textContent:'','').replace(em?em.textContent:'','').trim();return '<button type="button" data-chip="'+i+'"><span>'+emo(t,typeof EMC!=='undefined'?EMC.concat(EM):EM)+'</span><b>'+esc(t)+'</b><small>'+(n?n.textContent+' productos':'')+'</small></button>';}).join('')+'</div></div></section>':'')
+   +(feats.length?'<section class="fx-sec" id="fx-best"><div class="fx-in"><h2>'+(C.may?'Lo más pedido por los comercios':'Lo más pedido')+'</h2><div class="fx-best">'+feats.map(function(f,i){var s=imgOf(f);var pr=pp(f);return '<article><div class="fx-im">'+(s?'<img src="'+s+'" alt="" loading="lazy">':tile(f))+'</div><b>'+esc(pn(f))+'</b><div class="fx-pr"><span>'+(pr.v?money(pr.v)+(pr.kg?' <small>/kg</small>':''):'')+'</span><button type="button" data-add="'+i+'">Agregar</button></div></article>';}).join('')+'</div></div></section>':'')
+   +'<section class="fx-sec" id="fx-how"><div class="fx-in"><h2>Cómo comprar</h2><ol class="fx-how"><li><b>Elegí</b><span>Sumá productos al pedido desde la tienda.</span></li><li><b>Enviá</b><span>Te llega el pedido por WhatsApp y te confirmamos stock'+(C.may?', precio por cantidad':'')+' y entrega.</span></li><li><b>Retirá o recibí</b><span>Pasá a buscarlo o te lo llevamos. Pagás como prefieras.</span></li></ol></div></section>'
+   +'<div class="fx-in fx-shop-h" id="fx-shop"><h2>'+(C.may?'Lista de precios':'Todos los productos')+'</h2></div></div>';
+  sheet.insertAdjacentHTML('afterbegin',h);var box=q('#vbfx');var sh=q('#fx-shop');if(sh&&tb.parentNode)tb.parentNode.insertBefore(sh,tb);
+  var foot='<footer class="fx-foot"><div class="fx-in"><div><b>'+C.ic+' '+esc(C.name)+'</b><p>'+esc(C.slogan)+'</p></div><div><b>Contacto</b><p>'+esc(C.addr)+(C.phone?'<br>'+esc(C.phone):'')+'</p>'+(wa?'<a target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a>':'')+'</div><div><b>Medios de pago</b><p>Efectivo · Débito · Crédito · QR · Transferencia</p></div></div><p class="fx-vb">Tienda online hecha con el Sistema VB · Vincular Business</p></footer>';
+  sheet.insertAdjacentHTML('beforeend',foot);
+  box.addEventListener('click',function(e){var a=e.target.closest('[data-go],[data-chip],[data-add],[data-px],[data-cart]');if(!a)return;e.preventDefault();
+   if(a.dataset.go)return go(a.dataset.go==='shop'?q('#fx-shop'):q('#fx-'+a.dataset.go));
+   if(a.dataset.chip!==undefined){var b=chips[+a.dataset.chip];if(b)b.click();return go(q('#fx-shop'));}
+   if(a.dataset.px){var t=q(a.dataset.px);if(t)t.click();return;}
+   if(a.hasAttribute('data-cart')){var c=q('#cart-bar');if(c)c.click();return;}
+   if(a.dataset.add!==undefined){var f=feats[+a.dataset.add];var plus=f&&qa('.qty-row button',f).pop();if(plus){plus.click();a.textContent='✓ Agregado';setTimeout(function(){a.textContent='Agregar';},1400);}else{go(f);}}});}
+ var n=0,t=setInterval(function(){build();if(q('#vbfx')||++n>40)clearInterval(t);},150);
+};
+const CSS=`html.vbfx .sheet>header,html.vbfx .sheet>.pitch{display:none!important}
+#vbfx h1,#vbfx h2,#vbfx p,.fx-foot p{text-align:left}
+#vbfx,.fx-foot{text-align:left;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);overflow-x:clip;--fx-ink:#0F1115;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.fx-in{max-width:1180px;margin:0 auto;padding:0 20px}
+.fx-bar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.08);color:#111}
+.fx-bar .fx-in{display:flex;align-items:center;gap:18px;min-height:62px}.fx-brand{display:flex;gap:8px;align-items:center;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.fx-links{display:flex;gap:22px;margin-left:auto}.fx-links a{color:#333;text-decoration:none;font-weight:600;font-size:14.5px}.fx-links a:hover{color:var(--fx-acc)}
+.fx-tools{display:flex;gap:8px;align-items:center}.fx-ib{width:38px;height:38px;border-radius:12px;border:1px solid #e3e3e3;background:#fff;cursor:pointer;font-size:16px;color:#111}
+.fx-cart{height:38px;padding:0 14px;border-radius:12px;border:0;background:var(--fx-acc);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.fx-hero{background:radial-gradient(120% 140% at 90% 10%,var(--fx-acc) 0%,var(--fx-dark) 58%,#08090b 100%);color:#fff;padding:56px 0 64px}
+.fx-hg{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.fx-k{margin:0 0 12px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.fx-hero h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.03;font-weight:800;letter-spacing:-.035em;color:#fff}.fx-hero h1 em{font-style:normal;color:#fff;opacity:.78}
+.fx-s{font-size:17px;line-height:1.55;max-width:46ch;opacity:.9;margin:18px 0 26px}
+.fx-cta{display:flex;flex-wrap:wrap;gap:12px}.fx-cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none}
+.fx-b1{background:#fff;color:#111}.fx-b2{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.fx-art{position:relative;height:340px;overflow:hidden;border-radius:24px}.fx-pic{position:absolute;width:190px;border-radius:22px;background:#fff;color:#111;padding:10px 10px 12px;box-shadow:0 30px 60px rgba(0,0,0,.35);display:grid;gap:8px}
+.fx-pic img,.fx-pic span{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:grid;place-items:center;font-size:64px;background:#f3f3f3}.fx-pic b{font-size:13.5px;padding:0 4px}
+.fx-pic.p0{left:4%;top:20px;transform:rotate(-6deg)}.fx-pic.p1{left:38%;top:0;transform:rotate(4deg);z-index:2}.fx-pic.p2{left:22%;top:150px;transform:rotate(-1deg);z-index:3}
+.fx-ben{background:#fff;color:#111;border-bottom:1px solid #eee}.fx-ben .fx-in{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.fx-ben div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:20px 12px;align-items:center}.fx-ben span{grid-row:span 2;font-size:26px}.fx-ben b{font-size:15px}.fx-ben small{color:#666;font-size:13px}
+.fx-sec{background:#F7F6F3;color:#111;padding:44px 0 8px}.fx-sec h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.025em;margin:0 0 18px;color:#111}
+.fx-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.fx-cats button{font:inherit;text-align:left;display:grid;gap:4px;padding:18px 16px;border-radius:18px;border:1px solid #e6e3dc;background:#fff;cursor:pointer;color:#111;transition:transform .15s,border-color .15s}
+.fx-cats button:hover{transform:translateY(-2px);border-color:var(--fx-acc)}.fx-cats span{font-size:30px}.fx-cats b{font-size:15.5px}.fx-cats small{color:#777;font-size:12.5px}
+.fx-best{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding-bottom:20px}
+.fx-best article{background:#fff;border:1px solid #e6e3dc;border-radius:20px;padding:10px 10px 14px;display:grid;gap:10px}
+.fx-tile{display:grid!important;place-items:center;width:100%;height:100%;font-size:64px;background:radial-gradient(circle at 30% 25%,#fff 0%,color-mix(in srgb,var(--fx-acc) 22%,#fff) 70%)}
+.fx-im{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#f1efe9;display:grid;place-items:center;font-size:56px}.fx-im img{width:100%;height:100%;object-fit:cover}
+.fx-best b{font-size:14.5px;line-height:1.3;padding:0 4px;min-height:38px}.fx-pr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.fx-pr span{font-weight:800;font-size:17px}.fx-pr button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 14px;background:var(--fx-acc);color:#fff;cursor:pointer}
+.fx-how{list-style:none;padding:0 0 24px;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:n}
+.fx-how li{background:#fff;border:1px solid #e6e3dc;border-radius:20px;padding:20px;display:grid;gap:6px;counter-increment:n}
+.fx-how li::before{content:counter(n);width:34px;height:34px;border-radius:50%;background:var(--fx-acc);color:#fff;display:grid;place-items:center;font-weight:800}.fx-how span{color:#555;font-size:14px;line-height:1.45}
+.fx-shop-h{padding-top:30px;padding-left:0;padding-right:0}.fx-shop-h h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.fx-foot{background:#0B0B0D;color:#d4d4d8;padding:40px 0 90px;margin-top:30px}.fx-foot .fx-in{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px}
+.fx-foot b{color:#fff;font-size:15px}.fx-foot p{margin:6px 0;font-size:14px;line-height:1.5;color:#a1a1aa}.fx-foot a{color:#fff;font-weight:700}.fx-vb{text-align:center;font-size:12.5px!important;margin-top:26px!important}
+html.vbfx .cat-chip.active{background:var(--fx-acc)!important;border-color:var(--fx-acc)!important;color:#fff!important}
+@media (max-width:860px){.fx-links{display:none}.fx-hg{grid-template-columns:1fr}.fx-art{height:230px;margin-top:6px}.fx-pic{width:140px}.fx-pic span{font-size:44px}.fx-pic.p1{left:46%}.fx-pic.p2{top:96px;left:18%}
+ .fx-ben .fx-in{grid-template-columns:repeat(2,1fr)}.fx-how{grid-template-columns:1fr}.fx-foot .fx-in{grid-template-columns:1fr}.fx-hero{padding:34px 0 40px}.fx-brand{font-size:16px}.fx-cart span{display:none}}`;
+const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);const inj='<style id="vbfx-css">'+CSS+'</style><script>('+FRONT.toString()+')();<\/script>';return h.includes('</body>')?h.replace(/<\/body>(?![\s\S]*<\/body>)/,inj+'</body>'):h+inj;};
+})();
