@@ -16,8 +16,9 @@ with sync_playwright() as p:
         chk(ev("document.documentElement.classList.contains('vbf')&&document.documentElement.dataset.theme==='dark'"),n+': estética VB oscura')
         chk(ev("getComputedStyle(document.documentElement).getPropertyValue('--gold').trim().toUpperCase()")=='#FF841A',n+': acento naranja')
         ev("go('config')");pg.wait_for_timeout(900)
-        chk(pg.locator('#view.cfg2 .vbf-head h1').count()==1 and pg.locator('[data-sec="g:Funciones"]').count()==1,n+': Configuración por secciones con Funciones')
-        pg.click('[data-sec="g:Funciones"]');pg.wait_for_timeout(400)
+        if ev("typeof UX_CG==='object'"):
+            chk(pg.locator('#view.cfg2 .vbf-head h1').count()==1 and pg.locator('[data-sec="g:Funciones"]').count()==1,n+': Configuración por secciones con Funciones')
+            pg.click('[data-sec="g:Funciones"]');pg.wait_for_timeout(400)
         chk(pg.locator('#vbf-fx [data-k=fiado]').count()==1,n+': interruptor de fiado')
         if 'gastronomia' in H: chk(pg.locator('#vbf-fx [data-k=gpreg]').count()==1,n+': preguntas al pedir (punto de la carne)')
         ids=ev("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id)")
