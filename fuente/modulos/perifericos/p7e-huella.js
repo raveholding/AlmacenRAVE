@@ -27,6 +27,7 @@ function cfg(){const c=S.cfg.huella;if(!c||typeof c!=='object')S.cfg.huella={on:
 function esAdmin(){return !!user&&(user.role==='admin'||(typeof can==='function'&&can('settings')));}
 function on(){return !!cfg().on;}
 g.huOn=on;
+g.huEstadoTxt=function(){return !on()?'apagado (Configuración → Lector de huellas)':(H.modo&&H.modo()==='sim')?'demostración (SIMULACIÓN)':(H.listo&&H.listo())?'lector listo':'falta conectar o emparejar el lector';};
 function simOn(){const c=cfg();return c.sim===null||c.sim===undefined?!IS_CLIENT:!!c.sim;}
 function puerto(){const p=+cfg().puerto;return p>=1024&&p<=65535?p:52181;}
 function base(){return 'http://127.0.0.1:'+puerto();}
