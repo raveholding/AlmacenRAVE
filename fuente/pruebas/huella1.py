@@ -8,7 +8,7 @@ res=[]
 def chk(c,m):print(('OK   ' if c else 'FALLA ')+m);res.append(bool(c))
 def login(pg):
     pg.evaluate("document.querySelectorAll('#vbg-ov,#vbg-fab').forEach(e=>e.remove())")
-    pg.select_option('#lu',index=0);m=re.search(r'Administrador\s+(\d{4})',pg.inner_text('body'));pg.fill('#lp',m.group(1) if m else '1234');pg.click('[data-act=login]');pg.wait_for_timeout(3200)
+    pg.evaluate("document.querySelectorAll('.lg-man').forEach(d=>d.open=true)");pg.select_option('#lu',index=0);m=re.search(r'Administrador\s+(\d{4})',pg.inner_text('body'));pg.fill('#lp',m.group(1) if m else '1234');pg.click('[data-act=login]');pg.wait_for_timeout(3200)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']);errs=[]
     # ---------- A · demostración (sin lector) ----------

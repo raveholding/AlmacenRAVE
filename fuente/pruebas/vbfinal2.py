@@ -11,7 +11,9 @@ with sync_playwright() as p:
         pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
         pg.goto('file://'+H+'#acceso');pg.wait_for_timeout(2200)
         ev("document.querySelectorAll('#vbg-ov,#vbg-fab').forEach(e=>e.remove())")
-        pg.select_option('#lu',index=0);m=re.search(r'(?:ADMIN|Administrador)\D{0,3}(\d{4})',pg.inner_text('body'));pg.fill('#lp',m.group(1) if m else '1234');pg.click('[data-act=login]');pg.wait_for_timeout(3200)
+        if pg.locator('.lg-qs [data-lgu]').count(): pg.locator('.lg-qs [data-lgu]').first.click();pg.wait_for_timeout(3200)
+        else:
+            pg.select_option('#lu',index=0);m=re.search(r'(?:ADMIN|Administrador)\D{0,3}(\d{4})',pg.inner_text('body'));pg.fill('#lp',m.group(1) if m else '1234');pg.click('[data-act=login]');pg.wait_for_timeout(3200)
         ev("document.querySelectorAll('#vbg-ov').forEach(e=>e.remove())")
         chk(ev("document.documentElement.classList.contains('vbf')&&document.documentElement.dataset.theme==='dark'"),n+': estética VB oscura')
         chk(ev("getComputedStyle(document.documentElement).getPropertyValue('--gold').trim().toUpperCase()")=='#FF841A',n+': acento naranja')

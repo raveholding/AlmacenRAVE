@@ -69,6 +69,17 @@ html[data-theme=light] .lgin{--lg-bg:#F6F6F7;--lg-card:rgba(255,255,255,.92);--l
  .lg-ej{margin-top:14px;font-size:12px;color:#8B8B94}
 }
 @media (prefers-reduced-motion:reduce){.lgin *{transition:none!important;animation:none!important}}
+#login .lg-card{padding:20px 20px 18px}#login .lg-id{margin-bottom:12px}#login .lg-id img{height:44px}#login .lg-id h1{font-size:22px}
+.lg-quick>b{display:block;font-size:14px;margin:0 0 10px;color:var(--lg-tx)}
+.lg-qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lg-qs button{font:inherit;text-align:left;display:grid;gap:2px;padding:11px 12px;border-radius:12px;border:1px solid var(--lg-bd);background:var(--lg-in);color:var(--lg-tx);cursor:pointer;transition:border-color .15s,background .15s}
+.lg-qs button span{font-weight:700;font-size:14.5px}.lg-qs button small{font-size:12px;color:var(--lg-mu);line-height:1.3}
+.lg-qs button:hover,.lg-qs button:focus-visible{border-color:var(--lg-ac);outline:none}
+.lg-qs button.pri{background:var(--lg-ac);border-color:var(--lg-ac);color:var(--lg-on)}.lg-qs button.pri small{color:var(--lg-on);opacity:.8}
+.lg-qn{margin:8px 0 0;font-size:12px;color:var(--lg-mu);text-align:center}
+.lg-man{margin-top:12px;border-top:1px solid var(--lg-bd);padding-top:8px}.lg-man summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--lg-mu);padding:6px 0;list-style:none;text-align:center}
+.lg-man summary::-webkit-details-marker{display:none}.lg-man summary::after{content:' ▾'}.lg-man[open] summary::after{content:' ▴'}
+@media (max-width:420px){.lg-qs{grid-template-columns:1fr}}
 .lg-demo{margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--lg-bd)}
 .lg-demo>b{display:block;font-size:12.5px;color:var(--lg-mu);font-weight:600;margin-bottom:8px}
 .lg-us{display:flex;flex-wrap:wrap;gap:6px}
@@ -76,7 +87,7 @@ html[data-theme=light] .lgin{--lg-bg:#F6F6F7;--lg-card:rgba(255,255,255,.92);--l
 .lg-us button:hover,.lg-us button.on{border-color:var(--lg-ac);color:var(--lg-ac)}
 .lg-card .lbox{all:unset;display:block}
 .lg-card .vb-rst-login{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 0}
-.lg-card .vb-rst{font-size:13px}
+.lg-card .vb-rst{font-size:12.5px;width:auto!important;margin:0!important;padding:.45rem .7rem!important}
 .lgin select{width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--lg-bd);background:var(--lg-in);color:var(--lg-tx);font:inherit;font-size:16px}
 #login:has(.lgin){display:block!important;padding:0!important;background:var(--lg-bg)}`;
 if(!document.getElementById('lg-css')){const st=document.createElement('style');st.id='lg-css';st.textContent=css;document.head.appendChild(st);}
@@ -103,18 +114,25 @@ showLogin=function(){const r=_sl.apply(this,arguments);try{const L=document.getE
   h2.replace(/([^\d\/·:|]+?)\s*[·:\-]?\s*(\d{4})\b/g,(m,n,pin)=>{n=n.replace(/^[\s,;.\-]+|[\s,;.\-]+$/g,'');if(!n)return m;const k=n.toLowerCase().split(/[ ,(]/)[0];
    const o=opts.find(x=>x.t.toLowerCase().startsWith(k))||opts.find(x=>x.t.toLowerCase().includes(k));if(o&&!pares.some(p=>p.v===o.v))pares.push({v:o.v,t:n.length>26?o.t.split(/[·(]/)[0].trim():n,pin});return m;});
   const nom=(typeof S==='object'&&S&&S.tenant&&(S.tenant.name||S.tenant.legal))||'';
+  /* sólo los usuarios que tienen pantallas en esta demo (un repartidor sin reparto no tiene nada para ver) */
+  const U=id=>((typeof S==='object'&&S&&S.users)||[]).find(u=>String(u.id)===String(id));
+  const VC=window.__lgVis||(window.__lgVis={});const vis=id=>{if(id in VC)return VC[id];const u=U(id);if(!u||typeof SCREENS!=='object'||typeof uxVis!=='function')return 1;let n=0;const prev=user;try{user=u;n=Object.keys(SCREENS).filter(k=>{try{return uxVis(k);}catch(e){return false;}}).length;}catch(e){n=1;}user=prev;if(!prev)VC[id]=n;return n;};
+  const ROL={admin:'Ve y configura todo el sistema',supervisor:'Caja, stock, clientes y equipo',mostrador:'Vender, cobrar y caja',operador:'Vender y cobrar',cajero:'Vender, cobrar y caja',caja:'Vender, cobrar y caja',repartidor:'Sus repartos y la hoja de ruta',empleado:'Su portal: fichadas, turnos y recibos',contador:'Reportes, finanzas y contabilidad',preventista:'Pedidos y cobranza en la calle',mozo:'Mesas y pedidos del salón',moza:'Mesas y pedidos del salón',barra:'Pedidos de la barra',barista:'Pedidos de la barra',cocina:'Comandas de la cocina',deposito:'Armado de pedidos y stock',recepcion:'Turnos, agenda y cobros',terapeuta:'Su agenda y sus clientes',medico:'Su agenda e historias clínicas',profesional:'Su agenda y sus clientes',encargado:'Su sucursal: caja, turnos y equipo'};
+  const rolDe=id=>{const u=U(id);const r=String(u&&u.role||'').toLowerCase();return ROL[r]||Object.entries(ROL).find(([k])=>r.includes(k))?.[1]||'';};
+  const P2=pares.filter(p=>vis(p.v)>0);
   L.innerHTML=`<div class="lgin"><section class="lg-form"><div class="lg-util">${typeof appBtn==='function'?appBtn():'<span></span>'}${typeof themeBtn==='function'?themeBtn():''}</div>
    <div class="lg-card"><div class="lg-id">${logo?`<img src="${logo}" alt="">`:''}<h1>Acceso del equipo</h1><p>${esc(nom)}</p></div>
+   ${P2.length?`<div class="lg-quick"><b>Elegí con qué usuario querés probar</b><div class="lg-qs">${P2.map((p,i)=>`<button type="button" class="${i?'':'pri'}" data-lgu="${esc(p.v)}" data-pin="${p.pin}"><span>${esc(p.t)}</span><small>${esc(rolDe(p.v))}</small></button>`).join('')}</div><p class="lg-qn">Entrás con un toque · cada usuario ve sólo lo de su puesto</p></div><details class="lg-man"><summary>Ingresar con usuario y PIN</summary>`:''}
    <label for="lu">Usuario</label><select id="lu">${opts.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')}</select>
    <label for="lp">PIN</label><div class="lg-pw"><input id="lp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button type="button" class="lg-eye" data-act="lgEye" data-for="lp" aria-label="Mostrar el PIN" title="Mostrar u ocultar el PIN">${EYE}</button></div>
    <div class="lg-aux"><a href="#" data-lgpin="1">¿Olvidaste tu PIN?</a></div>
    <div class="merr" id="lerr" role="alert"></div>
    <button class="lg-go" data-act="login">Ingresar</button>
-   ${pares.length?`<div class="lg-demo"><b>Usuarios de prueba (tocá uno):</b><div class="lg-us">${pares.map(p=>`<button type="button" data-lgu="${esc(p.v)}" data-pin="${p.pin}">${esc(p.t)}</button>`).join('')}</div></div>`:(hint?`<p class="lg-note" style="margin-top:12px">${esc(hint)}</p>`:'')}
+   ${P2.length?'</details><div class="merr" id="lerr2" role="alert"></div>':(hint?`<p class="lg-note" style="margin-top:12px">${esc(hint)}</p>`:'')}
    <div class="lbox"></div><a class="lg-back" href="#menu">← Volver al menú</a></div>${foot()}</section>${show()}</div>`;
   const fp=L.querySelector('[data-lgpin]');if(fp)fp.addEventListener('click',e=>{e.preventDefault();const m=L.querySelector('#lerr');if(m)m.textContent='Pedile tu PIN al administrador del comercio: lo cambia en Usuarios y permisos.';});
   const lp=L.querySelector('#lp');lp.addEventListener('keydown',e=>{if(e.key==='Enter')A.login();});
-  L.querySelectorAll('[data-lgu]').forEach(b=>b.addEventListener('click',()=>{L.querySelector('#lu').value=b.dataset.lgu;lp.value=b.dataset.pin;L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));L.querySelector('.lg-go').focus();}));
-  setTimeout(()=>{try{lu.focus&&L.querySelector('#lu').focus();}catch(e){}},50);
+  L.querySelectorAll('[data-lgu]').forEach(b=>b.addEventListener('click',()=>{L.querySelector('#lu').value=b.dataset.lgu;lp.value=b.dataset.pin;L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();
+   setTimeout(()=>{const le=document.getElementById('lerr'),l2=document.getElementById('lerr2');if(l2&&le&&le.textContent)l2.textContent=le.textContent;},60);}));
  }catch(e){console.warn('login',e&&e.message);}return r;};
 })();

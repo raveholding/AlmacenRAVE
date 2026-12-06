@@ -18,7 +18,7 @@ with sync_playwright() as p:
         pg.click(f'.vbr-it[data-k="{rub}"]');pg.wait_for_timeout(4500)
         chk(pg.locator('#vbr-ov').count()==0,nom+': elegido el rubro, se cierra')
         ev("document.querySelectorAll('#vbg-ov,#vbg-fab').forEach(e=>e.remove())")
-        pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]');pg.wait_for_timeout(3500)
+        pg.evaluate("document.querySelectorAll('.lg-man').forEach(d=>d.open=true)");pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]');pg.wait_for_timeout(3500)
         ev("document.querySelectorAll('#vbg-ov').forEach(e=>e.remove())")
         chk(ev("localStorage.getItem('vbr.rubro')")==rub,nom+': rubro guardado ('+rub+')')
         chk(ev("GI_PLANS[giPlan()].t")==plan,nom+': plan '+plan)
