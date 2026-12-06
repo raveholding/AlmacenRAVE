@@ -7,6 +7,7 @@ K,P=sys.argv[1],sys.argv[2]
 C={'taller':dict(cont='#login',card='#login > .lbox',test='',acc='#FF841A',title='Tu taller, ordenado y a la vista',sub='Órdenes por patente, turnos, repuestos y caja en un solo lugar.',k=[['🔧','Órdenes de trabajo','Por patente y por etapa'],['📅','Turnos','Agenda por puesto'],['💬','Presupuestos','Aprobados por WhatsApp']]),
  'servicio':dict(cont='.pub',card='.pub .wrap',test='Acceso del equipo',acc='#FF841A',title='Tu servicio técnico, a la vista',sub='Recepción, diagnóstico, presupuesto, reparación y entrega en un solo lugar.',k=[['📱','Equipos en el taller','Cada uno con su estado'],['🧾','Presupuestos','Aprobados por WhatsApp'],['💵','Caja y cobros','Al día']]),
  'cafeteria':dict(cont='.login',card='.login > .lcard',test='',acc='#FF841A',title='Tu cafetería, en un solo lugar',sub='Mesas, barra, cocina, delivery y caja conectados.',k=[['☕','Comandas a la barra','En segundos'],['🪑','Mesas y QR','Pedidos desde la mesa'],['💵','Caja','Cierre del turno al día']]),
+ 'ong':dict(cont='.pubpage',card='.pubpage > .card.login',test='Acceso del equipo',acc='#A78BFA',title='Tu asociación, ordenada y a la vista',sub='Pacientes, REPROCANN, dispensas con trazabilidad, donaciones y caja en un solo lugar.',k=[['🩺','Legajo del paciente','REPROCANN con vencimientos'],['🌿','Dispensas','Con lote y trazabilidad'],['🤝','Donaciones y socios','Al día']]),
  'contable':dict(cont='#login',card='#login > .lbox',test='',acc='#4C8DF6',title='Tu estudio, ordenado y a la vista',sub='Clientes, vencimientos, comprobantes y datos de ARCA en un solo lugar.',k=[['🗂️','Cartera de clientes','Con su CUIT y régimen'],['📅','Vencimientos','Avisos por WhatsApp'],['🏛️','Datos de ARCA','Sincronizados']])}[K]
 CSS="""
 .vbl-on{display:grid!important;grid-template-columns:minmax(0,45%) 55%;grid-auto-rows:auto;align-content:center;justify-items:center;min-height:100vh;padding:24px 0!important;margin:0!important;max-width:none!important;width:100%!important;background:#0B0B0D!important;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative}
@@ -31,7 +32,7 @@ function tick(){var cont=document.querySelector(C.cont);document.querySelectorAl
  cont.classList.remove('vbl-on');var vis=getComputedStyle(cont).display!=='none'&&!cont.hidden&&cont.getClientRects().length>0;
  var ok=vis&&(!C.test||cont.textContent.indexOf(C.test)>=0);var card=document.querySelector(C.card);
  if(!ok||!card){cont.classList.remove('vbl-on');cont.querySelectorAll(':scope>.vbl-show,:scope>.vbl-foot').forEach(function(x){x.remove();});return;}
- cont.classList.add('vbl-on');cont.style.setProperty('--vbl-acc',C.acc);card.classList.add('vbl-card');
+ cont.classList.add('vbl-on');Array.prototype.forEach.call(card.querySelectorAll('p,div,small'),function(x){if(x.children.length<5&&/^Desarrollado por/.test((x.textContent||'').trim()))x.style.display='none';});cont.style.setProperty('--vbl-acc',C.acc);card.classList.add('vbl-card');
  if(!cont.querySelector(':scope>.vbl-show'))cont.appendChild(el('aside','vbl-show','<div class="vbl-sw"><h2>'+C.title+'</h2><p>'+C.sub+'</p>'+C.k.map(function(k){return '<div class="vbl-k"><i>'+k[0]+'</i><div><small>'+k[1]+'</small><b>'+k[2]+'</b></div></div>';}).join('')+'</div>'));
  if(!cont.querySelector(':scope>.vbl-foot')){var f=el('footer','vbl-foot','Desarrollado por <b>VINCULAR BUSINESS</b><div><a href="https://wa.me/5493874484132?text='+encodeURIComponent('Hola Vincular Business! Quiero información sobre el sistema.')+'" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a><a href="https://www.vincularbusiness.com.ar/" target="_blank" rel="noopener" title="Web" aria-label="Web">🌐</a><a href="mailto:vincularbusiness@gmail.com" title="Correo" aria-label="Correo">✉️</a></div>');card.insertAdjacentElement('afterend',f);}}
 setInterval(tick,400);document.addEventListener('DOMContentLoaded',tick);})();"""
@@ -39,7 +40,15 @@ s=open(P,encoding='utf8').read()
 s=re.sub(r'<style id="vb-login-skin">.*?</style>\n?','',s,flags=re.S);s=re.sub(r'<script id="vb-login-skin">.*?</script>\n?','',s,flags=re.S)
 j=s.find('</head>');s=s[:j]+'<style id="vb-login-skin">'+CSS+'</style>\n'+s[j:]
 js=JS.replace('__C__',json.dumps(C,ensure_ascii=False))
-i=s.rindex('</body>');s=s[:i]+'<script id="vb-login-skin">'+js+'</script>\n'+s[i:]
+mcsp=re.search(r"script-src ([^;\"]*)",s)
+if mcsp and "'unsafe-inline'" not in mcsp.group(1) and 'sha256-' not in mcsp.group(1) and "'self'" in mcsp.group(1):
+    # CSP sin scripts en línea (ONG): archivo aparte
+    import os;d=os.path.join(os.path.dirname(os.path.abspath(P)),'js');os.makedirs(d,exist_ok=True)
+    open(os.path.join(d,'vb-login-skin.js'),'w',encoding='utf8').write(js)
+    s=re.sub(r'<script src="js/vb-login-skin.js[^"]*"></script>\n?','',s)
+    i=s.rindex('</body>');s=s[:i]+'<script src="js/vb-login-skin.js?v=2766"></script>\n'+s[i:]
+else:
+    i=s.rindex('</body>');s=s[:i]+'<script id="vb-login-skin">'+js+'</script>\n'+s[i:]
 # CSP con hash de scripts (Servicio técnico): se suma el hash de este bloque
 import hashlib,base64
 h="'sha256-"+base64.b64encode(hashlib.sha256(js.encode('utf8')).digest()).decode()+"'"
