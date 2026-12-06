@@ -24,6 +24,14 @@ CSS="""
 .vbl-card .ubtn{background:#141417!important;border-color:#27272A!important;color:#F4F4F5!important}.vbl-card .ubtn *{color:inherit}
 .vbl-card .ubtn:hover{border-color:var(--vbl-acc)!important}
 .vbl-card>div:last-child:has(a[href*="wa.me"]){display:none!important}
+/* listas de perfiles compactas: la pantalla entra sin bajar */
+#login>.vbl-card{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+#login>.vbl-card>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0!important}
+#login>.vbl-card>.ucard{grid-column:auto;min-height:0!important;padding:8px 10px!important}
+#login>.vbl-card>.ucard *{font-size:13px}
+#login>.vbl-card>.logo{height:60px!important;width:auto!important;justify-self:center}
+#login>.vbl-card>.demoflag{font-size:12.5px!important;padding:10px 12px!important;line-height:1.4}
+.vbl-card .users{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:1023px){.vbl-on{grid-template-columns:1fr}.vbl-show{display:none!important}}
 """
 JS="""(function(){var C=__C__;
