@@ -42,5 +42,10 @@ function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushClo
  ${sw('on','Avisarme de los cobros aprobados')}${sw('voz','Decirlo en voz alta')}${sw('noti','Notificación en pantalla ('+np+')')}
  <div class="row" style="gap:.5rem;margin-top:.4rem"><button class="btn" data-act="mpaTest">🔊 Probar aviso</button></div>
  ${!cloud?'<p class="sm warnbox">Necesita la sincronización en la nube activa.</p>':mpaErr?`<p class="sm warnbox">Todavía no disponible (${esc(mpaErr)}).</p>`:''}
+ <details style="margin-top:.5rem"><summary><b>Conectar la cuenta de Mercado Pago (una sola vez)</b></summary><ol class="sm" style="margin:.4rem 0 0;padding-left:1.2rem;display:grid;gap:.4rem">
+ <li>Con la cuenta de Mercado Pago del negocio, entrá a <b>mercadopago.com.ar/developers</b> → <b>Tus integraciones</b> → <b>Crear aplicación</b> (producto «Checkout Pro» o «Pagos online»).</li>
+ <li>En la aplicación, copiá el <b>Access Token de producción</b>.</li>
+ <li>En Supabase → Edge Functions → Secrets, cargá <b>MP_ACCESS_TOKEN</b> con ese valor (no se lo des a nadie ni lo pegues en un chat).</li>
+ <li>Volvé acá y tocá <b>Probar aviso</b>. El servidor consulta Mercado Pago cada minuto: no hace falta nada más.</li></ol></details>
  <p class="sm mut">Sólo avisa lo que Mercado Pago confirma como aprobado: nunca te fíes de un comprobante o captura que manda el cliente. Otras billeteras y bancos no tienen conexión.</p></div>`;}
 {const _fp=f2Point;f2Point=function(){return mpaCard()+_fp.apply(this,arguments);};}
