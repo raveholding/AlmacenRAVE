@@ -110,7 +110,7 @@
       if(!fb||!addr) return;
       var logo=header&&$('img.logo',header), L1=doc.createElement('div'), C=doc.createElement('div'), R=doc.createElement('div');
       L1.className='v4-fcol'; C.className='v4-fcol'; R.className='v4-fcol r';
-      if(logo){ var im=doc.createElement('img'); im.className='v4-flogo'; im.src=logo.src; im.alt='RAVE'; im.decoding='async'; L1.appendChild(im); fb.style.display='none'; } else L1.appendChild(fb);
+      L1.appendChild(fb);
       addr.className='v4-faddr'; L1.appendChild(addr);
       if(soc) L1.appendChild(soc);
       if(acts) L1.appendChild(acts);
