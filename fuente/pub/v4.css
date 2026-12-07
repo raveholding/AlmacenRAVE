@@ -33,12 +33,15 @@ html.v4 .promo-banner .pt strong{color:var(--gold-ink);border:0!important;text-d
 @media (prefers-reduced-motion:reduce){html.v4 .promo-banner .pt{animation:none!important;padding-left:0!important;overflow:hidden;text-overflow:ellipsis}}
 
 html.v4 header{position:sticky!important;top:0;z-index:60;box-sizing:border-box;display:grid!important;
-  grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo . tools";align-items:center;column-gap:12px;row-gap:0;
+  grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"title logo . tools" "sub logo . tools";align-content:center;align-items:center;column-gap:14px;row-gap:0;
   height:var(--v4-h);max-height:72px;margin:0!important;padding:0 14px!important;text-align:left!important;
   background:var(--glass)!important;-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
   border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
 html.v4 header img.logo{grid-area:logo;width:auto!important;height:auto!important;max-width:112px!important;max-height:46px!important;object-fit:contain;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-html.v4 header h1.brand-title,html.v4 header .brand-sub{position:absolute!important;width:1px;height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+html.v4 header h1.brand-title{grid-area:title;align-self:end;margin:0!important;padding:0!important;font-size:19px!important;line-height:1.1!important;font-weight:700!important;letter-spacing:.6px!important;color:var(--ink,#F4F4F5)!important;text-align:left!important;white-space:nowrap;cursor:default;-webkit-user-select:none;user-select:none}
+html.v4 header .brand-sub{grid-area:sub;align-self:start;margin:2px 0 0!important;padding:0!important;font-size:9.5px!important;line-height:1.2!important;font-weight:600!important;letter-spacing:1.6px!important;text-transform:uppercase;color:#C59B27!important;text-align:left!important;white-space:nowrap}
+html.v4 header img.logo{grid-row:1/3;justify-self:center}
+@media (max-width:639px){html.v4 header img.logo{display:none!important}html.v4 header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"title . tools" "sub . tools"}html.v4 header h1.brand-title{font-size:17px!important}html.v4 header .brand-sub{font-size:8.5px!important;letter-spacing:.7px!important}}
 html.v4[data-theme=light] header img.logo,html.v4[data-theme=light] footer .v4-flogo{background:#333!important;border-radius:10px!important;padding:3px 8px!important;box-sizing:content-box}
 html.v4 header .top-tools{grid-area:tools;position:static!important;display:flex;align-items:center;gap:8px;margin:0!important;padding:0!important}
 html.v4 header .top-tools .share-top,html.v4 header .top-tools .theme-top{width:40px;height:40px;min-width:40px;min-height:40px;padding:0!important;border-radius:50%!important;
@@ -50,7 +53,7 @@ html.v4 #theme-ic{font-size:17px;line-height:1}
 
 /* estado en vivo + buscador dentro de la barra (escritorio) */
 @media (min-width:900px){
-  html.v4 header{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"logo pill search tools";column-gap:16px;padding:0 18px!important}
+  html.v4 header{grid-template-columns:auto auto auto minmax(0,1fr) auto;grid-template-areas:"title logo pill search tools" "sub logo pill search tools";column-gap:16px;padding:0 18px!important}
   html.v4 header #alc-pill{grid-area:pill}
   html.v4 header #search-wrap{grid-area:search;justify-self:center;width:100%;max-width:560px}
 }
