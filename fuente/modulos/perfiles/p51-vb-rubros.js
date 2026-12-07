@@ -1,7 +1,7 @@
 /* ===== V27.64 · Demos VB: al entrar se elige el rubro y la demo trabaja con sus productos =====
    Mostrador: almacén, kiosco, verdulería, ferretería, librería, autoservicio.
    Carnicería: carnicería, pollería, pescadería, granja, fiambrería.
-   Mayorista: bebidas, almacén, golosinas, limpieza.   Distribuidora: bebidas, alimentos, limpieza, golosinas.
+   Mayorista: bebidas, almacén, golosinas, limpieza, fiambrería, textil, repuestos, parafernalia.   Distribuidora: bebidas, alimentos, limpieza, golosinas, representante de marcas, fiambrería, parafernalia.
    · La primera vez (y después de «Reiniciar demo») aparece «¿Qué tipo de negocio tenés?». Al elegir, la demo se arma de nuevo
      con las categorías, productos, precios y nombre del rubro; las funciones, la caja, los clientes y los ejemplos son los mismos.
    · «Cambiar rubro» en el ingreso y en Configuración → Negocio. Todo rotulado «ejemplo». Precios de ejemplo en pesos. */
@@ -126,11 +126,43 @@ const R={
    ['k-jabon','Jabón en polvo','800 g','l-rop',2800,150,[['f',10,2550]]],['l-jliq','Jabón líquido para ropa','3 lt','l-rop',7900,80,[['f',4,7300]]],['l-suav','Suavizante','900 ml','l-rop',1900,120,[['f',12,1720]]],
    ['k-papel','Papel higiénico','pack x4','l-pap',2100,288,[['f',12,1900]]],['l-rollo','Rollo de cocina','pack x3','l-pap',2600,180,[['f',8,2380]]],['l-servi','Servilletas','x100','l-pap',1100,240,[['f',24,990]]],
    ['l-sham','Shampoo','400 ml','l-per',3900,120,[['f',12,3550]]],['l-jtoc','Jabón de tocador','pack x3','l-per',2400,200,[['f',12,2180]]],['l-pasta','Pasta dental','90 g','l-per',1900,240,[['f',12,1720]]],
-   ['l-bolsa','Bolsas de residuo','rollo x10','l-ins',1000,600,[['f',20,900]]],['l-guante','Guantes de látex','par','l-ins',1500,240,[['d',12,1350]]],['l-trapo','Trapo de piso','unidad','l-ins',1200,240,[['d',12,1080]]]]}};
+   ['l-bolsa','Bolsas de residuo','rollo x10','l-ins',1000,600,[['f',20,900]]],['l-guante','Guantes de látex','par','l-ins',1500,240,[['d',12,1350]]],['l-trapo','Trapo de piso','unidad','l-ins',1200,240,[['d',12,1080]]]]},
+ fiambrerm:{t:'Fiambrería',ic:'🧀',d:'Fiambres, quesos, lácteos, encurtidos y panificados para comercios.',nombre:'Fiambrería',
+  cats:[cat('q-fia','Fiambres','#b4562f','Fiambres','rows'),cat('q-que','Quesos','#c9963e','Quesos','rows'),cat('q-lac','Lácteos','#2f6f8f'),cat('q-enc','Encurtidos y conservas','#5b7d3a','Encurtidos y conservas','rows')],
+  may:[['q-jam','Jamón cocido','pieza 4 kg','q-fia',38900,60,[['f',4,36500]]],['q-sal','Salame tipo Milán','pieza 1 kg','q-fia',14500,90,[['f',6,13500]]],['q-mor','Mortadela','pieza 3 kg','q-fia',16900,50,[['f',4,15600]]],['q-pan','Panceta ahumada','pieza 2 kg','q-fia',21900,40,[['f',4,20300]]],
+   ['q-cre','Queso cremoso','horma 4 kg','q-que',29900,70,[['f',4,28000]]],['q-par','Queso rallado','bolsa 1 kg','q-que',12900,120,[['f',10,11800]]],['q-sar','Queso sardo','horma 3 kg','q-que',33900,40,[['f',4,31900]]],['q-prov','Provoleta','unidad 250 g','q-que',3900,200,[['d',10,3600]]],
+   ['q-man','Manteca','pan 200 g','q-lac',3200,300,[['d',20,2950]]],['q-cr','Crema de leche','bolsa 5 lt','q-lac',14900,40,[['f',4,13800]]],['q-yog','Yogur bebible','1 lt','q-lac',2400,360,[['f',12,2200]]],
+   ['q-aci','Aceitunas verdes','balde 5 kg','q-enc',24900,30,[['f',2,23500]]],['q-pic','Pickles','frasco 3 kg','q-enc',14900,40,[['f',4,13800]]],['q-champ','Champiñones','lata 800 g','q-enc',5900,90,[['f',12,5400]]]]},
+ textil:{t:'Textil',ic:'🧵',d:'Ropa de trabajo, básicos, blanquería y mercería por mayor.',nombre:'Textil',
+  cats:[cat('t-bas','Remeras y básicos','#2f6f8f'),cat('t-tra','Ropa de trabajo','#c9963e','Ropa de trabajo','rows'),cat('t-bla','Blanquería','#8a5aa8','Blanquería','rows'),cat('t-mer','Mercería','#b4562f','Mercería','rows')],
+  may:[['t-rem','Remera lisa algodón','talle S a XL','t-bas',5500,600,[['d',12,5000],['f',60,4600]]],['t-bus','Buzo friza canguro','talle S a XL','t-bas',16900,240,[['d',6,15400],['f',36,14200]]],['t-med','Medias deportivas','par','t-bas',1500,1200,[['d',12,1350],['f',120,1200]]],['t-cal','Calzoncillo algodón','talle M a XL','t-bas',3200,480,[['d',12,2900]]],
+   ['t-pan','Pantalón cargo','talle 38 a 54','t-tra',21900,150,[['d',6,19900],['f',24,18400]]],['t-cam','Camisa de trabajo','talle S a XXL','t-tra',14900,120,[['d',6,13500]]],['t-gua','Guardapolvo','talle 2 a 16','t-tra',12900,200,[['d',6,11800]]],
+   ['t-sab','Sábanas 2 plazas','juego','t-bla',16900,100,[['d',4,15500]]],['t-toa','Toallón','unidad','t-bla',7900,160,[['d',6,7200]]],['t-fra','Frazada','2 plazas','t-bla',24900,60,[['d',2,23000]]],
+   ['t-hil','Hilo de coser','cono 1000 m','t-mer',1900,480,[['d',12,1700]]],['t-bot','Botones surtidos','bolsa x100','t-mer',2400,200,[['d',12,2150]]],['t-cie','Cierres','pack x10','t-mer',3200,160,[['d',12,2900]]]]},
+ repuestos:{t:'Repuestos',ic:'🔩',d:'Repuestos de auto y moto, filtros, lubricantes y accesorios.',nombre:'Repuestos',
+  cats:[cat('r-fil','Filtros','#5a6e8c','Filtros','rows'),cat('r-lub','Lubricantes','#c9963e','Lubricantes','rows'),cat('r-ele','Eléctrico','#c0392b','Eléctrico','rows'),cat('r-fre','Frenos y suspensión','#2f6f8f','Frenos y suspensión','rows'),cat('r-acc','Accesorios','#3f8f3a','Accesorios','rows')],
+  may:[['r-faceite','Filtro de aceite','universal','r-fil',4900,300,[['d',10,4400],['f',50,4000]]],['r-faire','Filtro de aire','según modelo','r-fil',6900,240,[['d',10,6200]]],['r-fcomb','Filtro de combustible','según modelo','r-fil',5900,200,[['d',10,5300]]],
+   ['r-ac10','Aceite 10W40','4 lt','r-lub',32900,120,[['d',4,30500],['f',24,28500]]],['r-ac5','Aceite 5W30 sintético','4 lt','r-lub',48900,80,[['d',4,45500]]],['r-ref','Refrigerante','5 lt','r-lub',12900,100,[['d',4,11800]]],['r-liq','Líquido de frenos','500 ml','r-lub',5900,150,[['d',12,5300]]],
+   ['r-bat','Batería 12V 65 Ah','unidad','r-ele',119000,40,[['d',2,110000]]],['r-buj','Bujías','juego x4','r-ele',18900,160,[['d',6,17200]]],['r-lamp','Lámpara H4','par','r-ele',6900,300,[['d',10,6200]]],
+   ['r-pas','Pastillas de freno','juego delantero','r-fre',24900,120,[['d',4,22800]]],['r-dis','Disco de freno','unidad','r-fre',39900,60,[['d',2,37000]]],['r-amo','Amortiguador','unidad','r-fre',54900,40,[['d',2,51000]]],
+   ['r-esc','Escobillas limpiaparabrisas','par','r-acc',8900,200,[['d',10,8000]]],['r-cub','Cubreasientos','juego','r-acc',29900,60,[['d',3,27500]]],['r-cad','Cadena de moto','kit','r-acc',34900,50,[['d',2,32000]]]]},
+ parafernalia:{t:'Parafernalia y tabaquería',ic:'🚬',d:'Cigarrillos, tabaco de armar, papelillos, encendedores y accesorios (venta a mayores de 18).',nombre:'Parafernalia',
+  cats:[cat('p-cig','Cigarrillos','#7b2d3b','Cigarrillos','rows',1),cat('p-tab','Tabaco de armar','#c9963e','Tabaco de armar','rows',1),cat('p-pap','Papelillos y filtros','#5b7d3a','Papelillos y filtros','rows'),cat('p-enc','Encendedores','#c0392b','Encendedores','rows'),cat('p-acc','Accesorios','#5a6e8c','Accesorios','rows')],
+  may:[['p-c1','Cigarrillos box 20','atado','p-cig',3200,2400,[['d',10,3050],['f',50,2950]]],['p-c2','Cigarrillos suaves 20','atado','p-cig',3100,2000,[['d',10,2950],['f',50,2850]]],['p-c3','Cigarrillos mentolados','atado','p-cig',3400,800,[['d',10,3250]]],
+   ['p-t1','Tabaco de armar','bolsa 30 g','p-tab',4900,600,[['d',10,4600],['f',50,4400]]],['p-t2','Tabaco de armar saborizado','bolsa 30 g','p-tab',5400,300,[['d',10,5000]]],
+   ['p-pa1','Papelillos 1 1/4','libro x50','p-pap',900,2000,[['d',25,800],['f',250,740]]],['p-pa2','Papelillos king size','libro x32','p-pap',1100,1600,[['d',25,980]]],['p-fil','Filtros de cartón','pack x100','p-pap',700,1200,[['d',20,620]]],['p-fil2','Filtros slim','bolsa x120','p-pap',1300,900,[['d',20,1150]]],
+   ['p-enc1','Encendedor descartable','unidad','p-enc',700,3000,[['d',50,620],['f',500,560]]],['p-enc2','Encendedor recargable','unidad','p-enc',2900,400,[['d',20,2600]]],['p-enc3','Fósforos','paquete x10','p-enc',900,1200,[['d',20,800]]],
+   ['p-pic','Picador de metal','unidad','p-acc',6900,200,[['d',6,6200]]],['p-cen','Cenicero','unidad','p-acc',3900,200,[['d',6,3500]]],['p-est','Estuche para tabaco','unidad','p-acc',5900,120,[['d',6,5300]]]]},
+ representante:{t:'Representante de marcas',ic:'🤝',d:'Representás varias marcas y le vendés a comercios de tu zona, con catálogo por marca.',nombre:'Representaciones',
+  cats:[cat('x-aur','Marca Aurora (almacén)','#c9963e','Marca Aurora','rows'),cat('x-del','Marca Delta (limpieza)','#2f6f8f','Marca Delta','rows'),cat('x-nor','Marca Nórdica (bebidas)','#7b2d3b','Marca Nórdica','rows'),cat('x-dul','Marca Dulcer (golosinas)','#d0697d','Marca Dulcer','rows')],
+  may:[['x-a1','Aceite de girasol','1,5 lt','x-aur',3500,400,[['f',12,3200],['p',720,3000]]],['x-a2','Fideos tallarín','500 g','x-aur',1100,900,[['f',20,980]]],['x-a3','Arroz largo fino','1 kg','x-aur',1700,500,[['f',10,1550]]],['x-a4','Salsa de tomate','340 g','x-aur',1200,700,[['f',24,1070]]],
+   ['x-d1','Lavandina','2 lt','x-del',1100,400,[['f',8,990]]],['x-d2','Detergente','750 ml','x-del',1500,300,[['f',12,1350]]],['x-d3','Jabón en polvo','800 g','x-del',2800,200,[['f',10,2550]]],['x-d4','Suavizante','900 ml','x-del',1900,200,[['f',12,1720]]],
+   ['x-n1','Gaseosa cola','2,25 lt','x-nor',2900,800,[['f',6,2650],['p',504,2450]]],['x-n2','Agua mineral','2 lt','x-nor',1200,600,[['f',6,1080]]],['x-n3','Cerveza rubia','lata 473 ml','x-nor',1500,1800,[['d',6,1400],['f',24,1300]]],['x-n4','Jugo de naranja','1 lt','x-nor',1900,260,[['f',8,1720]]],
+   ['x-u1','Alfajor triple','unidad','x-dul',900,1200,[['d',24,800],['f',240,740]]],['x-u2','Chocolatín','unidad','x-dul',400,2000,[['d',40,350]]],['x-u3','Caramelos surtidos','bolsa 800 g','x-dul',3200,90,[['f',12,2950]]],['x-u4','Galletitas rellenas','118 g','x-dul',900,900,[['d',36,800]]]]}};
 const MENU={mostrador:[['almacen','Almacén','🛒','Yerba, fideos, lácteos, fiambres por kilo, bebidas y limpieza.',1],['kiosco'],['verduleria'],['ferreteria'],['libreria'],['autoservicio','Autoservicio','🏪','Almacén completo con más categorías: congelados, panadería y bazar.']],
  carniceria:[['carniceria','Carnicería','🥩','Carne vacuna, cerdo, achuras, elaborados y parrilla (con pollo y pescado).',1],['polleria'],['pescaderia'],['granja'],['fiambreria']],
- mayorista:[['bebidas'],['almacenm'],['golosinas'],['limpieza']],
- distribuidora:[['bebidas'],['almacenm','Alimentos'],['limpieza'],['golosinas']]}[FAM];
+ mayorista:[['bebidas'],['almacenm'],['golosinas'],['limpieza'],['fiambrerm'],['textil'],['repuestos'],['parafernalia']],
+ distribuidora:[['bebidas'],['almacenm','Alimentos'],['limpieza'],['golosinas'],['representante'],['fiambrerm'],['parafernalia']]}[FAM];
 const ITEMS=MENU.map(([k,t,ic,d,def])=>{const r=R[k]||{};return{k,t:t||r.t,ic:ic||r.ic,d:d||r.d,def:!!def};});
 /* autoservicio: el almacén y además congelados, panadería y bazar */
 R.autoservicio={t:'Autoservicio',extra:true,nombre:'Autoservicio Demo',slogan:'Autoservicio de barrio · demo de Vincular Business',
