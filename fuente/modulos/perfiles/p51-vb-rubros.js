@@ -14,6 +14,20 @@ const LS='vbr.rubro';
    mayorista: [id, nombre, presentación, categoría, precio por unidad $, stock, [[nivel d|f|p, unidades, $ por unidad]]] */
 const cat=(id,name,color,mTitle,layout,alcohol)=>({id,name,color,mNom:name,mTitle:mTitle||name,layout:layout||'grid',alcohol:!!alcohol});
 const R={
+ repuestosm:{t:'Repuestos',ic:'🔩',d:'Repuestos de auto y moto, filtros, lubricantes y accesorios.',nombre:'Repuestos Demo',slogan:'Repuestos y accesorios · demo de Vincular Business',
+  cats:[cat('s-fil','Filtros','#5a6e8c','Filtros','rows'),cat('s-lub','Lubricantes','#c9963e','Lubricantes','rows'),cat('s-ele','Eléctrico','#c0392b','Eléctrico','rows'),cat('s-fre','Frenos y suspensión','#2f6f8f','Frenos y suspensión','rows'),cat('s-acc','Accesorios','#3f8f3a','Accesorios','rows')],
+  p:[['s-foil','Filtro de aceite','universal','s-fil',6900,30,'u'],['s-fair','Filtro de aire','según modelo','s-fil',8900,24,'u'],['s-fcom','Filtro de combustible','según modelo','s-fil',7900,20,'u'],
+   ['s-ac10','Aceite 10W40','4 lt','s-lub',39900,16,'u'],['s-ac5','Aceite 5W30 sintético','4 lt','s-lub',58900,10,'u'],['s-ref','Refrigerante','5 lt','s-lub',15900,12,'u'],['s-liq','Líquido de frenos','500 ml','s-lub',7500,20,'u'],
+   ['s-bat','Batería 12V 65 Ah','unidad','s-ele',139000,5,'u'],['s-buj','Bujías','juego x4','s-ele',23900,18,'u'],['s-lamp','Lámpara H4','par','s-ele',8900,30,'u'],
+   ['s-pas','Pastillas de freno','juego delantero','s-fre',29900,14,'u'],['s-dis','Disco de freno','unidad','s-fre',45900,8,'u'],['s-amo','Amortiguador','unidad','s-fre',62900,6,'u'],
+   ['s-esc','Escobillas limpiaparabrisas','par','s-acc',10900,20,'u'],['s-cub','Cubreasientos','juego','s-acc',34900,8,'u'],['s-cad','Cadena de moto','kit','s-acc',39900,6,'u']]},
+ parafernaliam:{t:'Parafernalia y tabaquería',ic:'🚬',d:'Cigarrillos, tabaco de armar, papelillos, encendedores y accesorios (venta a mayores de 18).',nombre:'Tabaquería Demo',slogan:'Tabaquería y parafernalia · demo de Vincular Business',
+  cats:[cat('u-cig','Cigarrillos','#7b2d3b','Cigarrillos','rows',1),cat('u-tab','Tabaco de armar','#c9963e','Tabaco de armar','rows',1),cat('u-pap','Papelillos y filtros','#5b7d3a','Papelillos y filtros','rows'),cat('u-enc','Encendedores','#c0392b','Encendedores','rows'),cat('u-acc','Accesorios','#5a6e8c','Accesorios','rows')],
+  p:[['u-c1','Cigarrillos box 20','atado','u-cig',3600,60,'u'],['u-c2','Cigarrillos suaves 20','atado','u-cig',3500,50,'u'],['u-c3','Cigarrillos mentolados','atado','u-cig',3800,30,'u'],
+   ['u-t1','Tabaco de armar','bolsa 30 g','u-tab',5500,24,'u'],['u-t2','Tabaco de armar saborizado','bolsa 30 g','u-tab',6000,18,'u'],
+   ['u-pa1','Papelillos 1 1/4','libro x50','u-pap',1100,80,'u'],['u-pa2','Papelillos king size','libro x32','u-pap',1300,60,'u'],['u-fil','Filtros de cartón','pack x100','u-pap',900,40,'u'],['u-fil2','Filtros slim','bolsa x120','u-pap',1600,30,'u'],
+   ['u-e1','Encendedor descartable','unidad','u-enc',900,90,'u'],['u-e2','Encendedor recargable','unidad','u-enc',3500,20,'u'],['u-e3','Fósforos','paquete x10','u-enc',1100,40,'u'],
+   ['u-pic','Picador de metal','unidad','u-acc',8500,12,'u'],['u-cen','Cenicero','unidad','u-acc',4900,12,'u'],['u-est','Estuche para tabaco','unidad','u-acc',6900,10,'u']]},
  kiosco:{t:'Kiosco',ic:'🍬',d:'Golosinas, bebidas frías, snacks, cargas y varios.',nombre:'Kiosco Demo',slogan:'Kiosco y maxikiosco · demo de Vincular Business',
   cats:[cat('r-gol','Golosinas','#b4562f'),cat('r-beb','Bebidas','#2f6f8f'),cat('r-snk','Galletitas y snacks','#c9963e'),cat('r-hel','Helados','#3a8fb7'),cat('r-var','Varios','#5a6e8c','Pilas, cargadores y varios','rows')],
   p:[['r-alf','Alfajor triple','unidad','r-gol',1100,96,'u'],['r-alf2','Alfajor simple','unidad','r-gol',700,120,'u'],['r-choc','Chocolate con leche','100 g','r-gol',3200,24,'u'],['r-chic','Chicles de menta','paquete','r-gol',700,60,'u'],
@@ -159,7 +173,7 @@ const R={
    ['x-d1','Lavandina','2 lt','x-del',1100,400,[['f',8,990]]],['x-d2','Detergente','750 ml','x-del',1500,300,[['f',12,1350]]],['x-d3','Jabón en polvo','800 g','x-del',2800,200,[['f',10,2550]]],['x-d4','Suavizante','900 ml','x-del',1900,200,[['f',12,1720]]],
    ['x-n1','Gaseosa cola','2,25 lt','x-nor',2900,800,[['f',6,2650],['p',504,2450]]],['x-n2','Agua mineral','2 lt','x-nor',1200,600,[['f',6,1080]]],['x-n3','Cerveza rubia','lata 473 ml','x-nor',1500,1800,[['d',6,1400],['f',24,1300]]],['x-n4','Jugo de naranja','1 lt','x-nor',1900,260,[['f',8,1720]]],
    ['x-u1','Alfajor triple','unidad','x-dul',900,1200,[['d',24,800],['f',240,740]]],['x-u2','Chocolatín','unidad','x-dul',400,2000,[['d',40,350]]],['x-u3','Caramelos surtidos','bolsa 800 g','x-dul',3200,90,[['f',12,2950]]],['x-u4','Galletitas rellenas','118 g','x-dul',900,900,[['d',36,800]]]]}};
-const MENU={mostrador:[['almacen','Almacén','🛒','Yerba, fideos, lácteos, fiambres por kilo, bebidas y limpieza.',1],['kiosco'],['verduleria'],['ferreteria'],['libreria'],['autoservicio','Autoservicio','🏪','Almacén completo con más categorías: congelados, panadería y bazar.']],
+const MENU={mostrador:[['almacen','Almacén','🛒','Yerba, fideos, lácteos, fiambres por kilo, bebidas y limpieza.',1],['kiosco'],['verduleria'],['ferreteria'],['libreria'],['repuestosm'],['parafernaliam'],['autoservicio','Autoservicio','🏪','Almacén completo con más categorías: congelados, panadería y bazar.']],
  carniceria:[['carniceria','Carnicería','🥩','Carne vacuna, cerdo, achuras, elaborados y parrilla (con pollo y pescado).',1],['polleria'],['pescaderia'],['granja'],['fiambreria']],
  mayorista:[['bebidas'],['almacenm'],['golosinas'],['limpieza'],['fiambrerm'],['textil'],['repuestos'],['parafernalia']],
  distribuidora:[['bebidas'],['almacenm','Alimentos'],['limpieza'],['golosinas'],['representante'],['fiambrerm'],['parafernalia']]}[FAM];
