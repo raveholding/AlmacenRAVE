@@ -8,7 +8,7 @@
 const RN={bg:'#0B0B0D',card:'#141417',card2:'#1B1B1F',or:'#FF841A',or2:'#E86F05',onOr:'#0B0B0D',ink:'#FFFFFF',mut:'#A1A1AA',line:'#27272A'};
 /* una sola vez por equipo: pasar a RAVE Noche aunque antes hubiera elegido Claro o Sistema; después se respeta lo que elija */
 try{if(!localStorage.getItem('rave.theme.rn60')){localStorage.setItem('rave.theme','dark');localStorage.setItem('rave.theme.rn60','1');}}catch(e){}
-{const _tp=themePref;themePref=function(){let v=null;try{v=localStorage.getItem('rave.theme');}catch(e){}return v&&THEMES[v]?v:'dark';};}
+{const _tp=themePref;const _TK=['rave.theme.gym','rave.theme.vbgastro','rave.theme.bacano','rave.theme.salud','rave.theme.minc','rave.theme'];themePref=function(){for(const k of _TK){let v=null;try{v=localStorage.getItem(k);}catch(e){}if(v&&THEMES[v])return v;}return 'dark';};}
 function rnGoldToOrange(){if(document.getElementById('rn-or'))return;
  /* dorados del diseño claro → naranja (CSSOM los da como rgb()/rgba()) */
  const MAP={'201,150,62':'255,132,26','201,151,59':'255,132,26','168,122,40':'232,111,5','184,134,47':'255,132,26','224,184,106':'255,159,77','212,169,90':'255,159,77','160,120,40':'232,111,5'};
