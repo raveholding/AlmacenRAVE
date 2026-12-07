@@ -27,6 +27,9 @@ const T={
  golosinas:['#E0457B','#4A0F2A','🍭','Golosinas por mayor','Golosinas por mayor, <em>para tu kiosco</em>','Alfajores, chocolates, caramelos y snacks por display y por caja.'],
  corralon:['#F59E0B','#2A1F0E','🧱','Corralón y materiales','Todo para tu obra, <em>en un solo lugar</em>','Cemento, áridos, hierros, ladrillos, sanitarios y pisos. Precio por cantidad y entrega en obra.'],
  limpieza:['#1A9BB0','#07323A','🧴','Limpieza por mayor','Limpieza e higiene, <em>por bulto</em>','Lavandina, detergente, papel, perfumería e insumos con precio por cantidad.']};
+T.fiambrerm=T.fiambreria;T.repuestos=T.repuestosm;T.parafernalia=T.parafernaliam;
+T.textil=['#2F6FA8','#0D2540','🧵','Textil por mayor','Ropa de trabajo y básicos, <em>por docena y por fardo</em>','Remeras, buzos, pantalones, blanquería y mercería con precio por cantidad.'];
+T.representante=['#5B6B8C','#161C2E','🤝','Representante de marcas','Tus marcas de siempre, <em>en tu zona</em>','Pedidos para comercios con precio por cantidad, entrega y cuenta corriente.'];
 const DEF={mostrador:'almacen',carniceria:'carniceria',mayorista:'bebidas',distribuidora:'bebidas'}[FAM];
 const BEN={mostrador:[['🛍️','Retiro en el local','Sin cargo y sin fila'],['🛵','Envío a domicilio','Te lo llevamos en el día'],['💳','Todos los medios','Efectivo, débito, crédito, QR y transferencia'],['⭐','Club de clientes','Sumá puntos en cada compra']],
  carniceria:[['🔪','Cortado al momento','Como lo pidas, sin cargo'],['⚖️','Precio por kilo','Con balanza a la vista'],['🛵','Envío a domicilio','Te lo llevamos en el día'],['⭐','Club de clientes','Sumá puntos en cada compra']],
