@@ -504,7 +504,7 @@
           +'<p class="ev-mut">'+L('Cantidades y precios estimados, redondeados a unidades de venta. El comercio confirma el pedido.','Estimated quantities and prices. The shop confirms the order.')+'</p>'; } }
     return h; }
   function evLive(){ var f=$('#ev-live'); if(!f) return; if(EV.st<1||!EVD||!EVD.lines.length){ f.style.visibility='hidden'; return; } f.style.visibility='visible'; var n=(EVD.personas&&EVD.personas.tot)||1;
-    f.innerHTML='<span>'+L('Total estimado','Estimated total')+' · '+evMoney(EVD.total/n)+' '+L('por persona','per person')+'</span><b>'+evMoney(EVD.total)+'</b>'; }
+    f.innerHTML='<span>'+L('Total estimado','Estimated total')+' · '+evMoney(Math.round(EVD.total/n))+' '+L('por persona','per person')+'</span><b>'+evMoney(EVD.total)+'</b>'; }
   function evRender(){ var o=$('#ev-full'); if(!o) return; evCompute(); var bd=$('.ev-bd',o); var top=bd?bd.scrollTop:0;
     $('.ev-prog',o).innerHTML=Array.apply(null,Array(EVN)).map(function(_,i){ return '<i'+(i<=EV.st?' class="on"':'')+'></i>'; }).join('');
     $('.ev-w',o).innerHTML=evBody(); evLive();
