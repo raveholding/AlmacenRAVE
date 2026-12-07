@@ -69,6 +69,12 @@ function evCfgHTML(c){const P=S.products.filter(p=>p.active&&!p.archived).slice(
  const tp=Object.entries(EV_TIPOS).map(([k,t])=>`<tr><td>${esc(t)}</td><td><input class="ev-tc" data-k="${k}" data-f="com" inputmode="decimal" value="${esc(numAR(c.tipos[k].com,2))}" style="width:5rem"></td><td><input class="ev-tc" data-k="${k}" data-f="beb" inputmode="decimal" value="${esc(numAR(c.tipos[k].beb,2))}" style="width:5rem"></td></tr>`).join('');
  return `<div class="card" id="ev-cfg"><h3 style="margin-top:0">Reglas del calculador</h3>
  <div class="row" style="gap:1rem;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="evc-on" ${c.on?'checked':''}> Calculador encendido</label><label class="chk"><input type="checkbox" id="evc-pub" ${c.pub?'checked':''}> Mostrar «Armá tu evento» en el menú público</label></div>
+ <div class="card" style="background:rgba(197,155,39,.08);border:1px solid rgba(197,155,39,.35);margin:.6rem 0"><b>Configuración rápida</b>
+  <p class="sm mut" style="margin:.3rem 0 .6rem">Un toque y el sistema vincula tus productos del menú (pizzas, empanadas, gaseosas, cerveza, vino, hielo…) y deja cantidades razonables por adulto. Después solo revisás y guardás.</p>
+  <div class="row" style="gap:.5rem;flex-wrap:wrap"><button class="btn gold" data-act="evAuto">✨ Configurar automático</button><button class="btn" data-act="evCfgSave">Guardar reglas</button></div>
+  <div class="sm" style="margin-top:.6rem">${c.items.filter(x=>x.pid&&prod(x.pid)).length} de ${c.items.length} ítems vinculados${c.items.some(x=>x.pid&&prod(x.pid)&&!prod(x.pid).menu)?' · <span class="warn">hay productos que no están publicados en el menú</span>':''}</div>
+  <ul class="sm" style="margin:.4rem 0 0;padding-left:1.1rem">${c.items.map(x=>{const q=x.pid&&prod(x.pid);return `<li>${esc(x.t||x.cat)}: ${q?`<b>${esc(pfull(q))}</b>${x.auto?' <span class="mut">(sugerido)</span>':''}`:'<span class="warn">sin vincular</span>'}</li>`;}).join('')}</ul></div>
+ <details style="margin-top:.4rem"><summary style="cursor:pointer;font-weight:700;padding:.4rem 0">Avanzado: márgenes, factores y productos</summary>
  <div class="grid g3"><div><label for="evc-mg">Margen de seguridad por defecto (%)</label><input id="evc-mg" inputmode="numeric" value="${esc(c.margen)}"></div><div><label for="evc-ni">Los niños comen (0 a 1 de un adulto)</label><input id="evc-ni" inputmode="decimal" value="${esc(numAR(c.ninos,2))}"></div>
  <div><label>Duración: factor de bebida y hielo</label><div class="row" style="gap:.3rem">${Object.entries(EV_DURS).map(([k,t])=>`<input class="ev-du" data-k="${k}" inputmode="decimal" value="${esc(numAR(c.durs[k],2))}" style="width:4.2rem" aria-label="${esc(t)}" title="${esc(t)}">`).join('')}</div><p class="sm mut">${Object.values(EV_DURS).join(' · ')}</p></div></div>
  <div class="tw"><table data-nosort><thead><tr><th>Tipo de evento</th><th>Factor comida</th><th>Factor bebida</th></tr></thead><tbody>${tp}</tbody></table></div>
@@ -79,7 +85,7 @@ function evCfgHTML(c){const P=S.products.filter(p=>p.active&&!p.archived).slice(
   <td><input class="evi-m" inputmode="decimal" value="${esc(numAR(x.mult,3))}" style="width:4.5rem" aria-label="Se vende de a"></td><td><input class="evi-w" inputmode="decimal" value="${esc(numAR(x.w,2))}" style="width:4rem" aria-label="Peso en la combinación"></td>
   <td><input type="checkbox" class="evi-v" ${x.veg?'checked':''} aria-label="Apto vegetariano"></td><td><input type="checkbox" class="evi-t" ${x.tacc?'checked':''} aria-label="Sin TACC"></td><td><button class="btn sm" data-act="evItDel" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join('')}</tbody></table></div>
  <p class="sm mut">«Por adulto» va en la unidad del producto: 0,25 botellas de 2,25 L, 4 empanadas, 0,375 pizzas. «Se vende de a» redondea hacia arriba (6 = media docena). El peso reparte la demanda cuando se combinan varios ítems del mismo grupo. Hielo: se ajusta por duración.</p>
- <div class="row" style="gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="evAuto">✨ Sugerir productos automáticamente</button><button class="btn" data-act="evItAdd">+ Agregar ítem</button><button class="btn gold" data-act="evCfgSave">Guardar reglas</button></div></div>`;}
+ <div class="row" style="gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="evAuto">✨ Sugerir productos automáticamente</button><button class="btn" data-act="evItAdd">+ Agregar ítem</button><button class="btn gold" data-act="evCfgSave">Guardar reglas</button></div></details></div>`;}
 reg('eventos','Eventos','file','sell',()=>{const c=evCfg();if(!c.on&&!can('config'))return uiEmpty?uiEmpty('Calculador apagado','Pedile al administrador que lo encienda.'):'<p>Calculador apagado.</p>';
  if(!EVI.sel)EVI.sel=c.items.filter(x=>x.pid&&x.on!==false).map(x=>x.k);
  const tabs=[['calc','Calcular'],can('config')?['cfg','Reglas']:null].filter(Boolean);
@@ -142,8 +148,8 @@ function evAutoLink(c){const P=S.products.filter(p=>p.active&&!p.archived&&p.men
   if(x.g==='sin')C=C.filter(p=>!EV_ALC.test(N(p)));
   if(!C.length)return;C.sort((a,b)=>sc(b)-sc(a));const p=C[0];const a=evAjuste(i,N(p));x.pid=p.id;used.add(p.id);if(a){x.pp=a.pp;x.mult=a.mult;}x.auto=true;n++;});
  return n;}
-A.evAuto=()=>{if(!can('config'))return toast('Sin permiso',1);const c=evCfg();A.evCfgRead(true);const n=evAutoLink(c);rerender();
- toast(n?'Vinculé '+n+' ítem(s) con tus productos publicados. Revisá las cantidades por adulto y tocá «Guardar reglas».':'No encontré productos publicados en el menú que coincidan. Elegilos a mano.',n?0:1);};
+A.evAuto=()=>{if(!can('config'))return toast('Sin permiso',1);const c=evCfg();A.evCfgRead(true);const n=evAutoLink(c);if(n){c.on=true;c.pub=true;try{save&&save();}catch(e){}}rerender();
+ toast(n?'Vinculé '+n+' ítem(s) con tus productos publicados. Quedó encendido para el menú público: tocá «Guardar reglas» y después «Publicar».':'No encontré productos publicados en el menú que coincidan. Elegilos a mano.',n?0:1);};
 A.evItAdd=()=>{const c=evCfg();A.evCfgRead(true);c.items.push({k:'e'+uid().slice(0,8),g:'com',cat:EV_CATS[0],t:'',pid:'',pp:1,mult:1,w:1,veg:false,tacc:false,hielo:false});rerender();};
 A.evItDel=el=>{const c=evCfg();A.evCfgRead(true);c.items.splice(+el.dataset.i,1);rerender();};
 A.evCfgRead=(quiet)=>{const c=evCfg();if(!$('#ev-cfg'))return true;const n=(v,a,b)=>{const x=parseNum(v);return x>=a&&x<=b?x:NaN;};let err='';
