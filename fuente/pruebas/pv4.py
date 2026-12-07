@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     chk(f.evaluate("[...document.querySelectorAll('img[data-ilus]')].every(i=>i.src.indexOf('%23C59B27')>0||decodeURIComponent(i.src).indexOf('#C59B27')>0)"),'productos sin foto: monograma RAVE')
     # club / contacto / pie
     chk(f.evaluate("!!document.querySelector('#club-mini .v4-prog i')"),'tarjeta del Club con barra de progreso')
-    chk(f.evaluate("getComputedStyle(document.getElementById('v3-loc')).gridTemplateColumns.split(' ').length")==3,'contacto en 3 tarjetas')
+    chk(f.evaluate("getComputedStyle(document.getElementById('v3-loc')).gridTemplateColumns.split(' ').length")==(3 if f.evaluate("!!document.querySelector('.vl-ev')") else 2),'contacto: 3 tarjetas con calculador, 2 sin él')
     hs=f.evaluate("[...document.querySelectorAll('#v3-loc .vl-map,#v3-loc .vl-card')].map(e=>Math.round(e.getBoundingClientRect().height))");chk(len(set(hs))==1,'las 3 tarjetas de contacto con la misma altura %s'%hs)
     chk(f.evaluate("getComputedStyle(document.querySelector('.v4-fgrid')).gridTemplateColumns.split(' ').length")==3,'pie en 3 columnas')
     chk(f.evaluate("document.querySelector('.v4-fgrid').textContent.indexOf('Ley 24.240')>0 && document.querySelector('.v4-fgrid').textContent.indexOf('CUIT')>0"),'pie con arrepentimiento (Ley 24.240) y datos fiscales')
