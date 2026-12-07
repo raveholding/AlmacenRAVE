@@ -1,0 +1,100 @@
+# V27.70 · Tienda «Dark Luxury»: estructura, grilla, carrito, buscador, tema, idioma y que NO cambie fuera de AlmacenRAVE
+import sys,datetime
+from playwright.sync_api import sync_playwright
+U=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8765/index.html'
+res=[]
+round=lambda x:int(x+.5)
+def chk(c,m): print(('OK   ' if c else 'FALLA ')+m);res.append(bool(c))
+def abrir(b,w,h,force=True):
+    ctx=b.new_context(viewport={'width':w,'height':h});p=ctx.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:160]))
+    if force: p.add_init_script('window.RAVE_FORCE_V4=1')
+    p.clock.set_fixed_time(datetime.datetime(2026,12,7,15,0))
+    p.goto(U+'#menu');p.wait_for_timeout(1800)
+    f=p.frame(name='pubframe');f.evaluate("document.getElementById('ag-yes').click()");p.wait_for_timeout(900)
+    return p,f,errs
+cols=lambda f:f.evaluate("getComputedStyle(document.querySelector('#catalogo-menu .grid')).gridTemplateColumns.split(' ').length")
+with sync_playwright() as pw:
+    b=pw.chromium.launch(args=['--no-proxy-server'])
+    # sin la marca: el diseño nuevo NO se aplica (demos y otros sistemas quedan como estaban)
+    p,f,e=abrir(b,1280,800,force=False)
+    chk(not f.evaluate("document.documentElement.classList.contains('v4')"),'fuera de AlmacenRAVE no se activa el rediseño')
+    chk(f.evaluate("!document.getElementById('v4-cart')&&!document.querySelector('.v4-fgrid')"),'fuera de AlmacenRAVE no se agrega botón de carrito ni pie nuevo')
+    # escritorio
+    p,f,errs=abrir(b,1280,800)
+    chk(f.evaluate("document.documentElement.classList.contains('v4')"),'con la marca se activa el rediseño')
+    hh=f.evaluate("document.querySelector('header').getBoundingClientRect().height");chk(hh<=72.5,'barra superior compacta (%dpx ≤ 72)'%hh)
+    chk(cols(f)==4,'escritorio: 4 columnas (%s)'%cols(f))
+    chk(f.evaluate("getComputedStyle(document.querySelector('.promo-banner')).height")=='32px','cintilla de envío de 32px')
+    chk(f.evaluate("document.querySelector('header #search-wrap')!==null && document.querySelector('header #alc-pill')!==null"),'buscador y estado en vivo dentro de la barra')
+    chk(f.evaluate("document.querySelector('.card .plus').getBoundingClientRect().width")==36,'botón «+» circular de 36px')
+    f.evaluate("window.scrollTo(0,1500)");p.wait_for_timeout(300)
+    chk(f.evaluate("Math.round(document.querySelector('header').getBoundingClientRect().top)")==0,'la barra queda fija al hacer scroll')
+    chk(f.evaluate("Math.round(document.querySelector('#toolbar').getBoundingClientRect().top)-Math.round(document.querySelector('header').getBoundingClientRect().height)")<=1,'las categorías quedan pegadas debajo de la barra')
+    f.evaluate("window.scrollTo(0,0)");p.wait_for_timeout(200)
+    # pedido
+    f.evaluate("document.querySelector('.card .plus').click()");p.wait_for_timeout(300)
+    chk(f.evaluate("document.querySelector('.card').classList.contains('in-cart')"),'al agregar la tarjeta pasa a «− 1 +»')
+    chk(f.evaluate("document.querySelector('.card .qty-val').textContent")=='1','cantidad 1')
+    chk(f.evaluate("document.getElementById('v4-cart-n').textContent")=='1','«Mi Carrito (1)» se actualiza')
+    chk(f.evaluate("getComputedStyle(document.getElementById('cart-bar')).display")!='none','aparece la barra flotante del pedido')
+    f.evaluate("document.querySelector('.card .plus').click()");f.evaluate("document.querySelector('.card .plus').click()");p.wait_for_timeout(200)
+    f.evaluate("document.querySelector('.card .minus').click()");p.wait_for_timeout(200)
+    chk(f.evaluate("document.getElementById('v4-cart-n').textContent")=='2','sumar y restar mantiene la cuenta (2)')
+    f.evaluate("document.getElementById('v4-cart').click()");p.wait_for_timeout(500)
+    chk(f.evaluate("getComputedStyle(document.getElementById('cart-overlay')).display")!='none','«Mi Carrito» abre el pedido')
+    txt=f.evaluate("document.getElementById('cart-items').innerText");chk('Gin' in txt or 'Beefeater' in txt,'el pedido lista el producto')
+    f.evaluate("document.getElementById('btn-close').click()");p.wait_for_timeout(300)
+    p.screenshot(path='/tmp/rave/v4_cart_d.png')
+    # buscador
+    tot=f.evaluate("[...document.querySelectorAll('#catalogo-menu .card,#catalogo-menu .row')].filter(e=>e.offsetParent).length")
+    f.fill('#search-input','fernet');p.wait_for_timeout(500)
+    vis=f.evaluate("[...document.querySelectorAll('#catalogo-menu .card,#catalogo-menu .row')].filter(e=>e.offsetParent).length")
+    chk(0<vis<tot,'el buscador de la barra filtra (%d de %d)'%(vis,tot));f.fill('#search-input','');p.wait_for_timeout(300)
+    # categorías
+    f.evaluate("document.querySelector('.cat-chip[data-cat=tabaco]').click()");p.wait_for_timeout(500)
+    chk(f.evaluate("document.querySelector('.cat-chip[data-cat=tabaco]').classList.contains('active')"),'filtro por categoría')
+    f.evaluate("document.querySelector('.cat-chip[data-cat=all]').click()");p.wait_for_timeout(300)
+    # title case
+    f.evaluate("document.querySelector('.card .c-name').textContent='FERNET BRANCA 750ML CON HIELO'");p.wait_for_timeout(400)
+    chk(f.evaluate("document.querySelector('.card .c-name').textContent")=='Fernet Branca 750ml con Hielo','nombres en MAYÚSCULAS → Title Case: %s'%f.evaluate("document.querySelector('.card .c-name').textContent"))
+    chk(f.evaluate("document.querySelector('.card .c-name').textContent.replace('Fernet','X')")!='' ,'(control)')
+    # placeholders
+    chk(f.evaluate("[...document.querySelectorAll('img[data-ilus]')].every(i=>i.src.indexOf('%23C59B27')>0||decodeURIComponent(i.src).indexOf('#C59B27')>0)"),'productos sin foto: monograma RAVE')
+    # club / contacto / pie
+    chk(f.evaluate("!!document.querySelector('#club-mini .v4-prog i')"),'tarjeta del Club con barra de progreso')
+    chk(f.evaluate("getComputedStyle(document.getElementById('v3-loc')).gridTemplateColumns.split(' ').length")==3,'contacto en 3 tarjetas')
+    hs=f.evaluate("[...document.querySelectorAll('#v3-loc .vl-map,#v3-loc .vl-card')].map(e=>Math.round(e.getBoundingClientRect().height))");chk(len(set(hs))==1,'las 3 tarjetas de contacto con la misma altura %s'%hs)
+    chk(f.evaluate("getComputedStyle(document.querySelector('.v4-fgrid')).gridTemplateColumns.split(' ').length")==3,'pie en 3 columnas')
+    chk(f.evaluate("document.querySelector('.v4-fgrid').textContent.indexOf('Ley 24.240')>0 && document.querySelector('.v4-fgrid').textContent.indexOf('CUIT')>0"),'pie con arrepentimiento (Ley 24.240) y datos fiscales')
+    chk(f.evaluate("!!document.querySelector('.v4-fgrid #team-access-btn') && !!document.querySelector('.v4-fgrid .lang-toggle') && /VINCULAR BUSINESS/.test(document.querySelector('.v4-fgrid').textContent)"),'pie: idioma, acceso del equipo y firma')
+    chk(f.evaluate("getComputedStyle(document.getElementById('team-access-btn')).borderStyle")=='solid','«Acceso del equipo» sin borde punteado')
+    # tema claro
+    f.evaluate("document.getElementById('theme-btn').click()");p.wait_for_timeout(400)
+    chk(f.evaluate("document.documentElement.getAttribute('data-theme')")=='light','modo claro')
+    f.evaluate("window.scrollTo(0,0)");p.wait_for_timeout(200);p.screenshot(path='/tmp/rave/v4_light_d.png')
+    f.evaluate("document.getElementById('theme-btn').click()");p.wait_for_timeout(300)
+    # idioma
+    f.evaluate("document.getElementById('lang-en').click()");p.wait_for_timeout(500)
+    chk(f.evaluate("document.querySelector('.v4-cart-t').textContent")=='My cart','inglés: «My cart»')
+    f.evaluate("document.getElementById('lang-es').click()");p.wait_for_timeout(400)
+    chk(f.evaluate("document.querySelector('.v4-cart-t').textContent")=='Mi Carrito','vuelve a español')
+    chk(not errs,'sin errores JS (escritorio) %s'%errs)
+    # tablet
+    p,f,errs=abrir(b,900,900);chk(cols(f)==3,'tablet: 3 columnas (%s)'%cols(f))
+    p,f,errs=abrir(b,800,900);chk(cols(f)==3,'tablet 800px: 3 columnas (%s)'%cols(f))
+    # celular
+    p,f,errs=abrir(b,390,800)
+    chk(cols(f)==2,'celular: 2 columnas (%s)'%cols(f))
+    chk(f.evaluate("getComputedStyle(document.querySelector('#catalogo-menu .grid')).gap")=='12px','separación de 12px')
+    chk(f.evaluate("document.querySelector('#v4-sub #search-wrap')!==null && document.querySelector('#v4-sub #alc-pill')!==null"),'celular: estado y buscador debajo de la barra')
+    chk(f.evaluate("document.querySelector('header').getBoundingClientRect().height")<=64.5,'celular: barra de 64px')
+    f.evaluate("document.querySelector('.card .plus').click()");p.wait_for_timeout(400)
+    r=f.evaluate("(()=>{const e=document.getElementById('cart-bar');const r=e.getBoundingClientRect();return [getComputedStyle(e).display,Math.round(window.innerHeight-r.bottom),getComputedStyle(e).zIndex,e.innerText.replace(/\\s+/g,' ')]})()")
+    chk(r[0]!='none' and r[1]>=14 and r[2]=='50','celular: barra flotante del pedido (bottom %spx, z %s) → %s'%(r[1],r[2],r[3]))
+    chk('Ver mi pedido' in f.evaluate("getComputedStyle(document.querySelector('#cart-bar .cb-left'),'::before').content") ,'texto «Ver mi pedido (X)»')
+    p.screenshot(path='/tmp/rave/v4_cart_m.png')
+    f.evaluate("window.scrollTo(0,1200)");p.wait_for_timeout(300)
+    chk(f.evaluate("Math.round(document.querySelector('#toolbar').getBoundingClientRect().top)")<=round(f.evaluate("document.querySelector('header').getBoundingClientRect().height"))+1,'celular: categorías pegadas')
+    chk(f.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1"),'celular: sin scroll horizontal')
+    chk(not errs,'sin errores JS (celular) %s'%errs)
+    print('%d OK / %d FALLAN de %d'%(sum(res),len(res)-sum(res),len(res)))

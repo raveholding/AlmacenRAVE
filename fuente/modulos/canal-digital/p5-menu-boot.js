@@ -44,7 +44,7 @@ const LOCAL_API={
 window.RAVE_API=cloudApiWrap(LOCAL_API);if(typeof crmPubApi==='function')Object.assign(window.RAVE_API,crmPubApi());
 function buildPubDoc(){const m=/[?&]lang=(es|en)/.exec(location.search+location.hash);const qs=m?('?lang='+m[1]):'';
  const base=/^https?:/.test(location.protocol)?location.href.split('#')[0]:PUBLIC_URL();
- const inj=`<script>window.__QS=${JSON.stringify(qs)};<\/script><link rel="canonical" href="${esc(base)}">`;
+ const inj=`<script>window.__QS=${JSON.stringify(qs)};window.RAVE_V4=${(typeof IS_CLIENT!=='undefined'&&IS_CLIENT)||window.RAVE_FORCE_V4?1:0};<\/script><link rel="canonical" href="${esc(base)}">`;
  return PUB_DOC.replace('<body>','<body>'+inj);}
 function showMenu(){const el=$('#pub');el.hidden=false;
  if(!el.querySelector('iframe')){el.innerHTML=`<iframe id="pubframe" title="Menú público de ${esc(S.tenant.name)}" style="border:0;width:100%;height:100%;display:block;background:#242220"></iframe>`;$('#pubframe').srcdoc=buildPubDoc();}

@@ -17,7 +17,7 @@
 
   /* ---------- 1) encabezado ---------- */
   var header=$('header',sheet);
-  function pillToHeader(){ var p=$('#alc-pill'); if(p&&header&&p.parentNode!==header) header.appendChild(p); }
+  function pillToHeader(){ if(document.documentElement.classList.contains('v4')) return; var p=$('#alc-pill'); if(p&&header&&p.parentNode!==header) header.appendChild(p); }
   pillToHeader(); if(window.MutationObserver) new MutationObserver(pillToHeader).observe(sheet,{childList:true,subtree:false});
 
   /* ---------- 2) «Armá tu evento» debajo del banner ---------- */
@@ -122,7 +122,7 @@
         +(revU?'<a href="'+esc(revU)+'" target="_blank" rel="noopener noreferrer">⭐ '+L('Dejar reseña en Google','Review us on Google')+'</a>':'')+'</div>'
         +(wa?'<div class="vl-card vl-wa"><div class="vl-ic" aria-hidden="true">💬</div><b>'+L('¿Tenés una consulta?','Any questions?')+'</b><small>'+L('Escribinos y te respondemos por WhatsApp.','Message us on WhatsApp.')+'</small><a href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! ','Hi! '))+'" target="_blank" rel="noopener noreferrer">'+L('Escribir por WhatsApp','Chat on WhatsApp')+'</a></div>':'')+'</div>';
       var mb=$('.vl-map',loc); mb.appendChild(emb); emb.removeAttribute('height'); emb.setAttribute('title',L('Mapa: ','Map: ')+(s.address||ttl));
-      if(addr||mapU) mb.insertAdjacentHTML('beforeend','<div class="vl-addr"><span>📍 '+esc(addr)+'</span>'+(mapU?'<a href="'+esc(mapU)+'" target="_blank" rel="noopener noreferrer">'+L('Cómo llegar','Directions')+' ›</a>':'')+'</div>');
+      if(addr||mapU) mb.insertAdjacentHTML('beforeend','<div class="vl-addr"><span>📍 '+esc(addr)+'</span>'+(mapU?'<a href="'+esc(mapU)+'" target="_blank" rel="noopener noreferrer">'+L('Abrir en Maps','Open in Maps')+'</a>':'')+'</div>');
       ft.parentNode.insertBefore(loc,ft); }
     else { if(mapU) acts+='<a href="'+esc(mapU)+'" target="_blank" rel="noopener noreferrer">📍 '+L('Cómo llegar','Directions')+'</a>';
       if(wa) acts+='<a class="wa" href="https://wa.me/'+wa+'?text='+encodeURIComponent(L('Hola! ','Hi! '))+'" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>';

@@ -22,7 +22,7 @@
     root.style.setProperty('--on-gold',cr(ink,g)>=cr([255,255,255],g)?css(ink):'#ffffff');
   }
   /* V26.75: tema elegido por el cliente (oscuro por defecto), guardado en este dispositivo */
-  try{ var tm=localStorage.getItem('rave.tema'); document.documentElement.setAttribute('data-theme',tm==='light'?'light':'dark'); }catch(e){}
+  if(window.RAVE_V4) document.documentElement.classList.add('v4'); try{ var tm=localStorage.getItem('rave.tema'); document.documentElement.setAttribute('data-theme',tm==='light'?'light':'dark'); }catch(e){}
   apply();
   window.RAVE_CONTRAST=apply;
 })();

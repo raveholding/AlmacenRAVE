@@ -1,7 +1,7 @@
 import re,json
 B=lambda f:open(f,encoding='utf8').read()
 body=B('build/pub_body.html'); css=B('build/pub_css.html'); fonts=B('build/pub_fonts.html')
-extra=B('pub/extra.css')+'\n'+B('pub/v2.css')+'\n'+B('pub/v3.css'); blocks=B('pub/blocks.html'); pre=B('pub/pre.js'); post=B('pub/post.js')
+extra=B('pub/extra.css')+'\n'+B('pub/v2.css')+'\n'+B('pub/v3.css')+'\n'+B('pub/v4.css'); blocks=B('pub/blocks.html'); pre=B('pub/pre.js'); post=B('pub/post.js')
 logo=B('build/logo_menu.txt')
 import base64
 vbb='data:image/webp;base64,'+base64.b64encode(open('assets/vb-banner.webp','rb').read()).decode()
@@ -81,7 +81,7 @@ k="var lang = 'es';\n  window.RAVE_LANG"
 i=body.index(k); j=body.rindex('<script>',0,i)
 body=body[:j]+'<script>\n'+pre+'\n</script>\n'+body[j:]
 # post.js al final
-body=body+'\n<script>\n'+post+'\n</script>\n<script>\n'+B('pub/v2.js')+'\n</script>\n<script>\n'+B('pub/v3.js')+'\n</script>\n</body>'
+body=body+'\n<script>\n'+post+'\n</script>\n<script>\n'+B('pub/v2.js')+'\n</script>\n<script>\n'+B('pub/v3.js')+'\n</script>\n<script>\n'+B('pub/v4.js').replace('__V4_LOGO__',B('pub/v4-logo.txt').strip())+'\n</script>\n</body>'
 
 # V26.75: el modo oscuro deja de seguir sólo al sistema: lo elige el cliente (botón ☀️/🌙, se guarda en el dispositivo; oscuro por defecto)
 def darkify(c):
