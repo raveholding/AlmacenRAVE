@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-07 14:23 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-07 19:59 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -2646,6 +2646,14 @@ A.posSavePrice=el=>{if(!can('edit_products'))return toast('Sin permiso',1);const
    · En el celular: grilla de 2 o 3 columnas y barra inferior con cantidad, total y «Ver ticket / Cobrar».
    La carga de fotos ya es gratis: «Pegar foto», «Buscar foto en Google» y Open Food Facts (V27.31b), achicadas a WebP en el equipo. */
 const POS3_CSS=`
+#pos3-acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.45rem;margin:0 0 .8rem;padding:0 0 .8rem;border-bottom:1px solid var(--line)}
+#pos3-foot{position:sticky;bottom:-1px;z-index:3;background:var(--card);margin:.4rem -.2rem 0;padding:.5rem .2rem .6rem;border-top:1px solid var(--line)}#pos3-foot .row{margin:0 0 .5rem!important}
+#pos3-acc .btn{min-height:46px;margin:0;font-size:.95rem;font-weight:700;justify-content:center;white-space:nowrap}
+.pos3 #pcart .cline .f input{min-height:48px;font-size:1.15rem}
+.pos3 #pcart .cline b.sp{font-size:1.08rem}
+.pos3 #pcart .total{font-size:2.2rem}
+@media(min-width:1001px){.pos3 .pos{grid-template-columns:minmax(0,1fr) minmax(400px,.9fr)!important}}
+
 .pos3 .pos>section,.pos3 .pos>section>.card{min-width:0}
 .pos3 .pos3-stk{position:sticky;top:var(--pos3-top,0px);z-index:6;background:var(--card);margin:-.2rem -.2rem 0;padding:.2rem .2rem .5rem;border-bottom:1px solid var(--line)}
 .pos3 .pos3-stk .row:has([data-act="prub"]){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
@@ -2703,10 +2711,23 @@ function posV3Bar(){let b=$('#pos-mbar');if(curScreen!=='vender'){document.body.
  const n=pos.lines.reduce((s,l)=>s+(l.unit==='u'?+l.qty||0:1),0);document.body.classList.toggle('pos3-lines',pos.lines.length>0);
  b.innerHTML=`<div class="mb-t">${numAR(n,0)} artículo${n===1?'':'s'}<b>${money(posTotal())}</b></div><button type="button">Ver ticket y cobrar ›</button>`;}
 {const _pg=posGrid;posGrid=function(){const r=_pg.apply(this,arguments);try{posV3After();}catch(e){}return r;};
- const _pc=posCart;posCart=function(){const r=_pc.apply(this,arguments);try{posV3Bar();}catch(e){}return r;};
+ const _pc=posCart;posCart=function(){const r=_pc.apply(this,arguments);try{posV3Acc();setTimeout(()=>{try{posV3Acc();}catch(e){}},0);}catch(e){}try{posV3Bar();}catch(e){}return r;};
  const _pa=A.padd;A.padd=function(el){const r=_pa.apply(this,arguments);try{const id=el&&el.dataset&&el.dataset.id;$$('[data-act="padd"][data-id="'+id+'"]').forEach(x=>{x.classList.remove('p3-hit');void x.offsetWidth;x.classList.add('p3-hit');setTimeout(()=>x.classList.remove('p3-hit'),450);});}catch(e){}return r;};
  if(!document.getElementById('pos3-css')){const st=document.createElement('style');st.id='pos3-css';st.textContent=POS3_CSS;document.head.appendChild(st);}
  if(typeof showPanel==='function'){const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);try{if(curScreen!=='vender')document.body.classList.remove('pos3-on','pos3-lines');}catch(e){}return r;};}}
+
+/* V27.67 · Facturador: Ingreso, Egreso y Tickets en pausa siempre a la vista (arriba del ticket); el cliente se elige al cobrar (F12), sin la tarjeta «Consumidor final / Elegir cliente» */
+function posV3Acc(){const c=$('#pcart');if(!c)return;
+ const wb=$('#wsbar',c);if(wb&&!pos.cust)wb.remove();
+ const tot=c.querySelector('.total'),cb=c.querySelector('[data-act="cobrar"]');if(tot&&cb&&!$('#pos3-foot',c)){const row=tot.closest('.row'),ft=document.createElement('div');ft.id='pos3-foot';if(row){row.parentNode.insertBefore(ft,row);ft.appendChild(row);}ft.appendChild(cb);}
+ let bar=$('#pos3-acc',c);
+ const mi=c.querySelector('[data-act="mov"][data-type="ingreso"]'),me=c.querySelector('[data-act="mov"][data-type="egreso"]'),gh=$('#gi-hold',c);
+ if(!mi&&!gh)return;if(!bar){bar=document.createElement('div');bar.id='pos3-acc';}bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Acciones de caja');
+ if(gh){[...gh.querySelectorAll('button')].forEach(b=>{b.textContent=b.textContent.replace(/Poner en espera/,'Pausar ticket').replace(/Tickets? en espera/,'En pausa').replace(/^[^A-Za-zÁÉÍÓÚáéíóúÑñ]+/,'');if(b.dataset.act==='giHold')b.insertAdjacentText('afterbegin','✋ ');else b.insertAdjacentText('afterbegin','🧾 ');bar.appendChild(b);});gh.remove();}
+ if(mi){const row=mi.parentElement;mi.textContent='➕ Ingreso';me&&(me.textContent='➖ Egreso');bar.appendChild(mi);me&&bar.appendChild(me);if(row&&!row.querySelector('button'))row.remove();}
+ if(bar.parentNode!==c||c.firstChild!==bar)c.insertBefore(bar,c.firstChild);posV3Fit();}
+function posV3Fit(){const c=$('#pcart');if(!c)return;if(innerWidth<1001){c.style.maxHeight='';return;}const t=c.getBoundingClientRect().top+(window.scrollY||0)-(window.scrollY||0);if(t>0)c.style.maxHeight=Math.max(420,innerHeight-t-12)+'px';}
+addEventListener('resize',()=>{try{if(curScreen==='vender')posV3Fit();}catch(e){}});
 /* fijar «Más vendidos» (permiso de configuración) */
 A.posTopEdit=()=>{if(!can('config'))return toast('Sin permiso',1);let sel=(S.cfg.posTop||[]).slice();
  const list=q=>S.products.filter(p=>p.active&&!p.archived&&p.id!=='p_envio').filter(p=>!q||norm(pfull(p)+' '+(p.barcode||'')).includes(norm(q))).slice(0,40);

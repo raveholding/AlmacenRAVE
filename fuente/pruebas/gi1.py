@@ -43,7 +43,7 @@ with sync_playwright() as p:
     st0=ev("JSON.stringify(S.products.map(p=>p.stock))");s0=ev("S.sales.length");m0=ev("S.movs.length")
     ev("go('vender');pos.lines=[];pos.cust='';pos.chanSet=null;A.padd({dataset:{id:'k-gas-cola'}});A.padd({dataset:{id:'k-gas-cola'}});A.padd({dataset:{id:'k-yerba'}});posCart()")
     pg.wait_for_timeout(200)
-    chk(pg.locator('#gi-hold [data-act=giHold]').count()==1,'Vender muestra «Poner en espera»')
+    chk(pg.locator('#gi-hold [data-act=giHold], #pos3-acc [data-act=giHold]').count()==1,'Vender muestra «Poner en espera»')
     tot=ev("posTotal()")
     pg.keyboard.press('Alt+e');pg.wait_for_timeout(300)
     h=ev("giHolds().slice(-1)[0]")
