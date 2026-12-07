@@ -7,7 +7,7 @@
    La carga de fotos ya es gratis: «Pegar foto», «Buscar foto en Google» y Open Food Facts (V27.31b), achicadas a WebP en el equipo. */
 const POS3_CSS=`
 #pos3-acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.45rem;margin:0 0 .8rem;padding:0 0 .8rem;border-bottom:1px solid var(--line)}
-#pos3-foot{position:sticky;bottom:-1px;z-index:3;background:var(--card);margin:.4rem -.2rem 0;padding:.5rem .2rem .6rem;border-top:1px solid var(--line)}#pos3-foot .row{margin:0 0 .5rem!important}
+#pos3-foot{position:sticky;bottom:-1px;z-index:3;background:var(--card);margin:.4rem -.2rem 0;padding:.5rem .2rem .6rem;border-top:1px solid var(--line)}#pos3-foot .row{margin:0 0 .5rem!important}#pos3-doc{margin:0 0 .3rem;font-size:.8rem}
 #pos3-acc .btn{min-height:46px;margin:0;font-size:.95rem;font-weight:700;justify-content:center;white-space:nowrap}
 .pos3 #pcart .cline .f input{min-height:48px;font-size:1.15rem}
 .pos3 #pcart .cline b.sp{font-size:1.08rem}
@@ -79,7 +79,8 @@ function posV3Bar(){let b=$('#pos-mbar');if(curScreen!=='vender'){document.body.
 /* V27.67 · Facturador: Ingreso, Egreso y Tickets en pausa siempre a la vista (arriba del ticket); el cliente se elige al cobrar (F12), sin la tarjeta «Consumidor final / Elegir cliente» */
 function posV3Acc(){const c=$('#pcart');if(!c)return;
  const wb=$('#wsbar',c);if(wb&&!pos.cust)wb.remove();
- const tot=c.querySelector('.total'),cb=c.querySelector('[data-act="cobrar"]');if(tot&&cb&&!$('#pos3-foot',c)){const row=tot.closest('.row'),ft=document.createElement('div');ft.id='pos3-foot';if(row){row.parentNode.insertBefore(ft,row);ft.appendChild(row);}ft.appendChild(cb);}
+ const tot=c.querySelector('.total'),cb=c.querySelector('[data-act="cobrar"]');let ft=$('#pos3-foot',c);if(tot&&cb&&!ft){const row=tot.closest('.row');ft=document.createElement('div');ft.id='pos3-foot';if(row)ft.appendChild(row);ft.appendChild(cb);}if(ft&&c.lastElementChild!==ft)c.appendChild(ft);
+ if(ft&&!$('#pos3-doc',ft)){const ps=[...c.querySelectorAll(':scope > p.sm')].filter(x=>/^(Documento|Medio elegido)/.test(x.textContent.trim()));if(ps.length){const d=document.createElement('p');d.id='pos3-doc';d.className='sm mut';d.textContent=ps.map(x=>x.textContent.replace(/^Documento:\s*/,'').replace(/^Medio elegido:\s*/,'').replace(/\s*—.*$/,'')).join(' · ');ps.forEach(x=>x.remove());ft.insertBefore(d,ft.firstChild);}}
  let bar=$('#pos3-acc',c);
  const mi=c.querySelector('[data-act="mov"][data-type="ingreso"]'),me=c.querySelector('[data-act="mov"][data-type="egreso"]'),gh=$('#gi-hold',c);
  if(!mi&&!gh)return;if(!bar){bar=document.createElement('div');bar.id='pos3-acc';}bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Acciones de caja');
