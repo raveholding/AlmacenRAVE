@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-06 14:42 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-07 01:03 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -2732,7 +2732,7 @@ A.pos3All=()=>{pos3All=true;posGrid();pos3All=false;};
    Al tocar (o escanear) un producto por kilo o por litro, en vez de sumar 1 kg se abre «¿Cuánto?»:
    gramos / kilos (o ml / litros), botones rápidos (100 · 250 · 500 g · 1 kg), «por importe» ($ → cantidad) y «Leer balanza»
    si hay una conectada. El precio sale del producto ($ por kg o por L). Las etiquetas de balanza siguen igual (ya traen el peso). */
-function frUnits(p){return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'250 ml'],[500,'500 ml'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[250,'250 g'],[500,'500 g'],[1000,'1 kg']]};}
+function frUnits(p){return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[200,'200 g'],[250,'¼ kg'],[500,'½ kg'],[750,'¾ kg'],[1000,'1 kg']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+unitLbl(p.unit)+')',1);return false;}
  if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
@@ -18912,6 +18912,76 @@ loginHtml=function(mode,msg,pre){const em=esc((pre&&pre.email)||(cl.meta&&cl.met
  ${f}<div class="merr" id="lerr" role="alert">${esc(msg||'')}</div>
  ${btn?`<button class="lg-go" data-act="cloudGo" data-mode="${mode}" id="cl-go">${btn}</button>`:''}
  <a class="lg-back" href="#menu">← Volver al menú</a></div>${foot()}</section>${show()}</div>`;};
+})();
+
+/* ===== V27.65 · Ingreso con PIN o con clave (Almacén RAVE, nube) =====
+   · En «Nube → PIN de este equipo» cada persona crea un PIN de 4 a 8 números para ESTE equipo (pide la contraseña una sola vez).
+   · En la pantalla de acceso, si el equipo tiene PIN, aparece «Ingresar con PIN»; la contraseña sigue funcionando igual abajo.
+   · El PIN no reemplaza a la contraseña en la nube: abre, sólo en este equipo, la contraseña guardada cifrada (PBKDF2 200.000 vueltas + llave
+     del equipo que no se puede exportar). A los 5 PIN equivocados se borra y hay que entrar con la contraseña. Si cambia la contraseña, el PIN deja de servir.
+   · «Cerrar sesión» no borra el PIN (para eso está); «Quitar PIN» o «Olvidar equipo» sí. */
+(function(){
+if(typeof loginHtml!=='function'||typeof cloudSignInFlow!=='function'||typeof kdfKey!=='function')return;
+const PN={has:false,mail:'',max:5};
+const kk=m=>'pin:'+String(m||'').toLowerCase();
+const pinOk=p=>/^\d{4,8}$/.test(String(p||''));
+async function devKey(){let r=await kvGet('pin-dev');if(!r||!r.key){const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);r={key};await kvPut('pin-dev',r);}return r.key;}
+const aad=m=>te.encode('pin|'+String(m).toLowerCase());
+async function pinSave(email,pass,pin){
+ const salt=rnd(16),iv=rnd(12),iv2=rnd(12),it=200000;const k=await kdfKey(pin,salt,it);
+ const inner=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(email)},k,te.encode(pass)));
+ const dk=await devKey();const outer=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv2,additionalData:aad(email)},dk,inner));
+ await kvPut(kk(email),{v:1,email:String(email).toLowerCase(),salt:b64(salt),it,iv:b64(iv),iv2:b64(iv2),ct:b64(outer),fails:0,ts:Date.now()});}
+/* devuelve {pass} o {err:'mal'|'bloq'|'nada', left} */
+async function pinOpen(email,pin){
+ const r=await kvGet(kk(email));if(!r)return{err:'nada'};
+ if(!pinOk(pin))return{err:'mal',left:Math.max(0,PN.max-(r.fails||0))};
+ try{const dk=await devKey();
+  const inner=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv2),additionalData:aad(email)},dk,unb64(r.ct)));
+  const k=await kdfKey(pin,unb64(r.salt),r.it);
+  const pass=td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv),additionalData:aad(email)},k,inner));
+  if((r.fails||0)){r.fails=0;await kvPut(kk(email),r);}
+  return{pass};
+ }catch(e){r.fails=(r.fails||0)+1;if(r.fails>=PN.max){await kvDel(kk(email));return{err:'bloq',left:0};}await kvPut(kk(email),r);return{err:'mal',left:PN.max-r.fails};}}
+const td=new TextDecoder();
+async function pinLoad(){const m=(cl.meta&&cl.meta.email)||'';PN.mail=m;PN.has=!!(m&&await kvGet(kk(m)));return PN.has;}
+/* ---- pantalla de acceso ---- */
+const _lh=loginHtml;
+loginHtml=function(mode,msg,pre){let h=_lh(mode,msg,pre);
+ if(mode!=='ingresar'||!PN.has)return h;
+ const blk=`<div class="lg-pin" style="margin:.2rem 0 .7rem"><label for="cl-pin">PIN de este equipo</label><input id="cl-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••">
+ <button type="button" class="lg-go" data-act="pinGo" id="pin-go" style="margin-top:.5rem;width:100%">Ingresar con PIN</button><div class="lg-or" style="text-align:center;margin:.7rem 0 .2rem;opacity:.7;font-size:.85rem">o con tu contraseña</div></div>`;
+ return h.replace('<label for="cl-em">',blk.replace('class="lg-pin"','class="lg-pin" data-pin="1"')+'<label for="cl-em">');};
+const _cl=cloudLogin;
+cloudLogin=function(msg){_cl(msg);const was=PN.has;pinLoad().then(h=>{if(h!==was&&document.querySelector('#login:not([hidden])'))_cl(msg);}).catch(()=>{});};
+A.pinGo=async el=>{const email=(PN.mail||val('cl-em')||'').trim().toLowerCase(),pin=val('cl-pin');lerr('');
+ if(!pinOk(pin))return lerr('El PIN son de 4 a 8 números.');
+ el.disabled=true;
+ try{const r=await pinOpen(email,pin);
+  if(r.err==='bloq'){PN.has=false;cloudLogin('Demasiados PIN equivocados: entrá con tu contraseña y creá el PIN de nuevo.');return;}
+  if(r.err==='nada'){PN.has=false;return cloudLogin('Este equipo no tiene PIN. Entrá con tu contraseña.');}
+  if(r.err)return lerr('PIN incorrecto. Te quedan '+r.left+' intento'+(r.left===1?'':'s')+'.');
+  try{await cloudSignInFlow(email,r.pass,{});}
+  catch(e){const m=errTxt(e);if(/contrase|incorrect|credencial|invalid/i.test(m)){await kvDel(kk(email));PN.has=false;cloudLogin('Tu contraseña cambió: entrá con la nueva y creá el PIN otra vez.');}else lerr(m);}
+ }catch(e){lerr(errTxt(e));}finally{el.disabled=false;}};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cl-pin'){e.preventDefault();const b=document.getElementById('pin-go');if(b)b.click();}});
+/* ---- Nube: crear / quitar ---- */
+A.pinSet=async()=>{if(!cl.uid||!cl.dekWrap)return toast('Primero ingresá a tu cuenta.',1);
+ const pass=await askText('PIN de este equipo','Tu contraseña actual (se pide una sola vez, para guardarla cifrada en este equipo)',{secret:true,ok:'Seguir'});if(!pass)return;
+ try{await unwrapDek(cl.dekWrap,pass);}catch(e){return toast('Esa no es tu contraseña.',1);}
+ const p1=await askText('Elegí tu PIN','PIN de 4 a 8 números',{secret:true,num:true,ok:'Seguir'});if(!p1)return;
+ if(!pinOk(p1))return toast('El PIN son de 4 a 8 números.',1);
+ const p2=await askText('Repetí tu PIN','Escribilo otra vez',{secret:true,num:true,ok:'Guardar'});if(!p2)return;
+ if(p1!==p2)return toast('Los PIN no coinciden.',1);
+ try{await pinSave(cl.email,pass,p1);PN.has=true;PN.mail=cl.email;audit('PIN_EQUIPO_CREADO','');toast('Listo: la próxima vez podés entrar con tu PIN en este equipo.');rerender();}catch(e){toast(errTxt(e),1);}};
+A.pinDel=async()=>{if(!cl.email)return;await kvDel(kk(cl.email));PN.has=false;audit('PIN_EQUIPO_QUITADO','');toast('PIN quitado de este equipo.');rerender();};
+const nb=SCREENS&&SCREENS.nube;
+if(nb&&typeof nb.render==='function'){const _r=nb.render;nb.render=function(){let h=_r.apply(this,arguments);
+ const tiene=PN.has&&PN.mail===cl.email;
+ const add=`<button class="btn" data-act="${tiene?'pinDel':'pinSet'}" title="Entrar a este equipo con un PIN de 4 a 8 números">${tiene?'Quitar PIN de este equipo':'PIN para este equipo'}</button>`;
+ return typeof h==='string'?h.replace('<button class="btn" data-act="nbPass">',add+'<button class="btn" data-act="nbPass">'):h;};
+ pinLoad().then(()=>{}).catch(()=>{});}
+window.__PIN={save:pinSave,open:pinOpen,load:pinLoad,st:PN};
 })();
 
 /* ===== V27.59 · Fotos en el ticket de Vender + Apariencia nueva (tema con interruptores y tamaño de letra) =====

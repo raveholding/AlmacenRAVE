@@ -2,7 +2,7 @@
    Al tocar (o escanear) un producto por kilo o por litro, en vez de sumar 1 kg se abre «¿Cuánto?»:
    gramos / kilos (o ml / litros), botones rápidos (100 · 250 · 500 g · 1 kg), «por importe» ($ → cantidad) y «Leer balanza»
    si hay una conectada. El precio sale del producto ($ por kg o por L). Las etiquetas de balanza siguen igual (ya traen el peso). */
-function frUnits(p){return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'250 ml'],[500,'500 ml'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[250,'250 g'],[500,'500 g'],[1000,'1 kg']]};}
+function frUnits(p){return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[200,'200 g'],[250,'¼ kg'],[500,'½ kg'],[750,'¾ kg'],[1000,'1 kg']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+unitLbl(p.unit)+')',1);return false;}
  if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');

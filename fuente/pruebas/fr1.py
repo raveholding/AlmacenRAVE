@@ -7,12 +7,12 @@ def chk(c,m):
     print(('OK   ' if c else 'FALLA ')+m);res.append(bool(c))
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']);pg=b.new_page(viewport={'width':1280,'height':860});ev=pg.evaluate;pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto(URL+'#acceso');pg.wait_for_timeout(900);pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]');pg.wait_for_timeout(600)
+    pg.goto(URL+'#acceso');pg.wait_for_timeout(900);pg.evaluate("(()=>{const u=document.querySelector('#lu');u.selectedIndex=0;document.querySelector('#lp').value='1234';})()");pg.evaluate("document.querySelector('[data-act=login]').click()");pg.wait_for_timeout(600)
     pid=ev("(()=>{let p=S.products.find(x=>x.active&&!x.archived&&x.unit==='kg');if(!p){p=S.products.find(x=>x.active&&!x.archived&&x.unit==='u');p.unit='kg';}p.price=1000000;return p.id})()")  # $10.000 el kg
     ev("go('vender')");pg.wait_for_timeout(400);ev("pos.lines=[];posCart()")
     ev("A.padd({dataset:{id:'%s'}})"%pid);pg.wait_for_timeout(300)
     chk(pg.locator('#fr-n').count()==1,'tocar un producto por kilo abre «¿Cuánto?» (no suma 1 kg)')
-    pg.click('[data-fr="250"]');pg.wait_for_timeout(150)
+    pg.click('[data-fr="250"]');chk(pg.inner_text('[data-fr="750"]').strip()=='¾ kg','botón ¾ kg existe');pg.wait_for_timeout(150)
     chk('0,25' in pg.inner_text('#fr-r') and '2.500' in pg.inner_text('#fr-r'),'botón 250 g: 0,25 kg = $ 2.500 → %s'%pg.inner_text('#fr-r'))
     pg.locator('#modal-root .ov').last.locator('[data-m=ok]').click();pg.wait_for_timeout(300)
     L=ev("pos.lines.map(l=>[l.pid,l.qty,l.price])")

@@ -221,6 +221,7 @@ if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') and 'p4f-
 elif EX('p7e-huella.js') and 'p7d-nfc.js' in parts: parts.insert(parts.index('p7d-nfc.js')+1,'p7e-huella.js')
 # V27.64 · Acceso del equipo rediseñado (nube): sólo Almacén RAVE
 if (V=='cliente' or os.environ.get('LG')=='1') and EX('p45-login.js') and 'p9-cloud.js' in parts: parts.append('p45-login.js')
+if (V=='cliente' or os.environ.get('LG')=='1') and EX('p47-pin-nube.js') and 'p45-login.js' in parts: parts.append('p47-pin-nube.js')
 if EX('p41-foto-apariencia.js'): parts.append('p41-foto-apariencia.js')  # V27.59 · fotos en el ticket + Apariencia
 # V27.64 · demos VB: estética final (como el PDV), planes Base/Crecer/Pro/Total, módulos Pro y funciones que se prenden y apagan; y elegir el rubro al entrar
 if DEMO and EX('p50-vb-final.js'): parts.append('p50-vb-final.js')
