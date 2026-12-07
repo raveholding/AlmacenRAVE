@@ -19,7 +19,7 @@ const T={
  pescaderia:['#1F7FAE','#082A3D','🐟','Pescadería','Del mar a tu mesa, <em>fresco cada día</em>','Pescados, mariscos y rebozados. Lo limpiamos y fileteamos sin cargo.'],
  granja:['#7A9A3A','#26330F','🐓','Granja','Productos de campo, <em>directo a tu casa</em>','Pollo de campo, huevos, quesos, miel y embutidos caseros.'],
  fiambreria:['#9B3B2E','#3A120C','🧀','Fiambrería y quesería','Picadas y fiambres, <em>cortados al momento</em>','Fiambres y quesos por kilo, picadas armadas y panificados.'],
- bebidas:['#1F5FD6','#0A1E47','🥤','Bebidas por mayor','Bebidas por mayor, <em>al mejor precio</em>','Gaseosas, aguas, cervezas, vinos y aperitivos por unidad, display, fardo o pallet. Calculá cuánto llevar para tu evento.'],
+ bebidas:['#1F5FD6','#0A1E47','🥤','Bebidas por mayor','Bebidas por mayor, <em>al mejor precio</em>','Gaseosas, aguas, cervezas, vinos y aperitivos por unidad, display, fardo o pallet.'],
  almacenm:['#2F8F4E','#0F3A22','🛒','Almacén por mayor','Almacén por mayor, <em>para tu negocio</em>','Yerba, azúcar, fideos, aceite, conservas y desayuno por bulto, con precio por cantidad.'],
  golosinas:['#E0457B','#4A0F2A','🍭','Golosinas por mayor','Golosinas por mayor, <em>para tu kiosco</em>','Alfajores, chocolates, caramelos y snacks por display y por caja.'],
  corralon:['#F59E0B','#2A1F0E','🧱','Corralón y materiales','Todo para tu obra, <em>en un solo lugar</em>','Cemento, áridos, hierros, ladrillos, sanitarios y pisos. Precio por cantidad y entrega en obra.'],
@@ -31,7 +31,7 @@ const BEN={mostrador:[['🛍️','Retiro en el local','Sin cargo y sin fila'],['
  distribuidora:[['📦','Precio por bulto','Display, fardo y pallet'],['🧑‍💼','Preventista','Te visitamos con el pedido'],['🚚','Reparto programado','Hoja de ruta por zona'],['💳','Cuenta corriente','Para comercios habituales']]}[FAM];
 window.vbFrenteProds=function(){try{const R={};(S.rubros||[]).forEach(r=>{R[r.id]=r.name;});return S.products.map(p=>({id:p.id,name:p.name,price:p.price,unit:p.unit,cat:R[p.rubro]||''}));}catch(e){return[];}};
 window.vbFrenteCfg=function(){let k=window.VBF_RUBRO||'';if(!k)try{k=localStorage.getItem('vbr.rubro')||'';}catch(e){}if(!T[k])k=DEF;const t=T[k];const tn=(typeof S==='object'&&S&&S.tenant)||{};
- return{k,acc:t[0],dark:t[1],ic:t[2],kick:t[3],h1:t[4],sub:t[5],ben:k==='bebidas'?[['📦','Precio por cantidad','Display, fardo y pallet'],['🔔','Transferencia confirmada','El sistema avisa con notificación y voz'],['🎉','Calculador de eventos','Cuántas bebidas llevar a tu fiesta'],['💳','Cuenta corriente','Para comercios habituales']]:k==='corralon'?[['🚚','Entrega en obra','Con camión propio'],['📦','Precio por cantidad','Por bolsa, pallet y metro'],['🧾','Factura A y B','Para empresas y constructores'],['💳','Cuenta corriente','Para clientes habituales']]:BEN,may:FAM==='mayorista'||FAM==='distribuidora',
+ return{k,acc:t[0],dark:t[1],ic:t[2],kick:t[3],h1:t[4],sub:t[5],ben:k==='corralon'?[['🚚','Entrega en obra','Con camión propio'],['📦','Precio por cantidad','Por bolsa, pallet y metro'],['🧾','Factura A y B','Para empresas y constructores'],['💳','Cuenta corriente','Para clientes habituales']]:BEN,may:FAM==='mayorista'||FAM==='distribuidora',
   name:tn.name||D.nombre,slogan:tn.slogan||'',addr:tn.address||'',phone:tn.phone||'',wa:String(tn.wa||'').replace(/\D/g,'')};};
 /* lo que corre dentro de la tienda */
 const FRONT=function(){

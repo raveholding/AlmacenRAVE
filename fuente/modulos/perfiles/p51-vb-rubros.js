@@ -106,7 +106,7 @@ const R={
    ['f-pan','Pan de campo','unidad','f-pan',3500,15,'u','','🍞'],['f-baguette','Baguette','unidad','f-pan',1900,20,'u','','🥖']],
   pitch:'Pedí tu picada armada: **la cortamos al momento** y la retirás o te la llevamos (ejemplo).',promo:'**Jueves de picada**: 10 % en picadas armadas (ejemplo).',reward:'Una provoleta de regalo cada 10 compras (ejemplo)'},
  /* mayorista y distribuidora (precio por unidad, presentaciones Display / Fardo / Pallet) */
- bebidas:{t:'Bebidas',ic:'🥤',d:'Gaseosas, aguas, jugos, cervezas, vinos y aperitivos. Confirma transferencias con notificación y voz, y trae calculador de eventos.',nombre:'Bebidas',
+ bebidas:{t:'Bebidas',ic:'🥤',d:'Gaseosas, aguas, jugos, cervezas, vinos y aperitivos.',nombre:'Bebidas',
   cats:[cat('k-beb','Gaseosas y aguas','#2f6f8f'),cat('k-jug','Jugos y energizantes','#c0392b'),cat('k-cer','Cervezas','#c9963e','Cervezas','grid',1),cat('k-vin','Vinos y aperitivos','#7b2d3b','Vinos y aperitivos','rows',1)],
   may:[['k-gas-cola','Gaseosa cola','2,25 lt','k-beb',2900,1100,[['f',6,2650],['p',504,2450]]],['k-gas-lima','Gaseosa lima-limón','2,25 lt','k-beb',2700,640,[['f',6,2450],['p',504,2280]]],
    ['k-gas-nar','Gaseosa naranja','2,25 lt','k-beb',2700,480,[['f',6,2450],['p',504,2280]]],['k-agua','Agua mineral sin gas','2 lt','k-beb',1200,720,[['f',6,1080],['p',600,980]]],['k-soda','Soda','2 lt','k-beb',1100,400,[['f',6,990]]],
