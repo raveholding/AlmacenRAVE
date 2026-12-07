@@ -294,3 +294,10 @@ html.v4 #cart-bar .v3-free i{height:5px;margin-top:5px;background:rgba(18,18,20,
 html.v4 #cart-bar .v3-free i b{background:#121214!important}
 html.v4 body.v3-cart #rv-chat-fab{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
 html.v4 #rv-toast,html.v4 #rv-undo-toast{z-index:70}
+
+/* calculador de eventos: tarjeta de contacto + botón flotante (arriba del chat) */
+html.v4 #v3-loc .vl-ic-ev{background:rgba(197,155,39,.14);color:var(--gold);font-size:22px}
+@media (min-width:900px){html.v4 #v3-loc.v4-two{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html.v4 #v4-ev-fab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:55;width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);background:var(--gold);color:#121214;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .15s}
+html.v4 #v4-ev-fab:active{transform:scale(.94)}
+html.v4 body.v3-cart #v4-ev-fab{bottom:calc(194px + env(safe-area-inset-bottom,0px))}

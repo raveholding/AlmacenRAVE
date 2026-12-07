@@ -94,7 +94,25 @@
 
   /* ---------- 7) contacto: ícono de WhatsApp de verdad ---------- */
   var WA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.3-.6-2.3-1.4-3-2.8-.1-.2 0-.4.1-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.3-.9 2.1.1 1 .5 1.9 1.1 2.7 1.1 1.5 2.5 2.7 4.3 3.3 1.5.5 2.2.4 2.7.3.6-.1 1.4-.7 1.6-1.4.2-.7.2-1.2.1-1.4l-.4-.3z"/></svg>';
-  function contact(){ $$('#v3-loc .vl-ic').forEach(function(ic){ if(!ic.dataset.v4){ ic.dataset.v4='1'; ic.innerHTML=WA; } }); }
+  /* tarjeta de WhatsApp fuera (escriben por el chat de la web); en su lugar «Armá tu evento» si el calculador está publicado + botón flotante */
+  function evOn(){ try{ var R=window.parent.RAVE_EV&&window.parent.RAVE_EV.rules(); return !!(R&&R.items&&R.items.length); }catch(e){ return false; } }
+  function evOpen(e){ if(e) e.preventDefault(); try{ window.RAVE_EV_OPEN(); }catch(x){} }
+  function contact(){
+    var loc=$('#v3-loc'), on=evOn();
+    if(loc){
+      $$('.vl-wa',loc).forEach(function(c){ c.remove(); });
+      var side=$('.vl-side',loc), has=$('.vl-ev',loc);
+      if(on&&side&&!has){ var d=doc.createElement('div'); d.className='vl-card vl-ev';
+        d.innerHTML='<div class="vl-ic vl-ic-ev" aria-hidden="true">🎉</div><b>'+L('Armá tu evento','Plan your event')+'</b><small>'+L('Cumpleaños, juntadas o fiestas: calculá cuánta comida y bebida necesitás y mirá el presupuesto al instante.','Birthdays or parties: work out how much food and drink you need, with an instant quote.')+'</small><a href="#" role="button">'+L('Calcular mi evento','Plan my event')+'</a>';
+        d.querySelector('a').addEventListener('click',evOpen); side.appendChild(d); }
+      if(!on&&has) has.remove();
+      loc.classList.toggle('v4-two',!on);
+    }
+    $$('#v3-loc .vl-ic:not(.vl-ic-ev)').forEach(function(ic){ if(!ic.dataset.v4){ ic.dataset.v4='1'; ic.innerHTML=WA; } });
+    var fab=$('#v4-ev-fab');
+    if(on&&!fab){ fab=doc.createElement('button'); fab.id='v4-ev-fab'; fab.type='button'; fab.textContent='🎉'; fab.setAttribute('aria-label',L('Armá tu evento','Plan your event')); fab.title=L('Armá tu evento','Plan your event'); fab.addEventListener('click',evOpen); doc.body.appendChild(fab); }
+    if(!on&&fab) fab.remove();
+  }
 
   /* ---------- 8) pie en 3 columnas ---------- */
   var footBusy=false;
