@@ -279,3 +279,19 @@ const st=document.createElement('style');st.id='vbr-css';st.textContent=CSS;(doc
 const primera=()=>{if(!rub()&&!document.getElementById('vbr-ov'))abrir(false);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
 })();
+
+/* V27.75 · íconos para todos los productos de cada rubro en la grilla de Vender (sin letras sueltas) */
+(function(){const VBX_FIX=[[/aceite \d|5w30|10w40|filtro de aceite|pastillas de freno|cadena de moto/i,'🚗'],[/pastafrola/i,'🥧'],[/lenteja/i,'🫘'],[/champi/i,'🍄'],[/cacao|chocolat/i,'🍫'],[/guardapolvo/i,'🥼'],[/jab[oó]n en polvo/i,'🧺'],[/plasticola/i,'🧴'],[/sobres/i,'✉️'],[/turr[oó]n/i,'🍬'],[/galletitas de agua/i,'🍘'],[/\blija/i,'🪚'],[/medialuna/i,'🥐'],[/cebolla/i,'🧅'],[/arrollado/i,'🍗'],[/palito helado/i,'🍦'],[/\bpilas/i,'🔋'],[/t[eé]mpera/i,'🎨'],[/papel glas/i,'📄'],[/papelillo/i,'🚬'],[/man[ií] salado/i,'🥜']];
+const VBX_IC=[[/abadejo|merluza|pejerrey|salm[oó]n|trucha|surub[ií]|at[uú]n/i,'🐟'],[/calamar|rabas/i,'🦑'],[/langostin/i,'🦐'],[/mejill/i,'🦪'],[/paella/i,'🥘'],
+[/\bpato\b/i,'🦆'],[/conejo/i,'🐇'],[/pollo|pechuga|alitas|suprema|muslo|patitas|menudos|carcasa/i,'🍗'],[/hamburgues|medallon/i,'🍔'],[/picada/i,'🧀'],[/provoleta|ricota/i,'🧀'],[/bondiola|panceta|lomito|paleta|mortadela/i,'🥓'],[/chorizo/i,'🌭'],
+[/baguette|felipe/i,'🥖'],[/medialuna|factura|bolitas de fraile/i,'🥐'],[/bud[ií]n|torta/i,'🍰'],[/empanada/i,'🥟'],[/prepizza/i,'🍕'],[/s[aá]ndwich/i,'🥪'],[/levadura/i,'🍞'],
+[/banana/i,'🍌'],[/mandarina/i,'🍊'],[/lim[oó]n/i,'🍋'],[/manzana/i,'🍎'],[/\bpera\b/i,'🍐'],[/frutilla/i,'🍓'],[/palta/i,'🥑'],[/\bpapa\b/i,'🥔'],[/batata/i,'🍠'],[/zanahoria/i,'🥕'],[/zapallo/i,'🎃'],[/lechuga|acelga|espinaca|perejil|albahaca/i,'🥬'],[/morr[oó]n/i,'🫑'],[/\bajo\b/i,'🧄'],[/nuez|nueces|pasas/i,'🥜'],[/mix de verduras/i,'🥦'],
+[/aceituna|pickles/i,'🫒'],[/arvejas|duraznos|en lata/i,'🥫'],[/mermelada|dulce de|miel/i,'🍯'],[/mayonesa|salsa|vinagre|adobo/i,'🥫'],[/sidra/i,'🍾'],[/chupet/i,'🍭'],
+[/abrochadora/i,'📎'],[/afiche|cartulina/i,'🖼️'],[/anillado|fotocopia|impresi/i,'🖨️'],[/bibliorato|carpeta/i,'📁'],[/birome|l[aá]piz|l[aá]pices|resaltador/i,'🖊️'],[/cuaderno|hojas|notas adhesivas|resma/i,'📒'],[/cartuchera/i,'👝'],[/goma de borrar/i,'✏️'],[/regla/i,'📏'],[/plastilina|pincel/i,'🎨'],
+[/alambre|clavo|tornillo|tarugo|bul[oó]n/i,'🔩'],[/martillo/i,'🔨'],[/destornill|pinza|llave|taladro|mecha/i,'🔧'],[/cinta/i,'🧰'],[/ca[nñ]o|codo pvc|canilla/i,'🚰'],[/l[aá]mpara/i,'💡'],[/tomacorriente|zapatilla el/i,'🔌'],[/pintura|esmalte|rodillo/i,'🖌️'],
+[/bater[ií]a/i,'🔋'],[/amortiguador|freno|buj[ií]a|filtro de (aire|combustible)|refrigerante|escobilla|cubreasiento/i,'🚗'],
+[/encendedor|f[oó]sforo/i,'🔥'],[/cenicero|filtros|picador/i,'🚬'],[/preservativo/i,'🛍️'],
+[/bot[oó]n|cierre|hilo/i,'🧵'],[/buzo|camisa|remera|pantal|calzoncillo|medias/i,'👕'],[/frazada|s[aá]bana|toall/i,'🛏️'],
+[/bolsas de residuo/i,'🗑️'],[/esponja|trapo|limpiavidrios|guantes/i,'🧽'],[/pa[nñ]uelitos/i,'🧻']];
+function pase(){document.querySelectorAll('.pt-ni[data-vbi]:not([data-vbx])').forEach(function(el){var b=el.closest('button,.pt-b');var nm=((b&&b.querySelector('b'))||{}).textContent||'';var f=VBX_FIX.find(function(x){return x[0].test(nm);});var h=f||(el.classList.contains('vbi-l')?VBX_IC.find(function(x){return x[0].test(nm);}):null);if(h){el.textContent=h[1];el.classList.remove('vbi-l');el.classList.add('vbi-e');}el.setAttribute('data-vbx','1');});}
+setInterval(function(){try{pase();}catch(e){}},700);})();
