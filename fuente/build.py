@@ -229,6 +229,7 @@ if DEMO and EX('p51-vb-rubros.js'): parts.append('p51-vb-rubros.js')
 # V27.66 · Acceso del equipo con el diseño de Almacén RAVE en todas las versiones con usuario y PIN (demos)
 if V!='cliente' and EX('p46-login-local.js'): parts.append('p46-login-local.js')
 if DEMO and EX('p52-vb-frente.js'): parts.append('p52-vb-frente.js')  # V27.65 · frente de la tienda según el rubro
+if EX('p5e-cobro-pro.js') and 'p3b-pos.js' in parts: parts.append('p5e-cobro-pro.js')  # V27.66 · cobro con diseño profesional
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
