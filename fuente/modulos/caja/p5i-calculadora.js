@@ -6,71 +6,71 @@
 if(typeof document==='undefined'||window.__vbCalc)return;window.__vbCalc=1;
 const KEY='vb.calc.v1',IVA=1.21,DEN=[20000,10000,2000,1000,500,200,100];
 const CSS=`
-.vbc-btn{margin-left:auto;display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.3rem .8rem;border-radius:12px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);color:var(--ink,#1E242B);font-weight:600;font-size:.9rem;cursor:pointer;align-self:center;white-space:nowrap}
-.vbc-btn:hover,.vbc-btn.on{border-color:var(--gold,#C8963E);background:var(--selbg,rgba(200,150,62,.1))}
-.vbc-btn svg{width:18px;height:18px;flex:none}
-.vbc-btn kbd,.vbc kbd{font:600 .7rem/1 ui-monospace,Menlo,Consolas,monospace;padding:.18rem .4rem;border-radius:6px;border:1px solid var(--line,#E5E0D8);background:var(--bg,#FAF9F6);color:var(--mut,#7a7468)}
-.vbc{position:fixed;z-index:50;width:min(320px,94vw);background:var(--card,#fff);color:var(--ink,#1E242B);border:1px solid var(--line,#E5E0D8);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.12);font-family:inherit;user-select:none;-webkit-user-select:none;touch-action:none}
-.vbc[hidden]{display:none}
-.vbc *{box-sizing:border-box}
-.vbc-bar{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem .55rem .9rem;border-bottom:1px solid var(--line,#E5E0D8);background:var(--bg,#FAF9F6);border-radius:16px 16px 0 0;cursor:grab;touch-action:none}
-.vbc.drag .vbc-bar{cursor:grabbing}
-.vbc-bar b{flex:1;font-size:.9rem;font-weight:700}
-.vbc-x{all:unset;cursor:pointer;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:1.05rem;color:var(--mut,#7a7468)}
-.vbc-x:hover{background:rgba(127,127,127,.18)}
-.vbc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.5rem .6rem 0}
-.vbc-tab{all:unset;cursor:pointer;text-align:center;padding:.45rem .2rem;border-radius:10px;font-size:.84rem;font-weight:600;color:var(--mut,#7a7468);border:1px solid transparent}
-.vbc-tab[aria-selected=true]{color:var(--ink,#1E242B);background:var(--bg,#FAF9F6);border-color:var(--line,#E5E0D8);box-shadow:inset 0 -2px 0 var(--gold,#C8963E)}
-.vbc-pane{padding:.6rem .7rem .75rem}
-.vbc-pane[hidden]{display:none}
-.vbc-disp{border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.5rem .7rem;background:var(--bg,#FAF9F6);margin-bottom:.55rem;position:relative}
-.vbc-top{display:flex;align-items:center;justify-content:space-between;min-height:24px;font-size:.74rem;color:var(--mut,#7a7468)}
-.vbc-mem{font-weight:700;color:#B47B2B}
-.vbc-hbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .45rem;border-radius:8px;font-weight:600}
-.vbc-hbtn:hover,.vbc-hbtn[aria-expanded=true]{background:rgba(127,127,127,.16)}
-.vbc-expr{min-height:1.3rem;text-align:right;font-size:.95rem;color:var(--mut,#7a7468);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
-.vbc-expr span{direction:ltr;unicode-bidi:plaintext}
-.vbc-row{display:flex;align-items:center;gap:.4rem}
-.vbc-tot{flex:1;text-align:right;font-family:Georgia,serif;font-size:1.7rem;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vbc-tot.err{font-size:1rem;color:#c0392b;font-family:inherit}
-.vbc-cp{all:unset;cursor:pointer;flex:none;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-size:.9rem;padding:0 .35rem}
-.vbc-cp:hover{border-color:var(--gold,#C8963E)}.vbc-cp.ok{color:#2c8f55;border-color:rgba(46,160,90,.6)}
-.vbc-hist{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:2;max-height:210px;overflow:auto;border:1px solid var(--line,#E5E0D8);border-radius:12px;background:var(--card,#fff);box-shadow:0 12px 30px rgba(0,0,0,.2)}
-.vbc-hist[hidden]{display:none}
-.vbc-hist button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:.45rem .7rem;border-bottom:1px solid var(--line,#E5E0D8)}
-.vbc-hist button:last-child{border-bottom:0}.vbc-hist button:hover{background:var(--selbg,rgba(200,150,62,.1))}
-.vbc-hist small{display:block;color:var(--mut,#7a7468);font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vbc-hist b{display:block;text-align:right;font-size:.95rem}
-.vbc-hist p{margin:0;padding:.7rem;font-size:.82rem;color:var(--mut,#7a7468);text-align:center}
-.vbc-fn{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin-bottom:.35rem}
-.vbc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
-.vbc-k{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-weight:600;font-size:1.02rem;transition:background .1s,transform .05s}
-.vbc-k:hover{background:var(--selbg,rgba(200,150,62,.12))}.vbc-k:active{transform:scale(.96)}
-.vbc-k:focus-visible,.vbc-tab:focus-visible,.vbc-x:focus-visible,.vbc-cp:focus-visible,.vbc-hbtn:focus-visible,.vbc-btn:focus-visible{outline:2px solid var(--gold,#C8963E);outline-offset:1px}
-.vbc-k.f{min-height:34px;font-size:.74rem;background:var(--bg,#FAF9F6);color:var(--ink,#1E242B)}
-.vbc-k.op{background:var(--bg,#FAF9F6);color:#B47B2B;font-size:1.15rem}
-.vbc-k.ac{color:#c0392b}
-.vbc-k.eq{background:#C8963E;border-color:#C8963E;color:#fff;font-size:1.2rem}.vbc-k.eq:hover{background:#B47B2B;border-color:#B47B2B}
-.vbc-sum{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.6rem .7rem;background:var(--bg,#FAF9F6);margin-bottom:.6rem}
-.vbc-sum div{flex:1}.vbc-sum small{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#7a7468);font-weight:600}
-.vbc-sum b{display:block;font-family:Georgia,serif;font-size:1.5rem;line-height:1.25}
-.vbc-mini{all:unset;cursor:pointer;padding:.35rem .6rem;border-radius:9px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-size:.8rem;font-weight:600}
-.vbc-mini:hover{border-color:var(--gold,#C8963E)}
-.vbc-den{display:grid;grid-template-columns:78px 1fr 92px;gap:.5rem;align-items:center;padding:.22rem 0}
-.vbc-den label{font-weight:700;font-size:.92rem}
-.vbc-den input,.vbc-f input{width:100%;min-height:38px;padding:.3rem .55rem;border:1px solid var(--line,#E5E0D8);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit;text-align:right;user-select:text;-webkit-user-select:text}
-.vbc-den input:focus,.vbc-f input:focus{outline:2px solid var(--gold,#C8963E);outline-offset:0;border-color:var(--gold,#C8963E)}
-.vbc-den output{text-align:right;font-size:.88rem;color:var(--mut,#7a7468);white-space:nowrap}.vbc-den output.on{color:var(--ink,#1E242B);font-weight:700}
-.vbc-f{margin-bottom:.6rem}.vbc-f label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.2rem;color:var(--mut,#7a7468)}
-.vbc-q{display:flex;gap:.35rem;margin-top:.4rem}.vbc-q .vbc-mini{flex:1;text-align:center}.vbc-q .vbc-mini.on{background:#C8963E;border-color:#C8963E;color:#fff}
-.vbc-res{border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.7rem;background:var(--bg,#FAF9F6)}
-.vbc-res .l{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.15rem 0;font-size:.9rem}
-.vbc-res .g{color:#1a8f5a;font-weight:700}
-.vbc-res .p{font-family:Georgia,serif;font-size:1.5rem;font-weight:700}
-.vbc-hint{font-size:.74rem;color:var(--mut,#7a7468);margin:.45rem 0 0;text-align:center}
-@media(max-width:560px){.vbc{width:min(340px,96vw)}.vbc-k{min-height:46px}.vbc-btn kbd{display:none}}
+.vbk-btn{margin-left:auto;display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.3rem .8rem;border-radius:12px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);color:var(--ink,#1E242B);font-weight:600;font-size:.9rem;cursor:pointer;align-self:center;white-space:nowrap}
+.vbk-btn:hover,.vbk-btn.on{border-color:var(--gold,#C8963E);background:var(--selbg,rgba(200,150,62,.1))}
+.vbk-btn svg{width:18px;height:18px;flex:none}
+.vbk-btn kbd,.vbk kbd{font:600 .7rem/1 ui-monospace,Menlo,Consolas,monospace;padding:.18rem .4rem;border-radius:6px;border:1px solid var(--line,#E5E0D8);background:var(--bg,#FAF9F6);color:var(--mut,#7a7468)}
+.vbk{position:fixed;z-index:50;width:min(320px,94vw);background:var(--card,#fff);color:var(--ink,#1E242B);border:1px solid var(--line,#E5E0D8);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.12);font-family:inherit;user-select:none;-webkit-user-select:none;touch-action:none}
+.vbk[hidden]{display:none}
+.vbk *{box-sizing:border-box}
+.vbk-bar{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem .55rem .9rem;border-bottom:1px solid var(--line,#E5E0D8);background:var(--bg,#FAF9F6);border-radius:16px 16px 0 0;cursor:grab;touch-action:none}
+.vbk.drag .vbk-bar{cursor:grabbing}
+.vbk-bar b{flex:1;font-size:.9rem;font-weight:700}
+.vbk-x{all:unset;cursor:pointer;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:1.05rem;color:var(--mut,#7a7468)}
+.vbk-x:hover{background:rgba(127,127,127,.18)}
+.vbk-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.5rem .6rem 0}
+.vbk-tab{all:unset;cursor:pointer;text-align:center;padding:.45rem .2rem;border-radius:10px;font-size:.84rem;font-weight:600;color:var(--mut,#7a7468);border:1px solid transparent}
+.vbk-tab[aria-selected=true]{color:var(--ink,#1E242B);background:var(--bg,#FAF9F6);border-color:var(--line,#E5E0D8);box-shadow:inset 0 -2px 0 var(--gold,#C8963E)}
+.vbk-pane{padding:.6rem .7rem .75rem}
+.vbk-pane[hidden]{display:none}
+.vbk-disp{border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.5rem .7rem;background:var(--bg,#FAF9F6);margin-bottom:.55rem;position:relative}
+.vbk-top{display:flex;align-items:center;justify-content:space-between;min-height:24px;font-size:.74rem;color:var(--mut,#7a7468)}
+.vbk-mem{font-weight:700;color:#B47B2B}
+.vbk-hbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .45rem;border-radius:8px;font-weight:600}
+.vbk-hbtn:hover,.vbk-hbtn[aria-expanded=true]{background:rgba(127,127,127,.16)}
+.vbk-expr{min-height:1.3rem;text-align:right;font-size:.95rem;color:var(--mut,#7a7468);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl}
+.vbk-expr span{direction:ltr;unicode-bidi:plaintext}
+.vbk-row{display:flex;align-items:center;gap:.4rem}
+.vbk-tot{flex:1;text-align:right;font-family:Georgia,serif;font-size:1.7rem;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbk-tot.err{font-size:1rem;color:#c0392b;font-family:inherit}
+.vbk-cp{all:unset;cursor:pointer;flex:none;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-size:.9rem;padding:0 .35rem}
+.vbk-cp:hover{border-color:var(--gold,#C8963E)}.vbk-cp.ok{color:#2c8f55;border-color:rgba(46,160,90,.6)}
+.vbk-hist{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:2;max-height:210px;overflow:auto;border:1px solid var(--line,#E5E0D8);border-radius:12px;background:var(--card,#fff);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.vbk-hist[hidden]{display:none}
+.vbk-hist button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:.45rem .7rem;border-bottom:1px solid var(--line,#E5E0D8)}
+.vbk-hist button:last-child{border-bottom:0}.vbk-hist button:hover{background:var(--selbg,rgba(200,150,62,.1))}
+.vbk-hist small{display:block;color:var(--mut,#7a7468);font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbk-hist b{display:block;text-align:right;font-size:.95rem}
+.vbk-hist p{margin:0;padding:.7rem;font-size:.82rem;color:var(--mut,#7a7468);text-align:center}
+.vbk-fn{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin-bottom:.35rem}
+.vbk-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.vbk-k{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-weight:600;font-size:1.02rem;transition:background .1s,transform .05s}
+.vbk-k:hover{background:var(--selbg,rgba(200,150,62,.12))}.vbk-k:active{transform:scale(.96)}
+.vbk-k:focus-visible,.vbk-tab:focus-visible,.vbk-x:focus-visible,.vbk-cp:focus-visible,.vbk-hbtn:focus-visible,.vbk-btn:focus-visible{outline:2px solid var(--gold,#C8963E);outline-offset:1px}
+.vbk-k.f{min-height:34px;font-size:.74rem;background:var(--bg,#FAF9F6);color:var(--ink,#1E242B)}
+.vbk-k.op{background:var(--bg,#FAF9F6);color:#B47B2B;font-size:1.15rem}
+.vbk-k.ac{color:#c0392b}
+.vbk-k.eq{background:#C8963E;border-color:#C8963E;color:#fff;font-size:1.2rem}.vbk-k.eq:hover{background:#B47B2B;border-color:#B47B2B}
+.vbk-sum{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.6rem .7rem;background:var(--bg,#FAF9F6);margin-bottom:.6rem}
+.vbk-sum div{flex:1}.vbk-sum small{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#7a7468);font-weight:600}
+.vbk-sum b{display:block;font-family:Georgia,serif;font-size:1.5rem;line-height:1.25}
+.vbk-mini{all:unset;cursor:pointer;padding:.35rem .6rem;border-radius:9px;border:1px solid var(--line,#E5E0D8);background:var(--card,#fff);font-size:.8rem;font-weight:600}
+.vbk-mini:hover{border-color:var(--gold,#C8963E)}
+.vbk-den{display:grid;grid-template-columns:78px 1fr 92px;gap:.5rem;align-items:center;padding:.22rem 0}
+.vbk-den label{font-weight:700;font-size:.92rem}
+.vbk-den input,.vbk-f input{width:100%;min-height:38px;padding:.3rem .55rem;border:1px solid var(--line,#E5E0D8);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit;text-align:right;user-select:text;-webkit-user-select:text}
+.vbk-den input:focus,.vbk-f input:focus{outline:2px solid var(--gold,#C8963E);outline-offset:0;border-color:var(--gold,#C8963E)}
+.vbk-den output{text-align:right;font-size:.88rem;color:var(--mut,#7a7468);white-space:nowrap}.vbk-den output.on{color:var(--ink,#1E242B);font-weight:700}
+.vbk-f{margin-bottom:.6rem}.vbk-f label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.2rem;color:var(--mut,#7a7468)}
+.vbk-q{display:flex;gap:.35rem;margin-top:.4rem}.vbk-q .vbk-mini{flex:1;text-align:center}.vbk-q .vbk-mini.on{background:#C8963E;border-color:#C8963E;color:#fff}
+.vbk-res{border:1px solid var(--line,#E5E0D8);border-radius:12px;padding:.7rem;background:var(--bg,#FAF9F6)}
+.vbk-res .l{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.15rem 0;font-size:.9rem}
+.vbk-res .g{color:#1a8f5a;font-weight:700}
+.vbk-res .p{font-family:Georgia,serif;font-size:1.5rem;font-weight:700}
+.vbk-hint{font-size:.74rem;color:var(--mut,#7a7468);margin:.45rem 0 0;text-align:center}
+@media(max-width:560px){.vbk{width:min(340px,96vw)}.vbk-k{min-height:46px}.vbk-btn kbd{display:none}}
 `;
-function style(){let st=document.getElementById('vbc-css');if(!st){st=document.createElement('style');st.id='vbc-css';document.head.appendChild(st);}if(st.textContent!==CSS)st.textContent=CSS;}
+function style(){let st=document.getElementById('vbk-css');if(!st){st=document.createElement('style');st.id='vbk-css';document.head.appendChild(st);}if(st.textContent!==CSS)st.textContent=CSS;}
 
 /* ---- utilidades ---- */
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -139,60 +139,60 @@ function copy(text,btn){const done=()=>{if(!btn)return;const o=btn.dataset.o||bt
 const E=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const q=sel=>root&&root.querySelector(sel);
 function render(){if(!root)return;
- const m=q('.vbc-mem');m.hidden=!st.mem;m.textContent=st.mem?'M: '+fmt(st.mem):'';
+ const m=q('.vbk-mem');m.hidden=!st.mem;m.textContent=st.mem?'M: '+fmt(st.mem):'';
  const v=expr?(()=>{try{return evaluate(expr);}catch(e){return null;}})():last;
- const t=q('.vbc-tot');if(err){t.className='vbc-tot err';t.textContent=err;}else{t.className='vbc-tot';t.textContent=fmt(v===null?(last||0):v);}
- q('.vbc-expr span').textContent=expr?expr.replace(/([+−×÷])/g,' $1 '):' ';
- q('.vbc-cp.main').dataset.val=plain(v===null?last:v);
- const h=q('.vbc-hist');h.hidden=!histOpen;q('.vbc-hbtn').setAttribute('aria-expanded',histOpen?'true':'false');
+ const t=q('.vbk-tot');if(err){t.className='vbk-tot err';t.textContent=err;}else{t.className='vbk-tot';t.textContent=fmt(v===null?(last||0):v);}
+ q('.vbk-expr span').textContent=expr?expr.replace(/([+−×÷])/g,' $1 '):' ';
+ q('.vbk-cp.main').dataset.val=plain(v===null?last:v);
+ const h=q('.vbk-hist');h.hidden=!histOpen;q('.vbk-hbtn').setAttribute('aria-expanded',histOpen?'true':'false');
  if(histOpen)h.innerHTML=st.hist.length?st.hist.map((x,i)=>`<button type="button" data-hi="${i}"><small>${E(x.e.replace(/([+−×÷])/g,' $1 '))}</small><b>${fmt(x.r)}</b></button>`).join(''):'<p>Todavía no hay operaciones.</p>';}
 
 /* ---- billetes ---- */
 function billsTotal(){return DEN.reduce((a,d)=>a+d*(Math.max(0,parseInt(st.bills[d],10)||0)),0);}
 function renderBills(){if(!root)return;let tot=0;DEN.forEach(d=>{const n=Math.max(0,parseInt(st.bills[d],10)||0);tot+=n*d;const o=q(`output[data-d="${d}"]`);if(o){o.textContent=fmt(n*d);o.classList.toggle('on',n>0);}});
- q('.vbc-btot').textContent=fmt(tot);const u=q('[data-k="toarq"]');if(u)u.hidden=!arqInput();}
+ q('.vbk-btot').textContent=fmt(tot);const u=q('[data-k="toarq"]');if(u)u.hidden=!arqInput();}
 const arqInput=()=>{const L=[...document.querySelectorAll('input[data-aq="decl"]')].filter(x=>x.offsetParent!==null);return L[0]||null;};
 
 /* ---- margen ---- */
 function renderMargin(){if(!root)return;const c=parseNum(mg.cost),p=parseNum(mg.pct);const price=r2(c*(1+p/100)),gain=r2(price-c);
- q('.vbc-gain').textContent=(gain>=0?'+ ':'− ')+fmt(Math.abs(gain));q('.vbc-price').textContent=fmt(price);
- q('.vbc-real').textContent=price>0?(r2(gain/price*100)).toLocaleString('es-AR')+' %':'—';
+ q('.vbk-gain').textContent=(gain>=0?'+ ':'− ')+fmt(Math.abs(gain));q('.vbk-price').textContent=fmt(price);
+ q('.vbk-real').textContent=price>0?(r2(gain/price*100)).toLocaleString('es-AR')+' %':'—';
  root.querySelectorAll('[data-pct]').forEach(b=>b.classList.toggle('on',parseNum(b.dataset.pct)===p&&mg.pct!==''));
- q('.vbc-cp.price').dataset.val=plain(price);}
+ q('.vbk-cp.price').dataset.val=plain(price);}
 
 /* ---- ventana ---- */
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>';
-function build(){style();root=document.createElement('div');root.className='vbc';root.id='vbcalc';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Herramientas de cálculo');
- const key=(k,l,c)=>`<button type="button" class="vbc-k ${c||''}" data-k="${k}">${l}</button>`;
- root.innerHTML=`<div class="vbc-bar"><span aria-hidden="true">${ICON.replace('<svg','<svg width="18" height="18"')}</span><b>Herramientas de cálculo</b><button type="button" class="vbc-x" data-k="close" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">✕</button></div>
- <div class="vbc-tabs" role="tablist">${[['calc','Calc'],['bill','Billetes'],['marg','Margen']].map(([k,t])=>`<button type="button" role="tab" class="vbc-tab" data-tab="${k}" aria-selected="${st.tab===k}">${t}</button>`).join('')}</div>
- <div class="vbc-pane" data-pane="calc"><div class="vbc-disp"><div class="vbc-top"><span class="vbc-mem" hidden></span><button type="button" class="vbc-hbtn" aria-expanded="false" style="margin-left:auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historial</button></div><div class="vbc-hist" hidden></div>
- <div class="vbc-expr"><span>&nbsp;</span></div><div class="vbc-row"><div class="vbc-tot">$ 0</div><button type="button" class="vbc-cp main" title="Copiar" aria-label="Copiar resultado" data-k="copy">⧉</button></div></div>
- <div class="vbc-fn">${key('mc','MC','f')}${key('mr','MR','f')}${key('m+','M+','f')}${key('m-','M−','f')}${key('iva+','+IVA','f')}${key('iva-','−IVA','f')}</div>
- <div class="vbc-keys">${key('ac','AC','ac')}${key('()','( )','op')}${key('%','%','op')}${key('÷','÷','op')}${key('7','7')}${key('8','8')}${key('9','9')}${key('×','×','op')}${key('4','4')}${key('5','5')}${key('6','6')}${key('−','−','op')}${key('1','1')}${key('2','2')}${key('3','3')}${key('+','+','op')}${key('0','0')}${key(',',',')}${key('bs','⌫')}${key('=','=','eq')}</div>
- <p class="vbc-hint">Teclado: números, + − * /, % ( ), Enter y Retroceso</p></div>
- <div class="vbc-pane" data-pane="bill" hidden><div class="vbc-sum"><div><small>Total efectivo</small><b class="vbc-btot">$ 0</b></div><button type="button" class="vbc-mini" data-k="breset">Reset</button><button type="button" class="vbc-cp" data-k="bcopy" title="Copiar" aria-label="Copiar total">⧉</button></div>
- ${DEN.map(d=>`<div class="vbc-den"><label for="vbcb${d}">$ ${d.toLocaleString('es-AR')}</label><input id="vbcb${d}" data-d="${d}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Cantidad de billetes de ${d}"><output data-d="${d}" for="vbcb${d}">$ 0</output></div>`).join('')}
- <button type="button" class="vbc-mini" data-k="toarq" hidden style="width:100%;margin-top:.5rem;text-align:center">Pasar al arqueo (efectivo contado)</button></div>
- <div class="vbc-pane" data-pane="marg" hidden><div class="vbc-f"><label for="vbcm-c">Costo del producto ($)</label><input id="vbcm-c" inputmode="decimal" autocomplete="off" placeholder="0" data-m="cost"></div>
- <div class="vbc-f"><label for="vbcm-p">Margen de ganancia (%)</label><input id="vbcm-p" inputmode="decimal" autocomplete="off" placeholder="0" data-m="pct"><div class="vbc-q">${[20,30,50].map(p=>`<button type="button" class="vbc-mini" data-pct="${p}">${p}%</button>`).join('')}</div></div>
- <div class="vbc-res"><div class="l"><span>Ganancia neta</span><b class="g vbc-gain">+ $ 0</b></div><div class="l"><span>Margen real sobre el precio</span><span class="vbc-real">—</span></div><div class="l" style="margin-top:.3rem;align-items:flex-end"><span>Precio sugerido</span><span style="display:flex;align-items:center;gap:.4rem"><b class="p vbc-price">$ 0</b><button type="button" class="vbc-cp price" data-k="mcopy" title="Copiar" aria-label="Copiar precio sugerido">⧉</button></span></div></div>
- <p class="vbc-hint">El margen se calcula sobre el costo: precio = costo + costo × margen.</p></div>`;
+function build(){style();root=document.createElement('div');root.className='vbk';root.id='vbkalc';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Herramientas de cálculo');
+ const key=(k,l,c)=>`<button type="button" class="vbk-k ${c||''}" data-k="${k}">${l}</button>`;
+ root.innerHTML=`<div class="vbk-bar"><span aria-hidden="true">${ICON.replace('<svg','<svg width="18" height="18"')}</span><b>Herramientas de cálculo</b><button type="button" class="vbk-x" data-k="close" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">✕</button></div>
+ <div class="vbk-tabs" role="tablist">${[['calc','Calc'],['bill','Billetes'],['marg','Margen']].map(([k,t])=>`<button type="button" role="tab" class="vbk-tab" data-tab="${k}" aria-selected="${st.tab===k}">${t}</button>`).join('')}</div>
+ <div class="vbk-pane" data-pane="calc"><div class="vbk-disp"><div class="vbk-top"><span class="vbk-mem" hidden></span><button type="button" class="vbk-hbtn" aria-expanded="false" style="margin-left:auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historial</button></div><div class="vbk-hist" hidden></div>
+ <div class="vbk-expr"><span>&nbsp;</span></div><div class="vbk-row"><div class="vbk-tot">$ 0</div><button type="button" class="vbk-cp main" title="Copiar" aria-label="Copiar resultado" data-k="copy">⧉</button></div></div>
+ <div class="vbk-fn">${key('mc','MC','f')}${key('mr','MR','f')}${key('m+','M+','f')}${key('m-','M−','f')}${key('iva+','+IVA','f')}${key('iva-','−IVA','f')}</div>
+ <div class="vbk-keys">${key('ac','AC','ac')}${key('()','( )','op')}${key('%','%','op')}${key('÷','÷','op')}${key('7','7')}${key('8','8')}${key('9','9')}${key('×','×','op')}${key('4','4')}${key('5','5')}${key('6','6')}${key('−','−','op')}${key('1','1')}${key('2','2')}${key('3','3')}${key('+','+','op')}${key('0','0')}${key(',',',')}${key('bs','⌫')}${key('=','=','eq')}</div>
+ <p class="vbk-hint">Teclado: números, + − * /, % ( ), Enter y Retroceso</p></div>
+ <div class="vbk-pane" data-pane="bill" hidden><div class="vbk-sum"><div><small>Total efectivo</small><b class="vbk-btot">$ 0</b></div><button type="button" class="vbk-mini" data-k="breset">Reset</button><button type="button" class="vbk-cp" data-k="bcopy" title="Copiar" aria-label="Copiar total">⧉</button></div>
+ ${DEN.map(d=>`<div class="vbk-den"><label for="vbkb${d}">$ ${d.toLocaleString('es-AR')}</label><input id="vbkb${d}" data-d="${d}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Cantidad de billetes de ${d}"><output data-d="${d}" for="vbkb${d}">$ 0</output></div>`).join('')}
+ <button type="button" class="vbk-mini" data-k="toarq" hidden style="width:100%;margin-top:.5rem;text-align:center">Pasar al arqueo (efectivo contado)</button></div>
+ <div class="vbk-pane" data-pane="marg" hidden><div class="vbk-f"><label for="vbkm-c">Costo del producto ($)</label><input id="vbkm-c" inputmode="decimal" autocomplete="off" placeholder="0" data-m="cost"></div>
+ <div class="vbk-f"><label for="vbkm-p">Margen de ganancia (%)</label><input id="vbkm-p" inputmode="decimal" autocomplete="off" placeholder="0" data-m="pct"><div class="vbk-q">${[20,30,50].map(p=>`<button type="button" class="vbk-mini" data-pct="${p}">${p}%</button>`).join('')}</div></div>
+ <div class="vbk-res"><div class="l"><span>Ganancia neta</span><b class="g vbk-gain">+ $ 0</b></div><div class="l"><span>Margen real sobre el precio</span><span class="vbk-real">—</span></div><div class="l" style="margin-top:.3rem;align-items:flex-end"><span>Precio sugerido</span><span style="display:flex;align-items:center;gap:.4rem"><b class="p vbk-price">$ 0</b><button type="button" class="vbk-cp price" data-k="mcopy" title="Copiar" aria-label="Copiar precio sugerido">⧉</button></span></div></div>
+ <p class="vbk-hint">El margen se calcula sobre el costo: precio = costo + costo × margen.</p></div>`;
  document.body.appendChild(root);
  DEN.forEach(d=>{const i=root.querySelector(`input[data-d="${d}"]`);if(st.bills[d])i.value=st.bills[d];});
  tab(st.tab,true);place();render();renderBills();renderMargin();
  root.addEventListener('click',onClick);
  root.addEventListener('input',e=>{const t=e.target;if(t.dataset.d&&t.tagName==='INPUT'){t.value=t.value.replace(/\D/g,'').slice(0,5);st.bills[t.dataset.d]=t.value;save();renderBills();}
   else if(t.dataset.m){mg[t.dataset.m]=t.value.replace(/[^\d,.]/g,'');t.value=mg[t.dataset.m];renderMargin();}});
- root.querySelector('.vbc-bar').addEventListener('pointerdown',dragStart);}
+ root.querySelector('.vbk-bar').addEventListener('pointerdown',dragStart);}
 function place(){const w=root.offsetWidth||320,h=root.offsetHeight||460;let x=st.x,y=st.y;
  if(x==null||y==null){x=Math.max(8,innerWidth-w-28);y=Math.max(8,Math.min(140,innerHeight-h-8));}
  x=Math.min(Math.max(8-w+80,x),innerWidth-80);y=Math.min(Math.max(0,y),innerHeight-48);root.style.left=x+'px';root.style.top=y+'px';}
-function tab(k,quiet){st.tab=k;if(!root)return;root.querySelectorAll('.vbc-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===k)));root.querySelectorAll('.vbc-pane').forEach(p=>p.hidden=p.dataset.pane!==k);if(k!=='calc'){histOpen=false;render();}if(k==='bill')renderBills();if(!quiet)save();}
+function tab(k,quiet){st.tab=k;if(!root)return;root.querySelectorAll('.vbk-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===k)));root.querySelectorAll('.vbk-pane').forEach(p=>p.hidden=p.dataset.pane!==k);if(k!=='calc'){histOpen=false;render();}if(k==='bill')renderBills();if(!quiet)save();}
 function onClick(e){const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)return tab(b.dataset.tab);
  if(b.dataset.hi!==undefined){const x=st.hist[+b.dataset.hi];if(x){expr=plain(x.r);just=false;last=x.r;histOpen=false;err='';render();}return;}
- if(b.classList.contains('vbc-hbtn')){histOpen=!histOpen;return render();}
+ if(b.classList.contains('vbk-hbtn')){histOpen=!histOpen;return render();}
  if(b.dataset.pct){mg.pct=b.dataset.pct;const i=q('[data-m="pct"]');i.value=mg.pct;return renderMargin();}
  const k=b.dataset.k;if(!k)return;
  if(k==='close')return setOpen(false);
@@ -210,7 +210,7 @@ function dragStart(e){if(e.target.closest('button'))return;const r=root.getBound
  e.currentTarget.onpointermove=ev=>{if(!dg)return;st.x=ev.clientX-dg.dx;st.y=ev.clientY-dg.dy;place();};
  e.currentTarget.onpointerup=e.currentTarget.onpointercancel=ev=>{dg=null;root.classList.remove('drag');ev.currentTarget.onpointermove=ev.currentTarget.onpointerup=ev.currentTarget.onpointercancel=null;save();};}
 function setOpen(v){if(v&&!root)build();if(!root)return;st.open=v;root.hidden=!v;if(v){place();render();renderBills();}
- document.querySelectorAll('.vbc-btn').forEach(b=>{b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));});}
+ document.querySelectorAll('.vbk-btn').forEach(b=>{b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));});}
 function toggle(){setOpen(!(root&&!root.hidden));}
 A.calcToggle=()=>toggle();
 
@@ -232,5 +232,5 @@ setInterval(()=>{try{if(root&&!root.hidden&&(typeof user==='undefined'||!user))s
 /* ---- botón en la barra de solapas de Gestión de caja (queda a la derecha) ---- */
 if(typeof uxTabs==='function'){const _ut=uxTabs;
  uxTabs=function(id){let h=_ut.apply(this,arguments);try{if(h&&/aria-label="Gesti[óo]n de caja"/.test(h)){style();
-  h=h.replace(/<\/div>\s*$/,`<button type="button" class="vbc-btn${root&&!root.hidden?' on':''}" data-act="calcToggle" aria-pressed="${!!(root&&!root.hidden)}" title="Calculadora (Alt+C)">${ICON}Calculadora <kbd>Alt+C</kbd></button></div>`);}}catch(e){}return h;};}
+  h=h.replace(/<\/div>\s*$/,`<button type="button" class="vbk-btn${root&&!root.hidden?' on':''}" data-act="calcToggle" aria-pressed="${!!(root&&!root.hidden)}" title="Calculadora (Alt+C)">${ICON}Calculadora <kbd>Alt+C</kbd></button></div>`);}}catch(e){}return h;};}
 })();
