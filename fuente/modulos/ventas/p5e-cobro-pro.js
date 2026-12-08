@@ -47,13 +47,14 @@ function cbpQuick(){try{const t=typeof rcvTotal==='function'?rcvTotal():0;if(!(t
 function cbpBuild(html){
  const d=document.createElement('div');d.innerHTML=html;const kids=[...d.children];if(kids.length<3)return html;
  const sum=kids[0];const rcv=d.querySelector('#rcvbox');const ctip=d.querySelector('#cb-ctip');const g2=kids.find(k=>k.classList&&k.classList.contains('g2'));
- if(!rcv||!ctip||!g2||!sum.classList.contains('card'))return html;
+ if(!rcv||!g2||!sum.classList.contains('card'))return html;
  const chips=kids[kids.indexOf(rcv)+1];if(!chips||!chips.classList.contains('row'))return html;
  chips.className='cb-chips';
- const iR=kids.indexOf(rcv),iC=kids.indexOf(ctip),iG=kids.indexOf(g2);
- const custParts=kids.filter((k,i)=>i>iC&&i<iG&&(k.matches('label[for=cb-q],#cb-q,#cb-res,.okbox.row')));
- const between=kids.filter((k,i)=>i>iC&&i<iG&&!custParts.includes(k));
- const arca=between.filter(isArca),left=between.filter(k=>!isArca(k));
+ const iC=kids.indexOf(chips),iG=kids.indexOf(g2);
+ const mid=kids.filter((k,i)=>i>iC&&i<iG&&k!==ctip);
+ const isCust=k=>k.matches('label[for=cb-q],#cb-q,#cb-res,.okbox.row');
+ const isDoc=k=>(k.tagName==='P'&&/^\s*documento/i.test(k.textContent))||isArca(k);
+ const custParts=mid.filter(isCust),arca=mid.filter(k=>!isCust(k)&&isDoc(k)),left=mid.filter(k=>!isCust(k)&&!isDoc(k));
  const after=kids.filter((k,i)=>i>iG);
  /* título del total */
  const tr=sum.querySelector('.row:last-child .sp');if(tr&&/^\s*total\s*$/i.test(tr.textContent))tr.textContent='TOTAL A COBRAR';
@@ -64,8 +65,8 @@ function cbpBuild(html){
  const s1=document.createElement('section');s1.className='cb-sec';s1.innerHTML='<h4>1. Seleccionar medio de pago</h4>';[chips,rcv,...left].forEach(k=>s1.appendChild(k));
  const right=document.createElement('div');right.className='cb-right';
  const s2=document.createElement('section');s2.className='cb-sec';s2.innerHTML='<h4>2. Cliente y Club</h4>';[...custParts,g2,...after].forEach(k=>s2.appendChild(k));
- const s3=document.createElement('section');s3.className='cb-sec';s3.innerHTML='<h4>3. Facturación y comprobante</h4>';s3.appendChild(ctip);arca.forEach(k=>s3.appendChild(k));
- right.appendChild(s2);right.appendChild(s3);cols.appendChild(s1);cols.appendChild(right);box.appendChild(cols);
+ const s3=document.createElement('section');s3.className='cb-sec';s3.innerHTML='<h4>3. Facturación y comprobante</h4>';if(ctip)s3.appendChild(ctip);arca.forEach(k=>s3.appendChild(k));
+ right.appendChild(s2);if(s3.children.length>1)right.appendChild(s3);cols.appendChild(s1);cols.appendChild(right);box.appendChild(cols);
  return box.outerHTML;}
 const _cv=cobroView;
 cobroView=function(){const h=_cv.apply(this,arguments);try{cbpStyle();return cbpBuild(h);}catch(e){return h;}};
