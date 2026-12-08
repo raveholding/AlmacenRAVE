@@ -69,7 +69,7 @@ const FRONT=function(){
    +(feats.length?'<section class="fx-sec" id="fx-best"><div class="fx-in"><h2>'+(C.may?'Lo más pedido por los comercios':'Lo más pedido')+'</h2><div class="fx-best">'+feats.map(function(f,i){var s=imgOf(f);var pr=pp(f);return '<article><div class="fx-im">'+(s?'<img src="'+s+'" alt="" loading="lazy">':tile(f))+'</div><b>'+esc(pn(f))+'</b><div class="fx-pr"><span>'+(pr.v?money(pr.v)+(pr.kg?' <small>/kg</small>':''):'')+'</span><button type="button" data-add="'+i+'">Agregar</button></div></article>';}).join('')+'</div></div></section>':'')
    +'<section class="fx-sec" id="fx-how"><div class="fx-in"><h2>Cómo comprar</h2><ol class="fx-how"><li><b>Elegí</b><span>Sumá productos al pedido desde la tienda.</span></li><li><b>Enviá</b><span>Te llega el pedido por WhatsApp y te confirmamos stock'+(C.may?', precio por cantidad':'')+' y entrega.</span></li><li><b>Retirá o recibí</b><span>Pasá a buscarlo o te lo llevamos. Pagás como prefieras.</span></li></ol></div></section>'
    +'<div class="fx-in fx-shop-h" id="fx-shop"><h2>'+(C.may?'Lista de precios':'Todos los productos')+'</h2></div></div>';
-  sheet.insertAdjacentHTML('afterbegin',h);var box=q('#vbfx');var sh=q('#fx-shop');if(sh&&tb.parentNode)tb.parentNode.insertBefore(sh,tb);
+  sheet.insertAdjacentHTML('afterbegin',h);var box=q('#vbfx');root.classList.add('fxr');var sh=q('#fx-shop');if(sh&&tb.parentNode)tb.parentNode.insertBefore(sh,tb);
   var foot='<footer class="fx-foot"><div class="fx-in"><div><b>'+C.ic+' '+esc(C.name)+'</b><p>'+esc(C.slogan)+'</p></div><div><b>Contacto</b><p>'+esc(C.addr)+(C.phone?'<br>'+esc(C.phone):'')+'</p>'+(wa?'<a target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a>':'')+'</div><div><b>Medios de pago</b><p>Efectivo · Débito · Crédito · QR · Transferencia</p></div></div><p class="fx-vb">Tienda online hecha con el Sistema VB · Vincular Business</p></footer>';
   sheet.insertAdjacentHTML('beforeend',foot);
   box.addEventListener('click',function(e){var a=e.target.closest('[data-go],[data-chip],[data-add],[data-px],[data-cart]');if(!a)return;e.preventDefault();
@@ -79,9 +79,9 @@ const FRONT=function(){
    if(a.hasAttribute('data-cart')){var c=q('#cart-bar');if(c)c.click();return;}
    if(a.dataset.add!==undefined){var f=feats[+a.dataset.add];var plus=f&&qa('.qty-row button',f).pop();if(plus){plus.click();a.textContent='✓ Agregado';setTimeout(function(){a.textContent='Agregar';},1400);}else{go(f);}}});}
  var n2=0,t2=setInterval(function(){var b=q('.ib-t');if(b&&/RAVE/.test(b.textContent)){b.textContent=b.textContent.replace(/RAVE/g,C.name);clearInterval(t2);}else if(++n2>60)clearInterval(t2);},300);
- var n=0,t=setInterval(function(){build();if(q('#vbfx')||++n>40)clearInterval(t);},150);
+ var n=0,t=setInterval(function(){build();if(q('#vbfx')||++n>40){root.classList.add('fxr');clearInterval(t);}},150);
 };
-const CSS=`html.vbfx .sheet>header,html.vbfx .sheet>.pitch{display:none!important}
+const CSS=`html:not(.fxr) body{opacity:0;animation:fxshow 0s 1.6s forwards}@keyframes fxshow{to{opacity:1}}html.vbfx,html.vbfx body{overflow-x:clip}html.vbfx .sheet>header,html.vbfx .sheet>.pitch{display:none!important}
 #vbfx h1,#vbfx h2,#vbfx p,.fx-foot p{text-align:left}
 #vbfx,.fx-foot{text-align:left;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);overflow-x:clip;--fx-ink:#0F1115;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .fx-in{max-width:1180px;margin:0 auto;padding:0 20px}

@@ -142,7 +142,7 @@ html.vbf #side a[data-act=nav].on:not(.ux-pos-btn){background:#18181B!important;
 html.vbf #side .ux-sec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#71717A;padding:1.1rem .75rem .35rem;background:none}
 html.vbf #side .ux-pos-btn{border-radius:14px;box-shadow:0 8px 22px rgba(255,132,26,.18)!important;margin:.2rem 0 .7rem}
 /* barra superior liviana */
-html.vbf #top{gap:.5rem;min-height:60px}
+html.vbf #top{gap:.5rem;min-height:60px;z-index:20}html.vbf #ux-secnav{top:var(--topH,60px)}
 html.vbf #top #cloudtag:empty{display:none}
 html.vbf #top .th-seg span{display:none}
 html.vbf #top .th-seg button{padding:.42rem .55rem}
