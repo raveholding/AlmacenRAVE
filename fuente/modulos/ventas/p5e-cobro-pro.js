@@ -36,13 +36,58 @@ const CBP_CSS=`
 .cb-sec .vuelto{background:rgba(52,210,123,.12);border:1px solid #34d27b;border-radius:14px;text-align:left;padding:.8rem 1rem;animation:none}
 .cb-sec .vuelto span{color:#1f9d5c;font-size:.78rem}.cb-sec .vuelto b{font-weight:800;font-size:2rem;line-height:1.1;color:#1f9d5c}.cb-sec .vuelto small{color:var(--mut,#6b6455)}
 .cb-sec .card{margin:.4rem 0}
+/* V27.66 · todo el cobro entra en pantalla, sin scroll: 3 columnas, resumen compacto y espacios ajustados al alto */
+@media(min-width:1100px){
+.dlg[aria-label="Confirmar cobro"]{width:min(1340px,97vw);max-height:98vh}
+.dlg[aria-label="Confirmar cobro"]>h3{padding:.7rem 1.4rem;font-size:1.25rem;flex-direction:row;align-items:baseline;gap:.8rem}
+.dlg[aria-label="Confirmar cobro"]>.mb{padding:.8rem 1.4rem}
+.dlg[aria-label="Confirmar cobro"]>.mf{padding:.65rem 1.4rem}
+.dlg[aria-label="Confirmar cobro"]>.mf .btn{min-height:46px}
+.cb-hero{padding:.55rem 1.1rem;margin-bottom:.7rem;border-radius:14px}
+.cb-hero>.card{grid-template-columns:1fr auto}
+.cb-hero>.card .row.sm{max-height:3.4em;overflow:hidden}
+.cb-hero .total{font-size:1.9rem}
+.cb-hero>.card{gap:0 1.2rem;padding:0!important;margin:0!important;background:none!important;border:0!important}
+.cb-hero>.card .row.sm{max-height:none;overflow:visible;padding:0;margin:0;line-height:1.3;font-size:.84rem}
+.cb-hero>.card{grid-template-columns:1fr 1fr auto;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:0 1.6rem}
+.cb-hero>.card .row.sm{grid-column:auto!important}
+.cb-hero>.card>.row:last-child{grid-column:3!important;grid-row:1/span 4!important}
+.cb-quick{flex-wrap:nowrap;overflow:hidden}.cb-quick .btn{padding:.15rem .6rem;font-size:.84rem;white-space:nowrap;flex:0 1 auto}
+.cb-sec #rcv{font-size:1.3rem;padding:.45rem .8rem;min-height:0;height:46px}
+.cb-sec .rcvbox .btn{min-height:46px}
+.cb-cols{grid-template-columns:1.15fr 1fr 1fr;gap:.8rem}
+.cb-right{display:contents}
+.cb-sec{padding:.75rem .9rem;border-radius:14px}
+.cb-sec>h4{margin-bottom:.55rem}
+.cb-chips{gap:.45rem;margin-bottom:.6rem!important}
+.cb-chips .btn{min-height:40px;padding:.4rem .8rem}
+.cb-quick{margin:.4rem 0 .1rem}.cb-quick .btn{min-height:30px}
+.dlg #vuelto .vuelto,.cb-sec .vuelto{padding:.35rem .9rem!important;display:flex!important;flex-direction:row!important;align-items:baseline;gap:.7rem;flex-wrap:nowrap}.dlg #vuelto .vuelto>*,.cb-sec .vuelto>span,.cb-sec .vuelto>b,.cb-sec .vuelto>small,.cb-sec .vuelto>div{margin:0!important;display:inline!important;width:auto!important}.cb-sec .vuelto b{font-size:1.4rem!important;line-height:1.2}.cb-sec .vuelto small{margin-left:auto!important;font-size:.74rem}
+}
+@media(min-width:1100px) and (max-height:820px){
+.dlg[aria-label="Confirmar cobro"]>h3{padding:.5rem 1.4rem}
+.dlg[aria-label="Confirmar cobro"]>.mb{padding:.6rem 1.4rem}
+.dlg[aria-label="Confirmar cobro"]>.mf{padding:.5rem 1.4rem}
+.dlg[aria-label="Confirmar cobro"]>.mf .btn{min-height:42px}
+.cb-hero{margin-bottom:.5rem;padding:.4rem 1rem}.cb-hero .total{font-size:1.7rem}
+.cb-sec{padding:.6rem .8rem}.cb-chips .btn{min-height:36px;padding:.3rem .7rem}
+.cb-sec .vuelto b{font-size:1.3rem}
+.cb-chips{gap:.35rem}.cb-chips .btn{min-height:32px!important;padding:.2rem .65rem!important;font-size:.9rem!important}
+.cb-sec #rcv,.cb-sec .rcvbox .btn{height:40px!important;min-height:0!important}.cb-quick .btn{min-height:28px!important;padding:.15rem .6rem!important}.cb-sec .rcvbox label{margin:0 0 .15rem!important}
+.cb-sec h4{margin-bottom:.4rem}.cb-sec label{margin-top:.25rem}.cb-sec .rcvbox>p.mut{display:none}
+}
+@media(min-width:1100px) and (max-height:690px){
+.cb-chips{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-chips .btn{font-size:.8rem!important;padding:.2rem .5rem!important}
+.cb-sec .vuelto{padding:.3rem .8rem}.cb-sec .vuelto b{font-size:1.2rem}
+.dlg[aria-label="Confirmar cobro"]>.mb{padding:.4rem 1.4rem}.dlg[aria-label="Confirmar cobro"]>h3{padding:.35rem 1.4rem}.dlg[aria-label="Confirmar cobro"]>.mf{padding:.4rem 1.4rem}
+}
 @media(max-width:860px){.dlg[aria-label="Confirmar cobro"]{width:calc(100vw - 16px);max-height:96vh;border-radius:16px}.dlg[aria-label="Confirmar cobro"]>h3,.dlg[aria-label="Confirmar cobro"]>.mb,.dlg[aria-label="Confirmar cobro"]>.mf{padding-left:.9rem;padding-right:.9rem}.cb-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-chips .btn{padding:.5rem .6rem;font-size:.88rem}.cb-hero .total{font-size:1.9rem}.dlg[aria-label="Confirmar cobro"]>.mf{flex-direction:column-reverse}.dlg[aria-label="Confirmar cobro"]>.mf .btn{width:100%;white-space:normal;line-height:1.2;max-width:none}.cb-cols{grid-template-columns:minmax(0,1fr)}.cb-hero{flex-direction:column;align-items:stretch}.dlg[aria-label="Confirmar cobro"]>.mf{flex-wrap:wrap}.dlg[aria-label="Confirmar cobro"]>.mf [data-m=ok]{max-width:none;width:100%}}
 `;
-function cbpStyle(){if(document.getElementById('cbp-css'))return;const st=document.createElement('style');st.id='cbp-css';st.textContent=CBP_CSS;document.head.appendChild(st);}
+function cbpStyle(){let st=document.getElementById('cbp-css');if(!st){st=document.createElement('style');st.id='cbp-css';document.head.appendChild(st);}if(st.textContent!==CBP_CSS)st.textContent=CBP_CSS;}
 const isArca=el=>/arca|rcp/i.test((el.id||'')+' '+(el.getAttribute&&el.getAttribute('data-act')||''))||!!el.querySelector('#arca-rcp,[id^=rcp],[data-act*=arca],[id*=arca]');
 /* importes rápidos: justo + redondeos hacia arriba */
 function cbpQuick(){try{const t=typeof rcvTotal==='function'?rcvTotal():0;if(!(t>0)||typeof pesosStr!=='function')return'';const S0=new Set([t]);[500,1000,5000,10000,20000].forEach(m=>{const v=Math.ceil(t/(m*100))*(m*100);if(v>=t)S0.add(v);});
- const L=[...S0].sort((a,b)=>a-b).slice(0,5);const cur=typeof cents==='function'&&pos.recv?cents(pos.recv):NaN;
+ const L=[...S0].sort((a,b)=>a-b).slice(0,4);const cur=typeof cents==='function'&&pos.recv?cents(pos.recv):NaN;
  return `<div class="cb-quick" role="group" aria-label="Importes rápidos">${L.map((v,i)=>`<button type="button" class="btn sm ${v===cur?'on':''}" data-act="cbquick" data-v="${pesosStr(v)}">${money(v)}${i===0?' (Justo)':''}</button>`).join('')}</div>`;}catch(e){return'';}}
 function cbpBuild(html){
  const d=document.createElement('div');d.innerHTML=html;const kids=[...d.children];if(kids.length<3)return html;
