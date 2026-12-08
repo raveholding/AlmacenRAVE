@@ -28,7 +28,7 @@ if(!document.getElementById('vb-fa-css')){const st=document.createElement('style
 
 /* ---- fotos en el ticket ---- */
 function cartImgs(){if(typeof pos==='undefined'||!pos.lines)return;const L=document.querySelectorAll('#pcart .cline');
- L.forEach((el,i)=>{const l=pos.lines[i];const row=el.querySelector('.row');if(!l||!row||row.querySelector('.cl-img'))return;
+ L.forEach((el,k)=>{const ix=+((el.querySelector('[data-line]')||{}).dataset||{}).line;const l=pos.lines[isNaN(ix)?k:ix];const row=el.querySelector('.row');if(!l||!row||row.querySelector('.cl-img'))return;
   const p=typeof prod==='function'?prod(l.pid):null;let n;
   if(p&&p.img){n=document.createElement('img');n.src=p.img;n.alt='';n.loading='lazy';n.decoding='async';}
   else{n=document.createElement('span');n.setAttribute('aria-hidden','true');const nm=String(l.name||'');
