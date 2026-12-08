@@ -8,7 +8,7 @@ const PORTAL_URL='https://raveholding.github.io/PortalSVB/';
 const CSS=`
 #top .bp-ic{width:40px;height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:17px;line-height:1}
 #top .app-inst span{display:none}#top .app-inst{font-size:0}#top .app-inst::before{content:"📲";font-size:17px}
-#top a.bp-ic{color:inherit;text-decoration:none}
+#top a.bp-ic{color:inherit;text-decoration:none}#top a.bp-ic svg,#top a.bp-ic svg *{fill:none!important;stroke:currentColor}
 #top .bp-st{font-weight:600;white-space:nowrap}
 #side .bp-foot{position:sticky;bottom:-1rem;margin:1rem -.7rem -1rem;padding:.7rem;background:inherit;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.55rem;z-index:2}
 #side .bp-user{display:flex;align-items:center;gap:.6rem;padding:.45rem;border-radius:12px;background:rgba(255,255,255,.06)}
@@ -31,7 +31,7 @@ function fixTop(){const t=document.getElementById('top');if(!t||t.querySelector(
  const seg=t.querySelector('.th-seg');if(seg){const d=eff()==='dark';const b=document.createElement('button');b.type='button';b.className='btn sm bp-ic bp-th';b.dataset.act='bpTheme';b.setAttribute('aria-label','Cambiar tema claro u oscuro');b.title=d?'Pasar a tema claro':'Pasar a tema oscuro';b.textContent=d?'☀️':'🌙';seg.replaceWith(b);}
  const as=t.querySelector('#as-open');if(as){as.classList.add('bp-ic');as.textContent='✨';as.setAttribute('aria-label','Asistente');as.title='Asistente';}
  const ai=t.querySelector('.app-inst');if(ai){ai.classList.add('bp-ic');ai.setAttribute('aria-label','Instalar app');}
- const mn=t.querySelector('a[href="#menu"]');if(mn){mn.classList.add('bp-ic');mn.textContent='↗';mn.setAttribute('aria-label','Ver menú público');mn.title='Ver menú público';}
+ const mn=t.querySelector('a[href="#menu"]');if(mn){mn.classList.add('bp-ic');mn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01" stroke-width="2.6"/><path d="M7 14h6M7 17h10"/></svg>';mn.setAttribute('aria-label','Ver menú público');mn.title='Ver menú público';}
  const sr=t.querySelector('.ux-search');if(sr)sr.style.order='';}
 function fixSide(){const s=document.getElementById('side');if(!s||s.querySelector('.bp-foot')||typeof user==='undefined'||!user)return;
  const secs=[...s.querySelectorAll('.sec')];const dv=secs.find(x=>/desarrollado por/i.test(x.textContent));

@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-08 16:17 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-08 17:19 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -19269,7 +19269,7 @@ const PORTAL_URL='https://raveholding.github.io/PortalSVB/';
 const CSS=`
 #top .bp-ic{width:40px;height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:17px;line-height:1}
 #top .app-inst span{display:none}#top .app-inst{font-size:0}#top .app-inst::before{content:"📲";font-size:17px}
-#top a.bp-ic{color:inherit;text-decoration:none}
+#top a.bp-ic{color:inherit;text-decoration:none}#top a.bp-ic svg,#top a.bp-ic svg *{fill:none!important;stroke:currentColor}
 #top .bp-st{font-weight:600;white-space:nowrap}
 #side .bp-foot{position:sticky;bottom:-1rem;margin:1rem -.7rem -1rem;padding:.7rem;background:inherit;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.55rem;z-index:2}
 #side .bp-user{display:flex;align-items:center;gap:.6rem;padding:.45rem;border-radius:12px;background:rgba(255,255,255,.06)}
@@ -19292,7 +19292,7 @@ function fixTop(){const t=document.getElementById('top');if(!t||t.querySelector(
  const seg=t.querySelector('.th-seg');if(seg){const d=eff()==='dark';const b=document.createElement('button');b.type='button';b.className='btn sm bp-ic bp-th';b.dataset.act='bpTheme';b.setAttribute('aria-label','Cambiar tema claro u oscuro');b.title=d?'Pasar a tema claro':'Pasar a tema oscuro';b.textContent=d?'☀️':'🌙';seg.replaceWith(b);}
  const as=t.querySelector('#as-open');if(as){as.classList.add('bp-ic');as.textContent='✨';as.setAttribute('aria-label','Asistente');as.title='Asistente';}
  const ai=t.querySelector('.app-inst');if(ai){ai.classList.add('bp-ic');ai.setAttribute('aria-label','Instalar app');}
- const mn=t.querySelector('a[href="#menu"]');if(mn){mn.classList.add('bp-ic');mn.textContent='↗';mn.setAttribute('aria-label','Ver menú público');mn.title='Ver menú público';}
+ const mn=t.querySelector('a[href="#menu"]');if(mn){mn.classList.add('bp-ic');mn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01" stroke-width="2.6"/><path d="M7 14h6M7 17h10"/></svg>';mn.setAttribute('aria-label','Ver menú público');mn.title='Ver menú público';}
  const sr=t.querySelector('.ux-search');if(sr)sr.style.order='';}
 function fixSide(){const s=document.getElementById('side');if(!s||s.querySelector('.bp-foot')||typeof user==='undefined'||!user)return;
  const secs=[...s.querySelectorAll('.sec')];const dv=secs.find(x=>/desarrollado por/i.test(x.textContent));
