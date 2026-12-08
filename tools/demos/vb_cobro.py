@@ -13,6 +13,7 @@ FIX1='<style id="vb-fix1">.pbtn,.pbtn *{overflow-wrap:anywhere;min-width:0}@medi
 CI=open(os.path.join(F,'..','caja','p5h-cierre-pro.js'),encoding='utf-8').read()
 P41OLD="L.forEach((el,i)=>{const l=pos.lines[i];const row=el.querySelector('.row');"
 P41NEW="L.forEach((el,k)=>{const ix=+((el.querySelector('[data-line]')||{}).dataset||{}).line;const l=pos.lines[isNaN(ix)?k:ix];const row=el.querySelector('.row');"
+CAL=open(os.path.join(F,'..','caja','p5i-calculadora.js'),encoding='utf-8').read()
 COB=open(os.path.join(F,'p5e-cobro-pro.js'),encoding='utf-8').read()
 for p in sys.argv[1:]:
     h=open(p,encoding='utf-8').read();msg=[]
@@ -44,6 +45,11 @@ for p in sys.argv[1:]:
             a=h.index('<script id="vb-cierre">');z=h.index('</script>',a)+9;h=h[:a]+'<script id="vb-cierre">\n'+CI+'\n</script>'+h[z:];msg.append('cierre actualizado')
         else:
             i=h.rindex('</body>');h=h[:i]+'<script id="vb-cierre">\n'+CI+'\n</script>\n'+h[i:];msg.append('cierre OK')
+    if 'function uxTabs' in h and 'A.clview=' in h:
+        if 'id="vb-calc"' in h:
+            a=h.index('<script id="vb-calc">');z=h.index('</script>',a)+9;h=h[:a]+'<script id="vb-calc">\n'+CAL+'\n</script>'+h[z:];msg.append('calc actualizada')
+        else:
+            i=h.rindex('</body>');h=h[:i]+'<script id="vb-calc">\n'+CAL+'\n</script>\n'+h[i:];msg.append('calc OK')
     if 'id="vb-fix1"' in h:
         a=h.index('<style id="vb-fix1">');z=h.index('</style>',a)+8;h=h[:a]+FIX1+h[z:]
     elif '</body>' in h:

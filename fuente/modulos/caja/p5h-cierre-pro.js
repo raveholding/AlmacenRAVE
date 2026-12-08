@@ -38,6 +38,7 @@ const CSS=`
 .clp-acts .btn{min-height:42px}
 .clp-acts .wa{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:700}
 @media(max-width:760px){.clp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.clp-k b{font-size:1.25rem}.dlg[aria-label^="Cierre de caja"]>.mb{padding:.8rem .9rem}}
+#arq-prev.clp-live{font-family:inherit;font-size:.95rem;line-height:1.55;white-space:pre-wrap;border-style:dashed}
 @media print{.clp-acts{display:none}}
 `;
 function style(){let st=document.getElementById('clp-css');if(!st){st=document.createElement('style');st.id='clp-css';document.head.appendChild(st);}if(st.textContent!==CSS)st.textContent=CSS;}
@@ -50,25 +51,45 @@ function diffInfo(d){if(d.declared===null||d.declared===undefined)return{t:'—'
  if(num(d.diff)===0)return{t:money(0),s:'Sin diferencia ✔',cls:'good'};
  return num(d.diff)>0?{t:money(d.diff),s:'Sobrante',cls:'warn'}:{t:'- '+money(Math.abs(d.diff)),s:'Faltante',cls:'warn'};}
 
-/* ---- mensaje para WhatsApp / copiar: corto, con negritas de WhatsApp (*así*) ---- */
-function waText(c){const d=c.data||{};const ok=verifyClosure(c);const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi negocio';const L=[];
- L.push('🔒 *CIERRE DE CAJA* · '+nm);
- L.push('📅 '+fmtDT(c.ts)+'  ·  '+cajaTxt(c)+(zTxt(c)?'  ·  Corte Z '+zTxt(c):''));
- L.push('👤 Cerró: '+c.user);L.push('');
+/* ---- mensaje para WhatsApp / copiar: corto, con negritas de WhatsApp (*así*) · sirve para el cierre sellado y para el arqueo en vivo ---- */
+function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi negocio';const L=[];
+ L.push((m.live?'🧮 *ARQUEO DE CAJA*':'🔒 *CIERRE DE CAJA*')+' · '+nm);
+ L.push('📅 '+fmtDT(m.ts)+'  ·  '+m.caja+(m.z?'  ·  Corte Z '+m.z:''));
+ L.push('👤 '+(m.live?'Arqueó: ':'Cerró: ')+m.user);L.push('');
  L.push('💰 *Ventas:* '+money(d.total)+' ('+num(d.count)+' venta'+(num(d.count)===1?'':'s')+')');
  L.push('✅ *Cobrado real:* '+money(d.cobrado));
- const bm=d.byMethod||{};Object.keys(bm).filter(m=>num(bm[m].gross)).forEach(m=>L.push('      • '+metName(m)+': '+money(bm[m].gross)+(m==='fiado'?' (no entró a caja)':'')));
+ const bm=d.byMethod||{};Object.keys(bm).filter(k=>num(bm[k].gross)).forEach(k=>L.push('      • '+metName(k)+': '+money(bm[k].gross)+(k==='fiado'?' (no entró a caja)':'')));
+ const R=(d.reparte||[]).filter(r=>r&&(num(r.sold)||num(r.fis)||num(r.tax)));
+ if(R.length){L.push('');L.push('📦 *Por rubro / socio*');
+  R.forEach(r=>{L.push('• *'+(r.owner&&r.owner!==r.name?r.owner+' — ':'')+r.name+'*');
+   L.push('     Vendió '+money(r.sold)+' · Ganancia '+money(r.profit)+' · Caja física '+money(r.fis));
+   const ex=[];if(num(r.sueldo))ex.push('sueldo '+money(r.sueldo));if(num(r.gastos))ex.push('gastos '+money(r.gastos));if(num(r.tax))ex.push('impuesto '+money(r.tax)+(num(r.falta)>0?' (faltan '+money(r.falta)+')':''));
+   if(ex.length)L.push('     '+ex.join(' · ')+' → neto '+money(r.net));});
+  if(d.pool&&R.length>1){L.push('🤝 *Reparto final:* '+R.map(r=>(r.owner||r.name)+' '+money(r.final)).join(' · '));}}
  L.push('');L.push('🧾 *Efectivo en caja*');
  L.push('Apertura '+money(d.opening)+' + ventas en efectivo '+money(d.cashSales)+(num(d.ing)?' + ingresos '+money(d.ing):'')+(num(d.egr)?' − egresos '+money(d.egr):'')+((num(d.tin)||num(d.tout))?' + traspasos '+money(num(d.tin)-num(d.tout)):''));
  L.push('Esperado: *'+money(d.expectedCash)+'*');
  if(d.declared!==null&&d.declared!==undefined){L.push('Contado: *'+money(d.declared)+'*');
   L.push(num(d.diff)===0?'✔ Sin diferencia':(num(d.diff)>0?'⬆️ Sobrante '+money(d.diff):'⚠️ Faltante '+money(Math.abs(d.diff))));}
- const R=(d.reparte||[]).filter(r=>r&&(num(r.sold)||num(r.fis)));
- if(R.length>1){L.push('');L.push('📦 *Por rubro / socio*');R.forEach(r=>L.push('• '+r.name+': vendió '+money(r.sold)+' · caja '+money(r.fis)));}
- if(c.obs)L.push('','📝 '+c.obs);
- L.push('');L.push('🔐 Sello '+c.hash.slice(0,12)+'… '+(ok?'(verificado)':'(⚠️ ALTERADO)'));
- L.push('_Sistema VB · Vincular Business_');
+ else if(m.live)L.push('Contado: _todavía sin cargar_');
+ if(m.obs)L.push('','📝 '+m.obs);
+ if(m.hash){L.push('');L.push('🔐 Sello '+m.hash.slice(0,12)+'… '+(m.ok?'(verificado)':'(⚠️ ALTERADO)'));}
+ L.push('');L.push('_Sistema VB · Vincular Business_');
  return L.join('\n');}
+const waText=c=>waFrom(c.data||{},{ts:c.ts,caja:cajaTxt(c),z:zTxt(c),user:c.user,hash:c.hash,ok:verifyClosure(c),obs:c.obs});
+
+/* ---- arqueo en vivo (antes de cerrar): mismo mensaje en la vista previa, WhatsApp, copiar y correo ---- */
+const liveText=c=>waFrom(c.a,{live:true,ts:now(),caja:(c.s.regName||('Caja '+c.s.caja)),z:'',user:user.name,obs:(c.inp&&c.inp.notes)||''});
+const wa2html=t=>E(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,]|$)/g,'$1<i>$2</i>');
+const plain=t=>t.replace(/\*([^*\n]+)\*/g,'$1').replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,]|$)/g,'$1$2');
+if(typeof arqCtx==='function'&&typeof arqPreview==='function'){
+ const _ap=arqPreview;
+ arqPreview=function(){_ap.apply(this,arguments);try{const c=arqCtx();const p=document.getElementById('arq-prev');if(c&&p){style();p.className='rep clp-live';p.innerHTML=wa2html(liveText(c));}}catch(e){}};
+ A.arqCopy=()=>{const c=arqCtx();if(c){copyText(liveText(c));audit('ARQUEO_COPIAR','');}};
+ A.arqWa=()=>{const c=arqCtx();if(c){audit('ARQUEO_WHATSAPP','wa.me');openExternal(waLink(liveText(c),S.tenant.waReport));}};
+ A.arqWeb=()=>{const c=arqCtx();if(c){audit('ARQUEO_WHATSAPP_WEB','');openExternal('https://web.whatsapp.com/send?text='+encodeURIComponent(liveText(c)));}};
+ A.arqMail=()=>{const c=arqCtx();if(c){audit('ARQUEO_CORREO','mailto');location.href='mailto:?subject='+encodeURIComponent('Cierre de caja '+dmy(dkey(now())))+'&body='+encodeURIComponent(plain(liveText(c)));}};
+}
 
 /* ---- detalle ---- */
 A.clview=el=>{const c=S.closures.find(x=>x.id===el.dataset.id);if(!c)return;const ok=verifyClosure(c);const d=c.data||{};style();
