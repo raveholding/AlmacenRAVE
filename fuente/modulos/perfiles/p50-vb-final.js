@@ -224,13 +224,28 @@ html.vbf .vbm-row:first-child{border-top:0!important}
 html.vbf .vbm-sw{width:46px;height:26px;border:1px solid var(--vbf-line);background:var(--vbf-off)}
 html.vbf .vbm-sw::after{top:3px;left:3px;width:18px;height:18px;background:var(--vbf-knob)}
 html.vbf .vbm-sw.on{background:${C.or};border-color:${C.or}}html.vbf .vbm-sw.on::after{left:23px;background:#fff}
+/* menú lateral claro cuando el tema es claro */
+html.vbf[data-theme=light] #side{background:#fff;color:#1c1b19;border-right:1px solid #E7E5E0}
+html.vbf[data-theme=light] #side .brand,html.vbf[data-theme=light] #side .brand span{color:#0F1115}
+html.vbf[data-theme=light] #side a[data-act=nav]:not(.ux-pos-btn){color:#3F3F46}
+html.vbf[data-theme=light] #side a[data-act=nav]:not(.ux-pos-btn):hover{background:#F4F4F5;color:#0F1115}
+html.vbf[data-theme=light] #side a[data-act=nav].on:not(.ux-pos-btn){background:#FFF3E6!important;border-color:#FFD2A6!important;color:#0F1115!important}
+html.vbf[data-theme=light] #side .ux-sec,html.vbf[data-theme=light] #side .sec{color:#8A8A93}
+html.vbf[data-theme=light] #side .sm{color:#6B6B73!important}html.vbf[data-theme=light] #side .sm b{color:#0F1115!important}
+html.vbf[data-theme=light] #side .sm a{color:#C85E00!important}
+html.vbf[data-theme=light] #side .bp-foot{border-top:1px solid #E7E5E0}
+html.vbf[data-theme=light] #side .bp-nm b{color:#0F1115!important}html.vbf[data-theme=light] #side .bp-nm span{color:#6B6B73!important}
+html.vbf[data-theme=light] #side .bp-out{color:#52525B!important}
+html.vbf[data-theme=light] #side .bp-dev,html.vbf[data-theme=light] #side .bp-dev span{color:#6B6B73!important}html.vbf[data-theme=light] #side .bp-dev b{color:#0F1115!important}
+html.vbf[data-theme=light] #side .bp-dev a:not(.wa){color:#C85E00!important}
+html.vbf[data-theme=light] #side .vb-rst{color:#52525B!important}
 /* asistente de voz e IA: sólo VB Total */
 html.vbf-noia #as-open,html.vbf-noia #as-dock{display:none!important}
 /* fiado apagado */
 html.vbf-nofiado [data-m="fiado"],html.vbf-nofiado option[value="fiado"],html.vbf-nofiado #ck-cfg{display:none!important}
 `;
 const st=document.createElement('style');st.id='vbf-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
-/* tema: la demo abre en el negro de Vincular Business */
-try{const k='vbf.tema.v1';if(!localStorage.getItem(k)){localStorage.setItem('rave.theme','dark');localStorage.setItem(k,'1');if(typeof themeApply==='function')themeApply();}}catch(e){}
+/* tema: las demos abren en CLARO (panel y tienda pública); se puede cambiar con el selector y se respeta después */
+try{const k='vbf.tema.v2';if(!localStorage.getItem(k)){localStorage.setItem('rave.theme','light');localStorage.setItem('rave.tema','light');localStorage.setItem(k,'1');if(typeof themeApply==='function')themeApply();}}catch(e){}
 marcar();
 })();

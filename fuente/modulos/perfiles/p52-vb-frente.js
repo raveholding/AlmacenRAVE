@@ -53,6 +53,8 @@ const FRONT=function(){
  function emo(t,L){t=String(t).toLowerCase();L=L||EM;for(var i=0;i<L.length;i++)if(L[i][0].test(t))return L[i][1];return C.ic;}
  function go(el){if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-70,behavior:'smooth'});}
  var root=d.documentElement;root.style.setProperty('--fx-acc',C.acc);root.style.setProperty('--fx-dark',C.dark);root.classList.add('vbfx');
+ /* la tienda de las demos abre en CLARO (el iframe no tiene almacenamiento): se usa el mismo botón ☀️/🌙 de la tienda */
+ var lt=0,ltT=setInterval(function(){var tb=q('#theme-btn');if(tb||++lt>30){clearInterval(ltT);if(tb&&root.getAttribute('data-theme')!=='light')tb.click();}},100);
  function build(){if(q('#vbfx'))return;var sheet=q('.sheet');var tb=q('#toolbar');if(!sheet||!tb)return;
   var wa=C.wa?'https://wa.me/'+C.wa+'?text='+encodeURIComponent('Hola '+C.name+', quiero hacer un pedido'):'';
   var chips=qa('#cat-filter .cat-chip').slice(1);
