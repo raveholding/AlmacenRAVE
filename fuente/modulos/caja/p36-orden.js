@@ -36,7 +36,7 @@ details.vb-exp>summary::-webkit-details-marker{display:none}
 .vb-exp-m .btn{margin:0;justify-content:flex-start;min-height:42px}
 @media (max-width:430px){
  #top #as-open,#top [data-act=logout]{font-size:0!important;min-width:44px;padding:0 .55rem}
- #top #as-open::before{content:'🤖';font-size:18px}
+ #top #as-open::before{content:'✨';font-size:18px}
  #top [data-act=logout]::before{content:'🚪';font-size:18px}
 }
 @media (max-width:820px){

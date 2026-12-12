@@ -73,9 +73,9 @@ const QS_OF={inicio:'Resumen',launch:'Resumen',centro:'Resumen',
  personal:'Equipo',rrhh:'Equipo',tareas:'Equipo',portal:'Equipo',vales:'Equipo',seguridad:'Equipo',
  menuadmin:'Menú y web',legal:'Menú y web',
  config:'Sistema',modulos:'Sistema',roles:'Sistema',auditoria:'Sistema',integ:'Sistema',impex:'Sistema',dispositivos:'Sistema',nube:'Sistema',copias:'Sistema',vbconsola:'Sistema'};
-const QS_EMO={vender:'🛒',inicio:'📊',launch:'🚀',centro:'✨',caja:'💵',presup:'📝',eventos:'🎉',mayor:'🧾',pedidos:'🛵',reparto:'🚚',copiloto:'🗺️',stock:'📦',inventario:'📦',precios:'🏷️',mermas:'♻️',cambios:'🔁',
- proveedores:'🤝',club:'⭐',clientes:'👥',crm:'💬',botwa:'🤖',push:'🔔',finanzas:'💰',contable:'📒',personal:'🕒',rrhh:'🧑‍💼',tareas:'✅',portal:'🙋',vales:'🎟️',seguridad:'🛡️',
- menuadmin:'🌐',legal:'⚖️',config:'⚙️',modulos:'🧩',roles:'🔐',auditoria:'🕵️',integ:'🔌',impex:'📤',dispositivos:'🖨️',nube:'☁️',copias:'💾',vbconsola:'🛠️',portalb2b:'🏪',cajasx:'🏬',arqueo:'🔒',cierres:'🗂️',fidel:'⭐',cupones:'🎟️',monedero:'👛',fidplus:'🎂',pedidosv:'🧾',preventa:'📋',acopios:'📦',carga:'🚛',torre:'🗼',equipo:'📍',devoluciones:'↩️',inventariof:'📋',depositos:'🏬',etiquetas:'🏷️'};
+const QS_EMO={vender:'🛒',inicio:'📊',launch:'🚀',centro:'✨',caja:'💵',presup:'📝',eventos:'🎉',mayor:'🧾',pedidos:'🛵',reparto:'🚚',copiloto:'🗺️',stock:'📦',inventario:'📦',precios:'🏷️',mermas:'♻️',cambios:'🔄',
+ proveedores:'🤝',club:'⭐',clientes:'👥',crm:'💬',botwa:'🤖',push:'🔔',finanzas:'💰',contable:'📒',personal:'🕒',rrhh:'💼',tareas:'✅',portal:'🙋',vales:'🎟️',seguridad:'🛡️',
+ menuadmin:'🌐',legal:'⚖️',config:'⚙️',modulos:'🧩',roles:'🔐',auditoria:'🕵️',integ:'🔌',impex:'📤',dispositivos:'🖨️',nube:'☁️',copias:'💾',vbconsola:'🛠️',portalb2b:'🏪',cajasx:'🏬',arqueo:'🔒',cierres:'🗂️',fidel:'⭐',cupones:'🎟️',monedero:'👛',fidplus:'🎂',pedidosv:'🧾',preventa:'📋',acopios:'📦',carga:'🚛',torre:'🗼',equipo:'📍',devoluciones:'↩️',inventariof:'📋',depositos:'🏬',etiquetas:'🏷️',cartelera:'🖥️',tv:'🖥️',estudio:'🖌️'};
 {try{
  Object.assign(UX_GROUPS,{
   inventario:{t:()=>'Stock e inventario',icon:'box',items:[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos']]},
