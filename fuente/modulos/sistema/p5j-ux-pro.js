@@ -110,6 +110,8 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
  .ux-phone-w .btn{min-height:34px}}
 @media(max-width:1279px){.ux-mpv-side{display:none}}
 @media(max-width:600px){#ux-secnav.ux-mcfg .ux-chips{grid-template-columns:1fr 1fr}#ux-secnav.ux-mcfg .ux-chip{min-height:64px;padding:.6rem .6rem;gap:.45rem}.ux-mc-i{font-size:1.15rem;width:1.4rem}.ux-mc-t b{font-size:.84rem}}
+/* ---- instalar app: visible también en el celular ---- */
+@media(max-width:900px){#top .app-inst:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}}
 /* ---- chips / filtros ---- */
 #view .rtab{transition:background .12s,border-color .12s}
 `;
