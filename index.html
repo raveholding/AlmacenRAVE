@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com; frame-src https://www.google.com; connect-src https://rdvwrrroerxikfqvpgnh.supabase.co https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org http://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com; frame-src 'self' https://www.google.com; connect-src https://rdvwrrroerxikfqvpgnh.supabase.co https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org http://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#242220">
 <link rel="manifest" id="pwa-man" href="app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-08 17:19 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-12 13:13 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -19354,17 +19354,22 @@ const CSS=`
 @media(max-width:760px){.clp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.clp-k b{font-size:1.25rem}.dlg[aria-label^="Cierre de caja"]>.mb{padding:.8rem .9rem}}
 #arq-prev.clp-live{font-family:inherit;font-size:.95rem;line-height:1.55;white-space:pre-wrap;border-style:dashed}
 @media print{.clp-acts{display:none}}
+.clp-day .row{gap:.5rem;align-items:center}.clp-day input[type=date]{max-width:170px}
+.clp-uni{border:1px solid var(--gold,#C8963E);border-radius:14px;padding:.8rem .9rem;margin:0 0 1rem;background:var(--selbg,rgba(200,150,62,.07))}
+.clp-uni h3{margin:0 0 .5rem}
 `;
 function style(){let st=document.getElementById('clp-css');if(!st){st=document.createElement('style');st.id='clp-css';document.head.appendChild(st);}if(st.textContent!==CSS)st.textContent=CSS;}
 const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const num=v=>+v||0;const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const metName=m=>(typeof MET!=='undefined'&&MET[m])||m;
-const cajaTxt=c=>'Caja '+c.caja+(c.regName?' · '+c.regName:'');
+const cajaTxt=c=>{const b='Caja '+c.caja,n=String(c.regName||'').trim();return !n||n.toLowerCase()===b.toLowerCase()?b:(/^caja\b/i.test(n)?n:b+' · '+n);};
 const zTxt=c=>c.zn&&typeof zLabel==='function'?zLabel(c.caja,c.zn):'';
 function diffInfo(d){if(d.declared===null||d.declared===undefined)return{t:'—',s:'sin efectivo contado',cls:''};
  if(num(d.diff)===0)return{t:money(0),s:'Sin diferencia ✔',cls:'good'};
  return num(d.diff)>0?{t:money(d.diff),s:'Sobrante',cls:'warn'}:{t:'- '+money(Math.abs(d.diff)),s:'Faltante',cls:'warn'};}
 
+function rubrosOf(d){if(d.owner&&d.rub&&typeof S!=='undefined'){return (S.rubros||[]).filter(r=>r.kind==='rubro'||r.kind==='archivado').map(r=>Object.assign({id:r.id,name:r.name},d.rub[r.id]||{})).filter(r=>num(r.sold));}
+ return (d.reparte||[]).concat(d.otros||[]);}
 /* ---- mensaje para WhatsApp / copiar: corto, con negritas de WhatsApp (*así*) · sirve para el cierre sellado y para el arqueo en vivo ---- */
 function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi negocio';const L=[];
  L.push((m.live?'🧮 *ARQUEO DE CAJA*':'🔒 *CIERRE DE CAJA*')+' · '+nm);
@@ -19373,14 +19378,18 @@ function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi n
  L.push('💰 *Ventas:* '+money(d.total)+' ('+num(d.count)+' venta'+(num(d.count)===1?'':'s')+')');
  L.push('✅ *Cobrado real:* '+money(d.cobrado));
  const bm=d.byMethod||{};Object.keys(bm).filter(k=>num(bm[k].gross)).forEach(k=>L.push('      • '+metName(k)+': '+money(bm[k].gross)+(k==='fiado'?' (no entró a caja)':'')));
- const R=(d.reparte||[]).filter(r=>r&&(num(r.sold)||num(r.fis)||num(r.tax)));
- if(R.length){L.push('');L.push('📦 *Por rubro / socio*');
+ const R=rubrosOf(d).filter(r=>r&&(num(r.sold)||num(r.fis)||num(r.tax)||num(r.ing)||num(r.egr)));
+ if(R.length){L.push('');L.push((d.reparte||[]).length?'📦 *Por rubro / socio*':'📦 *Por rubro*');
   R.forEach(r=>{L.push('• *'+(r.owner&&r.owner!==r.name?r.owner+' — ':'')+r.name+'*');
-   L.push('     Vendió '+money(r.sold)+' · Ganancia '+money(r.profit)+' · Caja física '+money(r.fis));
+   L.push('     Vendió '+money(num(r.sold))+' · Ganancia '+money(num(r.profit))+(r.fis!==undefined?' · Caja física '+money(num(r.fis)):''));
    const ex=[];if(num(r.sueldo))ex.push('sueldo '+money(r.sueldo));if(num(r.gastos))ex.push('gastos '+money(r.gastos));if(num(r.tax))ex.push('impuesto '+money(r.tax)+(num(r.falta)>0?' (faltan '+money(r.falta)+')':''));
    if(ex.length)L.push('     '+ex.join(' · ')+' → neto '+money(r.net));});
-  if(d.pool&&R.length>1){L.push('🤝 *Reparto final:* '+R.map(r=>(r.owner||r.name)+' '+money(r.final)).join(' · '));}}
- L.push('');L.push('🧾 *Efectivo en caja*');
+  if(R.length>1)L.push('     _Total rubros: vendió '+money(R.reduce((t,r)=>t+num(r.sold),0))+' · ganancia '+money(R.reduce((t,r)=>t+num(r.profit),0))+'_');
+  const RP=R.filter(r=>num(r.final)||r.final===0).filter(r=>(d.reparte||[]).some(x=>x.id===r.id));
+  if(d.pool&&RP.length>1){L.push('🤝 *Reparto final:* '+RP.map(r=>(r.owner||r.name)+' '+money(r.final)).join(' · '));}}
+ if(m.cajas&&m.cajas.length>1){L.push('');L.push('🏪 *Por caja*');
+  m.cajas.forEach(k=>L.push('• *'+k.name+'*: ventas '+money(k.total)+' · esperado '+money(k.exp)+(k.decl!==null&&k.decl!==undefined?' · contado '+money(k.decl)+' · '+(num(k.diff)===0?'✔':(num(k.diff)>0?'sobra ':'falta ')+money(Math.abs(k.diff))):'')));}
+ L.push('');L.push(m.cajas&&m.cajas.length>1?'🧾 *Efectivo (todas las cajas)*':'🧾 *Efectivo en caja*');
  L.push('Apertura '+money(d.opening)+' + ventas en efectivo '+money(d.cashSales)+(num(d.ing)?' + ingresos '+money(d.ing):'')+(num(d.egr)?' − egresos '+money(d.egr):'')+((num(d.tin)||num(d.tout))?' + traspasos '+money(num(d.tin)-num(d.tout)):''));
  L.push('Esperado: *'+money(d.expectedCash)+'*');
  if(d.declared!==null&&d.declared!==undefined){L.push('Contado: *'+money(d.declared)+'*');
@@ -19390,7 +19399,27 @@ function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi n
  if(m.hash){L.push('');L.push('🔐 Sello '+m.hash.slice(0,12)+'… '+(m.ok?'(verificado)':'(⚠️ ALTERADO)'));}
  L.push('');L.push('_Sistema VB · Vincular Business_');
  return L.join('\n');}
-const waText=c=>waFrom(c.data||{},{ts:c.ts,caja:cajaTxt(c),z:zTxt(c),user:c.user,hash:c.hash,ok:verifyClosure(c),obs:c.obs});
+/* ---- V27.70 · cierre de varias cajas: todo junto (cierre unificado o mismo día) ---- */
+function sessDay(c){const se=(S.sessions||[]).find(x=>x.id===c.sessId);return typeof dkey==='function'?dkey(se&&se.openedAt?se.openedAt:c.ts):'';}
+function groupOf(c){if(c.union)return S.closures.filter(x=>x.union===c.union);return [c];}
+function dayGroup(day){return S.closures.filter(x=>sessDay(x)===day);}
+function mergeData(cls){if(cls.length===1)return cls[0].data||{};
+ const D={total:0,count:0,cobrado:0,opening:0,cashSales:0,ing:0,egr:0,tin:0,tout:0,expectedCash:0,declared:0,diff:0,byMethod:{},movs:[]};let anyDecl=false;
+ cls.forEach(c=>{const d=c.data||{};['total','count','cobrado','opening','cashSales','ing','egr','tin','tout','expectedCash'].forEach(k=>D[k]+=num(d[k]));
+  if(d.declared!==null&&d.declared!==undefined){anyDecl=true;D.declared+=num(d.declared);D.diff+=num(d.diff);}
+  Object.keys(d.byMethod||{}).forEach(k=>{const b=D.byMethod[k]||(D.byMethod[k]={gross:0,n:0,fee:0});b.gross+=num(d.byMethod[k].gross);b.n+=num(d.byMethod[k].n);b.fee+=num(d.byMethod[k].fee);});
+  (d.movs||[]).forEach(mv=>D.movs.push(Object.assign({caja:cajaTxt(c)},mv)));});
+ if(!anyDecl){D.declared=null;D.diff=0;}
+ const u=(cls[0].data||{}).uni;
+ if(u&&cls.every(c=>c.data&&c.data.uni&&c.data.uni.gid===u.gid)){D.reparte=u.reparte||[];D.otros=u.otros||[];D.pool=(cls[0].data||{}).pool;}
+ else{const by={},ord=[];cls.forEach(c=>rubrosOf(c.data||{}).forEach(r=>{const k=r.id||r.name;let x=by[k];if(!x){x=by[k]={id:r.id,name:r.name,owner:r.owner,sold:0,profit:0,fis:0,ing:0,egr:0,cash:0,dig:0,fia:0};ord.push(k);}
+   ['sold','profit','fis','ing','egr','cash','dig','fia'].forEach(f=>x[f]+=num(r[f]));}));D.reparte=[];D.otros=ord.map(k=>by[k]);}
+ return D;}
+function cajasOf(cls){return cls.map(c=>{const d=c.data||{};return{name:cajaTxt(c),total:d.total,exp:d.expectedCash,decl:d.declared,diff:d.diff};});}
+const waText=c=>{const g=groupOf(c);if(g.length>1){const last=g[g.length-1];return waFrom(mergeData(g),{ts:last.ts,caja:'Cierre unificado · '+g.map(cajaTxt).join(' + '),z:'',user:last.user,cajas:cajasOf(g),obs:last.obs});}
+ return waFrom(c.data||{},{ts:c.ts,caja:cajaTxt(c),z:zTxt(c),user:c.user,hash:c.hash,ok:verifyClosure(c),obs:c.obs});};
+const dayText=day=>{const g=dayGroup(day);if(!g.length)return'';const last=g[g.length-1];const users=[...new Set(g.map(c=>c.user))].join(', ');
+ return waFrom(mergeData(g),{ts:last.ts,caja:g.length>1?'Resumen del día · '+g.length+' cierres ('+[...new Set(g.map(cajaTxt))].join(' + ')+')':cajaTxt(last),z:'',user:users,cajas:cajasOf(g)}).replace('🔒 *CIERRE DE CAJA*','📊 *RESUMEN DEL DÍA*');};
 
 /* ---- arqueo en vivo (antes de cerrar): mismo mensaje en la vista previa, WhatsApp, copiar y correo ---- */
 const liveText=c=>waFrom(c.a,{live:true,ts:now(),caja:(c.s.regName||('Caja '+c.s.caja)),z:'',user:user.name,obs:(c.inp&&c.inp.notes)||''});
@@ -19429,7 +19458,33 @@ A.clview=el=>{const c=S.closures.find(x=>x.id===el.dataset.id);if(!c)return;cons
  modal('Cierre de caja '+fmtDT(c.ts),html,{okText:'Guardar nota',onOk:()=>{const t=val('cn').trim();if(t){c.notes.push({ts:now(),user:user.name,text:t});audit('NOTA_CIERRE',t);save();}}});};
 A.clcopy=el=>{const c=S.closures.find(x=>x.id===el.dataset.id);c&&copyText(waText(c));};
 A.clwa=el=>{const c=S.closures.find(x=>x.id===el.dataset.id);if(c){audit('CIERRE_WHATSAPP','wa.me');openExternal(waLink(waText(c),S.tenant.waReport));}};
-window.clWaText=waText;
+function rubTableHTML(D){const R=rubrosOf(D).filter(r=>num(r.sold)||num(r.fis)||num(r.ing)||num(r.egr));if(!R.length)return'<p class="sm mut">Sin ventas por rubro.</p>';const hasF=R.some(r=>r.fis!==undefined);
+ const T=f=>R.reduce((t,r)=>t+num(r[f]),0);
+ return`<div class="tw"><table data-nosort><thead><tr><th>Rubro</th><th class="r">Vendió</th><th class="r">Ganancia</th>${hasF?'<th class="r">Caja física</th>':''}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${E(r.name)}</b>${r.owner&&r.owner!==r.name?`<div class="sm mut">${E(r.owner)}</div>`:''}</td><td class="r">${money(num(r.sold))}</td><td class="r">${money(num(r.profit))}</td>${hasF?`<td class="r">${money(num(r.fis))}</td>`:''}</tr>`).join('')}</tbody><tfoot><tr><th>Total</th><th class="r">${money(T('sold'))}</th><th class="r">${money(T('profit'))}</th>${hasF?`<th class="r">${money(T('fis'))}</th>`:''}</tr></tfoot></table></div>`;}
+function cajasTableHTML(cls){return`<div class="tw"><table data-nosort><thead><tr><th>Caja</th><th>Cerró</th><th class="r">Ventas</th><th class="r">Esperado</th><th class="r">Contado</th><th class="r">Diferencia</th></tr></thead><tbody>${cls.map(c=>{const d=c.data||{};const df=diffInfo(d);return`<tr><td><b>${E(cajaTxt(c))}</b><div class="sm mut">${E(hm(c.ts))}</div></td><td>${E(c.user)}</td><td class="r">${money(num(d.total))}</td><td class="r">${money(num(d.expectedCash))}</td><td class="r">${d.declared===null||d.declared===undefined?'—':money(d.declared)}</td><td class="r ${num(d.diff)<0?'neg':''}">${df.t}</td></tr>`;}).join('')}</tbody></table></div>`;}
+function groupHTML(cls,title){const D=mergeData(cls);const df=diffInfo(D);
+ return`<div class="clp-kpis"><div class="clp-k"><small>Ventas</small><b>${money(num(D.total))}</b><span>${num(D.count)} venta${num(D.count)===1?'':'s'} · cobrado ${money(num(D.cobrado))}</span></div>
+ <div class="clp-k"><small>Efectivo esperado</small><b>${money(num(D.expectedCash))}</b><span>${cls.length} caja${cls.length===1?'':'s'}</span></div>
+ <div class="clp-k"><small>Efectivo contado</small><b>${D.declared===null?'—':money(D.declared)}</b><span>suma de los cajones</span></div>
+ <div class="clp-k ${df.cls}"><small>Diferencia</small><b>${df.t}</b><span>${df.s}</span></div></div>
+ <div class="clp-pay">${Object.keys(D.byMethod||{}).filter(m=>num(D.byMethod[m].gross)).map(m=>`<span class="clp-chip">${E(metName(m))} <b>${money(D.byMethod[m].gross)}</b></span>`).join('')}</div>
+ <h3>Por rubro${title?' · '+E(title):''}</h3>${rubTableHTML(D)}${cls.length>1?`<h3 style="margin-top:1rem">Por caja</h3>${cajasTableHTML(cls)}`:''}`;}
+/* detalle: si la caja se cerró junto con otras, arriba va el total de todas */
+{const _cv=A.clview;A.clview=el=>{_cv(el);try{const c=S.closures.find(x=>x.id===el.dataset.id);const g=c?groupOf(c):[];if(g.length<2)return;const mb=document.querySelector('.dlg[aria-label^="Cierre de caja"] .mb');if(!mb)return;
+ mb.insertAdjacentHTML('afterbegin',`<div class="clp-uni"><h3>Cierre unificado · ${g.length} cajas (${E(g.map(cajaTxt).join(' + '))})</h3>${groupHTML(g)}<p class="sm mut" style="margin:.5rem 0 0">Abajo, el detalle de esta caja sola. «Enviar por WhatsApp» manda el total de todas las cajas.</p></div>`);mb.scrollTop=0;setTimeout(()=>{mb.scrollTop=0;},60);}catch(e){}};}
+/* Historial cerrado: resumen del día con todas las cajas */
+let dayF='';
+function lastDay(){const L=S.closures||[];return L.length?sessDay(L[L.length-1]):(typeof dkey==='function'?dkey(now()):'');}
+function dayCardHTML(){if(!(S.closures||[]).length)return'';style();const day=dayF||lastDay();const g=dayGroup(day);
+ return`<div class="card clp-day"><div class="row"><h3 class="sp">Resumen del día · todas las cajas</h3><label class="sm" for="clp-day">Día</label><input type="date" id="clp-day" value="${E(day)}"></div>
+ ${g.length?groupHTML(g)+`<div class="clp-acts"><button class="btn wa" data-act="cldaywa">Enviar resumen por WhatsApp</button><button class="btn" data-act="cldaycopy">Copiar resumen</button></div>`:'<p class="mut">No hay cierres ese día.</p>'}
+ <p class="sm mut" style="margin:.6rem 0 0">Junta todos los cierres de las cajas abiertas ese día (un turno que pasa la medianoche cuenta para el día en que abrió).</p></div>`;}
+A.cldaywa=()=>{const t=dayText(dayF||lastDay());if(t){audit('CIERRE_DIA_WHATSAPP','wa.me');openExternal(waLink(t,S.tenant.waReport));}};
+A.cldaycopy=()=>{const t=dayText(dayF||lastDay());t&&copyText(t);};
+if(typeof SCREENS!=='undefined'&&SCREENS.cierres){const sc=SCREENS.cierres,_r=sc.render,_a=sc.after;
+ sc.render=function(){const h=_r.apply(this,arguments);try{const c=dayCardHTML();if(!c)return h;const i=h.indexOf('<div class="card">');return i<0?h+c:h.slice(0,i)+c+h.slice(i);}catch(e){return h;}};
+ sc.after=function(){_a&&_a.apply(this,arguments);const d=document.getElementById('clp-day');d&&d.addEventListener('change',e=>{dayF=e.target.value;rerender();});};}
+window.clWaText=waText;window.clDayText=dayText;
 })();
 
 /* ===== V27.69 · Herramientas de cálculo (CajaCalculatorPro): ventana flotante y arrastrable en Gestión de caja =====
@@ -19667,6 +19722,210 @@ setInterval(()=>{try{if(root&&!root.hidden&&(typeof user==='undefined'||!user))s
 if(typeof uxTabs==='function'){const _ut=uxTabs;
  uxTabs=function(id){let h=_ut.apply(this,arguments);try{if(h&&/aria-label="Gesti[óo]n de caja"/.test(h)){style();
   h=h.replace(/<\/div>\s*$/,`<button type="button" class="vbk-btn${root&&!root.hidden?' on':''}" data-act="calcToggle" aria-pressed="${!!(root&&!root.hidden)}" title="Calculadora (Alt+C)">${ICON}Calculadora <kbd>Alt+C</kbd></button></div>`);}}catch(e){}return h;};}
+})();
+
+/* ===== V27.70 · Diseño UX unificado en todas las pantallas (Vincular Business) =====
+   Capa de presentación: no cambia datos, cálculos ni permisos. Usa los colores del cliente (variables --gold, --ink, --line…),
+   así Almacén RAVE conserva su naranja/negro y cada demo su paleta.
+   · Íconos de color de cada módulo y función (los mismos del menú lateral) en el menú, las solapas y los botones de acción.
+   · Encabezados, tarjetas, filtros, tablas y botones parejos; acciones de cada fila en una sola línea.
+   · Inventario: miniatura del producto y barra de stock.
+   · Ventanas: cruz para cerrar, pie fijo, campos con «$» y unidad, casillas agrupadas en un recuadro, botón de borrar en rojo. */
+(function(){
+if(typeof document==='undefined'||window.__vbUxPro)return;window.__vbUxPro=1;
+const EMO=Object.assign({vender:'🛒',inicio:'📊',launch:'🚀',centro:'✨',caja:'💵',presup:'📝',eventos:'🎉',mayor:'🧾',pedidos:'🛵',reparto:'🚚',copiloto:'🗺️',stock:'📦',inventario:'📦',
+ precios:'🏷️',mermas:'♻️',cambios:'🔁',proveedores:'🤝',club:'⭐',clientes:'👥',crm:'💬',botwa:'🤖',push:'🔔',finanzas:'💰',contable:'📒',personal:'🕒',rrhh:'💼',tareas:'✅',portal:'🙋',
+ vales:'🎟️',seguridad:'🛡️',menuadmin:'🌐',legal:'⚖️',config:'⚙️',modulos:'🧩',roles:'🔐',auditoria:'🕵️',integ:'🔌',impex:'📤',dispositivos:'🖨️',nube:'☁️',copias:'💾',vbconsola:'🛠️',
+ portalb2b:'🏪',cajasx:'🏬',arqueo:'🧮',cierres:'🗂️',fidel:'⭐',cupones:'🎟️',monedero:'👛',fidplus:'🎂',pedidosv:'🧾',preventa:'📋',acopios:'📦',carga:'🚛',torre:'🗼',equipo:'📍',
+ devoluciones:'↩️',inventariof:'📋',depositos:'🏬',etiquetas:'🏷️',estudio:'🖌️',cartelera:'📺',tv:'📺',compras:'🛍️',agenda:'📅',turnos:'📅',reservas:'📅',mesas:'🍽️',cocina:'👨‍🍳',
+ delivery:'🛵',balanza:'⚖️',socios:'🏋️',clases:'🗓️',historia:'🩺',pacientes:'🩺',recetas:'🧾',talleres:'🔧',ordenes:'🔧',combos:'🎁',promos:'🔥',reportes:'📈',informes:'📈'},
+ typeof QS_EMO!=='undefined'?QS_EMO:{});
+window.VB_EMO=EMO;
+/* botones de acción: el primer verbo decide el ícono */
+const BTN=[[/^exportar\s+csv/i,'📄'],[/^exportar\s+(a\s+)?excel/i,'📊'],[/^(exportar|descargar)/i,'⬇️'],[/^importar/i,'📥'],[/^imprimir|^reimprimir/i,'🖨️'],
+ [/^editar|^modificar|^cambiar/i,'✏️'],[/^(eliminar|borrar|quitar|anular)/i,'🗑️'],[/^publicar/i,'🚀'],[/^ver\s+men[uú]/i,'👁️'],[/^ver\s+(c[oó]mo|vista)/i,'👁️'],
+ [/^ver\s+detalle|^ver\s+ventas|^ver\b/i,'🔎'],[/^(guardar|grabar)/i,'💾'],[/^copiar/i,'📋'],[/whatsapp/i,'💬'],[/^(buscar)/i,'🔍'],
+ [/^(\+|nuev[oa]|agregar|añadir|crear|alta)/i,'➕'],[/^cerrar\s+caja|^cerrar\s+y\s+sellar|^cerrar\s+todas/i,'🔒'],[/^abrir\s+caja/i,'🔓'],[/^cobrar/i,'💳'],
+ [/^(actualizar|recargar|sincronizar)/i,'🔄'],[/^(enviar|mandar|compartir)/i,'📤'],[/^(configurar|ajustes)/i,'⚙️'],[/^historial/i,'🕘'],[/^(subir|cargar)\s+(foto|imagen)/i,'📷'],
+ [/^escanear/i,'📷'],[/^(stock|ajustar\s+stock)$/i,'📦'],[/^productos$/i,'🛍️'],[/^(ingreso)$/i,'➕'],[/^(egreso)$/i,'➖'],[/^traspasar/i,'🔀'],[/^(corte\s+x)/i,'🧾'],[/^(llamar)/i,'📞'],
+ [/^(correo|mail|email)/i,'✉️'],[/^(regularizar)/i,'🛠️'],[/^(duplicar|clonar)/i,'🧬'],[/^(archivar)/i,'🗄️'],[/^(restaurar|recuperar)/i,'♻️'],[/^(filtrar|filtros)/i,'🔎'],[/^(liquidar)/i,'🧾']];
+const CSS=`
+/* ---- botones ---- */
+#view .btn,.dlg .btn{border-radius:11px;font-weight:600;letter-spacing:.005em;box-shadow:0 1px 0 rgba(0,0,0,.03);transition:background .12s,border-color .12s,box-shadow .12s,transform .05s}
+#view .btn:hover,.dlg .btn:hover{border-color:var(--gold,#C8963E);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+#view .btn:active,.dlg .btn:active{transform:translateY(1px)}
+#view .btn.gold,.dlg .btn.gold{box-shadow:0 2px 10px color-mix(in srgb,var(--gold,#C8963E) 35%,transparent)}
+.ux-bi{display:inline-block;flex:none;font-size:1.02em;line-height:1;margin-right:.05rem;font-style:normal}
+.btn.sm .ux-bi{font-size:.95em}
+#view .btn.ux-del,.dlg .btn.ux-del{color:#c0392b;border-color:color-mix(in srgb,#c0392b 45%,var(--line,#ddd));background:var(--card,#fff)}
+#view .btn.ux-del:hover,.dlg .btn.ux-del:hover{background:color-mix(in srgb,#c0392b 9%,var(--card,#fff));border-color:#c0392b}
+#view .btn.red,#view .btn.danger,.dlg .btn.red,.dlg .btn.danger{background:var(--card,#fff);color:#c0392b;border-color:color-mix(in srgb,#c0392b 55%,var(--line,#ddd))}
+#view .btn.red:hover,#view .btn.danger:hover,.dlg .btn.red:hover,.dlg .btn.danger:hover{background:#c0392b;color:#fff}
+/* ---- encabezado de pantalla ---- */
+#view>.row:first-of-type,#view>.ux-tabs+.row,#view .row:has(>h1){align-items:center;gap:.5rem .6rem}
+#view h1{letter-spacing:-.01em}
+/* ---- solapas con ícono ---- */
+.ux-tabs a .ux-ti{margin-right:.35rem;font-size:1.02em;line-height:1}
+.ux-tabs a{display:inline-flex;align-items:center}
+/* ---- tarjetas ---- */
+#view .card{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04)}
+#view .card>h3:first-child,#view .card>.row:first-child>h3{letter-spacing:-.005em}
+/* ---- campos ---- */
+#view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),#view select,.dlg input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.dlg select,.dlg textarea{border-radius:11px}
+#view input:focus-visible,#view select:focus-visible,.dlg input:focus-visible,.dlg select:focus-visible,.dlg textarea:focus-visible{outline:2px solid color-mix(in srgb,var(--gold,#C8963E) 70%,transparent);outline-offset:1px}
+.ux-affix{display:flex;align-items:stretch;width:100%;border:1px solid var(--line,#ddd);border-radius:11px;background:var(--card,#fff);overflow:hidden}
+.ux-affix:focus-within{border-color:var(--gold,#C8963E);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#C8963E) 22%,transparent)}
+.ux-affix>input{border:0!important;border-radius:0!important;flex:1;min-width:0;box-shadow:none!important;outline:none!important;background:transparent!important}
+.ux-affix>span{display:flex;align-items:center;padding:0 .75rem;color:var(--mut,#7a7468);font-weight:600;background:color-mix(in srgb,var(--line,#ddd) 35%,transparent);white-space:nowrap;font-size:.92rem}
+.ux-affix>span.pre{border-right:1px solid var(--line,#ddd)}.ux-affix>span.suf{border-left:1px solid var(--line,#ddd)}
+/* ---- casillas agrupadas ---- */
+.ux-chkbox{border:1px solid var(--line,#ddd);border-radius:14px;padding:.55rem .8rem;margin:.6rem 0;background:color-mix(in srgb,var(--card,#fff) 92%,var(--line,#ddd))}
+.ux-chkbox>label.chk{margin:.25rem 0}
+/* ---- tablas ---- */
+#view .tw table tbody tr{transition:background .1s}
+#view .tw table tbody tr:hover{background:color-mix(in srgb,var(--gold,#C8963E) 6%,transparent)}
+#view td.ux-acts{white-space:nowrap}
+#view td.ux-acts>.ux-actw{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:nowrap;justify-content:flex-end}
+#view td.ux-acts .btn{min-height:38px;min-width:38px}
+/* ---- inventario: miniatura y barra de stock ---- */
+.ux-th{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line,#ddd);background:color-mix(in srgb,var(--rc,#999) 14%,var(--card,#fff));overflow:hidden;font-weight:700;color:var(--rc,#777);font-size:.95rem;margin-right:.6rem;vertical-align:middle}
+.ux-th img{width:100%;height:100%;object-fit:cover}
+@media(min-width:761px){td.rb.ux-has-th{display:flex;align-items:center;min-width:230px}}
+td.rb.ux-has-th>.ux-tx{min-width:0}
+.ux-sbar{display:flex;gap:2px;margin-top:4px;justify-content:flex-end}
+.ux-sbar i{width:6px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--line,#ddd) 80%,transparent)}
+.ux-sbar.ok i.on{background:#2ea05a}.ux-sbar.low i.on{background:#e39a1c}.ux-sbar.zero i.on,.ux-sbar.neg i.on{background:#d1443a}
+/* ---- ventanas ---- */
+.dlg{border-radius:20px!important}
+.dlg{position:relative}.dlg>h3{padding-right:2.6rem!important}
+.ux-x{position:absolute;top:.85rem;right:.85rem;z-index:2;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--mut,#777);font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
+.ux-x:hover{background:color-mix(in srgb,var(--line,#ddd) 60%,transparent);color:var(--ink,#222)}
+.dlg>.mf{border-top:1px solid var(--line,#e5e0d8)}
+.dlg .mb label:not(.chk){font-weight:600}
+/* ---- enlaces con forma de botón ---- */
+#view a.btn,.dlg a.btn{text-decoration:none!important;color:inherit}
+#view a.btn.gold{color:var(--gold-ink,inherit)}
+/* ---- interruptor (secciones del menú) ---- */
+.ux-sw{display:inline-flex!important;align-items:center;gap:.5rem;cursor:pointer;font-weight:600;font-size:.88rem}
+.ux-sw input,label.chk.ux-sw input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:42px!important;height:24px!important;min-width:42px!important;padding:0!important;border:0!important;accent-color:auto;border-radius:999px;background:color-mix(in srgb,var(--line,#ccc) 90%,#888)!important;position:relative;overflow:visible;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.ux-sw input::before{display:none!important}.ux-sw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.ux-sw input:checked,label.chk.ux-sw input[type=checkbox]:checked{background:#2ea05a!important}.ux-sw input:checked::after{left:21px}
+.ux-sw input:focus-visible{outline:2px solid var(--gold,#C8963E);outline-offset:2px}
+.ux-mth{display:inline-flex;gap:4px;margin-right:.2rem}
+.ux-mth .ux-th{width:46px;height:46px;margin:0}
+/* ---- Menú público: tarjetas de configuración + vista previa en celular ---- */
+#ux-secnav.ux-mcfg{border:1px solid var(--line,#ddd);border-radius:16px;padding:1rem;background:var(--card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04);margin:0 0 1rem}
+.ux-mcfg-h{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin:0 0 .75rem}.ux-mcfg-h b{font-size:1.05rem}.ux-mcfg-h .sm{color:var(--mut,#777)}
+.ux-mcfg-bar{flex:1 1 120px;max-width:220px;height:7px;border-radius:99px;background:color-mix(in srgb,var(--line,#ddd) 80%,transparent);overflow:hidden;align-self:center}
+.ux-mcfg-bar i{display:block;height:100%;background:var(--gold,#C8963E);border-radius:99px}
+#ux-secnav.ux-mcfg .ux-chips{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.6rem;overflow:visible!important;flex-wrap:wrap!important}
+#ux-secnav.ux-mcfg .ux-chip{display:flex!important;align-items:flex-start;gap:.65rem;text-align:left;white-space:normal;min-height:76px;padding:.75rem .8rem;border-radius:14px;border:1px solid var(--line,#ddd);background:var(--card,#fff);height:auto}
+#ux-secnav.ux-mcfg .ux-chip.on{border-color:var(--gold,#C8963E);background:color-mix(in srgb,var(--gold,#C8963E) 10%,var(--card,#fff));box-shadow:inset 0 0 0 1px var(--gold,#C8963E)}
+#ux-secnav.ux-mcfg .ux-chip:hover{border-color:var(--gold,#C8963E)}
+.ux-mc-i{font-size:1.35rem;line-height:1;flex:none;width:1.8rem;text-align:center}
+.ux-mc-t{display:flex;flex-direction:column;gap:.2rem;min-width:0}.ux-mc-t b{font-size:.92rem;line-height:1.2}
+.ux-mc-s{font-size:.78rem;color:var(--mut,#777);font-weight:500}.ux-mc-s.ok{color:#1f8f50;font-weight:600}.ux-mc-s.warn{color:#b8730c;font-weight:600}
+@media(min-width:1280px){#view.ux-mpv{padding-right:356px;position:relative}
+ .ux-mpv-side{position:absolute;top:0;right:0;bottom:0;width:336px}
+ .ux-phone-w{position:sticky;top:84px;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+ .ux-phone-w h4{margin:0;font-size:.9rem;display:flex;align-items:center;gap:.5rem;width:100%;justify-content:center}
+ .ux-phone{width:310px;height:630px;border-radius:44px;background:#111;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.28);position:relative}
+ .ux-phone::before{content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);width:90px;height:22px;border-radius:14px;background:#111;z-index:2}
+ .ux-phone-s{width:100%;height:100%;border-radius:33px;overflow:hidden;background:#fff;position:relative}
+ .ux-phone iframe{border:0;width:375px;height:795px;transform:scale(.7627);transform-origin:0 0;background:#fff}
+ .ux-phone-w .btn{min-height:34px}}
+@media(max-width:1279px){.ux-mpv-side{display:none}}
+@media(max-width:600px){#ux-secnav.ux-mcfg .ux-chips{grid-template-columns:1fr 1fr}#ux-secnav.ux-mcfg .ux-chip{min-height:64px;padding:.6rem .6rem;gap:.45rem}.ux-mc-i{font-size:1.15rem;width:1.4rem}.ux-mc-t b{font-size:.84rem}}
+/* ---- chips / filtros ---- */
+#view .rtab{transition:background .12s,border-color .12s}
+`;
+function style(){let st=document.getElementById('ux-pro-css');if(!st){st=document.createElement('style');st.id='ux-pro-css';document.head.appendChild(st);}if(st.textContent!==CSS)st.textContent=CSS;}
+const hasIcon=el=>!!el.querySelector('svg,img,.ux-bi,.qs-e,.ux-ti')||/^[\p{Extended_Pictographic}←-⇿☀-➿⧉✕✓⌫]/u.test((el.textContent||'').trim());
+const SKIP='.vbk,#vbcalc,.pos,.pk,.keypad,.cbp,.mf,.ux-tabs,.rtabs,.pchips,.qty,.vbc-cards,[data-noico]';
+function iconButtons(root){root.querySelectorAll('.btn').forEach(b=>{if(b.dataset.uxi)return;b.dataset.uxi='1';
+  if(b.closest(SKIP)&&!b.closest('.dlg .mb'))return;
+  const t=(b.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>42||hasIcon(b))return;if(b.closest('td')&&/^(editar|eliminar|borrar|quitar|✕|×)$/i.test(t))return;
+  for(const[re,e]of BTN){if(re.test(t)){let lbl=t;if(e==='➕'&&/^\+\s*/.test(lbl)){const tn=[...b.childNodes].find(n=>n.nodeType===3&&/\+/.test(n.textContent));if(tn)tn.textContent=tn.textContent.replace(/^\s*\+\s*/,'');}
+    const s=document.createElement('i');s.className='ux-bi';s.setAttribute('aria-hidden','true');s.textContent=e;b.insertBefore(s,b.firstChild);
+    if(e==='🗑️'&&!b.classList.contains('gold'))b.classList.add('ux-del');break;}}});
+ /* botones con solo un ícono de papelera ya existentes: rojo suave */
+ root.querySelectorAll('.btn[title*="liminar"],.btn[aria-label*="liminar"]').forEach(b=>{if(!b.classList.contains('gold'))b.classList.add('ux-del');});}
+function sideIcons(){const sd=document.getElementById('side');if(!sd)return;
+ sd.querySelectorAll('a[data-ux]').forEach(a=>{if(a.dataset.qe)return;const e=EMO[a.dataset.ux]||EMO[a.dataset.id];if(!e)return;a.dataset.qe='1';
+  const ic=a.querySelector('svg');const s=document.createElement('span');s.className='qs-e';s.setAttribute('aria-hidden','true');s.textContent=e;if(ic)ic.replaceWith(s);else a.insertBefore(s,a.firstChild);});}
+function tabIcons(root){root.querySelectorAll('.ux-tabs a[data-id]').forEach(a=>{if(a.querySelector('.ux-ti'))return;const e=EMO[a.dataset.id];if(!e)return;
+  const s=document.createElement('span');s.className='ux-ti';s.setAttribute('aria-hidden','true');s.textContent=e;a.insertBefore(s,a.firstChild);});}
+function rowActions(root){root.querySelectorAll('.tw table tbody td').forEach(td=>{if(td.dataset.uxa)return;const kids=[...td.children];
+  if(kids.length<2||!kids.every(k=>k.matches('.btn,button,a.btn'))){td.dataset.uxa='0';return;}
+  td.dataset.uxa='1';td.classList.add('ux-acts');const w=document.createElement('span');w.className='ux-actw';kids.forEach(k=>w.appendChild(k));td.appendChild(w);});}
+/* columna sin datos (todas las filas dicen lo mismo de relleno): se oculta para que la tabla entre sin desplazarse */
+function emptyCols(tb){const hs=[...tb.querySelectorAll('thead th')];const grouped=!!tb.querySelector('tbody [data-act="rubEdit"]')&&typeof invF!=='undefined'&&invF.group&&!invF.rub;
+ hs.forEach((h,i)=>{if(h.dataset.uxe)return;const txt=h.textContent.trim().toLowerCase();
+  if(grouped&&i>0&&i<=2&&typeof RW==='function'&&txt.replace(/[^a-záéíóúñ ]/g,'').trim()===String(RW(1)).toLowerCase()){h.dataset.uxe='1';h.style.display='none';tb.querySelectorAll('tbody tr').forEach(r=>{if(r.children.length===hs.length)r.children[i].style.display='none';});return;}
+  if(!/presentaci/.test(txt))return;
+  const rows=[...tb.querySelectorAll('tbody tr')].filter(r=>r.children.length===hs.length);if(rows.length<2)return;
+  if(rows.every(r=>/^(sin presentaciones|—|-|)$/i.test((r.children[i].textContent||'').trim()))){h.dataset.uxe='1';h.style.display='none';rows.forEach(r=>r.children[i].style.display='none');}});}
+function invThumbs(root){if(typeof S==='undefined'||!S.products)return;const tb=root.querySelector('table');if(!tb)return;emptyCols(tb);
+ const ths=[...tb.querySelectorAll('thead th')].map(t=>t.textContent.trim().toLowerCase());const si=ths.findIndex(t=>/^stock/.test(t));
+ root.querySelectorAll('tr[class*="st-"]').forEach(tr=>{const cb=tr.querySelector('.isel');const td=tr.querySelector('td.rb');if(!td||td.dataset.uxt)return;td.dataset.uxt='1';
+  const id=cb&&cb.dataset.id;const name=(td.dataset.sv||td.textContent||'').trim();const p=id?S.products.find(x=>x.id===id):S.products.find(x=>x.name===name);
+  let src='';try{if(p&&typeof prodImg==='function')src=prodImg(p);else if(p&&p.img)src=p.img;}catch(e){}
+  const th=document.createElement('span');th.className='ux-th';th.setAttribute('aria-hidden','true');
+  if(src){const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';im.onerror=()=>{im.remove();th.textContent=(name[0]||'·').toUpperCase();};th.appendChild(im);}else th.textContent=(name[0]||'·').toUpperCase();
+  const tx=document.createElement('div');tx.className='ux-tx';while(td.firstChild)tx.appendChild(td.firstChild);td.appendChild(th);td.appendChild(tx);td.classList.add('ux-has-th');
+  if(si>=0){const tds=tr.children;const sc=tds[si];if(sc&&!sc.querySelector('.ux-sbar')){const st=(tr.className.match(/st-(\w+)/)||[])[1]||'ok';const v=p&&typeof stockOf==='function'?stockOf(p):0;
+   const n=st==='ok'?Math.min(8,Math.max(5,Math.round(Math.log10(Math.max(v,1)+1)*4))):st==='low'?2:0;const b=document.createElement('div');b.className='ux-sbar '+st;b.setAttribute('aria-hidden','true');
+   b.innerHTML=Array.from({length:8},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('');sc.appendChild(b);}}});}
+/* ventanas: cruz, $ y unidades, casillas agrupadas */
+function dlgEnhance(d){if(d.dataset.uxd)return;d.dataset.uxd='1';const h=d.querySelector(':scope>h3');
+ if(h&&!d.querySelector(':scope>.ux-x')){const x=document.createElement('button');x.type='button';x.className='ux-x';x.setAttribute('aria-label','Cerrar');x.title='Cerrar (Esc)';x.textContent='✕';
+  x.addEventListener('click',()=>{const ov=d.closest('.ov');ov&&ov.remove();});d.appendChild(x);}
+ affix(d);chkGroups(d);iconButtons(d);}
+function affix(root){root.querySelectorAll('label[for]').forEach(l=>{const inp=document.getElementById(l.htmlFor);if(!inp||inp.tagName!=='INPUT'||inp.closest('.ux-affix')||/checkbox|radio|range|color|file|date|time/.test(inp.type))return;
+  const t=l.textContent;let pre='',suf='';if(/\(\s*\$\s*\)/.test(t)||/\$\s*$/.test(t.trim()))pre='$';const m=t.match(/\(\s*(und|unid\.?|kg|g|lt|l|ml|%|hs|horas|d[ií]as|km|cm|m)\s*\)/i);if(m)suf=m[1];
+  if(!pre&&!suf)return;if(getComputedStyle(inp).display==='none')return;
+  const w=document.createElement('div');w.className='ux-affix';inp.parentNode.insertBefore(w,inp);if(pre){const s=document.createElement('span');s.className='pre';s.textContent=pre;w.appendChild(s);}w.appendChild(inp);
+  if(suf){const s=document.createElement('span');s.className='suf';s.textContent=suf;w.appendChild(s);}});}
+function chkGroups(root){root.querySelectorAll('.mb,.card').forEach(box=>{let run=[];const flush=()=>{if(run.length>=2&&!run[0].parentElement.classList.contains('ux-chkbox')){const w=document.createElement('div');w.className='ux-chkbox';run[0].parentNode.insertBefore(w,run[0]);run.forEach(x=>w.appendChild(x));}run=[];};
+  [...box.children].forEach(c=>{if(c.matches('label.chk'))run.push(c);else flush();});flush();});}
+function menuSecs(root){root.querySelectorAll('.msec-item[data-sec]').forEach(it=>{if(it.dataset.uxm)return;it.dataset.uxm='1';
+  const sw=it.querySelector('label.chk input[data-msecon]');if(sw){const l=sw.closest('label');l.classList.add('ux-sw');const tn=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=' Visible en el menú';}
+  if(typeof S==='undefined'||!S.products)return;const id=it.dataset.sec;const ps=S.products.filter(p=>!p.archived&&p.menu&&(p.rubro===id||p.msec===id||(Array.isArray(p.msecs)&&p.msecs.includes(id))));
+  const imgs=[];for(const p of ps){let u='';try{u=typeof prodImg==='function'?prodImg(p):(p.img||'');}catch(e){}if(u)imgs.push(u);if(imgs.length>=3)break;}
+  const row=it.querySelector('.row');const ttl=row&&row.querySelector('.sp');if(!ttl||!imgs.length)return;
+  const w=document.createElement('span');w.className='ux-mth';w.setAttribute('aria-hidden','true');w.innerHTML=imgs.map(u=>`<span class="ux-th"><img src="${String(u).replace(/"/g,'&quot;')}" alt="" loading="lazy"></span>`).join('');row.insertBefore(w,ttl);});}
+/* Menú público: los accesos de secciones pasan a tarjetas con estado, y a la derecha la vista previa en un celular */
+const MC_EMO=[[/secciones/i,'📚'],[/identidad/i,'🪪'],[/contacto|mapa/i,'📍'],[/wi-?fi/i,'📶'],[/redes/i,'🔗'],[/accesos/i,'🔑'],[/tienda|env[ií]o/i,'🚚'],[/tipo de men/i,'📱'],[/horario/i,'🕒'],[/pago/i,'💳']];
+function mcStatus(c,t){const ins=[...c.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=color]),textarea')].filter(x=>!x.disabled);const fill=ins.filter(x=>String(x.value||'').trim()).length;
+ if(/secciones/i.test(t)){const n=c.querySelectorAll('.msec-item').length;const pr=(typeof S!=='undefined'&&S.products)?S.products.filter(p=>p.menu&&!p.archived).length:0;return n?{t:n+' secciones · '+pr+' productos',k:'ok',done:true}:{t:'Sin secciones',k:'warn',done:false};}
+ if(/redes/i.test(t))return fill?{t:fill+' red'+(fill===1?'':'es')+' cargada'+(fill===1?'':'s'),k:'ok',done:true}:{t:'Sin redes cargadas',k:'warn',done:false};
+ if(/tipo de men/i.test(t)){const r=c.querySelector('input[type=radio]:checked');const l=r&&r.closest('label');const sel=c.querySelector('select');const v=l?l.textContent.replace(/\s+/g,' ').trim():(sel&&sel.selectedOptions[0]?sel.selectedOptions[0].textContent.trim():'');return{t:v?(v.length>34?v.slice(0,32)+'…':v):'Elegí el tipo',k:v?'ok':'warn',done:!!v};}
+ if(!ins.length)return{t:'Ver opciones',k:'',done:true};
+ if(/wi-?fi/i.test(t))return fill?{t:'Configurado ✓',k:'ok',done:true}:{t:'Sin configurar',k:'warn',done:false};
+ if(fill===ins.length)return{t:'Completo ✓',k:'ok',done:true};
+ return{t:fill+' de '+ins.length+' campos',k:fill/ins.length>=.5?'':'warn',done:fill/ins.length>=.5};}
+function menuCfg(v){const nav=v.querySelector('#ux-secnav');if(!nav||typeof uxSecCards!=='function')return;const cards=uxSecCards(v);
+ const chips=[...nav.querySelectorAll('.ux-chip[data-sec]')];let done=0,tot=0;
+ chips.forEach(b=>{const sec=b.dataset.sec;if(sec==='all'){if(!b.dataset.mc){b.dataset.mc='1';b.innerHTML='<span class="ux-mc-i" aria-hidden="true">🧭</span><span class="ux-mc-t"><b>Ver todo</b><span class="ux-mc-s">Todas las opciones juntas</span></span>';}return;}
+  const c=cards[+sec];if(!c)return;const t=(c.querySelector('h2,h3').textContent||'').replace(/\s+/g,' ').trim();const st=mcStatus(c,t);tot++;if(st.done)done++;
+  const e=(MC_EMO.find(x=>x[0].test(t))||[0,'🧩'])[1];const html=`<span class="ux-mc-i" aria-hidden="true">${e}</span><span class="ux-mc-t"><b>${t.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</b><span class="ux-mc-s ${st.k}">${st.t.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</span></span>`;
+  if(b.dataset.mch!==html){b.dataset.mch=html;b.innerHTML=html;}});
+ nav.classList.add('ux-mcfg');let h=nav.querySelector('.ux-mcfg-h');if(!h){h=document.createElement('div');h.className='ux-mcfg-h';nav.insertBefore(h,nav.firstChild);}
+ const hh=`<b>Configuración del menú</b><span class="sm">${done} de ${tot} secciones configuradas</span><span class="ux-mcfg-bar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span>`;if(h.dataset.h!==hh){h.dataset.h=hh;h.innerHTML=hh;}
+ /* vista previa */
+ if(!v.querySelector('.ux-mpv-side')&&matchMedia('(min-width:1280px)').matches){v.classList.add('ux-mpv');const a=document.createElement('aside');a.className='ux-mpv-side';a.setAttribute('aria-label','Vista previa del menú');
+  const src=location.href.split('#')[0]+'#menu';
+  a.innerHTML=`<div class="ux-phone-w"><h4>Vista previa de la web</h4><div class="ux-phone"><div class="ux-phone-s"><iframe title="Vista previa del menú público" loading="lazy" tabindex="-1" src="${src.replace(/"/g,'&quot;')}"></iframe></div></div><button type="button" class="btn sm" data-noico data-uxr>🔄 Actualizar vista previa</button></div>`;
+  a.querySelector('[data-uxr]').addEventListener('click',()=>{const f=a.querySelector('iframe');try{f.contentWindow.location.reload();}catch(e){f.src=f.src;}});v.appendChild(a);}}
+let q=0;
+function run(){q=0;try{style();sideIcons();const v=document.getElementById('view');if(v){tabIcons(v);iconButtons(v);rowActions(v);if(typeof curScreen!=='undefined'&&curScreen==='inventario')invThumbs(v);menuSecs(v);if(typeof curScreen!=='undefined'&&curScreen==='menuadmin')menuCfg(v);else v.classList.remove('ux-mpv');}
+ document.querySelectorAll('#modal-root .dlg').forEach(dlgEnhance);}catch(e){}}
+const sched=()=>{if(!q)q=requestAnimationFrame(run);};
+style();
+if(typeof showPanel==='function'){const _sp=showPanel;showPanel=function(){const r=_sp.apply(this,arguments);sched();return r;};}
+const mo=new MutationObserver(sched);
+const start=()=>{const v=document.getElementById('view'),m=document.getElementById('modal-root'),s=document.getElementById('side');[v,m,s].forEach(n=>n&&mo.observe(n,{childList:true,subtree:true}));sched();};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
 </script>
