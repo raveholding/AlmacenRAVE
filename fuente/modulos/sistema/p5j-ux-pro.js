@@ -161,11 +161,26 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
 /* ---- menú lateral: siempre del mismo ancho (la barra de desplazamiento no le roba lugar) ---- */
 @media(min-width:901px){#side{width:256px!important;min-width:256px!important;max-width:256px!important;flex:0 0 256px!important;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
  #side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:6px}#side::-webkit-scrollbar-track{background:transparent}}
-#side .bp-dev{gap:.5rem;flex-wrap:nowrap}
-#side .bp-dev>span:first-child{min-width:60px}
-#side .bp-dev a{height:38px!important;flex:none!important;white-space:nowrap}
-#side .bp-dev a.wa{width:38px!important;min-width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#25D366!important;border-color:#25D366!important;display:inline-grid!important;place-items:center}
-#side .bp-dev a.wa svg{width:20px!important;height:20px!important;flex:none}
+/* ---- pie del menú lateral: usuario arriba, WhatsApp redondo + Mi portal, firma centrada ---- */
+#side .bp-foot{gap:.6rem;padding:.75rem .7rem .6rem}
+#side .bp-user{padding:.55rem .6rem;border-radius:14px;gap:.65rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+#side .bp-av{position:relative;width:38px;height:38px;font-size:1rem}
+#side .bp-av::after{content:'';position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2ecc71;border:2px solid #1b1814}
+#side .bp-nm b{font-size:.98rem}
+#side .bp-out{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+#side .bp-out img.fe{width:20px;height:20px}
+#side .bp-acts{display:flex;align-items:center;justify-content:center;gap:.6rem}
+#side .bp-acts a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none}
+#side .bp-acts a.wa{width:42px;height:42px;border-radius:50%;background:#25D366;box-shadow:0 2px 10px rgba(37,211,102,.35);transition:transform .12s,box-shadow .12s}
+#side .bp-acts a.wa:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,211,102,.5)}
+#side .bp-acts a.wa svg{width:22px;height:22px}
+#side .bp-acts a.pt{flex:1;height:42px;gap:.45rem;border-radius:12px;border:1px solid rgba(232,190,110,.55);color:#e8c98d;font-weight:700;font-size:.86rem;background:rgba(232,190,110,.06);white-space:nowrap}
+#side .bp-acts a.pt:hover{background:rgba(232,190,110,.14)}
+#side .bp-acts a.pt img.fe{width:18px;height:18px}
+#side .bp-sign{text-align:center;font-size:.72rem;color:#8d8372;letter-spacing:.01em}
+#side .bp-sign b{color:#b9b09e;font-weight:600}
+#pos3-acc{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important}
+#pos3-acc .btn{white-space:normal!important;line-height:1.15;font-size:.88rem!important;padding:.3rem .5rem!important;min-width:0;overflow:hidden;text-align:center}
 /* ---- chips / filtros ---- */
 #view .rtab{transition:background .12s,border-color .12s}
 `;
@@ -275,8 +290,17 @@ function newLook(v){const id=typeof curScreen!=='undefined'?curScreen:'';
    if(sec==='all'){t='Ver todo';d='Todas las opciones juntas';e='🧭';}else{const c=cards[+sec];if(!c)return;const hh=c.querySelector('h2,h3');t=(hh?hh.textContent:b.textContent).replace(/\s+/g,' ').trim();
     const pd=c.querySelector(':scope>p, :scope>.sm, :scope>.mut');d=pd?pd.textContent.replace(/\s+/g,' ').trim():'';if(d.length>60)d=d.slice(0,57)+'…';e=kw(t)||'🧩';}
    b.dataset.mc='1';b.innerHTML=`<span class="ux-mc-i" aria-hidden="true">${e}</span><span class="ux-mc-t"><b>${t.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</b>${d?`<span class="ux-mc-s">${d.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</span>`:''}</span>`;});}}
+/* pie del menú lateral: reordenado (usuario · WhatsApp redondo + Mi portal · firma centrada) */
+function footPro(){const f=document.querySelector('#side .bp-foot');if(!f||f.dataset.uxf)return;const dv=f.querySelector('.bp-dev');if(!dv)return;
+ const wa=dv.querySelector('a.wa'),pt=[...dv.querySelectorAll('a')].find(a=>a!==wa);if(!wa||!pt)return;f.dataset.uxf='1';
+ pt.classList.add('pt');const acts=document.createElement('div');acts.className='bp-acts';acts.appendChild(wa);acts.appendChild(pt);
+ const sg=document.createElement('div');sg.className='bp-sign';sg.innerHTML='Desarrollado por <b>Vincular Business</b>';dv.replaceWith(acts);f.appendChild(sg);}
+/* Vender: después de agregar un artículo queda en limpio (buscador vacío y «Todos»), así vuelven Más vendidos y fijados */
+if(typeof A!=='undefined'&&typeof A.padd==='function'&&!A.padd.__uxClean){const _pa=A.padd;A.padd=function(el){const r=_pa.apply(this,arguments);
+ try{if(typeof pos!=='undefined'&&(String(pos.q||'').trim()||pos.rub)&&!document.querySelector('#modal-root .ov')){pos.q='';pos.rub='';const s=document.getElementById('psearch');if(s)s.value='';
+  document.querySelectorAll('[data-act="prub"]').forEach(b=>b.classList.toggle('on',b.dataset.id===''));if(typeof posGrid==='function')posGrid();if(s&&typeof posFocusSearch==='function')posFocusSearch();}}catch(e){}return r;};A.padd.__uxClean=1;}
 let q=0;
-function run(){q=0;try{style();sideIcons();const v=document.getElementById('view');if(v){tabIcons(v);iconButtons(v);rowActions(v);if(typeof curScreen!=='undefined'&&curScreen==='inventario')invThumbs(v);menuSecs(v);newLook(v);if(typeof curScreen!=='undefined'&&curScreen==='menuadmin')menuCfg(v);else v.classList.remove('ux-mpv');}
+function run(){q=0;try{style();sideIcons();footPro();const v=document.getElementById('view');if(v){tabIcons(v);iconButtons(v);rowActions(v);if(typeof curScreen!=='undefined'&&curScreen==='inventario')invThumbs(v);menuSecs(v);newLook(v);if(typeof curScreen!=='undefined'&&curScreen==='menuadmin')menuCfg(v);else v.classList.remove('ux-mpv');}
  document.querySelectorAll('#modal-root .dlg').forEach(dlgEnhance);}catch(e){}}
 const sched=()=>{if(!q)q=requestAnimationFrame(run);};
 style();
