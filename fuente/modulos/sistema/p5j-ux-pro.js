@@ -112,6 +112,60 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
 @media(max-width:600px){#ux-secnav.ux-mcfg .ux-chips{grid-template-columns:1fr 1fr}#ux-secnav.ux-mcfg .ux-chip{min-height:64px;padding:.6rem .6rem;gap:.45rem}.ux-mc-i{font-size:1.15rem;width:1.4rem}.ux-mc-t b{font-size:.84rem}}
 /* ---- instalar app: visible también en el celular ---- */
 @media(max-width:900px){#top .app-inst:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}}
+/* ==== V27.72 · diseño nuevo en todas las pantallas (mismo lenguaje que Menú público) ==== */
+/* encabezado con ícono del módulo */
+.ux-h1i{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;margin-right:.7rem;vertical-align:middle;flex:none;
+ background:color-mix(in srgb,var(--gold,#C8963E) 14%,var(--card,#fff));border:1px solid color-mix(in srgb,var(--gold,#C8963E) 30%,var(--line,#ddd));font-size:1.45rem;line-height:1}
+.ux-h1i img.fe{width:28px;height:28px;vertical-align:middle}
+#view h1.ux-h1{display:flex;align-items:center}
+#view p.ux-desc{margin-left:calc(46px + .7rem)}
+@media(max-width:700px){.ux-h1i{width:38px;height:38px;border-radius:12px;margin-right:.55rem}.ux-h1i img.fe{width:22px;height:22px}#view p.ux-desc{margin-left:0}}
+/* indicadores (KPI) */
+#view .card.ux-k{position:relative;padding:1rem 1rem .95rem;border-radius:16px;overflow:hidden}
+#view .card.ux-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold,#C8963E);opacity:.85}
+#view .card.ux-k>b{font-weight:800;letter-spacing:-.02em}
+#view .card.ux-k.ux-kh>span,#view .card.ux-k.ux-kh>b{padding-right:2.6rem;display:block}
+#view .card.kpi{position:relative;padding:1rem 1rem .95rem;border-radius:16px;gap:.25rem;text-align:left;transition:transform .12s,box-shadow .12s,border-color .12s;overflow:hidden}
+#view .card.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold,#C8963E);opacity:.85}
+#view button.card.kpi:hover,#view a.card.kpi:hover{transform:translateY(-1px);border-color:var(--gold,#C8963E);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+#view .card.kpi>b{font-family:inherit!important;font-weight:800;letter-spacing:-.02em;font-size:1.65rem;line-height:1.15}
+#view .card.kpi>span{font-size:.8rem}
+.ux-ki{position:absolute;top:.8rem;right:.85rem;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold,#C8963E) 12%,var(--card,#fff));font-size:1.15rem}
+.ux-ki img.fe{width:22px;height:22px}
+#view .card.kpi.ux-kh>b,#view .card.kpi.ux-kh>span{padding-right:2.6rem}
+/* tarjetas con encabezado (ícono + título + línea) */
+#view .card>.row:first-child>h3.ux-ch{display:flex;align-items:center;gap:.55rem}
+#view .card>h3.ux-ch:first-child{display:flex;align-items:center;gap:.55rem;margin:-.15rem 0 .8rem;padding-bottom:.7rem;border-bottom:1px solid var(--line,#e5e0d8)}
+.ux-ci{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;background:color-mix(in srgb,var(--gold,#C8963E) 12%,var(--card,#fff));font-size:1rem}
+.ux-ci img.fe{width:19px;height:19px}
+/* solapas internas (Finanzas, Personal, RR.HH.…) como las de arriba */
+#view .hr-tabs,#view .ux-seg{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--line,#e5e0d8);padding-bottom:0;margin:.4rem 0 1.1rem}
+#view .hr-tabs button,#view .ux-seg>.btn{min-height:42px;border:0!important;border-radius:10px 10px 0 0!important;background:transparent!important;color:var(--mut,#777)!important;box-shadow:none!important;padding:.45rem .85rem;font-weight:600;position:relative}
+#view .hr-tabs button:hover,#view .ux-seg>.btn:hover{color:var(--ink,#222)!important;background:color-mix(in srgb,var(--line,#ddd) 35%,transparent)!important}
+#view .hr-tabs button.on,#view .ux-seg>.btn.on{color:var(--ink,#222)!important}
+#view .hr-tabs button.on::after,#view .ux-seg>.btn.on::after{content:'';position:absolute;left:.5rem;right:.5rem;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--gold,#C8963E)}
+@media(max-width:700px){#view .hr-tabs,#view .ux-seg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#view .hr-tabs::-webkit-scrollbar,#view .ux-seg::-webkit-scrollbar{display:none}#view .hr-tabs button,#view .ux-seg>.btn{white-space:nowrap;flex:none}}
+/* avisos */
+#view .warnbox,#view .okbox,#view .errbox,.dlg .warnbox,.dlg .okbox,.dlg .errbox{display:flex;gap:.6rem;align-items:flex-start;border-radius:14px;padding:.75rem .9rem}
+.ux-ai{flex:none;font-size:1.05rem;line-height:1.3}.ux-ai img.fe{width:20px;height:20px;vertical-align:-.3em}
+.ux-at{flex:1;min-width:0}
+/* accesos de secciones (páginas largas) como tarjetas, igual que Menú público */
+#ux-secnav.ux-gcfg{border:1px solid var(--line,#ddd);border-radius:16px;padding:1rem;background:var(--card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04);margin:0 0 1rem}
+#ux-secnav.ux-gcfg .ux-chips{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.6rem;overflow:visible!important;flex-wrap:wrap!important}
+#ux-secnav.ux-gcfg .ux-chip{display:flex!important;align-items:flex-start;gap:.65rem;text-align:left;white-space:normal;min-height:68px;padding:.7rem .8rem;border-radius:14px;border:1px solid var(--line,#ddd);background:var(--card,#fff);height:auto}
+#ux-secnav.ux-gcfg .ux-chip.on{border-color:var(--gold,#C8963E);background:color-mix(in srgb,var(--gold,#C8963E) 10%,var(--card,#fff));box-shadow:inset 0 0 0 1px var(--gold,#C8963E)}
+#ux-secnav.ux-gcfg .ux-chip:hover{border-color:var(--gold,#C8963E)}
+@media(max-width:600px){#ux-secnav.ux-gcfg .ux-chips{grid-template-columns:1fr 1fr}#ux-secnav.ux-gcfg .ux-chip{min-height:60px;padding:.55rem;gap:.45rem}}
+/* vacíos */
+#view .card>p.mut:only-child,#view .card>h3+p.mut:last-child{text-align:center;padding:1.4rem .5rem;color:var(--mut,#777)}
+/* ---- menú lateral: siempre del mismo ancho (la barra de desplazamiento no le roba lugar) ---- */
+@media(min-width:901px){#side{width:256px!important;min-width:256px!important;max-width:256px!important;flex:0 0 256px!important;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+ #side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:6px}#side::-webkit-scrollbar-track{background:transparent}}
+#side .bp-dev{gap:.5rem;flex-wrap:nowrap}
+#side .bp-dev>span:first-child{min-width:60px}
+#side .bp-dev a{height:38px!important;flex:none!important;white-space:nowrap}
+#side .bp-dev a.wa{width:38px!important;min-width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#25D366!important;border-color:#25D366!important;display:inline-grid!important;place-items:center}
+#side .bp-dev a.wa svg{width:20px!important;height:20px!important;flex:none}
 /* ---- chips / filtros ---- */
 #view .rtab{transition:background .12s,border-color .12s}
 `;
@@ -193,8 +247,36 @@ function menuCfg(v){const nav=v.querySelector('#ux-secnav');if(!nav||typeof uxSe
   const src=location.href.split('#')[0]+'#menu';
   a.innerHTML=`<div class="ux-phone-w"><h4>Vista previa de la web</h4><div class="ux-phone"><div class="ux-phone-s"><iframe title="Vista previa del menú público" loading="lazy" tabindex="-1" src="${src.replace(/"/g,'&quot;')}"></iframe></div></div><button type="button" class="btn sm" data-noico data-uxr>🔄 Actualizar vista previa</button></div>`;
   a.querySelector('[data-uxr]').addEventListener('click',()=>{const f=a.querySelector('iframe');try{f.contentWindow.location.reload();}catch(e){f.src=f.src;}});v.appendChild(a);}}
+/* ==== V27.72 · diseño nuevo en todas las pantallas ==== */
+const KW=[[/vend|venta|factur|ticket/i,'🧾'],[/cobr|entr[óo]|ingres|recaud/i,'💵'],[/sali[óo]|egres|gasto|pag(o|ar)/i,'💸'],[/ganan|margen|rentab|neto/i,'📈'],[/deud|debe|cta\.?\s*cte|cuenta corriente|fiado|cr[eé]dito/i,'💳'],
+ [/iva|impuest|afip|arca|fiscal/i,'🏛️'],[/stock|producto|art[ií]culo|inventario|merca/i,'📦'],[/client|socio|miembro|contacto/i,'👥'],[/promo|campa|cup[oó]n|whatsapp|mensaje|chat/i,'💬'],
+ [/empleado|personal|fich|turno|hora|asistencia/i,'🕒'],[/sueldo|liquida|recibo/i,'💰'],[/vigente|activo|abiert|ok\b|aprob|cumpl/i,'✅'],[/venci|atras|pendient|espera|demora/i,'⏳'],[/anul|rechaz|baja|cancel/i,'❌'],
+ [/convert|pasad|cerrad/i,'🔁'],[/proveedor|compra|orden/i,'🚚'],[/pedido|reparto|env[ií]o|delivery/i,'🛵'],[/caja|efectivo|apertura|arqueo/i,'🧮'],[/membres|nivel|cumple|sello|punto/i,'⭐'],
+ [/alert|aviso|riesgo|stock bajo|faltan/i,'⚠️'],[/d[ií]as?|fecha|calend|agenda|semana|mes\b/i,'📅'],[/seguridad|clave|permiso|usuario/i,'🔐'],[/web|men[uú]|tienda|online/i,'🌐'],[/impres|perif|etiqueta/i,'🖨️'],
+ [/config|ajuste|opci[oó]n|modelo|negocio/i,'⚙️'],[/respald|copia|nube|backup/i,'☁️'],[/tarea|equipo|organigrama/i,'✅'],[/historial|registro|auditor/i,'🕘'],[/gr[aá]fic|[uú]ltimos|evoluci|tendenc|resumen|tablero/i,'📊']];
+const kw=t=>{t=String(t||'');for(const[re,e]of KW)if(re.test(t))return e;return '';};
+const mkI=(cls,e)=>{const s=document.createElement('span');s.className=cls;s.setAttribute('aria-hidden','true');s.textContent=e;return s;};
+function newLook(v){const id=typeof curScreen!=='undefined'?curScreen:'';
+ /* título con el ícono del módulo */
+ const h1=v.querySelector('h1');if(h1&&!h1.querySelector('.ux-h1i')){const e=EMO[id]||(typeof UX_GROUPS!=='undefined'&&Object.values(UX_GROUPS).some(g=>g.items&&g.items.some(x=>x[0]===id))?EMO[Object.keys(UX_GROUPS).find(k=>UX_GROUPS[k].items.some(x=>x[0]===id))]:'')||kw(h1.textContent);if(e){h1.insertBefore(mkI('ux-h1i',e),h1.firstChild);h1.classList.add('ux-h1');}}
+ /* indicadores */
+ v.querySelectorAll('.card.kpi,.card.ux-k').forEach(k=>{if(k.dataset.uxk)return;k.dataset.uxk='1';if(k.querySelector('.ux-ki,img.fe,svg'))return;const sp=k.querySelector(':scope>span');const e=kw(sp?sp.textContent:k.textContent)||(/\$/.test((k.querySelector(':scope>b')||{}).textContent||'')?'💰':'');if(!e)return;k.appendChild(mkI('ux-ki',e));k.classList.add('ux-kh');});
+ /* encabezados de tarjeta */
+ v.querySelectorAll('.card>h3:first-child,.card>.row:first-child>h3:first-child').forEach(h=>{if(h.dataset.uxc)return;h.dataset.uxc='1';if(h.querySelector('img.fe,svg,.ux-ci'))return;const t=h.textContent.trim();if(!t||/^[\p{Extended_Pictographic}]/u.test(t))return;const e=kw(t);
+  h.classList.add('ux-ch');if(e)h.insertBefore(mkI('ux-ci',e),h.firstChild);});
+ /* solapas internas hechas con botones */
+ v.querySelectorAll('.row').forEach(r=>{if(r.dataset.uxs)return;const k=[...r.children];if(k.length<2||k.length>9||!k.every(x=>x.matches('button.btn'))||!k.some(x=>x.classList.contains('on'))||k.some(x=>x.classList.contains('gold')))return;r.dataset.uxs='1';r.classList.add('ux-seg');});
+ /* avisos con ícono */
+ v.querySelectorAll('.warnbox,.okbox,.errbox').forEach(b=>{if(b.dataset.uxw||b.closest('.ux-affix'))return;b.dataset.uxw='1';if(b.querySelector('input,select,textarea,table,.btn'))return;
+  const e=b.classList.contains('warnbox')?'⚠️':b.classList.contains('okbox')?'✅':'⛔';const t=document.createElement('div');t.className='ux-at';while(b.firstChild)t.appendChild(b.firstChild);b.appendChild(mkI('ux-ai',e));b.appendChild(t);});
+ /* accesos de secciones como tarjetas (todas las páginas largas) */
+ const nav=v.querySelector('#ux-secnav');if(nav&&id!=='menuadmin'&&typeof uxSecCards==='function'){const cards=uxSecCards(v);nav.classList.add('ux-gcfg');
+  nav.querySelectorAll('.ux-chip[data-sec]').forEach(b=>{if(b.dataset.mc)return;const sec=b.dataset.sec;let t,d,e;
+   if(sec==='all'){t='Ver todo';d='Todas las opciones juntas';e='🧭';}else{const c=cards[+sec];if(!c)return;const hh=c.querySelector('h2,h3');t=(hh?hh.textContent:b.textContent).replace(/\s+/g,' ').trim();
+    const pd=c.querySelector(':scope>p, :scope>.sm, :scope>.mut');d=pd?pd.textContent.replace(/\s+/g,' ').trim():'';if(d.length>60)d=d.slice(0,57)+'…';e=kw(t)||'🧩';}
+   b.dataset.mc='1';b.innerHTML=`<span class="ux-mc-i" aria-hidden="true">${e}</span><span class="ux-mc-t"><b>${t.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</b>${d?`<span class="ux-mc-s">${d.replace(/[&<]/g,m=>m==='&'?'&amp;':'&lt;')}</span>`:''}</span>`;});}}
 let q=0;
-function run(){q=0;try{style();sideIcons();const v=document.getElementById('view');if(v){tabIcons(v);iconButtons(v);rowActions(v);if(typeof curScreen!=='undefined'&&curScreen==='inventario')invThumbs(v);menuSecs(v);if(typeof curScreen!=='undefined'&&curScreen==='menuadmin')menuCfg(v);else v.classList.remove('ux-mpv');}
+function run(){q=0;try{style();sideIcons();const v=document.getElementById('view');if(v){tabIcons(v);iconButtons(v);rowActions(v);if(typeof curScreen!=='undefined'&&curScreen==='inventario')invThumbs(v);menuSecs(v);newLook(v);if(typeof curScreen!=='undefined'&&curScreen==='menuadmin')menuCfg(v);else v.classList.remove('ux-mpv');}
  document.querySelectorAll('#modal-root .dlg').forEach(dlgEnhance);}catch(e){}}
 const sched=()=>{if(!q)q=requestAnimationFrame(run);};
 style();
