@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-13 22:55 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-14 03:45 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -19371,41 +19371,64 @@ function diffInfo(d){if(d.declared===null||d.declared===undefined)return{t:'—'
 function rubrosOf(d){if(d.owner&&d.rub&&typeof S!=='undefined'){return (S.rubros||[]).filter(r=>r.kind==='rubro'||r.kind==='archivado').map(r=>Object.assign({id:r.id,name:r.name},d.rub[r.id]||{})).filter(r=>num(r.sold));}
  return (d.reparte||[]).concat(d.otros||[]);}
 /* ---- mensaje para WhatsApp / copiar: corto, con negritas de WhatsApp (*así*) · sirve para el cierre sellado y para el arqueo en vivo ---- */
-function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi negocio';const L=[];
- L.push((m.live?'🧮 *ARQUEO DE CAJA*':'🔒 *CIERRE DE CAJA*')+' · '+nm);
- L.push('📅 '+fmtDT(m.ts)+'  ·  '+m.caja+(m.z?'  ·  Corte Z '+m.z:''));
- L.push('👤 '+(m.live?'Arqueó: ':'Cerró: ')+m.user);L.push('');
- L.push('💰 *Ventas:* '+money(d.total)+' ('+num(d.count)+' venta'+(num(d.count)===1?'':'s')+')');
- L.push('✅ *Cobrado real:* '+money(d.cobrado));
- const bm=d.byMethod||{};Object.keys(bm).filter(k=>num(bm[k].gross)).forEach(k=>L.push('      • '+metName(k)+': '+money(bm[k].gross)+(k==='fiado'?' (no entró a caja)':'')));
- const R=rubrosOf(d).filter(r=>r&&(num(r.sold)||num(r.fis)||num(r.tax)||num(r.ing)||num(r.egr)));
- if(R.length){L.push('');L.push((d.reparte||[]).length?'📦 *Por rubro / socio*':'📦 *Por rubro*');
-  R.forEach(r=>{L.push('• *'+(r.owner&&r.owner!==r.name?r.owner+' — ':'')+r.name+'*');
-   L.push('     Vendió '+money(num(r.sold))+' · Ganancia '+money(num(r.profit))+(r.fis!==undefined?' · Caja física '+money(num(r.fis)):''));
-   const ex=[];if(num(r.sueldo))ex.push('sueldo '+money(r.sueldo));if(num(r.gastos))ex.push('gastos '+money(r.gastos));if(num(r.tax))ex.push('impuesto '+money(r.tax)+(num(r.falta)>0?' (faltan '+money(r.falta)+')':''));
-   if(ex.length)L.push('     '+ex.join(' · ')+' → neto '+money(r.net));});
-  if(R.length>1)L.push('     _Total rubros: vendió '+money(R.reduce((t,r)=>t+num(r.sold),0))+' · ganancia '+money(R.reduce((t,r)=>t+num(r.profit),0))+'_');
-  const RP=R.filter(r=>num(r.final)||r.final===0).filter(r=>(d.reparte||[]).some(x=>x.id===r.id));
-  if(d.pool&&RP.length>1){L.push('🤝 *Reparto final:* '+RP.map(r=>(r.owner||r.name)+' '+money(r.final)).join(' · '));}}
- if(m.cajas&&m.cajas.length>1){L.push('');L.push('🏪 *Por caja*');
-  m.cajas.forEach(k=>L.push('• *'+k.name+'*: ventas '+money(k.total)+' · esperado '+money(k.exp)+(k.decl!==null&&k.decl!==undefined?' · contado '+money(k.decl)+' · '+(num(k.diff)===0?'✔':(num(k.diff)>0?'sobra ':'falta ')+money(Math.abs(k.diff))):'')));}
- L.push('');L.push(m.cajas&&m.cajas.length>1?'🧾 *Efectivo (todas las cajas)*':'🧾 *Efectivo en caja*');
- L.push('Apertura '+money(d.opening)+' + ventas en efectivo '+money(d.cashSales)+(num(d.ing)?' + ingresos '+money(d.ing):'')+(num(d.egr)?' − egresos '+money(d.egr):'')+((num(d.tin)||num(d.tout))?' + traspasos '+money(num(d.tin)-num(d.tout)):''));
- L.push('Esperado: *'+money(d.expectedCash)+'*');
- if(d.declared!==null&&d.declared!==undefined){L.push('Contado: *'+money(d.declared)+'*');
-  L.push(num(d.diff)===0?'✔ Sin diferencia':(num(d.diff)>0?'⬆️ Sobrante '+money(d.diff):'⚠️ Faltante '+money(Math.abs(d.diff))));}
- else if(m.live)L.push('Contado: _todavía sin cargar_');
- if(m.obs)L.push('','📝 '+m.obs);
- if(m.hash){L.push('');L.push('🔐 Sello '+m.hash.slice(0,12)+'… '+(m.ok?'(verificado)':'(⚠️ ALTERADO)'));}
- L.push('');L.push('_Sistema VB · Vincular Business_');
+/* V27.74 · mensaje compacto con TODOS los datos del informe original (mostrador, medios, cuenta corriente, vuelto,
+   cada rubro con ingresos/egresos y caja física, fondo, liquidación, ganancia y reparto, efectivo y detalle de los rubros que no reparten) */
+function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi negocio';const L=[];const P=t=>L.push(t);const nb=()=>{if(L.length&&L[L.length-1]!=='')P('');};
+ const dia=(()=>{try{const k=typeof dkey==='function'?dkey(m.ts):'';return typeof DIAS!=='undefined'&&typeof dowOfKey==='function'&&k?DIAS[dowOfKey(k)]:'';}catch(e){return'';}})();
+ P((m.live?'🧮 *ARQUEO DE CAJA*':'🔒 *CIERRE DE CAJA*')+' · '+nm);
+ P('📅 '+fmtDT(m.ts)+(dia?' '+dia:'')+' · '+m.caja+(m.z?' · '+(/^z/i.test(String(m.z))?'':'Z ')+m.z:''));
+ P('👤 '+(m.live?'Arqueó: ':'Cerró: ')+m.user);nb();
+ P('💰 *Mostrador total:* '+money(num(d.total))+' ('+num(d.count)+' venta'+(num(d.count)===1?'':'s')+')');
+ const bm=d.byMethod||{};Object.keys(bm).filter(k=>k!=='fiado'&&num(bm[k].gross)).forEach(k=>{const x=bm[k];P('   • '+metName(k)+' '+money(x.gross)+(num(x.n)>1?' ('+x.n+')':'')+(num(x.fee)>0?' · comisión −'+money(x.fee).replace('$ ','$ ')+' · neto '+money(x.gross-x.fee):''));});
+ P('✅ *Cobrado real (entró):* '+money(num(d.cobrado)));
+ if(num(d.aCtaCte)>0){P('📒 *A cuenta corriente (NO entró a caja):* '+money(d.aCtaCte));if(num(d.aFiado)>0)P('   Fiado '+money(d.aFiado)+' · Cuenta corriente '+money(num(d.aCC)));}
+ if(num(d.vueltoTot)>0)P('↩️ Vuelto entregado: '+money(d.vueltoTot)+' (ya descontado del efectivo)');
+ if(d.pend&&num(d.pend.n))P('⚠️ Cobros digitales sin confirmar: '+d.pend.n+' · '+money(num(d.pend.total)));
+ if(num(d.detMissing))P('⚠️ Cobros digitales sin detalle del comprobante: '+d.detMissing);
+ const R=rubrosOf(d).filter(Boolean);const own=r=>r.owner&&r.owner!==r.name;
+ if(R.length){nb();P((d.reparte||[]).length?'📦 *Por rubro (cada rubro es una persona)*':'📦 *Por rubro*');
+  R.forEach(r=>{P('▪️ *'+(own(r)?String(r.owner).toUpperCase()+' — ':'')+r.name+'*');
+   P('   Vendió '+money(num(r.sold))+' · Ganancia '+money(num(r.profit)));
+   if(num(r.ing)||num(r.egr))P('   Ingresos/egresos: '+(num(r.ing)?'+ '+money(r.ing):'')+(num(r.ing)&&num(r.egr)?' · ':'')+(num(r.egr)?'− '+money(r.egr):'')+' _(sólo caja física)_');
+   if(r.fis!==undefined||r.cash!==undefined){P('   Efectivo '+money(num(r.cash))+(num(r.dig)?' · digital '+money(r.dig):'')+(num(r.fia)?' · a cta. cte. '+money(r.fia):''));P('   *Caja física: '+money(num(r.fis))+'*');}});}
+ if(num(d.fondo))P('🏦 Fondo de apertura y traspasos (no son de ningún rubro): '+money(d.fondo));
+ const RP=d.reparte||[];
+ if(RP.length){const nmR=r=>r.owner||r.name;nb();P('🧾 *Liquidación*');
+  const su=RP.reduce((t,r)=>t+num(r.sueldo),0);if(su)P('   '+(d.empName?d.empName:'Empleado')+(num(d.hours)?' '+numAR(d.hours)+' hs × '+money(d.rate):'')+' = '+money(su)+' · '+RP.map(r=>'sueldo '+nmR(r)+' −'+money(num(r.sueldo))).join(' · '));
+  const ga=RP.reduce((t,r)=>t+num(r.gastos),0);if(ga)P('   Gastos '+money(ga)+(num(d.gAuto)&&num(d.gManual)?' (caja '+money(d.gAuto)+' + otros '+money(d.gManual)+')':'')+' · '+RP.map(r=>nmR(r)+' −'+money(num(r.gastos))).join(' · '));
+  const tt=RP.reduce((t,r)=>t+num(r.tax),0),ff=RP.reduce((t,r)=>t+num(r.falta),0);
+  P('   Impuestos del día '+money(tt)+' ('+RP.map(r=>nmR(r)+' '+money(num(r.taxOwn))).join(' + ')+') · a medias: '+RP.map(r=>nmR(r)+' −'+money(num(r.tax))).join(' · '));
+  if(ff>0)P('   ⚠️ La ganancia no alcanza para los impuestos: faltan '+money(ff));
+  const gv=RP.reduce((t,r)=>t+num(r.profit),0);const ns=d.netSum!==undefined?num(d.netSum):RP.reduce((t,r)=>t+num(r.final),0);
+  nb();P('📈 *Ganancia (todo a medias)*');
+  P('   De ventas: '+RP.map(r=>nmR(r)+' '+money(num(r.profit))).join(' + ')+' = '+money(gv));
+  P('   *Ganancia total:* '+money(ns)+' _(ventas − sueldo − gastos − impuestos)_');
+  P('🤝 *Le corresponde (la mitad):* '+RP.map(r=>nmR(r)+' *'+money(num(r.final))+'*').join(' · '));
+  const OT=d.otros||[];if(OT.length)P('   '+OT.map(r=>r.name+(own(r)?' ('+r.owner+')':'')+' '+money(num(r.net!==undefined?r.net:r.profit))).join(' · '));}
+ if(typeof accReportLines==='function'&&d.accts){const X=[];try{accReportLines(d.accts,(t)=>X.push(t));}catch(e){}const Y=X.filter(t=>t!==undefined);if(Y.some(t=>String(t).trim())){nb();Y.forEach(t=>P(String(t)));}}
+ if(m.cajas&&m.cajas.length>1){nb();P('🏪 *Por caja*');
+  m.cajas.forEach(k=>P('• *'+k.name+'*: ventas '+money(num(k.total))+' · esperado '+money(num(k.exp))+(k.decl!==null&&k.decl!==undefined?' · contado '+money(k.decl)+' · '+(num(k.diff)===0?'✔':(num(k.diff)>0?'sobra ':'falta ')+money(Math.abs(k.diff))):'')));}
+ nb();P('💵 *Efectivo'+(m.cajas&&m.cajas.length>1?' (todas las cajas)':'')+'*');
+ P('   Apertura '+money(num(d.opening))+' + ventas en efectivo '+money(num(d.cashSales))+(num(d.ing)?' + ingresos '+money(d.ing):'')+(num(d.egr)?' − egresos '+money(d.egr):'')+((num(d.tin)||num(d.tout))?' ± traspasos '+money(num(d.tin)-num(d.tout)):''));
+ if(d.declared!==null&&d.declared!==undefined)P('   Esperado *'+money(num(d.expectedCash))+'* · contado *'+money(d.declared)+'* · '+(num(d.diff)===0?'✔ sin diferencia':(num(d.diff)>0?'⬆️ sobrante '+money(d.diff):'⚠️ faltante '+money(Math.abs(d.diff)))));
+ else P('   Esperado *'+money(num(d.expectedCash))+'*'+(m.live?' · contado _todavía sin cargar_':''));
+ /* detalle de lo vendido por los rubros que no reparten (ej. Panadería) */
+ const rubOf=id=>(S.rubros||[]).find(x=>x.id===id);
+ R.filter(r=>num(r.sold)>0&&d.rub&&d.rub[r.id]&&d.rub[r.id].items&&!(rubOf(r.id)||{}).reparte&&!(d.reparte||[]).some(x=>x.id===r.id)).forEach(r=>{nb();
+  P('🧺 *'+r.name+(own(r)?' ('+r.owner+')':'')+'* — vendió '+money(num(r.sold)));const it=d.rub[r.id].items;Object.keys(it).forEach(k=>P('   • '+k+' x'+numAR(num(it[k].qty),3)+' — '+money(num(it[k].total))));});
+ if(m.obs){nb();P('📝 '+m.obs);}
+ if(m.hash){nb();P('🔐 Sello '+m.hash.slice(0,12)+'… '+(m.ok?'(verificado)':'(⚠️ ALTERADO)'));}
+ nb();P('_Sistema VB · Vincular Business_');
  return L.join('\n');}
 /* ---- V27.70 · cierre de varias cajas: todo junto (cierre unificado o mismo día) ---- */
 function sessDay(c){const se=(S.sessions||[]).find(x=>x.id===c.sessId);return typeof dkey==='function'?dkey(se&&se.openedAt?se.openedAt:c.ts):'';}
 function groupOf(c){if(c.union)return S.closures.filter(x=>x.union===c.union);return [c];}
 function dayGroup(day){return S.closures.filter(x=>sessDay(x)===day);}
 function mergeData(cls){if(cls.length===1)return cls[0].data||{};
- const D={total:0,count:0,cobrado:0,opening:0,cashSales:0,ing:0,egr:0,tin:0,tout:0,expectedCash:0,declared:0,diff:0,byMethod:{},movs:[]};let anyDecl=false;
- cls.forEach(c=>{const d=c.data||{};['total','count','cobrado','opening','cashSales','ing','egr','tin','tout','expectedCash'].forEach(k=>D[k]+=num(d[k]));
+ const D={total:0,count:0,cobrado:0,opening:0,cashSales:0,ing:0,egr:0,tin:0,tout:0,expectedCash:0,declared:0,diff:0,aCtaCte:0,aFiado:0,aCC:0,vueltoTot:0,fondo:0,detMissing:0,pend:{n:0,total:0},byMethod:{},movs:[],rub:{}};let anyDecl=false;
+ cls.forEach(c=>{const d=c.data||{};['total','count','cobrado','opening','cashSales','ing','egr','tin','tout','expectedCash','aCtaCte','aFiado','aCC','vueltoTot','fondo','detMissing'].forEach(k=>D[k]+=num(d[k]));
+  if(d.pend){D.pend.n+=num(d.pend.n);D.pend.total+=num(d.pend.total);}if(!D.empName&&d.empName&&num(d.sueldo)){D.empName=d.empName;D.hours=d.hours;D.rate=d.rate;D.gAuto=d.gAuto;D.gManual=d.gManual;}
+  Object.keys(d.rub||{}).forEach(id=>{const it=(d.rub[id]||{}).items||{};const T=D.rub[id]||(D.rub[id]={items:{}});Object.keys(it).forEach(k=>{const x=T.items[k]||(T.items[k]={qty:0,total:0});x.qty+=num(it[k].qty);x.total+=num(it[k].total);});});
   if(d.declared!==null&&d.declared!==undefined){anyDecl=true;D.declared+=num(d.declared);D.diff+=num(d.diff);}
   Object.keys(d.byMethod||{}).forEach(k=>{const b=D.byMethod[k]||(D.byMethod[k]={gross:0,n:0,fee:0});b.gross+=num(d.byMethod[k].gross);b.n+=num(d.byMethod[k].n);b.fee+=num(d.byMethod[k].fee);});
   (d.movs||[]).forEach(mv=>D.movs.push(Object.assign({caja:cajaTxt(c)},mv)));});
