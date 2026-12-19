@@ -10,7 +10,7 @@ post(){ d="$OUT/$1"; t="$R/$2/tools"; cp "$R/$2/sw.js" "$d/sw.js" 2>/dev/null ||
   python3 "$t/vb_post.py" "$d" >/dev/null
   [ -f "$t/vb_comercio.py" ] && python3 "$t/vb_comercio.py" "$d/index.html" >/dev/null || true
   echo "OK $1 $(wc -c < "$d/index.html")"; }
-post mostrador vb-demo-mostrdor mostrador
+post mostrador vb-demo-mostrador mostrador
 post mayorista vb-demo-mayorista mayorista
 post distribuidora vb-demo-distribuidora distribuidora
 post carniceria svb-carniceria.balanzas carniceria
