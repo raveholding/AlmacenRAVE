@@ -127,29 +127,7 @@ html.vbf{--vbf-panel:#141417;--vbf-line:#27272A;--vbf-line2:#222225;--vbf-hov:#1
 html.vbf{--gold:#FF841A!important;--gold2:#E86F05!important}
 html.vbf[data-theme=light]{--gold-ink:#B8430A}
 html.vbf[data-theme=light]{--vbf-panel:#fff;--vbf-line:#E4E4E7;--vbf-line2:#EDEDEF;--vbf-hov:#F4F4F5;--vbf-on:#F4F4F5;--vbf-onb:#E4E4E7;--vbf-txt:#3F3F46;--vbf-off:#E4E4E7;--vbf-knob:#fff}
-html.vbf body,html.vbf button,html.vbf input,html.vbf select,html.vbf textarea{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-html.vbf body *:not(code):not(kbd):not(pre):not(samp):not(.mono):not(svg *){font-family:inherit!important}
-html.vbf h1,html.vbf h2,html.vbf h3,html.vbf h4{letter-spacing:-.02em}
-html.vbf h1{font-size:1.85rem;font-weight:800;margin:.2rem 0 .35rem}
-html.vbf h2{font-weight:750}html.vbf h3{font-weight:700}
-html.vbf .ux-desc{font-size:.98rem;color:var(--mut);margin:0 0 1.2rem;max-width:70ch}
-/* menú lateral sobrio */
-html.vbf #side{padding:.4rem .7rem 1rem}
-html.vbf #side .brand{padding:.9rem .5rem 1rem}
-html.vbf #side .brand span{font-weight:800;font-size:1.05rem}
-html.vbf #side a[data-act=nav]:not(.ux-pos-btn){border-radius:12px;padding:.55rem .75rem;margin:1px 0;font-weight:550;font-size:.95rem;color:#D4D4D8;border:1px solid transparent;line-height:1.25}
-html.vbf #side a[data-act=nav]:not(.ux-pos-btn):hover{background:#141417;color:#fff}
-html.vbf #side a[data-act=nav].on:not(.ux-pos-btn){background:#18181B!important;border-color:#2A2A2E!important;color:#fff!important;font-weight:700;box-shadow:inset 3px 0 0 ${C.or}!important}
-html.vbf #side .ux-sec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#71717A;padding:1.1rem .75rem .35rem;background:none}
-html.vbf #side .ux-pos-btn{border-radius:14px;box-shadow:0 8px 22px rgba(255,132,26,.18)!important;margin:.2rem 0 .7rem}
-/* barra superior liviana */
-html.vbf #top{gap:.5rem;min-height:60px;z-index:20}html.vbf #ux-secnav{top:var(--topH,60px)}
-html.vbf #top #cloudtag:empty{display:none}
-html.vbf #top .th-seg span{display:none}
-html.vbf #top .th-seg button{padding:.42rem .55rem}
-html.vbf #top .demo-b{border-radius:999px;font-size:.68rem;letter-spacing:.04em}
-@media (max-width:1500px){html.vbf #top .tag.ok,html.vbf #top #devtag{display:none}}
-@media (max-width:1180px){html.vbf #top .ux-av .sm{display:none}}
+/* V27.76 · tipografía, menú lateral y barra superior: los de Almacén RAVE (se quitaron las reglas propias de las demos) */
 /* tarjetas y botones con más aire */
 html.vbf #view{padding-top:1.4rem}
 html.vbf .card{border-radius:20px;padding:1.25rem 1.35rem}

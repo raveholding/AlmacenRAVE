@@ -49,5 +49,6 @@ details.vbf[data-k^="ayuda"]>summary::after,details.vbf[data-k^="tech"]>summary:
  #top .ux-search .ux-sph{display:none}#top .ux-search{min-width:0}
  #top #as-open,#top [data-act=logout],#top a[href="#menu"]{font-size:0!important;min-width:40px;padding:0 .55rem}
  #top #as-open::before{content:'✨';font-size:17px}#top [data-act=logout]::before{content:'🚪';font-size:17px}#top a[href="#menu"]::before{content:'🌐';font-size:17px}
+ #top #as-open img.fe,#top [data-act=logout] img.fe,#top a[href="#menu"] img.fe{display:none}/* V27.76: sin ícono doble */
 }
 `;document.head.appendChild(st);})();
