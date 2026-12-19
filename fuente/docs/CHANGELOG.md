@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V27.75 · Las fotos de los productos ya no se pierden (19/12/2026)
+- **Causa:** un equipo con una copia vieja de los productos (sin las fotos que cargó otro equipo) la subía y pisaba las fotos en la nube (120 de 365 en Almacén RAVE, 8/12 y 13/12).
+- **Sistema:** cada foto lleva su fecha (`imgTs`); al bajar cambios, la foto del servidor se conserva aunque el equipo tenga cambios sin subir, y gana siempre la foto más nueva. Quitar la foto a propósito sigue funcionando. `integraciones/p9-cloud.js` (fotoMerge), `nucleo/p3-ops.js`, `modulos/canal-digital/p5c-menusec.js`.
+- **Nube:** `supabase/41-fotos-productos.sql` (si llega un producto sin foto y nadie la quitó, se conserva la que estaba; una copia vieja no pisa una foto nueva) y `41b-recuperar-fotos.sql` (devuelve las fotos desde los respaldos diarios y anota cada una en `fotos_recuperadas`). Se aplican con autorización del dueño.
+
 ## V27.74 · Vender con cantidad, Periféricos sin trabas y listas nuevas (19/12/2026)
 - **Vender:** al elegir un artículo (tocándolo o con Enter en el buscador) el cursor va a la **cantidad**; Enter la confirma y vuelve a **Buscar**. Escape vuelve sin cambiar nada. Con el **lector de código** suma 1 y sigue (no pregunta). Productos por kilo siguen con «¿Cuánto?». `modulos/ventas/p5m-cantidad.js`.
 - **Periféricos y ticket:** al tocar una sección de «¿Qué querés configurar?» la pantalla baja hasta esa sección (antes volvía arriba y parecía trabada). El interruptor **Balanza y productos por peso** ya no se ve como un círculo (la regla general de 44 px de alto lo estiraba) y va dentro de «Balanza y etiquetas»; el aviso de hardware, dentro de «Conectar». Texto legible en la sección elegida con tema oscuro. `modulos/sistema/p5o-perif.js`.

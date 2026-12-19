@@ -209,12 +209,17 @@ async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
  const h=cyrb(canon(d));
  if(idx<0){const n=Object.assign({},d);if(col.strip&&col.strip.includes('uses'))n.uses=[];if(col.strip&&col.strip.includes('notes'))n.notes=[];if(c==='prod')n.stock=r3(srvStock+outSum(id));arr.push(n);cl.fp[key]=h;if(c==='prod')cl.base[id]=r3(srvStock+outSum(id));return;}
  const loc=arr[idx];const lh=cyrb(canon(stripOf(col,loc)));
+ if(c==='prod')fotoMerge(loc,d); /* V27.75: la foto del servidor no se pierde aunque este equipo tenga cambios sin subir */
  if(c==='prod'){const base=cl.base[id]===undefined?(+loc.stock||0):cl.base[id];const unq=r3((+loc.stock||0)-base);loc.stock=r3(srvStock+outSum(id)+unq);cl.base[id]=r3(srvStock+outSum(id));}
  if(cl.fp[key]!==undefined&&lh!==cl.fp[key])return; // cambio local sin subir: gana el local
  if(lh===h){cl.fp[key]=h;return;}
  const keep={};(col.strip||[]).forEach(k=>{if(k!=='stock')keep[k]=loc[k];});const stock=loc.stock;
  if(c==='ventas')['arca','arcaNC'].forEach(k=>{if(loc[k]&&loc[k].cae&&!(d[k]&&d[k].cae))keep[k]=loc[k];}); // una lectura vieja no borra un CAE ya obtenido
  for(const k of Object.keys(loc))delete loc[k];Object.assign(loc,d,keep);if(c==='prod')loc.stock=stock;cl.fp[key]=(keep.arca||keep.arcaNC)?cyrb(canon(stripOf(col,loc))):h;}
+/* V27.75 · fotos de productos: gana la foto más nueva (imgTs); si el servidor tiene foto y este equipo no tiene ninguna
+   ni la quitó a propósito, se toma la del servidor. Así un equipo con una copia vieja ya no borra las fotos al subir. */
+function fotoMerge(loc,d){const ts=x=>+(x&&x.imgTs||0),has=x=>!!(x&&x.img&&String(x.img).length>20);
+ if(ts(d)>ts(loc)||(has(d)&&!has(loc)&&!loc.imgOff&&!ts(loc))){loc.img=d.img;if(d.imgOff!==undefined)loc.imgOff=d.imgOff;else delete loc.imgOff;if(d.imgTs)loc.imgTs=d.imgTs;}}
 function fixUses(){for(const cp of S.coupons){if(!cp.uses)continue;cp.uses=cp.uses.filter(u=>{const s=S.sales.find(x=>x.id===u.sale);return!s||s.status==='ok'||s.status==='pendiente';});}}
 async function pullAll(){let from=cl.cursor?new Date(Date.parse(cl.cursor)-30000).toISOString():null,max=cl.cursor,total=0,first=true;
  for(let page=0;page<200;page++){const rows=await rpc('bajar',{p_comercio:cl.comercio.id,p_desde:from,p_limite:500});

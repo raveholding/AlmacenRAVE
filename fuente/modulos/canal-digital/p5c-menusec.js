@@ -115,7 +115,7 @@ function menuProdBind(w,p){const f=w.querySelector('#pm-imgf');if(!f)return;cons
  x.addEventListener('click',()=>{w._img='';show('');s.textContent='La foto se quita al tocar «Guardar».';});}
 /* lee lo del bloque: {msec, img|undefined (sin cambio), imgOff} */
 function menuProdRead(w){const ms=val('pm-ms');const o={msec:ms&&rub(ms)&&isMenuSec(rub(ms))?ms:''};
- if(w._img!==undefined){if(w._img){if(!safeImg(w._img))return{err:'La foto no es válida.'};o.img=w._img;o.imgOff=false;}else{o.img='';o.imgOff=true;}}return o;}
+ if(w._img!==undefined){if(w._img){if(!safeImg(w._img))return{err:'La foto no es válida.'};o.img=w._img;o.imgOff=false;}else{o.img='';o.imgOff=true;}o.imgTs=Date.now();}return o;}
 /* tamaño estimado del menú publicado (la nube acepta hasta 3 MB) */
 function menuSizeKB(){try{return Math.round(JSON.stringify(pubCatalog()).length/1024);}catch(e){return 0;}}
 

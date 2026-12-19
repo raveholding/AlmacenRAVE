@@ -234,7 +234,7 @@ A.pedit=el=>{const p=S.products.find(x=>x.id===el.dataset.id)||null;const cv=can
   if(K.kit&&JSON.stringify(K.kit)!==JSON.stringify((p&&p.kit)||[]))audit('COMBO_COMPOSICION',name+' = '+kitTxt({kit:K.kit}));else if(!K.kit&&p&&isKit(p))audit('COMBO_QUITADO',name);
   if(p&&p.stock!==d.stock)d.hist=true;
   d.msec=MP.msec;if(typeof pwRead==='function')Object.assign(d,pwRead(w,p)); /* V27.31: marca, origen de la foto y alta desde internet */
- if(MP.img!==undefined){d.img=MP.img;d.imgOff=MP.imgOff;audit('FOTO_PRODUCTO',name+' · '+(MP.img?'foto nueva':'foto quitada'));}
+ if(MP.img!==undefined){d.img=MP.img;d.imgOff=MP.imgOff;d.imgTs=Date.now();/* V27.75: fecha de la foto (una copia vieja no la pisa) */audit('FOTO_PRODUCTO',name+' · '+(MP.img?'foto nueva':'foto quitada'));}
   if(p){if(p.price!==pr||p.cost!==cost)audit('PRECIO_PRODUCTO',p.name+': precio '+money(p.price)+' → '+money(pr)+(p.cost!==cost?' · costo '+money(p.cost)+' → '+money(cost):''));Object.assign(p,d);audit('EDITAR_PRODUCTO',name);}
   else{S.products.push(Object.assign({id:uid()},d));audit('ALTA_PRODUCTO',name+' · '+rubName(rubro));}save();rerender();toast('Producto guardado');if(after)setTimeout(()=>after(S.products[S.products.length-1]),0);}});
  {const db=$('#pm-del',w);if(db)db.addEventListener('click',()=>{if(!canDelItems())return;w.remove();delFlow([p.id],'del');});} /* V26.48: eliminar desde el editor (mismo borrado protegido 4.16) */

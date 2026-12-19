@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-19 05:04 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-19 12:39 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/"};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -1993,7 +1993,7 @@ A.pedit=el=>{const p=S.products.find(x=>x.id===el.dataset.id)||null;const cv=can
   if(K.kit&&JSON.stringify(K.kit)!==JSON.stringify((p&&p.kit)||[]))audit('COMBO_COMPOSICION',name+' = '+kitTxt({kit:K.kit}));else if(!K.kit&&p&&isKit(p))audit('COMBO_QUITADO',name);
   if(p&&p.stock!==d.stock)d.hist=true;
   d.msec=MP.msec;if(typeof pwRead==='function')Object.assign(d,pwRead(w,p)); /* V27.31: marca, origen de la foto y alta desde internet */
- if(MP.img!==undefined){d.img=MP.img;d.imgOff=MP.imgOff;audit('FOTO_PRODUCTO',name+' · '+(MP.img?'foto nueva':'foto quitada'));}
+ if(MP.img!==undefined){d.img=MP.img;d.imgOff=MP.imgOff;d.imgTs=Date.now();/* V27.75: fecha de la foto (una copia vieja no la pisa) */audit('FOTO_PRODUCTO',name+' · '+(MP.img?'foto nueva':'foto quitada'));}
   if(p){if(p.price!==pr||p.cost!==cost)audit('PRECIO_PRODUCTO',p.name+': precio '+money(p.price)+' → '+money(pr)+(p.cost!==cost?' · costo '+money(p.cost)+' → '+money(cost):''));Object.assign(p,d);audit('EDITAR_PRODUCTO',name);}
   else{S.products.push(Object.assign({id:uid()},d));audit('ALTA_PRODUCTO',name+' · '+rubName(rubro));}save();rerender();toast('Producto guardado');if(after)setTimeout(()=>after(S.products[S.products.length-1]),0);}});
  {const db=$('#pm-del',w);if(db)db.addEventListener('click',()=>{if(!canDelItems())return;w.remove();delFlow([p.id],'del');});} /* V26.48: eliminar desde el editor (mismo borrado protegido 4.16) */
@@ -10427,12 +10427,17 @@ async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
  const h=cyrb(canon(d));
  if(idx<0){const n=Object.assign({},d);if(col.strip&&col.strip.includes('uses'))n.uses=[];if(col.strip&&col.strip.includes('notes'))n.notes=[];if(c==='prod')n.stock=r3(srvStock+outSum(id));arr.push(n);cl.fp[key]=h;if(c==='prod')cl.base[id]=r3(srvStock+outSum(id));return;}
  const loc=arr[idx];const lh=cyrb(canon(stripOf(col,loc)));
+ if(c==='prod')fotoMerge(loc,d); /* V27.75: la foto del servidor no se pierde aunque este equipo tenga cambios sin subir */
  if(c==='prod'){const base=cl.base[id]===undefined?(+loc.stock||0):cl.base[id];const unq=r3((+loc.stock||0)-base);loc.stock=r3(srvStock+outSum(id)+unq);cl.base[id]=r3(srvStock+outSum(id));}
  if(cl.fp[key]!==undefined&&lh!==cl.fp[key])return; // cambio local sin subir: gana el local
  if(lh===h){cl.fp[key]=h;return;}
  const keep={};(col.strip||[]).forEach(k=>{if(k!=='stock')keep[k]=loc[k];});const stock=loc.stock;
  if(c==='ventas')['arca','arcaNC'].forEach(k=>{if(loc[k]&&loc[k].cae&&!(d[k]&&d[k].cae))keep[k]=loc[k];}); // una lectura vieja no borra un CAE ya obtenido
  for(const k of Object.keys(loc))delete loc[k];Object.assign(loc,d,keep);if(c==='prod')loc.stock=stock;cl.fp[key]=(keep.arca||keep.arcaNC)?cyrb(canon(stripOf(col,loc))):h;}
+/* V27.75 · fotos de productos: gana la foto más nueva (imgTs); si el servidor tiene foto y este equipo no tiene ninguna
+   ni la quitó a propósito, se toma la del servidor. Así un equipo con una copia vieja ya no borra las fotos al subir. */
+function fotoMerge(loc,d){const ts=x=>+(x&&x.imgTs||0),has=x=>!!(x&&x.img&&String(x.img).length>20);
+ if(ts(d)>ts(loc)||(has(d)&&!has(loc)&&!loc.imgOff&&!ts(loc))){loc.img=d.img;if(d.imgOff!==undefined)loc.imgOff=d.imgOff;else delete loc.imgOff;if(d.imgTs)loc.imgTs=d.imgTs;}}
 function fixUses(){for(const cp of S.coupons){if(!cp.uses)continue;cp.uses=cp.uses.filter(u=>{const s=S.sales.find(x=>x.id===u.sale);return!s||s.status==='ok'||s.status==='pendiente';});}}
 async function pullAll(){let from=cl.cursor?new Date(Date.parse(cl.cursor)-30000).toISOString():null,max=cl.cursor,total=0,first=true;
  for(let page=0;page<200;page++){const rows=await rpc('bajar',{p_comercio:cl.comercio.id,p_desde:from,p_limite:500});
@@ -15497,7 +15502,7 @@ function menuProdBind(w,p){const f=w.querySelector('#pm-imgf');if(!f)return;cons
  x.addEventListener('click',()=>{w._img='';show('');s.textContent='La foto se quita al tocar «Guardar».';});}
 /* lee lo del bloque: {msec, img|undefined (sin cambio), imgOff} */
 function menuProdRead(w){const ms=val('pm-ms');const o={msec:ms&&rub(ms)&&isMenuSec(rub(ms))?ms:''};
- if(w._img!==undefined){if(w._img){if(!safeImg(w._img))return{err:'La foto no es válida.'};o.img=w._img;o.imgOff=false;}else{o.img='';o.imgOff=true;}}return o;}
+ if(w._img!==undefined){if(w._img){if(!safeImg(w._img))return{err:'La foto no es válida.'};o.img=w._img;o.imgOff=false;}else{o.img='';o.imgOff=true;}o.imgTs=Date.now();}return o;}
 /* tamaño estimado del menú publicado (la nube acepta hasta 3 MB) */
 function menuSizeKB(){try{return Math.round(JSON.stringify(pubCatalog()).length/1024);}catch(e){return 0;}}
 
