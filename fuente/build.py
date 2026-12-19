@@ -12,8 +12,10 @@ out=sys.argv[2] if len(sys.argv)>2 else 'index.html'
 # V27 · el código fuente está organizado por módulo (app/, nucleo/, sistema/, modulos/<área>/, integraciones/).
 # Cada parte se busca por su nombre de archivo, así el orden de armado (lista `parts`) no depende de la carpeta.
 import glob
-SRC={os.path.basename(f):f for d in ('app','nucleo','sistema','modulos','integraciones') for f in glob.glob(d+'/**/*.*',recursive=True)}
-assert len(SRC)==len({f for d in ('app','nucleo','sistema','modulos','integraciones') for f in glob.glob(d+'/**/*.*',recursive=True)}),'nombre de archivo repetido en dos módulos'
+# V27.78 · los LEEME.md de cada carpeta (p. ej. una por capa) no entran en el armado
+_SF=[f for d in ('app','nucleo','sistema','modulos','integraciones') for f in glob.glob(d+'/**/*.*',recursive=True) if not f.endswith('.md')]
+SRC={os.path.basename(f):f for f in _SF}
+assert len(SRC)==len(set(_SF)),'nombre de archivo repetido en dos módulos'
 def R(f): return SRC.get(f,f)
 def EX(f): return os.path.exists(R(f))
 B=lambda f:open(R(f),encoding='utf8').read()

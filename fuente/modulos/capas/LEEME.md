@@ -10,3 +10,12 @@ después del núcleo, en orden alfabético. Reglas:
 - **Estética de Almacén RAVE**: no traer hojas de estilo propias para la barra lateral, la superior, tipografía ni tablas.
 - **Datos de ejemplo** sólo en demos (`window.RAVE_DEMO`), rotulados «ejemplo».
 - **Pruebas** en `pruebas/<prefijo>*.py`.
+
+## Ganchos genéricos (V27.78, primera capa: `gimnasio/`)
+
+- **Pantallas en el molde de la demo:** la capa declara `window.VB_CAPA_PANTALLAS=[…]` y p3l-kini las suma a las del modelo de negocio.
+- **Catálogo propio:** con `DEMO_CATALOGO=<algo que no es almacen ni carniceria>` (p. ej. `gimnasio`) no se aplican la elección de rubro
+  de comercio (p51) ni el frente de tienda (p52): la capa trae los suyos (con el mismo aspecto).
+- **`<prefijo>-capa.json`** opcional: `{"frame_src":["https://…"]}` suma orígenes a `frame-src` (videos embebidos).
+- **Archivos acompañantes** (app del socio, portero…) en `<capa>/archivos/`; los copia `tools/demos/build-demos.sh`.
+- Los `LEEME.md` no entran en el armado (pueden repetirse por carpeta).

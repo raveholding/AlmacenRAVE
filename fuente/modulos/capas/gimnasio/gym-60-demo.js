@@ -36,6 +36,21 @@ if(typeof kiniSeedAsync==='function'){kiniSeedAsync=async function(){if(!S||!S.c
   }catch(e){console.warn('gymSeed',e&&e.message);}
   user=prev;audit('DEMO_EJEMPLOS','Gimnasio: proveedores, compras y orden de ejemplo');save();};}
 
+/* fotos de ejemplo livianas (fondo del color de la categoría con el ícono), como en las demás demos */
+const ICO={'gm-memb':'🏋️','gm-sup':'💪','gm-beb':'🥤','gm-ind':'👕','gm-serv':'📋','gm-acc':'🎽'};
+const ICP=[[/pase diario/i,'🎫'],[/pack/i,'🎟️'],[/personal/i,'🤝'],[/clases/i,'🧘'],[/musculaci/i,'🏋️'],[/pase libre/i,'🏆'],[/barra/i,'🍫'],[/whey|prote[ií]na/i,'💪'],[/creatina/i,'🧪'],[/agua/i,'💧'],[/isot[oó]nica/i,'🥤'],[/yogur/i,'🥣'],[/remera/i,'👕'],[/toalla/i,'🧺'],[/guantes/i,'🥊'],[/evaluaci/i,'📋'],[/clase/i,'🧑‍🏫']];
+function imgOf(color,ic){try{const W=240,H=160,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ g.fillStyle=color||'#2b3510';g.fillRect(0,0,W,H);const r=g.createRadialGradient(W*.3,H*.25,4,W*.3,H*.25,W*.8);r.addColorStop(0,'rgba(255,255,255,.36)');r.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(W/2,H/2,56,0,Math.PI*2);g.fill();g.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(ic,W/2,H/2+4);
+ let u=cv.toDataURL('image/webp',0.8);if(!/^data:image\/webp/.test(u))u=cv.toDataURL('image/jpeg',0.82);return u;}catch(e){return'';}}
+if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{const col=id=>((d.rubros||[]).find(x=>x.id===id)||{}).color;
+  (d.products||[]).forEach(p=>{if(p.img||!/^(gm-)/.test(p.rubro||''))return;const m=ICP.find(x=>x[0].test(p.name));p.img=imgOf(col(p.rubro),m?m[1]:(ICO[p.rubro]||'🏋️'));});}catch(e){}return r;};}
+
+/* ingreso: el usuario Entrenador (rutinas, mediciones y máquinas) también se elige con un toque */
+if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r=o.apply(this,arguments);try{const L=document.getElementById('login'),qs=L&&L.querySelector('.lg-qs');const u=(S.users||[]).find(x=>x.role==='entrenador');
+  if(qs&&u&&!qs.querySelector('[data-lgu="'+u.id+'"]')){const b=document.createElement('button');b.type='button';b.dataset.lgu=u.id;b.dataset.pin=u.pin||'';b.innerHTML='<span>'+esc(u.name)+'</span><small>Socios, clases, rutinas y máquinas</small>';
+   b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);}}catch(e){}return r;};}
+
 /* ---------- 2 · web pública del gimnasio ---------- */
 if(typeof buildPubDoc==='function'&&typeof GYM_PUB_DOC==='string'){const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);
   /* se conserva lo que el núcleo inyecta en el documento (idioma, V4 y dirección canónica) */
@@ -77,7 +92,7 @@ setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.
 /* Configuración: tarjeta «Rubro de la demo» arriba (además de «Rubro y módulos» del gimnasio) */
 function rubroCard(){const it=IT.find(x=>x[0]===get())||IT[IT.length-1];
  return`<div class="card" id="vbr-card"><h3>Rubro de la demo</h3><p class="sm mut">La demo está armada como <b>${esc(it[2])}</b>: el menú, la web y la app del socio muestran lo de ese rubro. Los socios, la caja y las ventas no se tocan.</p><button class="btn gold" data-act="vbRubro">Cambiar rubro</button></div>`;}
-{let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;const i=h.indexOf('<div class="grid g2">');return i>0?h.slice(0,i)+rubroCard()+h.slice(i):h+rubroCard();};}return r;};}
+{let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;return h+rubroCard();};}return r;};}
 /* primera vez: se pregunta antes de usar la demo */
 const primera=()=>{if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
@@ -97,6 +112,7 @@ const CSS=`#vbr-ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.82)
 .vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#0B0B0D;background:var(--gold);border-radius:999px;padding:.15rem .55rem}
 .vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}
 html.vbr-open #vbg-ov{display:none!important}
+@media (max-width:600px){#ux-secnav .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ux-secnav .ux-chip{min-width:0}#ux-secnav .ux-chip *{overflow-wrap:anywhere}}
 @media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.9rem 1rem}.vbr-it .vbr-ic{grid-row:span 2;align-self:center;margin:0}}
 .g-idle{border:2px dashed var(--line,#ccc);border-radius:14px;padding:1.2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem}
 .g-gate{border-radius:14px;padding:1rem 1.1rem;border:2px solid}.g-gate.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.g-gate.warn{background:var(--warnbg);border-color:#c98a00;color:#8a5a00}.g-gate.bad{background:var(--redbg);border-color:var(--red);color:var(--red)}.g-gate.mute{border-color:var(--line,#ccc)}

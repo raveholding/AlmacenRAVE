@@ -1,10 +1,11 @@
 #!/bin/sh
-# V27.64 · Arma las 4 demos de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
+# V27.64 · Arma las demos (V27.78: + Gimnasio desde la capa fuente/modulos/capas/gimnasio) de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
 # Uso: sh tools/demos/armar-demos.sh <salida> [repos]   (repos: carpeta con los clones de VB-Demo-* y SVB-Carniceria.Balanzas; por defecto /home/claude)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbf}"; R="${2:-/home/claude}"
 sh "$H/build-demos.sh" "$OUT" >/dev/null
 sh "$H/build-demos.sh" "$OUT" carniceria >/dev/null
+sh "$H/build-demos.sh" "$OUT" gimnasio >/dev/null
 post(){ d="$OUT/$1"; t="$R/$2/tools"; cp "$R/$2/sw.js" "$d/sw.js" 2>/dev/null || true
   python3 "$t/vb_guia.py" "$3" "$d/index.html" >/dev/null
   python3 "$t/vb_post.py" "$d" >/dev/null
@@ -14,3 +15,11 @@ post mostrador vb-demo-mostrador mostrador
 post mayorista vb-demo-mayorista mayorista
 post distribuidora vb-demo-distribuidora distribuidora
 post carniceria svb-carniceria.balanzas carniceria
+# V27.78 · Gimnasio: guía «Cómo probar», post común (cierres de ejemplo, service worker) con las herramientas de VB-Demo-mostrador
+# y el módulo de comercio (pie fiscal, Data Fiscal, arrepentimiento, aviso de transferencias) con los datos de ejemplo del gimnasio.
+postg(){ d="$OUT/gimnasio"; M="$R/vb-demo-mostrador/tools"; C="$H/../../fuente/modulos/capas/gimnasio/archivos"; T="$(mktemp -d)"
+  python3 "$M/vb_guia.py" gimnasio "$d/index.html" >/dev/null
+  python3 "$M/vb_post.py" "$d" >/dev/null
+  cp "$M/vb_comercio.py" "$M/vb_comercio.js" "$T/"; cp "$C/gym-comercio-cfg.js" "$T/vb_comercio_cfg.js"; python3 "$T/vb_comercio.py" "$d/index.html" >/dev/null; rm -rf "$T"
+  echo "OK gimnasio $(wc -c < "$d/index.html")"; }
+postg

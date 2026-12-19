@@ -21,6 +21,9 @@ KINI_LOGO="$H/gimnasio.svg" KINI_LOGO_TICKET="$H/gimnasio-ticket.svg" KINI_C1='#
  DEMO_NOMBRE="Gimnasio Demo" DEMO_SLOGAN="Gimnasios, boxes, academias y clubes deportivos · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=mayorista DEMO_CATALOGO=gimnasio DEMO_FIJO=1 DEMO_CAPA=gimnasio \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/gimnasio/index.html" | tail -1
 A="$H/../../fuente/modulos/capas/gimnasio/archivos"; for f in socio.html socio.webmanifest menu.html icon-192.png icon-512.png; do [ -f "$A/$f" ] && cp "$A/$f" "$OUT/gimnasio/$f"; done
+# Portero digital de la puerta (portero.html + timbre.html): lee los socios de la base del sistema en el mismo sitio.
+# El reconocimiento facial usa la carpeta face/ (modelos, ~8 MB) que ya está publicada en el repositorio VB-Demo-Gim.Club.
+python3 "$A/gym_gen_portero.py" gym "$OUT/gimnasio/index.html" "$OUT/gimnasio/" | tail -1
 exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
