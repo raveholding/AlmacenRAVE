@@ -241,7 +241,13 @@ if EX('p5k-iconos.js') and 'p3b-pos.js' in parts and (V=='cliente' or os.environ
 VB2=(V=='cliente' or os.environ.get('VB2')=='1') and 'p3b-pos.js' in parts
 for f in ('p5m-cantidad.js','p5o-perif.js','p5n-tablas.js'):
     if VB2 and EX(f): parts.append(f)
-if DEMO and VB2 and EX('p5p-demo-vb2.js'): parts.append('p5p-demo-vb2.js')  # demos: acceso por el logo, sin Centro, «Menú y web» completo
+if DEMO and VB2 and EX('p5p-demo-vb2.js'): parts.append('p5p-demo-vb2.js')
+# V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,
+# después del núcleo. Cada capa usa prefijo propio en sus archivos (gym-*.js, moda-*.js …) porque los nombres deben ser únicos.
+for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]:
+    _fs=sorted(glob.glob(os.path.join('modulos','capas',_c,'*.js')))
+    assert _fs,'DEMO_CAPA sin archivos: '+_c
+    for _f in _fs: parts.append(os.path.basename(_f))  # demos: acceso por el logo, sin Centro, «Menú y web» completo
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
