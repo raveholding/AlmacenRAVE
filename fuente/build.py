@@ -248,6 +248,10 @@ for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.str
     _fs=sorted(glob.glob(os.path.join('modulos','capas',_c,'*.js')))
     assert _fs,'DEMO_CAPA sin archivos: '+_c
     for _f in _fs: parts.append(os.path.basename(_f))  # demos: acceso por el logo, sin Centro, «Menú y web» completo
+    # V27.78 · <prefijo>-capa.json opcional: {"frame_src":[…]} suma orígenes a frame-src (p. ej. videos de YouTube embebidos del gimnasio)
+    for _cj in sorted(glob.glob(os.path.join('modulos','capas',_c,'*-capa.json'))):
+        _fr=[x for x in json.load(open(_cj,encoding='utf8')).get('frame_src',[]) if re.fullmatch(r'https://[A-Za-z0-9.-]+',x)]
+        if _fr: head=head.replace("frame-src 'self' https://www.google.com","frame-src 'self' https://www.google.com "+' '.join(_fr),1)
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

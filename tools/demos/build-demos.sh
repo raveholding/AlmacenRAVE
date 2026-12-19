@@ -13,6 +13,15 @@ KINI_LOGO="$H/carniceria.svg" KINI_LOGO_TICKET="$H/carniceria-ticket.svg" KINI_C
  DEMO_NOMBRE="Carnicería Demo" DEMO_SLOGAN="Carnicería, pollería y pescadería · por menor y por mayor · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=mayorista DEMO_CATALOGO=carniceria DEMO_FIJO=1 \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales QA=1 POS3=1 python3 build.py kini "$OUT/carniceria/index.html" | tail -1
 exit 0; fi
+# V27.78 · Gimnasio desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/gimnasio (socios, accesos, clases, rutinas,
+# canchas, torneos, lockers, academias…). Se compila aparte: sh tools/demos/build-demos.sh <salida> gimnasio
+# Deja además la app del socio (socio.html), su manifiesto e íconos y menu.html (archivos de la capa).
+if [ "$2" = "gimnasio" ]; then mk gimnasio
+KINI_LOGO="$H/gimnasio.svg" KINI_LOGO_TICKET="$H/gimnasio-ticket.svg" KINI_C1='#242220' KINI_C2='#c6f135' KINI_C3='#9fca12' DEMO_ID=vb-demo-gim.club PUBLIC_URL=https://raveholding.github.io/VB-Demo-Gim.Club/ \
+ DEMO_NOMBRE="Gimnasio Demo" DEMO_SLOGAN="Gimnasios, boxes, academias y clubes deportivos · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=mayorista DEMO_CATALOGO=gimnasio DEMO_FIJO=1 DEMO_CAPA=gimnasio \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/gimnasio/index.html" | tail -1
+A="$H/../../fuente/modulos/capas/gimnasio/archivos"; for f in socio.html socio.webmanifest menu.html icon-192.png icon-512.png; do [ -f "$A/$f" ] && cp "$A/$f" "$OUT/gimnasio/$f"; done
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \

@@ -1,0 +1,132 @@
+/* ===== Capa GIMNASIO · integración con la demo de la fuente única =====
+   1) Datos de ejemplo: sobre la base de la demo (perfil kini + RAVE_DEMO) se arma el gimnasio (gymBase / gymExtras) y
+      proveedores del rubro; la caja, las ventas, el Club y los clientes son los del núcleo.
+   2) Web pública: la del gimnasio (planes, tienda, canchas online y torneos) dentro del marco del menú público de siempre.
+   3) Elegir el rubro al abrir (8 tipos) con el aspecto de p51-vb-rubros.js; «Cambiar rubro» en el ingreso y en Configuración.
+   4) Estilos SÓLO de las piezas del gimnasio (tableros, anillos, semáforo de acceso). Barra lateral, barra superior,
+      tipografía y tablas son las de Almacén RAVE. */
+(function(){
+if(typeof isGymBuild!=='function'||!isGymBuild())return;
+const D=window.RAVE_DEMO||{};
+/* pantallas del gimnasio (y las del núcleo que usa: Atención al cliente, personal y RR. HH., Club completo) dentro del molde de la demo.
+   Cada rubro del gimnasio después muestra sólo lo suyo (Configuración › Rubro y módulos). */
+window.VB_CAPA_PANTALLAS=['ginicio','gacceso','gsocios','gplanes','gclases','gagenda','grutinas','grx','gmaq','gdash','glockers','gcred','gcanchas','gtorneos','gcontacto','gwod','gacad',
+ 'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero'];
+
+/* ---------- 1 · datos de ejemplo ---------- */
+if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{gymBase(d);
+  if(d.cfg.wholesale){d.cfg.wholesale.on=false;d.cfg.wholesale.only=false;d.cfg.wholesale.example=false;}d.agreements=[];d.customers=[];
+  d.tenant=Object.assign({},d.tenant,{name:D.nombre||d.tenant.name,legal:D.nombre||d.tenant.legal,slogan:D.slogan||d.tenant.slogan});
+  d.menu=Object.assign({},d.menu,{clubOn:true});}catch(e){console.warn('gymBase',e&&e.message);}return r;};}
+if(typeof kiniExtras==='function'){const o=kiniExtras;kiniExtras=function(){o.apply(this,arguments);try{
+  /* el historial genérico del mostrador sólo deja ventas sueltas de la tienda (suplementos, bebidas, ropa): las cuotas las arma el gimnasio con sus socios */
+  const plan=i=>{const p=prod(i.pid);return !!(p&&(p.gymPlan||p.noStock));};
+  S.sales=S.sales.filter(s=>!(s.demo&&/^hs/.test(s.id)&&(s.cust||(s.items||[]).some(plan))));S.customers=[];gymExtras();}catch(e){console.warn('gymExtras',e&&e.message);}};}
+if(typeof kiniSeedAsync==='function'){kiniSeedAsync=async function(){if(!S||!S.cfg||S.cfg.kiniSeeded)return;S.cfg.kiniSeeded=1;const prev=user;user=user||{id:'u1',name:'ADMIN',role:'admin'};
+  try{const P=[['Suplementos del Norte S.R.L. (ejemplo)','30712345671','Responsable Inscripto','ventas@ejemplo.com','(0387) 400-0001','Parque industrial, lote 4 (ejemplo)'],
+    ['Bebidas Deportivas S.A. (ejemplo)','30698765433','Responsable Inscripto','pedidos@ejemplo.com','(0387) 400-0002','Salta (ejemplo)'],
+    ['Textil Deportiva (ejemplo)','20301234563','Monotributista','','(0387) 400-0003','Salta (ejemplo)']];
+   const ids=[];for(const [rs,cuit,iva,mail,tel,dir] of P){if(!arcaCuitOk(cuit))continue;const r=await LOCAL.supSave({razon_social:rs,cuit,condicion_iva:iva,email:mail||undefined,telefono:tel,direccion:dir});ids.push(r.id);}
+   const c=id=>{const p=prod(id);return p?Math.max(100,Math.round((p.cost||p.price*0.7)/100)):0;};
+   const R=(k,pr,tipo,nro,its)=>LOCAL.recibir({idempotency_key:k,proveedor_id:pr,tipo_comprobante:tipo,nro_comprobante:nro,condicion_pago:'credito',observaciones:'Compra de ejemplo a cuenta corriente',items:its.filter(([id])=>prod(id)).map(([id,q])=>({producto_id:id,cantidad:q,precio_costo:c(id)}))});
+   if(ids[0])await R('gym-ej-rem-1',ids[0],'Factura','0001-00004521',[['gx1',6],['gx2',6],['gx3',48]]);
+   if(ids[1])await R('gym-ej-rem-2',ids[1],'Remito','R-0002210',[['gx4',96],['gx5',48]]);
+   if(ids[2])await R('gym-ej-rem-3',ids[2],'Remito','R-0000877',[['gx7',12],['gx9',10]]);
+   if(ids[0])await LOCAL.ocSave({idempotency_key:'gym-ej-oc-1',proveedor_id:ids[0],estado:'Solicitada',observaciones:'Reposición de suplementos (ejemplo)',items:[['gx1',6],['gx2',10]].filter(([id])=>prod(id)).map(([id,q])=>({producto_id:id,cantidad:q,precio_costo_pactado:c(id)}))});
+  }catch(e){console.warn('gymSeed',e&&e.message);}
+  user=prev;audit('DEMO_EJEMPLOS','Gimnasio: proveedores, compras y orden de ejemplo');save();};}
+
+/* ---------- 2 · web pública del gimnasio ---------- */
+if(typeof buildPubDoc==='function'&&typeof GYM_PUB_DOC==='string'){const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);
+  /* se conserva lo que el núcleo inyecta en el documento (idioma, V4 y dirección canónica) */
+  const m=/<script>window\.__QS=[\s\S]*?<\/script><link rel="canonical" href="[^"]*">/.exec(h);return GYM_PUB_DOC.replace('<body>','<body>'+(m?m[0]:''));};}
+if(typeof pubSite==='function'){const o=pubSite;pubSite=function(){const r=o.apply(this,arguments);try{r.canchas=typeof canchasPublic==='function'?canchasPublic():null;}catch(e){}return r;};}
+try{if(window.RAVE_API)window.RAVE_API.courtReq=x=>typeof canchasReq==='function'?canchasReq(x):{ok:false};}catch(e){}
+
+/* ---------- 3 · elegir el rubro al abrir ---------- */
+const B=window.RAVE_BUILD||{};const K=(B.db||location.pathname)+'|vb2.gymv';
+const get=()=>{try{return localStorage.getItem(K)||'';}catch(e){return '';}},put=v=>{try{localStorage.setItem(K,v);}catch(e){}};
+const IT=[['gym','🏋️','Gimnasio','Musculación, clases, lockers, packs y app del socio con QR'],
+ ['box','🔥','Box / CrossFit / funcional','WOD del día, reservas, packs de clases y marcas de los atletas'],
+ ['danza','🧘','Bienestar: pilates, yoga y danza','Reservas con cupo, packs de clases y lista de espera'],
+ ['academia','🎭','Academias: danza, teatro y modelaje','Legajos con tutores, grupos, cuotas familiares y eventos'],
+ ['contacto','🥋','Artes marciales y deportes de contacto','Categorías, graduaciones, sparring y reservas'],
+ ['club','⚽','Club deportivo: canchas y torneos','Turnos de canchas, torneos con posiciones y lockers'],
+ ['pt','💪','Personal trainer','Alumnos, rutinas, sesiones y seguimiento por WhatsApp'],
+ ['todo','✨','Todos los módulos','Para ver todo junto (demostración completa)']];
+const listo=()=>typeof S!=='undefined'&&S&&S.gym&&typeof window.gProCfg==='function';
+/* usa el mismo cambio de rubro de Configuración › Rubro y módulos (select #gp-v), así no hay dos lógicas */
+function aplicar(v){const run=()=>{const t0=window.toast;let tq=false;try{if(typeof toast==='function'){tq=true;toast=function(m){if(/^Guardado$/.test(String(m)))return;return t0.apply(this,arguments);};}}catch(e){}const box=document.createElement('div');box.id='gpcfg';box.hidden=true;box.innerHTML='<select id="gp-v"><option value="'+v+'" selected>'+v+'</option></select>';
+  document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();if(tq)toast=t0;};
+ put(v);if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
+/* después de «Reiniciar demo» la base vuelve a «todos»: se reaplica el rubro elegido */
+{let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();try{const p=S.gym.pro||{};if(v&&p.vert!==v)aplicar(v);}catch(e){}},300);}
+function cerrar(){const o=document.getElementById('vbr-ov');if(o)o.remove();document.documentElement.classList.remove('vbr-open');}
+function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get();
+ const o=document.createElement('div');o.id='vbr-ov';o.className='vbr-gym';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','vbr-t');
+ o.innerHTML=`<div class="vbr-box"><p class="vbr-k">Demo de Vincular Business · ${esc(D.nombre||'Gimnasios y deportes')}</p><h2 id="vbr-t">¿Qué tipo de negocio tenés?</h2><p class="vbr-s">Elegí tu rubro y la demo se arma con su web, sus módulos y la app del socio. Lo podés cambiar cuando quieras.</p>
+  <div class="vbr-grid">${IT.map(([k,ic,t,d])=>`<button type="button" class="vbr-it${k===cur?' on':''}" data-k="${k}"><span class="vbr-ic" aria-hidden="true">${ic}</span><b>${esc(t)}</b><span>${esc(d)}</span>${k===cur?'<em>actual</em>':''}</button>`).join('')}</div>
+  ${puede?'<div class="vbr-pie"><button type="button" class="btn" data-x>Cancelar</button></div>':''}</div>`;
+ o.addEventListener('click',e=>{const b=e.target.closest('.vbr-it');if(b){const it=IT.find(x=>x[0]===b.dataset.k);aplicar(b.dataset.k);cerrar();if(typeof toast==='function')toast('Listo: demo de '+it[2].toLowerCase());try{if(typeof pubReload==='function')pubReload();}catch(x){}return;}if(e.target.closest('[data-x]'))cerrar();});
+ o.addEventListener('keydown',e=>{if(e.key==='Escape'&&puede)cerrar();});
+ document.body.appendChild(o);document.documentElement.classList.add('vbr-open');setTimeout(()=>{const f=o.querySelector('.vbr-it.on')||o.querySelector('.vbr-it');if(f)f.focus();},50);}
+window.vbRubroElegir=window.vbGymRubro=()=>abrir(true);
+if(typeof A==='object')A.vbRubro=()=>abrir(true);
+/* ingreso: «Cambiar rubro» al lado de «Reiniciar demo» */
+setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🏋️ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
+/* Configuración: tarjeta «Rubro de la demo» arriba (además de «Rubro y módulos» del gimnasio) */
+function rubroCard(){const it=IT.find(x=>x[0]===get())||IT[IT.length-1];
+ return`<div class="card" id="vbr-card"><h3>Rubro de la demo</h3><p class="sm mut">La demo está armada como <b>${esc(it[2])}</b>: el menú, la web y la app del socio muestran lo de ese rubro. Los socios, la caja y las ventas no se tocan.</p><button class="btn gold" data-act="vbRubro">Cambiar rubro</button></div>`;}
+{let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;const i=h.indexOf('<div class="grid g2">');return i>0?h.slice(0,i)+rubroCard()+h.slice(i):h+rubroCard();};}return r;};}
+/* primera vez: se pregunta antes de usar la demo */
+const primera=()=>{if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
+
+/* ---------- 4 · tema: el gimnasio arranca en oscuro (como la demo anterior); después se respeta lo que elija cada equipo ---------- */
+try{const k='vbgym.tema';if(!localStorage.getItem(k)){localStorage.setItem('rave.theme','dark');localStorage.setItem('rave.tema','dark');localStorage.setItem(k,'1');if(typeof themeApply==='function')themeApply();}}catch(e){}
+
+/* ---------- 5 · estilos ---------- */
+const CSS=`#vbr-ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:1rem;overflow:auto;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+.vbr-box{width:min(920px,100%);background:#141417;color:#fff;border:1px solid #27272A;border-radius:28px;padding:2rem 2rem 1.6rem;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vbr-k{margin:0 0 .4rem;color:var(--gold);font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+#vbr-t{margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;font-family:inherit;color:#fff}.vbr-s{color:#A1A1AA;margin:.4rem 0 1.3rem}
+.vbr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
+.vbr-it{position:relative;font:inherit;text-align:left;display:grid;gap:.25rem;padding:1.1rem 1.15rem;border-radius:18px;border:1px solid #27272A;background:#1B1B1F;color:#fff;cursor:pointer;transition:border-color .15s,transform .15s}
+.vbr-it:hover,.vbr-it:focus-visible{border-color:var(--gold);transform:translateY(-1px);outline:none}.vbr-it.on{border-color:var(--gold);background:#181c10}
+.vbr-it b{font-size:1.08rem}.vbr-it span{color:#A1A1AA;font-size:.88rem;line-height:1.4}.vbr-it .vbr-ic{font-size:1.9rem;color:inherit;line-height:1;margin-bottom:.2rem}
+.vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#0B0B0D;background:var(--gold);border-radius:999px;padding:.15rem .55rem}
+.vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}
+html.vbr-open #vbg-ov{display:none!important}
+@media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.9rem 1rem}.vbr-it .vbr-ic{grid-row:span 2;align-self:center;margin:0}}
+.g-idle{border:2px dashed var(--line,#ccc);border-radius:14px;padding:1.2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem}
+.g-gate{border-radius:14px;padding:1rem 1.1rem;border:2px solid}.g-gate.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.g-gate.warn{background:var(--warnbg);border-color:#c98a00;color:#8a5a00}.g-gate.bad{background:var(--redbg);border-color:var(--red);color:var(--red)}.g-gate.mute{border-color:var(--line,#ccc)}
+html[data-theme=dark] .g-gate.warn{color:#f3c76a}.g-gt{font-weight:800;letter-spacing:.08em;font-size:.85rem}.g-gn{font-weight:700;font-size:1.6rem}.g-gate ul{margin:.4rem 0 0;padding-left:1.1rem}
+.g-meter{height:8px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;margin:.3rem 0}.g-meter i{display:block;height:100%;background:var(--gold);border-radius:99px}.g-meter.full i{background:var(--red)}
+.g-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin-bottom:1rem}.g-cls{border-top:1px solid rgba(127,127,127,.2);padding:.5rem 0;display:flex;flex-direction:column;gap:.25rem}
+.g-bars{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;align-items:end;height:130px}.g-bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.72rem;gap:.15rem}.g-bars i{display:block;width:70%;background:var(--gold);border-radius:6px 6px 0 0;min-height:2px}
+.g-kiosk{position:fixed;inset:0;z-index:9000;background:var(--bg,#fff);overflow:auto;padding:1.2rem}.g-kin{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:1rem}.g-clock{font-weight:700;font-size:1.6rem}
+.g-home{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}.g-home>.g-hero{grid-column:1/-1}.g-main{display:flex;flex-direction:column;gap:1rem;min-width:0}.g-side{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+@media (max-width:1100px){.g-home{grid-template-columns:1fr}}
+.g-hero{position:relative;overflow:hidden;border-radius:22px;min-height:230px;display:flex;align-items:center;background:linear-gradient(110deg,#0d0d0d 0%,#1c1f14 55%,#2b3510 100%);color:#fff;border:1px solid rgba(255,255,255,.06)}
+.g-hero .g-art{position:absolute;right:0;top:0;height:100%;width:58%;opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.g-hero-t{position:relative;z-index:1;padding:1.6rem 2rem;max-width:560px}.g-kick{font-size:.78rem;font-weight:700;letter-spacing:.14em;opacity:.9}.g-hero h2{font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.08;margin:.3rem 0 .5rem;font-weight:800;letter-spacing:-.01em;color:#fff}.g-hero h2 b{color:var(--gold)}.g-hero p{margin:0 0 1rem;opacity:.85}
+.g-hero .btn:not(.gold){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}
+.g-hero-logo{position:absolute;right:2rem;top:50%;transform:translateY(-50%);height:82%;max-height:200px;border-radius:20px;box-shadow:0 0 60px rgba(61,224,197,.35)}
+.g-ico{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(127,127,127,.15);color:var(--gold)}.g-ico svg{width:20px;height:20px}
+.g-stat{display:flex;flex-direction:column;gap:.6rem;cursor:pointer}.g-big{font-size:1.9rem;font-weight:800;line-height:1}.g-ring{flex:none;color:inherit}
+.g-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.g-tile{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:#111;color:inherit}.g-tile .g-art{width:100%;height:100%;display:block}
+.g-tag{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;background:var(--gold);color:#000;font-weight:700;border-radius:10px;padding:.5rem;font-size:.92rem;text-align:center}
+.g-serv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}.g-svc{display:flex;flex-direction:column;gap:.35rem;border:1px solid var(--line);background:rgba(127,127,127,.06);border-radius:16px;padding:.5rem;cursor:pointer;text-align:center;color:inherit;font:inherit}.g-svc .g-art{width:100%;aspect-ratio:16/10;border-radius:12px;display:block}.g-svc b{font-size:.86rem;letter-spacing:.04em;text-transform:uppercase}.g-svc span{font-size:.78rem;color:var(--mut)}
+@media (max-width:760px){.g-tiles{grid-template-columns:1fr 1fr}.g-serv{grid-template-columns:1fr 1fr}.g-hero .g-art{width:100%;opacity:.25}.g-hero-logo{opacity:.25}}
+.g-mini{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:.4rem}.g-mini div{display:flex;flex-direction:column;gap:.1rem}.g-mini span{font-size:.78rem;color:var(--mut)}.g-acc{color:var(--gold);font-size:1.25rem}
+html:not([data-theme=dark]) .g-acc{color:var(--gold2)}
+.g-kcal b{display:block;font-size:1.05rem}.g-pb{display:grid;grid-template-columns:120px 1fr;gap:.6rem;align-items:center;font-size:.8rem;margin-top:.35rem}
+.g-pair .card{display:flex;flex-direction:column;gap:.3rem}
+.g-plan{display:flex;gap:.8rem;align-items:center;text-align:left;width:100%;cursor:pointer;color:inherit;font:inherit}.g-plan .g-art{width:84px;height:64px;border-radius:12px;flex:none}.g-plan b{display:block}.g-plan .g-meter{margin-top:.4rem}
+.g-pill{font-size:.72rem;font-weight:700;background:var(--gold);color:#000;border-radius:99px;padding:.2rem .55rem;flex:none}
+.gp-live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok,#22c55e);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok,#22c55e) 60%,transparent);animation:gpPulse 1.8s infinite;margin-right:.4rem;vertical-align:middle}
+@keyframes gpPulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.gp-feed{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem}.gp-feed li{display:flex;gap:.5rem;align-items:center;font-size:.86rem}.gp-feed li span:first-child{opacity:.6;font-variant-numeric:tabular-nums;min-width:3.2em}
+@media (prefers-reduced-motion:reduce){.gp-live{animation:none!important}}`;
+const st=document.createElement('style');st.id='gym-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+})();

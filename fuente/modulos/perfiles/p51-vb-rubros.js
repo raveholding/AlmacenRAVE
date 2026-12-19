@@ -7,6 +7,8 @@
    · «Cambiar rubro» en el ingreso y en Configuración → Negocio. Todo rotulado «ejemplo». Precios de ejemplo en pesos. */
 (function(){
 const D=(typeof window!=='undefined'&&window.RAVE_DEMO)||null;if(!D||typeof kiniBase!=='function')return;
+/* V27.78 · un catálogo que no es de comercio (p. ej. gimnasio) viene de una capa de rubro con su propia elección de rubro y su propia web */
+if(D.catalogo&&!['almacen','carniceria'].includes(D.catalogo))return;
 const FAM=D.catalogo==='almacen'?'mostrador':D.catalogo==='carniceria'?'carniceria':D.canal==='may'?'distribuidora':'mayorista';
 const LS='vbr.rubro';
 /* ---------- catálogos ----------

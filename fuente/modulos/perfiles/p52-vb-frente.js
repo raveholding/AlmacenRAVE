@@ -5,6 +5,8 @@
    carrito y pedido por WhatsApp): no se cambia ninguna función. Sólo en las demos de Vincular Business. */
 (function(){
 const D=(typeof window!=='undefined'&&(window.RAVE_DEMO||window.VBF_DEMO))||null;if(!D||typeof buildPubDoc!=='function')return;
+/* V27.78 · un catálogo que no es de comercio (p. ej. gimnasio) viene de una capa de rubro con su propia elección de rubro y su propia web */
+if(D.catalogo&&!['almacen','carniceria'].includes(D.catalogo))return;
 const FAM=D.catalogo==='almacen'?'mostrador':D.catalogo==='carniceria'?'carniceria':D.canal==='may'?'distribuidora':'mayorista';
 /* [color principal, color oscuro, ícono, etiqueta, título, bajada] */
 const T={
