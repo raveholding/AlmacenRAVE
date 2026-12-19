@@ -3,8 +3,9 @@
 # Uso: sh tools/demos/build-demos.sh <carpeta-salida>   → deja <salida>/{mostrador,mayorista,distribuidora}/index.html (+ sw.js e íconos)
 # Cada demo viene armada para su rubro (DEMO_FIJO=1): no hay que configurar nada para probarla.
 set -e
-# V27.64 · las demos llevan lo último de Almacén RAVE: tema VB (RN), lotes (LT), estudio y cartelera (ED), escáner (IV), acciones (QA), POS V3 y Centro (CI, sólo Pro/Total)
-export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=1 R2AVE=0
+# V27.64 · las demos llevan lo último de Almacén RAVE: tema VB (RN), lotes (LT), estudio y cartelera (ED), escáner (IV), acciones (QA) y POS V3
+# V27.74 · VB2 (cantidad en Vender, listas nuevas, periféricos, acceso por el logo) y SIN Centro Inteligente (sólo Almacén RAVE)
+export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbd}"; cd "$H/../../fuente"
 mk(){ rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; }
 if [ "$2" = "carniceria" ]; then mk carniceria

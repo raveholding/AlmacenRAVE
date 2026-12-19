@@ -1,0 +1,68 @@
+/* ===== V27.74 · Demos de Vincular Business: ajustes comunes =====
+   1) Acceso al sistema: doble clic en el logo de la tienda (o el botón «Acceso del equipo») abre el ingreso, y una franja chica
+      arriba de la tienda lo indica (se puede cerrar). Ninguna clave: se elige el usuario (dueño, operador…) como siempre.
+   2) Centro Inteligente: no va en las demos (sólo en Almacén RAVE). Sigue figurando en los planes Pro y Total.
+   3) «Menú y web» reúne las dos funciones de la web: Menú público (tienda) y Legal y cumplimiento.
+   Sólo para demos (no se arma en el sistema de un cliente). */
+(function(){
+if(window.__vb2demo)return;window.__vb2demo=1;
+const B=window.RAVE_BUILD||{};const ns=(B.db||location.pathname)+'|';
+const lsG=k=>{try{return localStorage.getItem(ns+k);}catch(e){return null;}},lsS=(k,v)=>{try{localStorage.setItem(ns+k,v);}catch(e){}};
+
+/* ---------- 1) acceso ---------- */
+function abrirAcceso(){try{if(window.RAVE_API&&typeof window.RAVE_API.openPanel==='function')return window.RAVE_API.openPanel();}catch(e){}
+ const b=[...document.querySelectorAll('a,button')].find(x=>/acceso del equipo/i.test(x.textContent||''));if(b)return b.click();location.hash='#acceso';}
+window.vbAbrirAcceso=abrirAcceso;
+const LOGOS='.gfx-bar b,nav > div > b:first-child,.fx-brand,#brand-title,header .logo,header img,.brand-logo,.pub-logo,.hero-logo,.ap-logo,img[class*=logo],.logo,[data-vb-logo]';
+const RCSS=`.vb2-rib{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147482000;display:flex;align-items:center;gap:.55rem;max-width:calc(100vw - 150px);box-sizing:border-box;
+ padding:.42rem .45rem .42rem .8rem;border-radius:999px;font:500 12.5px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9e9ee;background:rgba(18,18,22,.92);
+ border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(8px);white-space:nowrap}
+.vb2-rib b{font-weight:700;color:#fff}.vb2-rib .vb2-k{padding:.08rem .45rem;border-radius:99px;background:rgba(255,132,26,.18);color:#ff9a45;font-weight:800;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.vb2-rib .vb2-m{overflow:hidden;text-overflow:ellipsis}
+.vb2-rib button{font:inherit;cursor:pointer;border-radius:99px;min-height:32px}.vb2-rib .vb2-go{padding:.25rem .85rem;border:0;background:#ff841a;color:#111;font-weight:800}
+.vb2-rib .vb2-go:hover{filter:brightness(1.06)}.vb2-rib .vb2-x{width:30px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;padding:0}
+.vb2-rib .vb2-x:hover{color:#fff}@media (max-width:640px){.vb2-rib{bottom:84px;max-width:calc(100vw - 24px)}.vb2-rib .vb2-t2{display:none}}`;
+function ribbon(doc){if(!doc||!doc.body||doc.querySelector('.vb2-rib')||lsG('vb2.rib')==='0')return;
+ if(!doc.getElementById('vb2-rcss')){const st=doc.createElement('style');st.id='vb2-rcss';st.textContent=RCSS;(doc.head||doc.body).appendChild(st);}
+ const r=doc.createElement('div');r.className='vb2-rib';r.setAttribute('role','note');
+ r.innerHTML='<span class="vb2-k">Demo</span><span class="vb2-m">Para entrar al sistema: <b>doble clic en el logo</b><span class="vb2-t2"> o «Acceso del equipo»</span></span><button type="button" class="vb2-go">Entrar al sistema</button><button type="button" class="vb2-x" aria-label="Ocultar este aviso" title="Ocultar">✕</button>';
+ r.querySelector('.vb2-go').onclick=abrirAcceso;r.querySelector('.vb2-x').onclick=()=>{lsS('vb2.rib','0');r.remove();};
+ doc.body.appendChild(r);}
+function enganchar(doc){if(!doc||!doc.body||doc.__vb2)return;doc.__vb2=1;
+ doc.addEventListener('dblclick',e=>{const t=e.target&&e.target.closest&&e.target.closest(LOGOS);if(t){e.preventDefault();abrirAcceso();}},true);
+ const L=doc.querySelector(LOGOS);if(L&&!L.title)L.title='Doble clic: acceso del equipo';}
+function frames(){const f=document.getElementById('pubframe')||document.querySelector('iframe[name=pubframe]');
+ if(f){const r0=document.querySelector('body>.vb2-rib');r0&&r0.remove();try{const d=f.contentDocument;if(d&&d.body&&d.body.children.length){enganchar(d);ribbon(d);}}catch(e){}return;}
+ if(document.readyState!=='complete'||document.querySelector('iframe[srcdoc]'))return;
+ /* demos sin marco: la tienda está en el mismo documento mientras no se ve el panel */
+ const panel=document.getElementById('panel');const acc=[...document.querySelectorAll('a,button')].some(x=>x.offsetParent&&/acceso del equipo/i.test(x.textContent||''));
+ const pub=acc&&(!panel||panel.hidden||getComputedStyle(panel).display==='none');   /* sólo si se ve la web (tiene «Acceso del equipo» a la vista) */
+ enganchar(document);if(pub&&!/acceso|panel/.test(location.hash))ribbon(document);else{const r=document.querySelector('body>.vb2-rib');r&&r.remove();}}
+setInterval(frames,1000);addEventListener('hashchange',()=>setTimeout(frames,50));
+
+/* después de elegir el rubro la demo vuelve a la tienda (antes abría el ingreso) */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vbr-ov .vbr-it'))try{window.name='vb2-tienda';}catch(x){}},true);
+const volvio=(()=>{try{const v=window.name==='vb2-tienda';if(v)window.name='';return v;}catch(e){return false;}})();
+if((volvio||/[?&]rubro=/.test(location.search))&&/^#acceso/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{dispatchEvent(new HashChangeEvent('hashchange'));}catch(e){}},0);}catch(e){}}
+/* ---------- 2) sin Centro Inteligente ---------- */
+/* scrOk es const: se fija el «show» de cada pantalla y se bloquea para que otra capa no lo vuelva a cambiar */
+const fija=(k,v)=>{try{const s=typeof SCREENS==='object'&&SCREENS[k];if(!s||s.__vb2)return;s.__vb2=1;const f=()=>v;Object.defineProperty(s,'show',{get:()=>f,set:()=>{},configurable:true});}catch(e){}};
+fija('centro',false);
+const sinCentro=()=>{document.querySelectorAll('#side [data-id="centro"],a[href="#panel/centro"],[data-act="nav"][data-id="centro"],.lp-go[data-id="centro"],[data-go="centro"]').forEach(e=>{const li=e.closest('li');(li||e).remove();});};
+
+/* ---------- 3) «Menú y web» con Menú público y Legal ---------- */
+fija('menuadmin',true);fija('legal',true);   /* las dos funciones de la web, en todas las demos */
+function menuWeb(){const side=document.getElementById('side');if(!side)return;
+ const want=['menuadmin','legal'].map(id=>side.querySelector(`a[data-act="nav"][data-id="${id}"]`)).filter(Boolean);if(!want.length)return;
+ const nm=b=>((b.dataset&&b.dataset.s)||((b.querySelector('.sp')||b).textContent)||'').trim();
+ let hb=[...side.querySelectorAll('button.ux-sec')].find(b=>/^Menú y web$/i.test(nm(b)));let body=hb&&(document.getElementById(hb.getAttribute('aria-controls'))||hb.nextElementSibling);
+ if(!hb){const sis=[...side.querySelectorAll('button.ux-sec')].find(b=>/^Sistema$/i.test(nm(b)));if(!sis)return;
+  hb=sis.cloneNode(true);hb.dataset.s='Menú y web';hb.setAttribute('aria-controls','uxs-Menyweb');hb.setAttribute('aria-expanded','true');const sp=hb.querySelector('.sp');if(sp)sp.textContent='Menú y web';else hb.textContent='Menú y web';
+  body=document.createElement('div');body.className='ux-sec-b';body.id='uxs-Menyweb';sis.parentNode.insertBefore(hb,sis);sis.parentNode.insertBefore(body,sis);}
+ if(!body)return;want.forEach(a=>{if(a.parentNode!==body){const old=a.parentNode;body.appendChild(a);if(old&&old.classList&&old.classList.contains('ux-sec-b')&&!old.querySelector('a')){const h=old.previousElementSibling;if(h&&h.classList.contains('ux-sec'))h.remove();old.remove();}}});
+ const ma=body.querySelector('a[data-id="menuadmin"]'),lg=body.querySelector('a[data-id="legal"]');if(ma&&lg&&ma.nextElementSibling!==lg)ma.insertAdjacentElement('afterend',lg);if(ma&&body.firstElementChild!==ma)body.insertBefore(ma,body.firstChild);}
+let q=0;const run=()=>{q=0;try{sinCentro();menuWeb();}catch(e){}};
+const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);});
+const start=()=>{const s=document.getElementById('side');if(s)mo.observe(s,{childList:true,subtree:true});const v=document.getElementById('view');if(v)mo.observe(v,{childList:true});run();frames();};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();

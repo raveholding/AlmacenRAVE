@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V27.74 · Vender con cantidad, Periféricos sin trabas y listas nuevas (19/12/2026)
+- **Vender:** al elegir un artículo (tocándolo o con Enter en el buscador) el cursor va a la **cantidad**; Enter la confirma y vuelve a **Buscar**. Escape vuelve sin cambiar nada. Con el **lector de código** suma 1 y sigue (no pregunta). Productos por kilo siguen con «¿Cuánto?». `modulos/ventas/p5m-cantidad.js`.
+- **Periféricos y ticket:** al tocar una sección de «¿Qué querés configurar?» la pantalla baja hasta esa sección (antes volvía arriba y parecía trabada). El interruptor **Balanza y productos por peso** ya no se ve como un círculo (la regla general de 44 px de alto lo estiraba) y va dentro de «Balanza y etiquetas»; el aviso de hardware, dentro de «Conectar». Texto legible en la sección elegida con tema oscuro. `modulos/sistema/p5o-perif.js`.
+- **Listas nuevas en todo el sistema** (modelo: Clientes del Club RAVE): «Filtrar», «Columnas» y «Fecha» al lado del buscador; paginado abajo («Mostrando 1–10 de 24», páginas y filas por página); columnas que se ocultan y se recuerdan en el equipo; si una tabla no entra, se ocultan primero las columnas secundarias y el botón avisa cuántas; iniciales del nombre en un círculo y botón verde de WhatsApp. Inventario conserva su «Ver más» (no se pagina dos veces) y ya no corta los botones. `modulos/sistema/p5n-tablas.js`. Prueba: `pruebas/vb2.py`.
+- **Demos** (no Almacén RAVE): franja chica «Para entrar al sistema: doble clic en el logo o Acceso del equipo» en la tienda, doble clic en el logo del frente nuevo, **sin Centro Inteligente** (queda en los planes Pro y Total), «Menú y web» con Menú público y Legal, y después de elegir el rubro la demo arranca en la tienda. `modulos/perfiles/p5p-demo-vb2.js`; `tools/demos/vb_v2.py` lo lleva a una demo ya publicada sin recompilarla; gimnasio: elegir el rubro al abrir (`tools/demos/vb_gym_rubro.js`).
+
 ## V27.64 · Demos VB con la estética final de Vincular Business, planes de la web y elegir el rubro (06/12/2026)
 Sólo demos de Vincular Business (Mostrador, Mayorista, Distribuidora y Carnicería). Almacén RAVE no cambia.
 - **Estética final** (como el Punto de Venta gratis): negro #0B0B0D, tarjetas #141417, naranja #FF841A en todas, letra sin serifa, menú lateral sobrio, barra superior liviana. `modulos/perfiles/p50-vb-final.js`.

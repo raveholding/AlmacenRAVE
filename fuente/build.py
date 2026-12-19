@@ -237,6 +237,11 @@ if EX('p5i-calculadora.js') and 'p3b-pos.js' in parts: parts.append('p5i-calcula
 if EX('p5j-ux-pro.js') and 'p3b-pos.js' in parts and (V=='cliente' or os.environ.get('QA')=='1'): parts.append('p5j-ux-pro.js')  # V27.70 · diseño UX unificado
 if EX('p5l-barras-balanza.js') and 'p3b-pos.js' in parts and (V=='cliente' or os.environ.get('QA')=='1'): parts.append('p5l-barras-balanza.js')  # V27.73 · códigos de barra y balanza
 if EX('p5k-iconos.js') and 'p3b-pos.js' in parts and (V=='cliente' or os.environ.get('QA')=='1'): parts.append('p5k-iconos.js')  # V27.71 · íconos Fluent en alta calidad
+# V27.74 · VB2 = correcciones de diciembre: Vender (artículo → cantidad → buscar), Periféricos (secciones e interruptores) y listas nuevas
+VB2=(V=='cliente' or os.environ.get('VB2')=='1') and 'p3b-pos.js' in parts
+for f in ('p5m-cantidad.js','p5o-perif.js','p5n-tablas.js'):
+    if VB2 and EX(f): parts.append(f)
+if DEMO and VB2 and EX('p5p-demo-vb2.js'): parts.append('p5p-demo-vb2.js')  # demos: acceso por el logo, sin Centro, «Menú y web» completo
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

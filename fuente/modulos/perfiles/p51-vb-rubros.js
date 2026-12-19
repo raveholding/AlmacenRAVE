@@ -235,7 +235,7 @@ function aplicar(d,k){const r=R[k];if(!r)return;const it=ITEMS.find(x=>x.k===k)|
 function reiniciarCon(k){const B=window.RAVE_BUILD||{};const ns=(B.db||'')+'|';
  try{const ks=[];for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x&&x.indexOf(ns)===0)ks.push(x);}ks.forEach(x=>localStorage.removeItem(x));}catch(e){}
  try{sessionStorage.clear();}catch(e){}
- let n=0;const fin=()=>{if(++n<2)return;location.replace(location.pathname+'?rubro='+encodeURIComponent(k)+'#acceso');};
+ let n=0;const fin=()=>{if(++n<2)return;location.replace(location.pathname+'?rubro='+encodeURIComponent(k));/* V27.74 · la demo arranca en la tienda */};
  [B.db,'rave-card'].forEach(db=>{try{const q=indexedDB.deleteDatabase(db);q.onsuccess=q.onerror=q.onblocked=fin;}catch(e){fin();}});setTimeout(()=>{n=1;fin();},1500);}
 function elegir(k){const it=ITEMS.find(x=>x.k===k);if(!it)return;const cur=rub();
  if(!cur&&it.def){try{localStorage.setItem(LS,k);}catch(e){}cerrar();try{if(S&&S.cfg){S.cfg.demoRubro=it.t;save();}}catch(e){}if(typeof toast==='function')toast('Listo: demo de '+it.t.toLowerCase());return;}
