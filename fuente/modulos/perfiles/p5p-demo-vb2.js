@@ -3,11 +3,28 @@
       arriba de la tienda lo indica (se puede cerrar). Ninguna clave: se elige el usuario (dueño, operador…) como siempre.
    2) Centro Inteligente: no va en las demos (sólo en Almacén RAVE). Sigue figurando en los planes Pro y Total.
    3) «Menú y web» reúne las dos funciones de la web: Menú público (tienda) y Legal y cumplimiento.
+   4) V27.80 · Notificaciones push sólo en demos de gastronomía, heladería y cafetería; pestaña con el logo «V» de Vincular Business;
+      al elegir rubro se tapa la carga hasta que aparece la tienda (sin pantallazos de otras páginas).
    Sólo para demos (no se arma en el sistema de un cliente). */
 (function(){
 if(window.__vb2demo)return;window.__vb2demo=1;
 const B=window.RAVE_BUILD||{};const ns=(B.db||location.pathname)+'|';
 const lsG=k=>{try{return localStorage.getItem(ns+k);}catch(e){return null;}},lsS=(k,v)=>{try{localStorage.setItem(ns+k,v);}catch(e){}};
+
+/* ---------- 4) pestaña con el logo de Vincular Business ---------- */
+try{const V="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#242220'/><path d='M15 16h9l8 22 8-22h9L37 48h-10z' fill='#FF841A'/></svg>");
+ document.querySelectorAll('link[rel~="icon"]').forEach(l=>l.remove());const l=document.createElement('link');l.rel='icon';l.href=V;document.head.appendChild(l);}catch(e){}
+/* ---------- 5) al llegar de elegir rubro: tapa hasta que se ve la tienda ---------- */
+try{if(window.name==='vb2-tienda'||/[?&]rubro=/.test(location.search)){
+ const st=document.createElement('style');st.textContent='#vb2-tapa{position:fixed;inset:0;z-index:2147483646;background:#0b0b0d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#f4f1ea;font:600 15px Poppins,system-ui,sans-serif;transition:opacity .25s}#vb2-tapa i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#FF841A;animation:vb2g 0.8s linear infinite}@keyframes vb2g{to{transform:rotate(360deg)}}';
+ document.head.appendChild(st);const t=document.createElement('div');t.id='vb2-tapa';t.innerHTML='<i></i><span>Abriendo la tienda de la demo…</span>';(document.body||document.documentElement).appendChild(t);
+ const t0=Date.now();const fin=()=>{t.style.opacity='0';setTimeout(()=>{t.remove();st.remove();},260);};
+ const chk=()=>{const f=document.getElementById('pubframe')||document.querySelector('iframe[name=pubframe]');let ok=false;
+  try{ok=!!(f&&f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentDocument.body&&f.contentDocument.body.children.length);}catch(e){ok=!!f;}
+  if(!ok&&!f&&document.readyState==='complete'&&Date.now()-t0>1200&&!document.querySelector('iframe[srcdoc]'))ok=true;   /* demos sin marco */
+  if(/^#acceso/.test(location.hash))ok=true;
+  if(ok||Date.now()-t0>7000){setTimeout(fin,ok?350:0);return;}setTimeout(chk,120);};
+ setTimeout(chk,300);}}catch(e){}
 
 /* ---------- 1) acceso ---------- */
 function abrirAcceso(){try{if(window.RAVE_API&&typeof window.RAVE_API.openPanel==='function')return window.RAVE_API.openPanel();}catch(e){}
@@ -48,7 +65,10 @@ if((volvio||/[?&]rubro=/.test(location.search))&&/^#acceso/.test(location.hash))
 /* scrOk es const: se fija el «show» de cada pantalla y se bloquea para que otra capa no lo vuelva a cambiar */
 const fija=(k,v)=>{try{const s=typeof SCREENS==='object'&&SCREENS[k];if(!s||s.__vb2)return;s.__vb2=1;const f=()=>v;Object.defineProperty(s,'show',{get:()=>f,set:()=>{},configurable:true});}catch(e){}};
 fija('centro',false);
-const sinCentro=()=>{document.querySelectorAll('#side [data-id="centro"],a[href="#panel/centro"],[data-act="nav"][data-id="centro"],.lp-go[data-id="centro"],[data-go="centro"]').forEach(e=>{const li=e.closest('li');(li||e).remove();});};
+const PUSH_OK=(B.capas||[]).some(c=>/^(gastro|gastronomia|cafe|cafeteria|heladeria)$/.test(c));
+if(!PUSH_OK)fija('push',false);
+const SIN=['centro'].concat(PUSH_OK?[]:['push']);
+const sinCentro=()=>{SIN.forEach(id=>document.querySelectorAll(`#side [data-id="${id}"],a[href="#panel/${id}"],[data-act="nav"][data-id="${id}"],.lp-go[data-id="${id}"],[data-go="${id}"],.gi-mod[data-id="${id}"],[data-mod="${id}"]`).forEach(e=>{const li=e.closest(id==='push'?'li,.vbf-row':'li');(li||e).remove();}));};
 
 /* ---------- 3) «Menú y web» con Menú público y Legal ---------- */
 fija('menuadmin',true);fija('legal',true);   /* las dos funciones de la web, en todas las demos */

@@ -43,6 +43,7 @@ if KINI and os.environ.get('DEMO_ID'):
     pub=os.environ.get('PUBLIC_URL','https://raveholding.github.io/'+DEMO['id']+'/')
 build={'ver':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')+' UTC','variant':V,'db':'rave-almacenrave-v1' if V=='cliente' else {'kini':'rave-kini-demo-v2','solo':'rave-solo-demo-v1','v3':'rave-v3-demo-v2'}.get(PROFILE,'rave-cliente-v3'),'publicUrl':pub}
 if PROFILE: build['profile']=PROFILE
+build['capas']=[c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]   # V27.80 · las demos saben qué capas de rubro llevan
 if DEMO: build['db']='vb-demo-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v2'
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
 # V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular

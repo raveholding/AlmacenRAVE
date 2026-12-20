@@ -70,3 +70,13 @@
   "esc('Talle '+s+":"esc('Calibre '+s+",'<th scope="col">Talle</th>':'<th scope="col">Calibre</th>',"'Elegí tu talle'":"'Elegí el calibre'","'Elegí un talle para continuar'":"'Elegí el calibre para continuar'",
   "'Llegaste al stock disponible de este talle'":"'Llegaste al stock disponible de este calibre'","', talle '+ST.size":"', calibre '+ST.size","l:'Espalda'":"l:'Otra vista'"}};
 Object.assign(window.MODA_COL_EXTRA2=window.MODA_COL_EXTRA2||{},{carey:['Carey','#7a4a26'],bordo:['Bordó','#6d1f2f'],plomo:['Gris plomo','#4b4f56'],incoloro:['Incoloro','#e4eef5'],fotogris:['Gris (se oscurece)','#5d646c'],miel:['Miel','#b07a2a']});
+
+/* V27.80 · En el panel de la óptica se habla de «Calibre», no de «Talle» (encabezados, filtros y textos que vienen de la capa moda). */
+(function(){if(window.__optCal)return;window.__optCal=1;
+ const D=window.RAVE_DEMO||{};if(D.catalogo!=='optica'&&!/optic/i.test(D.id||''))return;
+ const RX=/\b(T|t)alle(s?)\b/g,rep=t=>t.replace(RX,(m,T,s)=>(T==='T'?'Calibre':'calibre')+s);
+ const fix=root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>RX.test(n.nodeValue)?(RX.lastIndex=0,1):(RX.lastIndex=0,2)});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{n.nodeValue=rep(n.nodeValue);});
+  root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&/\b[Tt]alles?\b/.test(v))e.setAttribute(a,rep(v));}));};
+ let q=0;const run=()=>{q=0;fix(document.getElementById('view'));fix(document.getElementById('side'));};
+ const go=()=>{const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);});['view','side'].forEach(i=>{const e=document.getElementById(i);e&&mo.observe(e,{childList:true,subtree:true,characterData:true});});run();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();

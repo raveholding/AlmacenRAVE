@@ -15,7 +15,7 @@ sh tools/demos/build-demos.sh /tmp/moda-out opticas   # DEMO_CAPA=optica,moda DE
 sh tools/demos/armar-demos.sh /tmp/vbf                # todas completas: guía «Cómo probar», post común y pie fiscal
 ```
 Plan VB Pro, `KINI_C1=#242220`, sin Centro Inteligente (`CI=0`), arrancan en su tienda; doble clic en el logo o «Acceso del equipo».
-Logos de la web: los de cada repositorio de demo (`tools/demos/<demo>-logo.png`); ticket: `tools/demos/<demo>-ticket.svg`.
+Logos: genéricos de Vincular Business (`tools/demos/<demo>.svg`; ropa usa `ropa-logo.png`); ticket: `tools/demos/<demo>-ticket.svg`.
 Si se cambia algo de la tienda (`archivos/`), regenerar: `python3 archivos/moda_armar_tienda.py`.
 
 ## Archivos

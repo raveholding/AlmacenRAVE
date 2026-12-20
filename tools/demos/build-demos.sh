@@ -35,12 +35,12 @@ KINI_LOGO="$H/ropa-logo.png" KINI_LOGO_TICKET="$H/ropa-ticket.svg" KINI_C1='#242
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,hr_vales python3 build.py kini "$OUT/ropa/index.html" | tail -1
 exit 0; fi
 if [ "$2" = "bazar" ]; then mk bazar
-KINI_LOGO="$H/bazar-logo.png" KINI_LOGO_TICKET="$H/bazar-ticket.svg" KINI_C1='#242220' KINI_C2='#D81B60' KINI_C3='#9C1450' DEMO_ID=vb-demo-bazar PUBLIC_URL=https://raveholding.github.io/VB-Demo-Bazar/ \
+KINI_LOGO="$H/bazar.svg" KINI_LOGO_TICKET="$H/bazar-ticket.svg" KINI_C1='#242220' KINI_C2='#D81B60' KINI_C3='#9C1450' DEMO_ID=vb-demo-bazar PUBLIC_URL=https://raveholding.github.io/VB-Demo-Bazar/ \
  DEMO_NOMBRE="Bazar Demo" DEMO_SLOGAN="Bazar, cocina, electro y temporada · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=bazar DEMO_FIJO=1 DEMO_CAPA=moda \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,hr_vales python3 build.py kini "$OUT/bazar/index.html" | tail -1
 exit 0; fi
 if [ "$2" = "opticas" ]; then mk opticas
-KINI_LOGO="$H/opticas-logo.png" KINI_LOGO_TICKET="$H/opticas-ticket.svg" KINI_C1='#242220' KINI_C2='#3A9BE0' KINI_C3='#1F7FBF' DEMO_ID=vb-demo.opticas PUBLIC_URL=https://raveholding.github.io/VB-Demo.Opticas/ \
+KINI_LOGO="$H/opticas.svg" KINI_LOGO_TICKET="$H/opticas-ticket.svg" KINI_C1='#242220' KINI_C2='#3A9BE0' KINI_C3='#1F7FBF' DEMO_ID=vb-demo.opticas PUBLIC_URL=https://raveholding.github.io/VB-Demo.Opticas/ \
  DEMO_NOMBRE="Óptica Demo" DEMO_SLOGAN="Anteojos, cristales, contacto y probador virtual · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=optica DEMO_FIJO=1 DEMO_CAPA=optica,moda \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/opticas/index.html" | tail -1
 exit 0; fi
