@@ -25,6 +25,25 @@ A="$H/../../fuente/modulos/capas/gimnasio/archivos"; for f in socio.html socio.w
 # El reconocimiento facial usa la carpeta face/ (modelos, ~8 MB) que ya está publicada en el repositorio VB-Demo-Gim.Club.
 python3 "$A/gym_gen_portero.py" gym "$OUT/gimnasio/index.html" "$OUT/gimnasio/" | tail -1
 exit 0; fi
+# V27.79 · Ropa y Accesorios, Bazar y Ópticas desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/moda
+# (variantes con talles y 3 ubicaciones de stock, tienda con checkout, TikTok, mayorista por presentación e importe, redes, envíos…)
+# y, para la óptica, + capa optica (probador virtual con calibres, laboratorio y taller, pacientes y recetas).
+# Se compilan aparte: sh tools/demos/build-demos.sh <salida> ropa|bazar|opticas   (logos de cada repositorio de demo)
+if [ "$2" = "ropa" ]; then mk ropa
+KINI_LOGO="$H/ropa-logo.png" KINI_LOGO_TICKET="$H/ropa-ticket.svg" KINI_C1='#242220' KINI_C2='#C9A24A' KINI_C3='#B8924A' DEMO_ID=vb-demo-ropa.accesorios PUBLIC_URL=https://raveholding.github.io/VB-Demo-Ropa.Accesorios/ \
+ DEMO_NOMBRE="Ropa y Accesorios Demo" DEMO_SLOGAN="Ropa y accesorios · hombre y mujer · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=moda DEMO_FIJO=1 DEMO_CAPA=moda \
+ DEMO_MODS=pos_hold,price_hist,price_bulk,labels,hr_vales python3 build.py kini "$OUT/ropa/index.html" | tail -1
+exit 0; fi
+if [ "$2" = "bazar" ]; then mk bazar
+KINI_LOGO="$H/bazar-logo.png" KINI_LOGO_TICKET="$H/bazar-ticket.svg" KINI_C1='#242220' KINI_C2='#D81B60' KINI_C3='#9C1450' DEMO_ID=vb-demo-bazar PUBLIC_URL=https://raveholding.github.io/VB-Demo-Bazar/ \
+ DEMO_NOMBRE="Bazar Demo" DEMO_SLOGAN="Bazar, cocina, electro y temporada · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=bazar DEMO_FIJO=1 DEMO_CAPA=moda \
+ DEMO_MODS=pos_hold,price_hist,price_bulk,labels,hr_vales python3 build.py kini "$OUT/bazar/index.html" | tail -1
+exit 0; fi
+if [ "$2" = "opticas" ]; then mk opticas
+KINI_LOGO="$H/opticas-logo.png" KINI_LOGO_TICKET="$H/opticas-ticket.svg" KINI_C1='#242220' KINI_C2='#3A9BE0' KINI_C3='#1F7FBF' DEMO_ID=vb-demo.opticas PUBLIC_URL=https://raveholding.github.io/VB-Demo.Opticas/ \
+ DEMO_NOMBRE="Óptica Demo" DEMO_SLOGAN="Anteojos, cristales, contacto y probador virtual · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=optica DEMO_FIJO=1 DEMO_CAPA=optica,moda \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/opticas/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \

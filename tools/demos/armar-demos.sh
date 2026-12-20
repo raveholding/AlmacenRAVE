@@ -1,11 +1,12 @@
 #!/bin/sh
-# V27.64 · Arma las demos (V27.78: + Gimnasio desde la capa fuente/modulos/capas/gimnasio) de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
+# V27.64 · Arma las demos (V27.78: + Gimnasio; V27.79: + Ropa y Accesorios, Bazar y Ópticas desde la capa fuente/modulos/capas/gimnasio) de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
 # Uso: sh tools/demos/armar-demos.sh <salida> [repos]   (repos: carpeta con los clones de VB-Demo-* y SVB-Carniceria.Balanzas; por defecto /home/claude)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbf}"; R="${2:-/home/claude}"
 sh "$H/build-demos.sh" "$OUT" >/dev/null
 sh "$H/build-demos.sh" "$OUT" carniceria >/dev/null
 sh "$H/build-demos.sh" "$OUT" gimnasio >/dev/null
+for x in ropa bazar opticas; do sh "$H/build-demos.sh" "$OUT" $x >/dev/null; done
 post(){ d="$OUT/$1"; t="$R/$2/tools"; cp "$R/$2/sw.js" "$d/sw.js" 2>/dev/null || true
   python3 "$t/vb_guia.py" "$3" "$d/index.html" >/dev/null
   python3 "$t/vb_post.py" "$d" >/dev/null
@@ -23,3 +24,14 @@ postg(){ d="$OUT/gimnasio"; M="$R/vb-demo-mostrador/tools"; C="$H/../../fuente/m
   cp "$M/vb_comercio.py" "$M/vb_comercio.js" "$T/"; cp "$C/gym-comercio-cfg.js" "$T/vb_comercio_cfg.js"; python3 "$T/vb_comercio.py" "$d/index.html" >/dev/null; rm -rf "$T"
   echo "OK gimnasio $(wc -c < "$d/index.html")"; }
 postg
+# V27.79 · Ropa y Accesorios, Bazar y Ópticas (capa moda, + capa optica): guía «Cómo probar» del rubro, post común (cierres de ejemplo,
+# service worker de la app instalable) con las herramientas de VB-Demo-mostrador y el módulo de comercio (pie fiscal, Data Fiscal,
+# arrepentimiento, aviso de transferencias) con los datos de ejemplo de cada demo.
+postm(){ d="$OUT/$1"; M="$R/vb-demo-mostrador/tools"; C="$H/../../fuente/modulos/capas"; T="$(mktemp -d)"
+  python3 "$C/moda/archivos/moda_post.py" "$1" "$d/index.html" "$M" >/dev/null
+  python3 "$M/vb_post.py" "$d" >/dev/null
+  cp "$M/vb_comercio.py" "$M/vb_comercio.js" "$T/"; cp "$C/$2" "$T/vb_comercio_cfg.js"; python3 "$T/vb_comercio.py" "$d/index.html" >/dev/null; rm -rf "$T"
+  echo "OK $1 $(wc -c < "$d/index.html")"; }
+postm ropa moda/archivos/moda-comercio-ropa.js
+postm bazar moda/archivos/moda-comercio-bazar.js
+postm opticas optica/archivos/opt-comercio-cfg.js

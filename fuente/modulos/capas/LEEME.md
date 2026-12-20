@@ -19,3 +19,11 @@ después del núcleo, en orden alfabético. Reglas:
 - **`<prefijo>-capa.json`** opcional: `{"frame_src":["https://…"]}` suma orígenes a `frame-src` (videos embebidos).
 - **Archivos acompañantes** (app del socio, portero…) en `<capa>/archivos/`; los copia `tools/demos/build-demos.sh`.
 - Los `LEEME.md` no entran en el armado (pueden repetirse por carpeta).
+
+## V27.79 · capas `moda` y `optica`
+
+- **`media_src`** en `<prefijo>-capa.json` (`["data:","blob:"]` o `https://…`): suma `media-src` a la política de contenido (videos de producto).
+- **Capas que se apilan:** `DEMO_CAPA=optica,moda` carga primero `optica` (registra su rubro en `window.MODA_RUBROS`) y después `moda`.
+  Lo que una capa necesita de la otra se busca cuando se usa (funciones), nunca al cargar.
+- **Catálogo propio de comercio** (`moda`, `bazar`, `optica`): p51/p52 no se aplican; la capa trae su tienda dentro del menú público (`buildPubDoc`).
+- **Secciones de la barra:** las pantallas de una capa se ubican con `QS_OF` (no sólo `UX_SEC_OF`, que p50 rehace) y se agrupan con `UX_GROUPS`.
