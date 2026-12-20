@@ -2589,11 +2589,10 @@ async function ensureDefaults(){
   if(!SEC){SEC={admin:await sha('1234'),duress:await sha('9999'),fAdmin:true,fDuress:true};}
   if(!USERS){USERS=[];}
   if(!AREAS){AREAS=[
-    {id:uid(),name:'Recepción',desc:'Información general',icon:'sofa',wa:'',chime:''},
-    {id:uid(),name:'Consultas',desc:'Atención con profesionales de salud',icon:'stethoscope',wa:'',chime:''},
-    {id:uid(),name:'Asesoría y trámites',desc:'Registro, REPROCANN y documentación',icon:'doc',wa:'',chime:''},
-    {id:uid(),name:'Talleres',desc:'Capacitación y charlas',icon:'book',wa:'',chime:''},
-    {id:uid(),name:'Cuota social',desc:'Administración y pagos',icon:'card',wa:'',chime:''}];}
+    {id:uid(),name:'Recepción',desc:'Información, altas y consultas',icon:'sofa',wa:'',chime:''},
+    {id:uid(),name:'Profesores',desc:'Entrenadores y profesores de clases',icon:'book',wa:'',chime:''},
+    {id:uid(),name:'Cuotas',desc:'Membresías, packs y pagos',icon:'card',wa:'',chime:''},
+    {id:uid(),name:'Clases',desc:'Reservas, horarios y cupos',icon:'doc',wa:'',chime:''}];}
   if(!PASSES){PASSES=[];}
   save();
 }

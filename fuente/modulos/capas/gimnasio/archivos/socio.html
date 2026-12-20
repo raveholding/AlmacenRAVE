@@ -523,6 +523,15 @@ let D=null,fresh=false;
 try{const P=new URLSearchParams((location.hash||'').slice(1)),x=P.get('s')&&b64d(P.get('s'));if(x&&x.c){D=x;fresh=true;store('svbgym-socio',x);history.replaceState(null,'',location.pathname)}}catch(e){}
 if(!D)D=read('svbgym-socio',null);
 if(!D)D=demo();
+/* V27.78 · el enlace lo puede armar cualquiera: antes de mostrar nada se limpian los datos (sin HTML ni javascript:),
+   los números se fuerzan a número y el link de pago sólo vale si es https:// */
+D=(function(){const cl=v=>{if(typeof v==='string'){v=v.replace(/[<>"`]/g,'').replace(/'/g,'’');return /^\s*(javascript|data|vbscript):/i.test(v)?'':v;}
+  if(Array.isArray(v))return v.slice(0,500).map(cl);if(v&&typeof v==='object'){const o={};Object.keys(v).slice(0,200).forEach(k=>{o[cl(k)]=cl(v[k]);});return o;}
+  return typeof v==='number'||typeof v==='boolean'||v==null?v:'';};
+ const x=cl(D)||{};const N=v=>Number(v)||0;x.k=N(x.k);x.ma=N(x.ma);x.pr=N(x.pr);if(x.cr!=null)x.cr=N(x.cr);
+ if(Array.isArray(x.sl)){x.sl[0]=N(x.sl[0]);x.sl[1]=Array.isArray(x.sl[1])?x.sl[1].map(r=>Array.isArray(r)?[r[0],N(r[1])].concat(r.slice(2)):r):[];}
+ if(Array.isArray(x.pay)&&!/^https:\/\/[^\s]+$/i.test(String(x.pay[0]||'')))x.pay[0]='';
+ if(typeof x.n!=='string')x.n=String(x.n||'');if(!x.n)x.n='Socio';return x;})();
 const ui={tab:'inicio',day:0,timer:null};
 document.documentElement.style.setProperty('--teal',D.ac||'#c6f135');
 try{document.title=D.n.split(' ')[0]+' · '+D.b}catch(e){}

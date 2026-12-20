@@ -81,6 +81,15 @@ with sync_playwright() as p:
     chk(pg.locator('#psearch').count()==1 and pg.locator('#view [data-act=padd]').count()>=5,'Vender con los productos del gimnasio (con foto de ejemplo)')
     n0=ev("pos.lines.length");pg.locator('#view [data-act=padd]').first.click();pg.wait_for_timeout(400)
     chk(ev("pos.lines.length")==n0+1 and ev("document.activeElement.dataset.fld")=='qty','tocar un producto lo carga y pasa a la cantidad (como todas las demos)')
+    # ---- 10) app del socio: enlace de la ficha y enlace armado a mano (sin HTML ni javascript:) ----
+    link=ev("gAppLink(gActives()[0])");nm=ev("gActives()[0].name")
+    p2=b.new_page();p2.on('pageerror',lambda e:errs.append('socio: '+str(e)[:200]));p2.goto(URL.replace('index.html','')+'socio.html#'+link.split('#',1)[1]);p2.wait_for_timeout(1500)
+    chk(nm in p2.evaluate("document.body.innerText"),'la app del socio abre con el enlace de su ficha (%s)'%nm)
+    import json,base64
+    X='<img src=x onerror="window.__x=1">';o={'b':X,'n':'Ana'+X,'c':'SG-1'+X,'p':X,'k':X,'ma':X,'sl':[X,[[X,5,X]]],'pay':['javascript:window.__x=2',X],'d':X,'st':['ok',X],'av':[],'cl':[[X,1,X]]}
+    p2.goto(URL.replace('index.html','')+'socio.html#s='+base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('='));p2.wait_for_timeout(1200)
+    chk(p2.evaluate("!window.__x&&!document.querySelector('[onerror]')&&![...document.querySelectorAll('a[href]')].some(a=>/^javascript/i.test(a.getAttribute('href')))"),'enlace armado a mano con HTML y javascript: no se ejecuta nada')
+    p2.close()
     b.close()
 print('\n'.join('JS: '+e for e in errs))
 chk(not errs,'sin errores de JavaScript')
