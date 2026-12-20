@@ -63,7 +63,7 @@ const host = (q.get('h') || 'https://ntfy.sh').replace(/\/$/, '');
 const $ = (s) => document.querySelector(s);
 if (q.get('n')) { $('#biz').textContent = q.get('n'); document.title = 'Timbre · ' + q.get('n'); }
 let reason = '';
-const areas = (q.get('a') || 'Recepción|Consultas|Asesoría y trámites|Talleres|Cuota social').split('|').map((x) => x.trim()).filter(Boolean).slice(0, 8);
+const areas = (q.get('a') || 'Recepción|Profesores|Cuotas|Clases').split('|').map((x) => x.trim()).filter(Boolean).slice(0, 8);
 $('#chips').innerHTML = areas.map((a) => `<button class="chip" data-m="${a.replace(/[&<>"]/g, '')}">${a.replace(/[&<>"]/g, '')}</button>`).join('');
 const wa = (q.get('w') || '').replace(/\D/g, '');
 function waLink() {

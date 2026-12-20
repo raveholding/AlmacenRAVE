@@ -30,14 +30,15 @@ with sync_playwright() as p:
     v=ev("Object.keys(SCREENS).filter(k=>scrOk(k)&&uxVis(k))")
     chk(ev("user&&user.role")=='entrenador' and 'grutinas' in v and 'gmaq' in v and 'config' not in v,'Entrenador: entra con un toque y ve rutinas y máquinas, no Configuración')
     ctx.close()
-    # celular
+    # celular (rubro «todos»: todas las pantallas del gimnasio y las principales del núcleo)
     ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);pg=ctx.new_page();ev=pg.evaluate;errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto(URL+'#acceso');pg.wait_for_timeout(2200);pg.locator('#vbr-ov .vbr-it[data-k=gym]').click();pg.wait_for_timeout(1000);pg.evaluate("(()=>{const b=document.querySelector('#vbg-ov [data-v=ok]');if(b)b.click();})()");pg.wait_for_timeout(300)
+    pg.goto(URL+'#acceso');pg.wait_for_timeout(2200);pg.locator('#vbr-ov .vbr-it[data-k=todo]').click();pg.wait_for_timeout(1000);pg.evaluate("(()=>{const b=document.querySelector('#vbg-ov [data-v=ok]');if(b)b.click();})()");pg.wait_for_timeout(300)
     pg.locator('.lg-qs button',has_text='ADMIN').first.click();pg.wait_for_timeout(1500)
     anch=[]
-    for s in ['inicio','ginicio','gsocios','gacceso','gclases','grutinas','vender','clientes']:
+    for s in ['inicio','ginicio','gdash','gacceso','gsocios','gplanes','gcred','gcontacto','gclases','grutinas','grx','gwod','gmaq','gacad','gcanchas','gtorneos','glockers','vender','clientes','caja','config']:
         ev("k=>go(k)",s);pg.wait_for_timeout(500)
-        if ev("document.documentElement.scrollWidth")>392: anch.append(s)
-    chk(not anch and not errs,'celular 390 px: sin desborde horizontal ni errores %s %s'%(anch,errs[:2]))
+        w=ev("document.documentElement.scrollWidth")
+        if w>392: anch.append('%s(%d)'%(s,w))
+    chk(not anch and not errs,'celular 390 px: las pantallas del gimnasio (con Máquinas) sin desborde horizontal ni errores %s %s'%(anch,errs[:2]))
     b.close()
 print('%d/%d OK'%(sum(res),len(res)));sys.exit(0 if all(res) else 1)

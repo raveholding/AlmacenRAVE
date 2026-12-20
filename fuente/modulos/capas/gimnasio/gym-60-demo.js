@@ -17,7 +17,7 @@ window.VB_CAPA_PANTALLAS=['ginicio','gacceso','gsocios','gplanes','gclases','gag
 if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{gymBase(d);
   if(d.cfg.wholesale){d.cfg.wholesale.on=false;d.cfg.wholesale.only=false;d.cfg.wholesale.example=false;}d.agreements=[];d.customers=[];
   d.tenant=Object.assign({},d.tenant,{name:D.nombre||d.tenant.name,legal:D.nombre||d.tenant.legal,slogan:D.slogan||d.tenant.slogan});
-  d.menu=Object.assign({},d.menu,{clubOn:true});}catch(e){console.warn('gymBase',e&&e.message);}return r;};}
+  d.menu=Object.assign({},d.menu,{clubOn:true});(d.rubros||[]).forEach(x=>{if(x.id==='gm-memb')x.color='#4d7c0f';});}catch(e){console.warn('gymBase',e&&e.message);}return r;};}
 if(typeof kiniExtras==='function'){const o=kiniExtras;kiniExtras=function(){o.apply(this,arguments);try{
   /* el historial genérico del mostrador sólo deja ventas sueltas de la tienda (suplementos, bebidas, ropa): las cuotas las arma el gimnasio con sus socios */
   const plan=i=>{const p=prod(i.pid);return !!(p&&(p.gymPlan||p.noStock));};
@@ -112,6 +112,7 @@ const CSS=`#vbr-ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.82)
 .vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#0B0B0D;background:var(--gold);border-radius:999px;padding:.15rem .55rem}
 .vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}
 html.vbr-open #vbg-ov{display:none!important}
+@media (max-width:600px){#view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}}
 @media (max-width:600px){#ux-secnav .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ux-secnav .ux-chip{min-width:0}#ux-secnav .ux-chip *{overflow-wrap:anywhere}}
 @media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.9rem 1rem}.vbr-it .vbr-ic{grid-row:span 2;align-self:center;margin:0}}
 .g-idle{border:2px dashed var(--line,#ccc);border-radius:14px;padding:1.2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem}
@@ -145,4 +146,37 @@ html:not([data-theme=dark]) .g-acc{color:var(--gold2)}
 .gp-feed{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem}.gp-feed li{display:flex;gap:.5rem;align-items:center;font-size:.86rem}.gp-feed li span:first-child{opacity:.6;font-variant-numeric:tabular-nums;min-width:3.2em}
 @media (prefers-reduced-motion:reduce){.gp-live{animation:none!important}}`;
 const st=document.createElement('style');st.id='gym-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+/* ---------- 6 · el sistema del gimnasio es VERDE (regla del dueño), en tema claro y oscuro ----------
+   El núcleo de las demos pinta con naranja #FF841A (p41, p50, p43, p45/p46, p5j, p5p). Sin tocar el núcleo, la capa:
+   a) cambia los naranjas de todas las hojas de estilo (también las que se agregan después y las del marco de la web) por el lima;
+   b) cambia colores fijos en atributos (íconos SVG) y estilos en línea;
+   c) cuida el contraste: texto oscuro #0b0b0d sobre lima y, en tema claro, verde oscuro para texto y bordes lima sobre blanco. */
+const GV=[[/#ff841a/gi,'#c6f135'],[/#ff8a1f/gi,'#c6f135'],[/#e86f05/gi,'#9fca12'],[/#e36a00/gi,'#9fca12'],[/#ea580c/gi,'#9fca12'],[/#f27a12/gi,'#b5e02a'],[/#ff9a4[25]/gi,'#d4ff4a'],[/#ff9f4d/gi,'#d4ff4a'],[/#ff7a1a/gi,'#c6f135'],[/#e8be6e/gi,'#d4ff4a'],[/rgba\(\s*232\s*,\s*190\s*,\s*110\s*,/gi,'rgba(212,255,74,'],[/rgba\(\s*201\s*,\s*150\s*,\s*62\s*,/gi,'rgba(198,241,53,'],[/rgb\(\s*201\s*,\s*150\s*,\s*62\s*\)/gi,'rgb(198,241,53)'],[/#b8862f/gi,'#9fca12'],[/#e0b86a/gi,'#d4ff4a'],[/rgba\(\s*184\s*,\s*134\s*,\s*47\s*,/gi,'rgba(159,202,18,'],[/#3a2c14/gi,'#1a2205'],[/#1a140c/gi,'#0b0b0d'],[/#3a1e05/gi,'#1a2205'],[/#ff9433/gi,'#d4ff4a'],
+ [/#b8430a/gi,'#3f6212'],[/#c8963e/gi,'#c6f135'],[/#c9963e/gi,'#c6f135'],[/#a87a28/gi,'#9fca12'],[/#dba854/gi,'#d4ff4a'],[/#17110b/gi,'#11160a'],[/#1f1a14/gi,'#181c10'],
+ [/rgba\(\s*255\s*,\s*132\s*,\s*26\s*,/gi,'rgba(198,241,53,'],[/rgb\(\s*255\s*,\s*132\s*,\s*26\s*\)/gi,'rgb(198,241,53)']];
+const verde=t=>{let o=String(t||'');GV.forEach(([a,b])=>{o=o.replace(a,b);});return o;};
+const GCSS=`html,html[data-theme],html.vbf,html.vbf[data-theme]{--gold:#c6f135!important;--gold2:#9fca12!important;--gold-ink:#c6f135!important;--lg-ac:#c6f135!important;--lg-ac2:#d4ff4a!important}
+html[data-theme=light],html.vbf[data-theme=light]{--gold-ink:#3f6212!important;--gold2:#4d7c0f!important}
+.btn.gold,.btn.primary,.btn.on,.fk.gold,.fk.gold small,#qa-grid button.pri,#qa-grid button.pri small,#side a.on,#side a.on *,.ux-pos-btn,.ux-pos-btn *,.vb2-rib .vb2-go,.lg-qs .pri,.lg-qs .pri *,.lg-qs button.on,.lg-qs button.on *,.lg-go,.vbr-it em,.th-seg .on,.th-seg .on *,.ux-chip.on,.ux-chip.on *,.g-tag,.g-pill{color:#0b0b0d!important}
+.vb2-rib .vb2-k{color:#c6f135!important;background:rgba(198,241,53,.16)!important}
+html[data-theme=light] .ux-tabs a.on,html[data-theme=light] .lg-back,html[data-theme=light] a.lg-back{color:#3f6212!important;border-color:#4d7c0f!important}
+html[data-theme=light] .g-acc{color:#3f6212!important}`;
+function verdeHojas(doc){try{doc.querySelectorAll('style').forEach(st=>{if(st.id==='gym-verde')return;const t=st.textContent;if(!t||st.__gv===t)return;const n=verde(t);if(n!==t)st.textContent=n;st.__gv=st.textContent;});
+ if(!doc.getElementById('gym-verde')){const g=doc.createElement('style');g.id='gym-verde';g.textContent=GCSS;(doc.head||doc.documentElement).appendChild(g);}else{const g=doc.getElementById('gym-verde');if(g.nextElementSibling)(doc.head||doc.documentElement).appendChild(g);}}catch(e){}}
+const rgb=s=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(s||'');return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null;};
+const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);};
+const esLima=c=>c&&c[3]>.5&&c[1]>=200&&c[0]>=150&&c[0]<=215&&c[2]<=110;
+function fondo(el){for(let e=el;e&&e.nodeType===1;e=e.parentElement){const c=rgb(getComputedStyle(e).backgroundColor);if(c&&c[3]>.5)return c;}return [255,255,255,1];}
+function contraste(doc){try{const W=doc.defaultView;doc.querySelectorAll('[style],[fill],[stroke],[stop-color]').forEach(e=>{
+  const st=e.getAttribute('style');if(st){const n=verde(st);if(n!==st)e.setAttribute('style',n);}['fill','stroke','stop-color'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=verde(v);if(n!==v)e.setAttribute(a,n);}});});
+ const root=doc.body;if(!root)return;root.querySelectorAll('[data-gvc]').forEach(e=>{e.style.removeProperty('color');e.removeAttribute('data-gvc');});
+ root.querySelectorAll('button,a,span,b,small,strong,em,i,div,p,h1,h2,h3,h4,label,td,th,li').forEach(e=>{if(!e.firstChild)return;const cs=W.getComputedStyle(e);const col=rgb(cs.color);if(!col)return;
+  const bg=fondo(e);if(esLima(bg)&&lum(col)>.45){e.style.setProperty('color','#0b0b0d','important');e.setAttribute('data-gvc','1');return;}
+  if(esLima(col)&&lum(bg)>.6){e.style.setProperty('color','#3f6212','important');e.setAttribute('data-gvc','1');}});}catch(e){}}
+let gvT=0;const pasar=()=>{/* las hojas de estilo se corrigen en el acto (antes de pintar); el contraste, un instante después */verdeHojas(document);clearTimeout(gvT);gvT=setTimeout(()=>{verdeHojas(document);contraste(document);const f=document.getElementById('pubframe');try{if(f&&f.contentDocument){verdeHojas(f.contentDocument);contraste(f.contentDocument);}}catch(e){}},60);};
+verdeHojas(document);
+const gvMo=new MutationObserver(pasar);const gvArr=()=>{gvMo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-theme','class']});pasar();};
+if(document.body)gvArr();else document.addEventListener('DOMContentLoaded',gvArr);
+/* el marco de la web: cada vez que carga, mismo verde para la franja de acceso */
+setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.contentDocument;if(d&&d.body&&!d.__gvMo){d.__gvMo=new MutationObserver(pasar);d.__gvMo.observe(d.documentElement,{childList:true,subtree:true});pasar();}}catch(e){}},700);
 })();
