@@ -44,6 +44,23 @@ KINI_LOGO="$H/opticas.svg" KINI_LOGO_TICKET="$H/opticas-ticket.svg" KINI_C1='#24
  DEMO_NOMBRE="Óptica Demo" DEMO_SLOGAN="Anteojos, cristales, contacto y probador virtual · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=optica DEMO_FIJO=1 DEMO_CAPA=optica,moda \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/opticas/index.html" | tail -1
 exit 0; fi
+# V27.81 · Gastronomía y Cafetería desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/gastro (salón y mesas
+# con QR/NFC, mozo, comandas, cocina, delivery y PedidosYa, fichas técnicas con descuento de insumos, fermentación, carta del cliente
+# con seguimiento en vivo, asistente de comandas por voz). Push SÍ (sólo gastronomía, heladería y cafetería).
+# Gastronomía: 8 rubros, uno por carpeta (raíz = Restaurante; /parrilla/ /cafeteria/ /bar/ /pizzeria/ /foodtruck/ /cadena/ /darkkitchen/),
+# cada uno con su base en el navegador. Cafetería: un solo rubro (DEMO_CATALOGO=cafe).
+gastro(){ d="$OUT/gastronomia${2:+/$2}"; mkdir -p "$d"
+KINI_LOGO="$H/gastronomia.svg" KINI_LOGO_TICKET="$H/gastronomia-ticket.svg" KINI_C1='#242220' KINI_C2='#e0912b' KINI_C3='#9a5b0c' DEMO_ID="vb-demo-gastronomia${2:+-$2}" PUBLIC_URL="https://raveholding.github.io/vb-demo-gastronomia/${2:+$2/}" \
+ DEMO_NOMBRE="Gastronomía Demo" DEMO_SLOGAN="Restaurantes, parrillas, cafeterías, bares y pizzerías · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=gastro DEMO_RUBRO="$1" DEMO_FIJO=1 DEMO_CAPA=gastro \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$d/index.html" | tail -1; }
+if [ "$2" = "gastronomia" ]; then mk gastronomia
+gastro restaurante; for k in parrilla cafeteria bar pizzeria foodtruck cadena darkkitchen; do gastro $k $k; done
+exit 0; fi
+if [ "$2" = "cafeteria" ]; then mk cafeteria
+KINI_LOGO="$H/cafeteria.svg" KINI_LOGO_TICKET="$H/cafeteria-ticket.svg" KINI_C1='#242220' KINI_C2='#c8874a' KINI_C3='#7a4b1f' DEMO_ID=vb-demo.cafeteria PUBLIC_URL=https://raveholding.github.io/vb-demo.cafeteria/ \
+ DEMO_NOMBRE="Cafetería Demo" DEMO_SLOGAN="Café de especialidad, panadería y pet friendly · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=cafe DEMO_FIJO=1 DEMO_CAPA=gastro \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/cafeteria/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \
