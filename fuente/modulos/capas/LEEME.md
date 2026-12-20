@@ -27,3 +27,12 @@ después del núcleo, en orden alfabético. Reglas:
   Lo que una capa necesita de la otra se busca cuando se usa (funciones), nunca al cargar.
 - **Catálogo propio de comercio** (`moda`, `bazar`, `optica`): p51/p52 no se aplican; la capa trae su tienda dentro del menú público (`buildPubDoc`).
 - **Secciones de la barra:** las pantallas de una capa se ubican con `QS_OF` (no sólo `UX_SEC_OF`, que p50 rehace) y se agrupan con `UX_GROUPS`.
+
+## V27.81 · capas `gastro` y `salud`
+
+- **`DEMO_RUBRO`** (build.py → `RAVE_DEMO.rubro`): rubro fijo dentro de una capa. Gastronomía arma una carpeta por rubro con su propio `DEMO_ID` (base aparte).
+- **Web pública propia de la capa** como documento generado (`gas-f-carta-doc.js` desde `carta.html`, `sal-d-turnero-doc.js` desde `turnero.html`)
+  que entra por `buildPubDoc`; los `.html` de una capa no entran al armado.
+- **Push** sólo en capas gastronómicas (`RAVE_BUILD.capas`, p5p-demo-vb2). Salud no lo lleva.
+- **Acento del rubro**: como gimnasio, la capa cambia los naranjas del núcleo (#FF841A y familia) en hojas y estilos en línea; salud usa
+  `var(--sal-acc)` para que siga al rubro elegido sin recompilar.

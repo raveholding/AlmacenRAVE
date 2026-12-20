@@ -61,6 +61,14 @@ KINI_LOGO="$H/cafeteria.svg" KINI_LOGO_TICKET="$H/cafeteria-ticket.svg" KINI_C1=
  DEMO_NOMBRE="Cafetería Demo" DEMO_SLOGAN="Café de especialidad, panadería y pet friendly · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=cafe DEMO_FIJO=1 DEMO_CAPA=gastro \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/cafeteria/index.html" | tail -1
 exit 0; fi
+# V27.81 · Salud y Estética desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/salud (motor de turnos:
+# hoy en el local, agenda por sucursal y profesional, turnero online, fichas y consentimientos, profesionales y liquidación,
+# ranking, stock por sucursal, campañas, insumos por servicio, gift cards). 5 rubros: barbería, peluquería, spa, uñas y tatuajes. Sin push.
+if [ "$2" = "salud" ]; then mk salud
+KINI_LOGO="$H/salud.svg" KINI_LOGO_TICKET="$H/salud-ticket.svg" KINI_C1='#242220' KINI_C2='#d3263a' KINI_C3='#a81d2e' DEMO_ID=vb-demo-salud.estetica PUBLIC_URL=https://raveholding.github.io/vb-demo-salud.estetica/ \
+ DEMO_NOMBRE="Salud y Estética Demo" DEMO_SLOGAN="Barberías, peluquerías, spa, uñas y tatuajes · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=salud DEMO_FIJO=1 DEMO_CAPA=salud \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/salud/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \
