@@ -36,3 +36,11 @@ después del núcleo, en orden alfabético. Reglas:
 - **Push** sólo en capas gastronómicas (`RAVE_BUILD.capas`, p5p-demo-vb2). Salud no lo lleva.
 - **Acento del rubro**: como gimnasio, la capa cambia los naranjas del núcleo (#FF841A y familia) en hojas y estilos en línea; salud usa
   `var(--sal-acc)` para que siga al rubro elegido sin recompilar.
+
+## V27.82 · capas `medicina` y `servicios`
+
+- **Capas apiladas al revés**: `DEMO_CAPA=salud,medicina` (medicina va DESPUÉS de salud y usa su motor de turnos por `window.BCR`).
+- **Una capa, dos demos**: `servicios` arma Taller + lubricentro (`DEMO_CATALOGO=taller`) y Servicio técnico (`DEMO_CATALOGO=servtec`).
+- **Selector de rubro al abrir** propio de cada capa (no aparece si se entra directo por `#acceso` o `#panel`).
+- **Web pública como documento generado en JS** (`srv-d-web.js`): dentro de un archivo de capa nunca escribir `</script>` literal (va `<\/script>`).
+- La mano de obra y los servicios no tienen stock: la capa guarda y repone su stock alrededor de `commitSale` (también dentro de un combo/kit).

@@ -69,6 +69,29 @@ KINI_LOGO="$H/salud.svg" KINI_LOGO_TICKET="$H/salud-ticket.svg" KINI_C1='#242220
  DEMO_NOMBRE="Salud y Estética Demo" DEMO_SLOGAN="Barberías, peluquerías, spa, uñas y tatuajes · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=salud DEMO_FIJO=1 DEMO_CAPA=salud \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/salud/index.html" | tail -1
 exit 0; fi
+# V27.82 · Medicina desde la fuente única: núcleo + capa salud (motor de turnos y turnero web) + capa medicina (sala de espera,
+# historia clínica con evoluciones y signos vitales, odontograma, coberturas con copago, planes y presupuestos, recetas y órdenes
+# imprimibles, liquidación de profesionales, tablero clínico). 5 rubros: consultorio médico, odontología, centro multiprofesional,
+# kinesiología y psicología. Sin push.
+if [ "$2" = "medicina" ]; then mk medicina
+KINI_LOGO="$H/medicina.svg" KINI_LOGO_TICKET="$H/medicina-ticket.svg" KINI_C1='#242220' KINI_C2='#0e7490' KINI_C3='#0b5f76' DEMO_ID=vb-demo.medicina PUBLIC_URL=https://raveholding.github.io/vb-demo.medicina/ \
+ DEMO_NOMBRE="Centro Médico Demo" DEMO_SLOGAN="Consultorios médicos, odontológicos y centros multiprofesionales · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=salud DEMO_RUBRO=medicina DEMO_FIJO=1 DEMO_CAPA=salud,medicina \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/medicina/index.html" | tail -1
+exit 0; fi
+# V27.82 · Taller mecánico + lubricentro y Servicio técnico desde la fuente única: núcleo + capa servicios (órdenes de trabajo,
+# presupuestos aprobados por el cliente, estados con aviso por WhatsApp, seguimiento web por número de orden, repuestos con stock,
+# mano de obra, garantías, entrega y cobro en Vender). El taller suma vehículos por patente con historial, turnos y lubricentro
+# (cambio de aceite y filtros con km, próximo service por km y fecha, venta por litro, combos de service). Sin push.
+if [ "$2" = "taller" ]; then mk taller
+KINI_LOGO="$H/taller.svg" KINI_LOGO_TICKET="$H/taller-ticket.svg" KINI_C1='#242220' KINI_C2='#2563eb' KINI_C3='#1d4ed8' DEMO_ID=vb-demo-taller PUBLIC_URL=https://raveholding.github.io/vb-demo-taller/ \
+ DEMO_NOMBRE="Taller Demo" DEMO_SLOGAN="Talleres mecánicos, lubricentros y gomerías · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=taller DEMO_RUBRO=taller DEMO_FIJO=1 DEMO_CAPA=servicios \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/taller/index.html" | tail -1
+exit 0; fi
+if [ "$2" = "serviciotecnico" ]; then mk serviciotecnico
+KINI_LOGO="$H/serviciotecnico.svg" KINI_LOGO_TICKET="$H/serviciotecnico-ticket.svg" KINI_C1='#242220' KINI_C2='#7c3aed' KINI_C3='#6d28d9' DEMO_ID=vb-demo-serviciotecnico PUBLIC_URL=https://raveholding.github.io/vb-demo-serviciotecnico/ \
+ DEMO_NOMBRE="Servicio Técnico Demo" DEMO_SLOGAN="Celulares, computadoras, audio, TV y consolas · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=servtec DEMO_RUBRO=servtec DEMO_FIJO=1 DEMO_CAPA=servicios \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/serviciotecnico/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \

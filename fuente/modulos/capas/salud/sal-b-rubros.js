@@ -96,7 +96,7 @@ function apply(){const k=RK(),P=R[k],D=G();
  (S.users||[]).forEach(u=>{if(!u.r0)u.r0=u.name;const e=u.empId&&S.employees.find(z=>z.id===u.empId);u.name=u.r0;if(k!=='barberia'&&e&&e.r0&&e.bc){u.name=rw(u.r0.replace(e.r0.name.replace(' (ejemplo)',''),e.name.replace(' (ejemplo)','')));}else if(k!=='barberia')u.name=rw(u.r0);});
  (S.puestos||[]).forEach(p=>{if(!p.r0)p.r0=p.name;p.name=rw(p.r0);});(S.tasks||[]).forEach(t=>{if(!t.r0)t.r0=t.title;t.title=rw(t.r0);});
  /* clientes: nombres femeninos según el rubro (mismo apellido e historial) */
- let j=0;(S.customers||[]).forEach((c,i)=>{if(!c.bc)return;if(c.r0==null)c.r0=c.name;const fem=((i*37)%100)/100<P.fem;c.name=fem?F[(i+j++)%F.length]:c.r0;});
+ let j=0;(S.customers||[]).forEach((c,i)=>{if(!c.bc||c.bc.real)return;/* V27.82 · los pacientes/clientes reales no se renombran */if(c.r0==null)c.r0=c.name;const fem=((i*37)%100)/100<P.fem;c.name=fem?F[(i+j++)%F.length]:c.r0;});
  D.turnos.forEach(t=>{const c=t.cust&&S.customers.find(z=>z.id===t.cust);if(t.r0==null)t.r0=t.name;t.name=c?custFull(c).replace(' (ejemplo)',''):t.r0;});
  /* local, sucursales, Club y menú */
  if(S.tenant){if(!S.tenant.r0)S.tenant.r0={name:S.tenant.name,legal:S.tenant.legal,slogan:S.tenant.slogan};S.tenant.name=k==='barberia'?S.tenant.r0.name:P.ten;S.tenant.legal=rw(S.tenant.r0.legal||'');S.tenant.slogan=k==='barberia'?S.tenant.r0.slogan:P.t;}
