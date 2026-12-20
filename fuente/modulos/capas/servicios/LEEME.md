@@ -36,9 +36,11 @@ o «Acceso del equipo» con usuarios sin clave (ADMIN, jefe de taller/técnico, 
 - **En esta capa**: órdenes con diagnóstico, fotos, técnico sin precios, presupuesto y cobro; áreas de trabajo; estado previo / accesorios; catálogo de
   servicios con garantía; turnos online sólo con horarios libres y su confirmación; vehículos/equipos con historial; garantías y reclamos;
   recordatorios por WhatsApp; impresiones de taller; productividad y comisión; seguimiento web; lubricentro completo.
-- **No portado** (ver límites): control eléctrico previo específico de car audio/alarmas como pantalla propia (queda en el checklist del estado previo),
-  «Seguridad y ambiente» y «Equipamiento» del taller viejo, cronómetro por tarea y pruebas de calidad por tipo de equipo del servicio técnico viejo
-  (queda el estado «Control de calidad / En prueba»).
+- **Sumado al portar**: área «Car audio, alarmas y accesorios» con instalaciones y el estado eléctrico previo en el checklist de recepción
+  (se imprime en el comprobante); cronómetro de trabajo por orden; pruebas de calidad por tipo de equipo que hay que marcar para pasar a «Listo»;
+  «Seguridad y equipamiento» del taller (service de equipos, matafuegos y retiro de aceite usado con manifiesto).
+- **Sin verificar contra el núcleo**: respaldo cifrado `.vbk` e importación desde Excel de la demo vieja del taller (el núcleo trae su propio
+  «Datos y respaldo»); la tienda nueva trae ~35 artículos de ejemplo (la vieja traía 46).
 
 ## Límites
 
