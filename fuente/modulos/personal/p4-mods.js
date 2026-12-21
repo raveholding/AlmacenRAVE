@@ -85,7 +85,7 @@ reg('impex','Importar / Exportar','file','impex',()=>`<h1>Importar / Exportar to
  <p class="sm mut">Se reconocen separadores ; , y tabulación, y codificación UTF-8 o ANSI. Máximo 20.000 filas / 15 MB. Excel <b>.xlsx</b> se lee directo (primera hoja; las fechas y los números se convierten solos). El formato viejo <b>.xls</b> no: guardalo como .xlsx o CSV.</p><div id="im-body"></div></div>
  <div class="card" style="margin-top:1rem"><h3>Último lote importado</h3>${S.batches.length?`<p class="sm">${fmtDT(S.batches[S.batches.length-1].ts)} · ${esc(S.batches[S.batches.length-1].ent)} · ${esc(S.batches[S.batches.length-1].file)} · ${S.batches[S.batches.length-1].created.length} nuevos / ${S.batches[S.batches.length-1].updated.length} actualizados ${S.batches[S.batches.length-1].undone?'<span class="tag">deshecho</span>':''}</p><button class="btn sm red" data-act="impUndo" ${S.batches[S.batches.length-1].undone?'disabled':''}>Deshacer último lote</button>`:'<p class="mut sm">Todavía no importaste nada.</p>'}</div>`,
  ()=>{$('#im-f').addEventListener('change',impLoad);},'Datos');
-A.impTpl=()=>{const e=val('im-e');download('plantilla-'+e+'.csv',toCSV(TPL[e],e==='productos'?[['Ejemplo','Almacén',1500,1000,10,'und','779000000','no']]:[['Ejemplo',2500,'Mostrador','1234']]),'text/csv;charset=utf-8');};
+A.impTpl=()=>{const e=val('im-e');if(IMP[e]&&IMP[e].tpl)return download('plantilla-'+e+'.csv',toCSV(IMP[e].tpl,[IMP[e].ej]),'text/csv;charset=utf-8');download('plantilla-'+e+'.csv',toCSV(TPL[e],e==='productos'?[['Ejemplo','Almacén',1500,1000,10,'und','779000000','no']]:[['Ejemplo',2500,'Mostrador','1234']]),'text/csv;charset=utf-8');};
 /* lector de .xlsx sin librerías: zip + XML (DecompressionStream del navegador) */
 async function xlsxRows(buf){
  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
@@ -144,6 +144,7 @@ function impEval(){const I=imp,F=IMP[I.ent].fields,out=[];const seen=new Set();l
    const bc=g('barcode');res.d={name,rubro:rubroObj?rubroObj.id:'',price:pr,cost:cs,stock:stv,unit,barcode:bc,menu:mn};
    const key=bc||norm(name);if(seen.has(key))res.errors.push('duplicado dentro del archivo');seen.add(key);
    const ex=S.products.find(p=>(bc&&p.barcode===bc)||norm(p.name)===norm(name));if(ex){res.ex=ex;res.st=I.dup==='update'?'actualizar':'omitir';}}
+  else if(IMP[I.ent].eval)IMP[I.ent].eval(I,g,res,seen); /* V27.83 · entidades que traen su propia validación (clientes con provincia/localidad) */
   else{const name=g('name');const rt=cents(g('rate'));if(!name)res.errors.push('falta nombre');if(isNaN(rt)||rt<0)res.errors.push('valor hora inválido');const pu=S.puestos.find(p=>norm(p.name)===norm(g('puesto')));const pin=/^\d{4}$/.test(g('pin'))?g('pin'):String(1000+Math.floor(Math.random()*9000));
    res.d={name,rate:rt,puestoId:pu?pu.id:(S.puestos[0]||{}).id,pin};const key=norm(name);if(seen.has(key))res.errors.push('duplicado dentro del archivo');seen.add(key);const ex=S.employees.find(e=>norm(e.name)===key);if(ex){res.ex=ex;res.st=I.dup==='update'?'actualizar':'omitir';}}
   if(res.errors.length){res.st='error';er++;}else if(res.st==='nuevo')n++;else if(res.st==='actualizar')u++;else o++;out.push(res);});
@@ -158,14 +159,15 @@ document.addEventListener('change',e=>{const t=e.target;if(!imp||!t.id)return;if
 A.impTest=()=>{const ev=imp.ev;toast('Prueba: '+ev.n+' nuevos, '+ev.u+' a actualizar, '+ev.o+' omitidos, '+ev.er+' con error. No se guardó nada.');};
 A.impGo=()=>{if(!can('impex')||!imp)return;const ev=impEval();if(ev.er)return toast('Hay filas con error.',1);
  confirmBox('Confirmar importación',`Se crean ${ev.n} y se actualizan ${ev.u}. Es atómico: si algo falla se revierte solo.`,()=>{
-  const snap=JSON.stringify({p:S.products,e:S.employees});const batch={id:uid(),ts:now(),user:user.name,file:imp.file,ent:imp.ent,created:[],updated:[]};
-  try{ev.rows.forEach(r=>{if(r.st==='nuevo'){const id=uid();if(imp.ent==='productos')S.products.push(Object.assign({id,active:true,desc:''},r.d));else S.employees.push(Object.assign({id,active:true},r.d));batch.created.push(id);}
+  const X=IMP[imp.ent];const snap=JSON.stringify({p:S.products,e:S.employees,c:X.coll?X.coll():null});const batch={id:uid(),ts:now(),user:user.name,file:imp.file,ent:imp.ent,created:[],updated:[]};
+  try{ev.rows.forEach(r=>{if(X.create){if(r.st==='nuevo'){const n=X.create(r.d);batch.created.push(n.id);}else if(r.st==='actualizar'){batch.updated.push({id:r.ex.id,before:JSON.parse(JSON.stringify(r.ex))});X.update(r.ex,r.d);}return;}
+   if(r.st==='nuevo'){const id=uid();if(imp.ent==='productos')S.products.push(Object.assign({id,active:true,desc:''},r.d));else S.employees.push(Object.assign({id,active:true},r.d));batch.created.push(id);}
    else if(r.st==='actualizar'){batch.updated.push({id:r.ex.id,before:JSON.parse(JSON.stringify(r.ex))});if(imp.ent==='productos'){const d=Object.assign({},r.d);if(!can('view_cost'))delete d.cost;Object.assign(r.ex,d);}else Object.assign(r.ex,{rate:r.d.rate,puestoId:r.d.puestoId});}});
    S.batches.push(batch);audit('IMPORTAR',imp.ent+' · '+imp.file+' · '+batch.created.length+' nuevos / '+batch.updated.length+' act.');save();toast('Importación lista');imp=null;rerender();}
-  catch(err){const s=JSON.parse(snap);S.products=s.p;S.employees=s.e;toast('Falló y se revirtió todo: '+err.message,1);}});};
+  catch(err){const s=JSON.parse(snap);S.products=s.p;S.employees=s.e;if(X.coll&&s.c)S.customers=s.c;toast('Falló y se revirtió todo: '+err.message,1);}});};
 A.impUndo=()=>{const b=S.batches[S.batches.length-1];if(!b||b.undone)return;
- const used=b.ent==='productos'&&S.sales.some(s=>s.items.some(it=>b.created.includes(it.pid)));if(used)return toast('No se puede deshacer: hay ventas de productos de ese lote.',1);
- confirmBox('Deshacer lote','Se eliminan los creados y se restauran los actualizados.',()=>{const coll=b.ent==='productos'?S.products:S.employees;b.created.forEach(id=>{const i=coll.findIndex(x=>x.id===id);if(i>=0)coll.splice(i,1);});b.updated.forEach(u=>{const o=coll.find(x=>x.id===u.id);if(o)Object.assign(o,u.before);});b.undone=true;audit('DESHACER_IMPORTACION',b.file);save();rerender();});};
+ const used=b.ent==='productos'&&S.sales.some(s=>s.items.some(it=>b.created.includes(it.pid)))||b.ent==='clientes'&&S.sales.some(s=>b.created.includes(s.cust));if(used)return toast('No se puede deshacer: hay ventas de productos de ese lote.',1);
+ confirmBox('Deshacer lote','Se eliminan los creados y se restauran los actualizados.',()=>{const coll=b.ent==='productos'?S.products:(IMP[b.ent]&&IMP[b.ent].coll?IMP[b.ent].coll():S.employees);b.created.forEach(id=>{const i=coll.findIndex(x=>x.id===id);if(i>=0)coll.splice(i,1);});b.updated.forEach(u=>{const o=coll.find(x=>x.id===u.id);if(o)Object.assign(o,u.before);});b.undone=true;audit('DESHACER_IMPORTACION',b.file);save();rerender();});};
 
 /* ===== Pedidos PedidosYa (simulado) ===== */
 const PYS=['recibido','aceptado','preparacion','listo','entregado'];

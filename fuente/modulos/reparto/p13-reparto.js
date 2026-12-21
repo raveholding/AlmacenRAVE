@@ -196,7 +196,10 @@ async function repImport(){if(repImpBusy||!repOn()||!S.cfg.rep.menu||typeof CLOU
  }catch(e){}finally{repImpBusy=false;}return n;}
 setInterval(()=>{if(user&&!$('#panel').hidden&&!document.hidden)repImport();},8000);
 /* ---------- BANDEJA ÚNICA DE DESPACHO ---------- */
-let repTab='bandeja',repFil={zona:'',orig:''},repSel=new Set();
+let repTab='bandeja',repFil={zona:'',orig:'',loc:''},repSel=new Set();
+/* V27.83 · localidad del envío: la del pedido o, si no tiene, la de la ficha del cliente */
+const geoNz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const repLoc=e=>{const l=e&&e.cli&&e.cli.loc;if(l)return String(l).trim();const c=e&&e.cli&&e.cli.custId&&typeof custById==='function'?custById(e.cli.custId):null;return c&&c.loc||'';};
 const repHoy=e=>now()-e.ts<36*3600000;
 function repBadgeCobro(e){if(e.cobro&&e.cobro.modo==='cc')return '<span class="rep-cb-b pagado">CUENTA CORRIENTE</span>';return !repNoCob(e)?`<span class="rep-cb-b cobrar">COBRAR ${money(e.total)}${e.cobro.modo==='digital'?' · QR':''}</span>`:'<span class="rep-cb-b pagado">PAGADO</span>';}
 function repCardHtml(e){const o=REP_ORIG[e.orig]||['📦','Otro'];const late=e.vh&&(()=>{const d=new Date(now());const[h,m]=e.vh.split(':');d.setHours(+h,+m,0,0);return d.getTime()<now()&&!['entregado','cancelado'].includes(e.estado);})();
@@ -210,10 +213,11 @@ function repCardHtml(e){const o=REP_ORIG[e.orig]||['📦','Otro'];const late=e.v
  <button class="btn sm ghost" data-act="repVer" data-id="${esc(e.id)}">Ver</button></div></article>`;}
 function repCol(tit,L,extra){return `<section class="rep-col" aria-label="${esc(tit)}"><h3>${esc(tit)} <span class="tag">${L.length}</span></h3>${extra||''}${L.map(repCardHtml).join('')||'<p class="sm mut">—</p>'}</section>`;}
 function repBandeja(){const c=repCfg();let E=(S.envios||[]).filter(e=>!['cancelado'].includes(e.estado)&&(repHoy(e)||!['entregado'].includes(e.estado)));
- if(repFil.zona)E=E.filter(e=>e.zona===repFil.zona);if(repFil.orig)E=E.filter(e=>e.orig===repFil.orig);
+ if(repFil.zona)E=E.filter(e=>e.zona===repFil.zona);if(repFil.orig)E=E.filter(e=>e.orig===repFil.orig);const LOCS=[...new Set(E.map(repLoc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));if(repFil.loc&&!LOCS.includes(repFil.loc))repFil.loc='';if(repFil.loc)E=E.filter(e=>repLoc(e)===repFil.loc);
  const ord=(a,b)=>(b.prio==='urgente')-(a.prio==='urgente')||((a.vh||'99')+'').localeCompare((b.vh||'99')+'')||a.ts-b.ts;
  const by=st=>E.filter(e=>st.includes(e.estado)).sort(ord);const listos=by(['listo']).filter(e=>!e.rutaId),asign=by(['listo']).filter(e=>e.rutaId);
  return `<div class="row rep-fil"><select id="rep-fz" aria-label="Filtrar por zona"><option value="">Todas las zonas</option>${c.zonas.map(z=>`<option value="${esc(z.id)}" ${repFil.zona===z.id?'selected':''}>${esc(z.nombre)}</option>`).join('')}</select>
+ ${LOCS.length?`<select id="rep-fl" aria-label="Filtrar por localidad"><option value="">Todas las localidades</option>${LOCS.map(l=>`<option ${repFil.loc===l?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
  <select id="rep-fo" aria-label="Filtrar por origen"><option value="">Todos los orígenes</option>${Object.keys(REP_ORIG).map(k=>`<option value="${k}" ${repFil.orig===k?'selected':''}>${REP_ORIG[k][0]} ${REP_ORIG[k][1]}</option>`).join('')}</select><span class="sp"></span>
  <button class="btn sm" data-act="repSugerir">✨ Sugerir rutas</button><button class="btn sm gold" data-act="repArmar" ${repSel.size?'':'disabled'}>Armar hoja de ruta (${repSel.size})</button></div>
  <div class="rep-board">${repCol('Nuevos',by(['nuevo']))}${repCol('Preparando',by(['preparando']))}${repCol('Listos para salir',listos.concat(asign),listos.length?`<button class="btn sm ghost" data-act="repSelAll">Elegir todos</button>`:'')}${repCol('En camino',by(['en_ruta']))}${repCol('Ausentes / volvieron',by(['ausente','devuelto']))}${repCol('Entregados hoy',by(['entregado']).filter(repHoy).slice(-30))}</div>`;}
@@ -247,7 +251,7 @@ A.repEdit=el=>{const e=repEnv(el.dataset.id);if(!e)return;$$('#modal-root .ov').
    Object.assign(e,{orig:o.orig,prio:o.prio,cli:Object.assign({},e.cli,o.cli),zona:o.zona,zonaNom:z?z.nombre:'',tarifa:o.tarifa,vd:o.vd,vh:o.vh,cobro:o.cobro,nota:o.nota,eta:z&&z.eta?z.eta:e.eta});
    repHist(e,'editado');audit('REPARTO_EDITADO','#'+e.n);save();rerender();}});repFormBind(w,tf=>e.total-(e.tarifa||0)+tf);};
 A.repCancel=el=>{const e=repEnv(el.dataset.id);if(!e)return;confirmBox('Cancelar el envío #'+e.n,e.saleId?'La venta ya está cobrada: si corresponde devolver el dinero, hacé la nota de crédito desde Ventas.':'El pedido no tenía venta registrada: no se toca la caja.',()=>{repSetEst(e,'cancelado');repSel.delete(e.id);save();rerender();},'Cancelar el envío');};
-document.addEventListener('change',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('rep-selt'))repSelT(t);if(t.id==='rep-fz'){repFil.zona=t.value;rerender();}if(t.id==='rep-fo'){repFil.orig=t.value;rerender();}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('rep-selt'))repSelT(t);if(t.id==='rep-fz'){repFil.zona=t.value;rerender();}if(t.id==='rep-fo'){repFil.orig=t.value;rerender();}if(t.id==='rep-fl'){repFil.loc=t.value;rerender();}});
 /* ---------- HOJAS DE RUTA ---------- */
 const repRepsAct=()=>repCfg().reps.filter(r=>r.activo!==false);
 const repOcupado=rid=>(S.rutas||[]).some(r=>r.rep===rid&&['armada','en_curso'].includes(r.estado));
@@ -273,10 +277,10 @@ A.repOpt=async el=>{const w=el.closest('.ov');if(!w||!w._orden)return;el.disable
 A.repArmar=()=>{const ids=[...repSel].filter(id=>{const e=repEnv(id);return e&&e.estado==='listo'&&!e.rutaId;});if(!ids.length)return toast('Elegí pedidos «Listos para salir».',1);repArmarModal(ids);};
 A.repSugerir=()=>{const c=repCfg();const L=(S.envios||[]).filter(e=>e.estado==='listo'&&!e.rutaId);if(!L.length)return toast('No hay pedidos listos para salir.',1);
  const libres=repRepsAct().filter(r=>!repOcupado(r.id));if(!libres.length)return toast('No hay repartidores libres (todos tienen una ruta armada o en curso).',1);
- const byZ={};L.forEach(e=>{(byZ[e.zona||'_']=byZ[e.zona||'_']||[]).push(e.id);});const grupos=[];
+ const byZ={};L.forEach(e=>{const k=(e.zona||'_')+'|'+geoNz(repLoc(e));(byZ[k]=byZ[k]||[]).push(e.id);}); /* V27.83: por zona y localidad (otra localidad = otra ruta) */const grupos=[];
  Object.values(byZ).forEach(ids=>{const o=repOrdenar(ids);for(let i=0;i<o.length;i+=c.cap)grupos.push(o.slice(i,i+c.cap));});
  grupos.sort((a,b)=>b.length-a.length);const prop=grupos.slice(0,libres.length).map((g,i)=>({ids:g,rep:libres[i]}));
- modal('Rutas sugeridas',`<p class="sm mut">Agrupadas por zona y cercanía, hasta ${c.cap} pedidos por repartidor. Revisá y creá cada una.</p>${prop.map((p,i)=>`<div class="card sm"><div class="row"><b class="sp">${esc(p.rep.nombre)} · ${p.ids.length} pedidos · ${esc(repEnv(p.ids[0]).zonaNom||'sin zona')}</b><button class="btn sm gold" data-act="repSugUsar" data-i="${i}">Usar</button></div><ol class="rep-ol">${repRutaTxt(p.ids)}</ol></div>`).join('')}${grupos.length>prop.length?`<p class="sm warn">Quedan ${grupos.length-prop.length} grupo(s) sin repartidor libre.</p>`:''}`,{wide:true,okText:'Cerrar',noCancel:true});
+ modal('Rutas sugeridas',`<p class="sm mut">Agrupadas por zona, localidad y cercanía, hasta ${c.cap} pedidos por repartidor. Revisá y creá cada una.</p>${prop.map((p,i)=>`<div class="card sm"><div class="row"><b class="sp">${esc(p.rep.nombre)} · ${p.ids.length} pedidos · ${esc(repEnv(p.ids[0]).zonaNom||'sin zona')}${repLoc(repEnv(p.ids[0]))?' · '+esc(repLoc(repEnv(p.ids[0]))):''}</b><button class="btn sm gold" data-act="repSugUsar" data-i="${i}">Usar</button></div><ol class="rep-ol">${repRutaTxt(p.ids)}</ol></div>`).join('')}${grupos.length>prop.length?`<p class="sm warn">Quedan ${grupos.length-prop.length} grupo(s) sin repartidor libre.</p>`:''}`,{wide:true,okText:'Cerrar',noCancel:true});
  A.repSugUsar=el=>{const p=prop[+el.dataset.i];$$('#modal-root .ov').forEach(o=>o.remove());repArmarModal(p.ids,p.rep.id);};};
 function repRubroCaja(){const c=repCfg();const r=c.rubro&&rub(c.rubro);if(r&&!['msec','shared','cobr'].includes(r.kind))return r.id;const x=S.rubros.find(q=>!q.kind||q.kind==='normal'||q.kind==='rubro')||S.rubros.find(q=>!['msec','shared','cobr'].includes(q.kind));return x?x.id:'';}
 async function repNotificar(r){const c=repCfg();const E=r.envios.map(repEnv).filter(Boolean);

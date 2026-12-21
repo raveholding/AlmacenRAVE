@@ -75,7 +75,7 @@ function searchRow(w){let p=w.previousElementSibling;for(let k=0;p&&k<3;k++,p=p.
   const s=p.querySelector('input[type=search],input[placeholder^="Buscar"],input[placeholder^="buscar"]');if(s&&!p.querySelector('table'))return p;}return null;}
 
 /* ---- columnas ---- */
-function colInfo(tb){const H=heads(tb);return H.map((h,i)=>({i,t:txt(h).replace(/[↕↑↓▲▼⇅]/g,'').trim(),fixed:!txt(h)||/^acci/i.test(txt(h))||i===0&&!!h.querySelector('input[type=checkbox]')}));}
+function colInfo(tb){const H=heads(tb);return H.map((h,i)=>({i,t:txt(h).replace(/[↕↑↓▲▼⇅]/g,'').trim(),fixed:!txt(h)||/^acci/i.test(txt(h))||i===0&&!!h.querySelector('input[type=checkbox]'),cat:h.dataset.vbtCat!=null,dep:h.dataset.vbtDep||''}));}
 function applyCols(tb,hid){const H=heads(tb);H.forEach((h,i)=>h.classList.toggle('vbt-c',hid.includes(i)));
  tb.querySelectorAll(':scope>tbody>tr').forEach(tr=>{const c=cellsByCol(tr);c.forEach((td,i)=>td&&td.classList.toggle('vbt-c',hid.includes(i)));});}
 function autoHide(tb,st){applyCols(tb,[]);const w=wrapOf(tb);const room=(w.clientWidth||tb.parentElement.clientWidth)+4;if(!room||tb.scrollWidth<=room)return [];
@@ -91,8 +91,12 @@ function rowsOf(tb){const n=heads(tb).length;const out=[];let g=null;
  tb.querySelectorAll(':scope>tbody>tr').forEach(tr=>{if(tr.classList.contains('vbt-empty'))return;if(isGroup(tr,n)){g={tr,kids:[]};out.push({g});return;}
   const own=tr.style.display==='none'||tr.hidden||tr.classList.contains('hid')||tr.classList.contains('ux-hid');const r={tr,own,grp:g};if(g)g.kids.push(r);out.push(r);});return out;}
 function catCols(tb,R){const C=colInfo(tb);const res=[];C.forEach(c=>{if(c.fixed||NAME.test(c.t))return;const vals=new Map();let n=0;
-  for(const r of R){if(r.g||r.own)continue;const td=cellsByCol(r.tr)[c.i];if(!td)continue;let v=txt(td);if(!v||v==='—'||v==='-')continue;if(pDate(v)!=null)return;n++;v=v.slice(0,40);vals.set(v,(vals.get(v)||0)+1);if(vals.size>12)return;}
-  if(vals.size>=2&&n>=3&&[...vals.values()].some(x=>x>1))res.push({i:c.i,t:c.t,vals:[...vals.keys()].sort((a,b)=>a.localeCompare(b,'es'))});});return res;}
+  for(const r of R){if(r.g||r.own)continue;const td=cellsByCol(r.tr)[c.i];if(!td)continue;let v=txt(td);if(!v||v==='—'||v==='-')continue;if(!c.cat&&pDate(v)!=null)return;n++;v=v.slice(0,40);vals.set(v,(vals.get(v)||0)+1);if(!c.cat&&vals.size>12)return;}
+  if(c.cat?vals.size>=1:(vals.size>=2&&n>=3&&[...vals.values()].some(x=>x>1))){const p=c.dep?C.find(x=>x.t===c.dep):null;res.push({i:c.i,t:c.t,cat:c.cat,dep:p?p.i:null,vals:[...vals.keys()].sort((a,b)=>a.localeCompare(b,'es'))});}});return res;}
+/* V27.83 · valores de una columna dependiente (p. ej. Localidad según la Provincia elegida) */
+function depVals(tb,c,st){if(c.dep==null||!st.f[c.dep])return c.vals;const R=rowsOf(tb);const out=new Set();
+ for(const r of R){if(r.g||r.own)continue;const cc=cellsByCol(r.tr);const pv=cc[c.dep]?txt(cc[c.dep]).slice(0,40):'';if(pv!==st.f[c.dep])continue;const v=cc[c.i]?txt(cc[c.i]).slice(0,40):'';if(v&&v!=='—'&&v!=='-')out.add(v);}
+ return [...out].sort((a,b)=>a.localeCompare(b,'es'));}
 function dateCols(tb,R){const C=colInfo(tb);return C.filter(c=>{if(c.fixed)return false;let n=0,d=0;for(const r of R){if(r.g||r.own)continue;const td=cellsByCol(r.tr)[c.i];const v=td?txt(td):'';if(!v||v==='—')continue;n++;if(pDate(v)!=null)d++;}return n>=2&&d/n>=.6;});}
 
 /* ---- dibujar ---- */
@@ -151,7 +155,7 @@ function saveLS(st,key){LSs(key,{ps:st.ps,cols:st.cols});}
 let pop=null;const close=()=>{if(pop){pop.remove();pop=null;}};
 function openPop(btn,tb,kind){close();const {key,cats,dts,C,hid}=tb._vbt;const st=ST[key];pop=document.createElement('div');pop.className='vbt-pop';pop.setAttribute('role','dialog');
  if(kind==='c'){pop.setAttribute('aria-label','Columnas');pop.innerHTML=`<h4>Columnas visibles</h4>${C.filter(c=>!c.fixed).map(c=>`<label><input type="checkbox" data-ci="${c.i}" ${hid.includes(c.i)?'':'checked'}> ${esc(c.t||'(sin título)')}</label>`).join('')}<div class="vbt-pa"><button type="button" class="vbt-b" data-vbt="cr">Mostrar todas</button></div>`;}
- if(kind==='f'){pop.setAttribute('aria-label','Filtrar');pop.innerHTML=`<h4>Filtrar</h4>${cats.map(c=>`<label style="display:block">${esc(c.t)}<select data-fi="${c.i}"><option value="">Todos</option>${c.vals.map(v=>`<option ${st.f[c.i]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}<div class="vbt-pa"><button type="button" class="vbt-b" data-vbt="clr">Quitar filtros</button></div>`;}
+ if(kind==='f'){pop.setAttribute('aria-label','Filtrar');pop.innerHTML=`<h4>Filtrar</h4>${cats.map(c=>`<label style="display:block">${esc(c.t)}${c.dep!=null&&st.f[c.dep]?` <span class="sm mut">(${esc(st.f[c.dep])})</span>`:''}<select data-fi="${c.i}"><option value="">${c.cat?'Todas':'Todos'}</option>${depVals(tb,c,st).map(v=>`<option ${st.f[c.i]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}<div class="vbt-pa"><button type="button" class="vbt-b" data-vbt="clr">Quitar filtros</button></div>`;}
  if(kind==='d'){pop.setAttribute('aria-label','Fecha');const d=st.d||{c:dts[0].i};const iso=t=>t?new Date(t).toISOString().slice(0,10):'';
   pop.innerHTML=`<h4>Fecha</h4>${dts.length>1?`<label style="display:block">Columna<select data-dc>${dts.map(c=>`<option value="${c.i}" ${c.i===d.c?'selected':''}>${esc(c.t)}</option>`).join('')}</select></label>`:`<p class="sm mut" style="margin:0 0 .4rem">${esc(dts[0].t)}</p>`}
    <label style="display:block">Desde<input type="date" data-da value="${iso(d.a)}"></label><label style="display:block">Hasta<input type="date" data-db value="${iso(d.b?d.b-86399999:0)}"></label>
@@ -174,7 +178,11 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.matches&&t.matches('.vbt-pg select[data-vbt=ps]')){const tb=tableOf(t);if(!tb)return;const st=ST[tb.dataset.vbk];st.ps=+t.value;st.pg=0;saveLS(st,tb.dataset.vbk);again(tb);return;}
  if(!pop||!pop.contains(t))return;const tb=[...document.querySelectorAll('#view table')].find(x=>x.dataset.vbk===pop._key)||pop._tb;pop._tb=tb;const st=ST[tb.dataset.vbk];
  if(t.dataset.ci!=null){const C=tb._vbt.C;st.cols=[...pop.querySelectorAll('[data-ci]')].filter(x=>!x.checked).map(x=>+x.dataset.ci).filter(i=>C[i]);saveLS(st,tb.dataset.vbk);again(tb);return;}
- if(t.dataset.fi!=null){st.f[t.dataset.fi]=t.value;st.pg=0;again(tb);return;}
+ if(t.dataset.fi!=null){st.f[t.dataset.fi]=t.value;st.pg=0;
+  /* V27.83 · si cambia la provincia, la localidad elegida se borra y la lista se rearma con las de esa provincia */
+  const kids=(tb._vbt.cats||[]).filter(c=>c.dep===+t.dataset.fi);kids.forEach(c=>{delete st.f[c.i];});again(tb);
+  if(kids.length&&pop){const btn=document.querySelector(`.vbt-tools[data-k="${CSS.escape(tb.dataset.vbk)}"] [data-vbt="f"]`);if(btn){openPop(btn,tb,'f');pop._kind='f';const s2=pop.querySelector(`[data-fi="${t.dataset.fi}"]`);s2&&s2.focus();}}
+  return;}
  if(t.matches('[data-dc],[data-da],[data-db]')){const c=+(pop.querySelector('[data-dc]')||{value:(st.d&&st.d.c!=null?st.d.c:tb._vbt.dts[0].i)}).value;const pa=pop.querySelector('[data-da]').value,pb=pop.querySelector('[data-db]').value;
   const P=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime();};st.d={c,a:P(pa),b:pb?P(pb)+864e5-1:null};st.pg=0;again(tb);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){const k=pop._kind,tb=pop._tb;close();const b=tb&&document.querySelector(`.vbt-tools[data-k="${CSS.escape(tb.dataset.vbk)}"] [data-vbt="${k}"]`);b&&b.focus();}});
@@ -193,4 +201,8 @@ if(typeof showPanel==='function'){const _sp=showPanel;showPanel=function(){close
 const start=()=>{const v=document.getElementById('view');if(v)mo.observe(v,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});run();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.vbtRefresh=run;
+/* V27.83 · filtros activos de la lista de una pantalla, por título de columna (p. ej. {Provincia:'Salta',Localidad:'Orán'}):
+   así «Campaña WhatsApp» o «Exportar» pueden trabajar sólo con los clientes filtrados */
+window.vbtFilters=scr=>{if(scr&&typeof curScreen!=='undefined'&&curScreen!==scr)return {};const out={};
+ document.querySelectorAll('#view table').forEach(tb=>{if(!tb._vbt||!tb.dataset.vbk)return;const st=ST[tb.dataset.vbk];if(!st)return;Object.entries(st.f).forEach(([i,v])=>{const c=tb._vbt.C[+i];if(v&&c&&!(c.t in out))out[c.t]=v;});});return out;};
 })();
