@@ -17,6 +17,8 @@ def login(pg,url):
     except Exception: pass
     if pg.locator('#vbr-ov .vbr-it').count():
         pg.locator('#vbr-ov .vbr-it').first.click();pg.wait_for_timeout(1200);pg.goto(url+'#acceso');pg.wait_for_timeout(1500)
+    for _ in range(2):
+        if pg.evaluate("!!document.getElementById('vbg-ov')&&!document.getElementById('vbg-ov').hidden"):pg.locator('#vbg-ov [data-v=ok]').click();pg.wait_for_timeout(300)
     if pg.locator('#login .lg-qs button',has_text='ADMIN').count(): pg.locator('#login .lg-qs button',has_text='ADMIN').first.click()
     elif pg.locator('#login button',has_text='ADMIN').count(): pg.locator('#login button',has_text='ADMIN').first.click()
     else: pg.select_option('#lu',index=0);pg.fill('#lp','1234');pg.click('[data-act=login]')
