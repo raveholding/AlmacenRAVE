@@ -94,4 +94,9 @@ function extras(){const E=D();const t0=now(),H=3600000,DAY=86400000;
  audit('DEMO_ESTACIONAMIENTO','cocheras, tickets, mensuales, hoteles y locatarios de ejemplo');}
 if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{base(d);}catch(e){console.warn('estBase',e&&e.message);}return r;};}
 if(typeof kiniExtras==='function'){const o=kiniExtras;kiniExtras=function(){o.apply(this,arguments);try{S.sales=S.sales.filter(s=>!(s.demo&&/^hs/.test(s.id)&&s.cust));if(!S.est||!S.est.coch||!S.est.coch.length){S.est=null;extras();}}catch(e){console.warn('estExtras',e&&e.message);}};}
+if(typeof kiniSeedAsync==='function'){kiniSeedAsync=async function(){if(!S||!S.cfg||S.cfg.kiniSeeded)return;S.cfg.kiniSeeded=1;const prev=user;user=user||{id:'u1',name:'ADMIN',role:'admin'};
+  try{const ids=[];for(const [rs,cuit,tel] of [['Insumos Lavaderos NOA (ejemplo)','30712345671','(0387) 400-0301'],['Distribuidora Salta Bebidas (ejemplo)','30698765433','(0387) 400-0302']]){if(typeof arcaCuitOk==='function'&&!arcaCuitOk(cuit))continue;const r=await LOCAL.supSave({razon_social:rs,cuit,condicion_iva:'Responsable Inscripto',telefono:tel,direccion:'Salta (ejemplo)'});ids.push(r.id);}
+   const items=['es-a-arom','es-a-franela','es-a-agua'].filter(id=>prod(id)).map(id=>({producto_id:id,cantidad:12,precio_costo:Math.max(100,Math.round((prod(id).cost||prod(id).price*.6)/100))}));
+   if(ids[0]&&items.length)await LOCAL.recibir({idempotency_key:'est-ej-rem-1',proveedor_id:ids[0],tipo_comprobante:'Factura',nro_comprobante:'0001-00004521',condicion_pago:'credito',observaciones:'Compra de ejemplo',items});
+  }catch(e){console.warn('estSeed',e&&e.message);}user=prev;audit('DEMO_EJEMPLOS','proveedores y compra de ejemplo');save();};}
 })();

@@ -1,12 +1,12 @@
 #!/bin/sh
-# V27.64 · Arma las demos (V27.82: + Medicina, Taller + lubricentro y Servicio técnico; V27.78: + Gimnasio; V27.81: + Gastronomía (8 rubros), Cafetería y Salud y Estética; V27.79: + Ropa y Accesorios, Bazar y Ópticas desde la capa fuente/modulos/capas/gimnasio) de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
+# V27.64 · Arma las demos (V27.83: + Estacionamiento, Corralón y Camping; V27.82: + Medicina, Taller + lubricentro y Servicio técnico; V27.78: + Gimnasio; V27.81: + Gastronomía (8 rubros), Cafetería y Salud y Estética; V27.79: + Ropa y Accesorios, Bazar y Ópticas desde la capa fuente/modulos/capas/gimnasio) de Vincular Business completas (compilación + post de cada repositorio), SIN publicar.
 # Uso: sh tools/demos/armar-demos.sh <salida> [repos]   (repos: carpeta con los clones de VB-Demo-* y SVB-Carniceria.Balanzas; por defecto /home/claude)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbf}"; R="${2:-/home/claude}"
 sh "$H/build-demos.sh" "$OUT" >/dev/null
 sh "$H/build-demos.sh" "$OUT" carniceria >/dev/null
 sh "$H/build-demos.sh" "$OUT" gimnasio >/dev/null
-for x in ropa bazar opticas gastronomia cafeteria salud medicina taller serviciotecnico estacionamiento corralon; do sh "$H/build-demos.sh" "$OUT" $x >/dev/null; done
+for x in ropa bazar opticas gastronomia cafeteria salud medicina taller serviciotecnico estacionamiento corralon camping; do sh "$H/build-demos.sh" "$OUT" $x >/dev/null; done
 post(){ d="$OUT/$1"; t="$R/$2/tools"; cp "$R/$2/sw.js" "$d/sw.js" 2>/dev/null || true
   python3 "$t/vb_guia.py" "$3" "$d/index.html" >/dev/null
   python3 "$t/vb_post.py" "$d" >/dev/null
@@ -59,3 +59,4 @@ postv serviciotecnico servtec servicios/archivos/srv-comercio-servtec.js
 # V27.83 · Estacionamiento (capas rubro + estacionamiento): misma guía y post que las de servicios
 postv estacionamiento estacionamiento estacionamiento/archivos/est-comercio-cfg.js
 postv corralon corralon corralon/archivos/corr-comercio-cfg.js
+postv camping camping camping/archivos/cmp-comercio-cfg.js
