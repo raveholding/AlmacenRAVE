@@ -17,7 +17,7 @@ window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(['probador','moda
  'ur_ruleta','ur_apps','ur_mkt','ur_chat','ur_igfb','ur_gshop','ur_gpt','ur_tiktok','ur_pin','ur_wa','ur_mktp','ur_fotos','ur_chk',
  'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','reparto','copiloto','legal','integ','impex','presup','mermas','menuadmin']);
 /* sin ropa no hay probador ni talleres de confección */
-if(!R.ropa){['probador','taller'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;});}
+if(!R.ropa){['probador','taller','diseno'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;});}
 
 /* ---------- 1 · datos de ejemplo ---------- */
 if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{nlBase(d);}catch(e){console.warn('modaBase',e&&e.message);}return r;};}
@@ -34,7 +34,11 @@ function tiendaHTML(){if(TCACHE)return TCACHE;const T=typeof MODA_TIENDA==='obje
   +'<script>window.FXR='+q(JSON.stringify(fxr))+';'+q((window.MODA_TIENDA_CFG||{})[R.key]||T.cfg[R.key]||T.cfg.moda||'')+'<\/script>'
   +'<script>'+q(swap(T.js))+'<\/script><script>'+q(swap(T.frente))+'<\/script>'+(T.extra||[]).concat(window.MODA_TIENDA_EXTRA||[]).map(x=>'<script>'+q(swap(x))+'<\/script>').join('')+(T.extraCss||[]).concat(window.MODA_TIENDA_EXTRA_CSS||[]).map(x=>'<style>'+swap(x)+'</style>').join('');
  return TCACHE;}
-if(typeof buildPubDoc==='function'){const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);try{const t=tiendaHTML();if(!t)return h;const i=h.lastIndexOf('</body>');return i>0?h.slice(0,i)+t+h.slice(i):h+t;}catch(e){console.warn('modaTienda',e&&e.message);return h;}};}
+if(typeof buildPubDoc==='function'){const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);try{const t0=tiendaHTML();if(!t0)return h;
+  /* V27.85 · el menú base no se ve nunca: el documento arranca oculto y se muestra cuando la tienda del rubro ya se armó; píldora con el color de la tienda */
+  const t=t0+'<style>.vb2-rib{--vb2-acc:var(--k,#14302C);--vb2-ink:#fff}</style><script>(function(){var f=function(){setTimeout(function(){var s=document.getElementById("moda-pre");if(s)s.remove();},150);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();setTimeout(function(){var s=document.getElementById("moda-pre");if(s)s.remove();},2500);})();<\/script>';
+  let hh=h;const b0=hh.indexOf('<body');if(b0>=0){const b1=hh.indexOf('>',b0)+1;hh=hh.slice(0,b1)+'<style id="moda-pre">body>*{visibility:hidden!important}</style>'+hh.slice(b1);}
+  const i=hh.lastIndexOf('</body>');return i>0?hh.slice(0,i)+t+hh.slice(i):hh+t;}catch(e){console.warn('modaTienda',e&&e.message);return h;}};}
 
 /* ---------- 3 · barra lateral ---------- */
 const TL=R.talles||'Talles';

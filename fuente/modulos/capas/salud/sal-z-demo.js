@@ -62,4 +62,42 @@ hojas(document);
 const mo=new MutationObserver(pasar);const arr=()=>{mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-theme','class','style']});pasar();};
 if(document.body)arr();else document.addEventListener('DOMContentLoaded',arr);
 setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.contentDocument;if(d&&d.body&&!d.__saMo){d.__saMo=new MutationObserver(pasar);d.__saMo.observe(d.documentElement,{childList:true,subtree:true});pasar();}}catch(e){}},700);
+
+/* ---------- 6 · V27.85 · elegir el rubro al abrir (como medicina y taller) ----------
+   Sin ?rubro= en la URL ni elección guardada, se pregunta el tipo de local. Medicina tiene su propio selector. */
+{const IT=[['barberia','💈','Barbería','Cortes, fade, barba y perfilado con turnos por barbero'],['peluqueria','💇','Peluquería y estilismo','Corte, color y peinados con fichas colorimétricas'],
+  ['estetica','🌸','Spa y estética','Faciales, masajes y depilación con anamnesis y paquetes'],['unas','💅','Uñas y pestañas','Semipermanente, esculpidas y lifting con señas'],
+  ['tatuajes','🖋️','Tatuajes y piercing','Sesiones, señas, consentimiento firmado y fichas del cliente']];
+ const Bd=window.RAVE_BUILD||{};const K=(Bd.db||location.pathname)+'|vb2.salv';
+ const get=()=>{try{return localStorage.getItem(K)||'';}catch(e){return '';}};
+ const listo=()=>typeof S!=='undefined'&&S&&S.bc&&S.bc.turnos&&S.cfg;
+ function aplicar(v){if(window.bcRubElegir)window.bcRubElegir(v);const run=()=>{const box=document.createElement('div');box.hidden=true;box.innerHTML='<select class="bcr-sel"><option value="'+v+'" selected>'+v+'</option></select>';
+   document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();};
+  if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
+ function cerrar(){const o=document.getElementById('vbr-ov');if(o)o.remove();document.documentElement.classList.remove('vbr-open');}
+ function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get();
+  const o=document.createElement('div');o.id='vbr-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','vbr-t');
+  o.innerHTML=`<div class="vbr-box"><p class="vbr-k">Demo de Vincular Business · Salud y estética</p><h2 id="vbr-t">¿Qué tipo de local tenés?</h2><p class="vbr-s">Elegí tu rubro y la demo se arma con su web de turnos, sus servicios, su equipo y sus fichas. Lo podés cambiar cuando quieras.</p>
+   <div class="vbr-grid">${IT.map(([k,ic,t,d])=>`<button type="button" class="vbr-it${k===cur?' on':''}" data-k="${k}"><span class="vbr-ic" aria-hidden="true">${ic}</span><b>${esc(t)}</b><span>${esc(d)}</span>${k===cur?'<em>actual</em>':''}</button>`).join('')}</div>
+   ${puede?'<div class="vbr-pie"><button type="button" class="btn" data-x>Cancelar</button></div>':''}</div>`;
+  o.addEventListener('click',e=>{const b=e.target.closest('.vbr-it');if(b){const it=IT.find(x=>x[0]===b.dataset.k);aplicar(b.dataset.k);cerrar();if(typeof toast==='function')toast('Listo: demo de '+it[2].toLowerCase());return;}if(e.target.closest('[data-x]'))cerrar();});
+  o.addEventListener('keydown',e=>{if(e.key==='Escape'&&puede)cerrar();});
+  document.body.appendChild(o);document.documentElement.classList.add('vbr-open');setTimeout(()=>{const f=o.querySelector('.vbr-it.on')||o.querySelector('.vbr-it');if(f)f.focus();},50);}
+ const CSS=`#vbr-ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:1rem;overflow:auto;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+.vbr-box{width:min(920px,100%);background:#141417;color:#fff;border:1px solid #27272A;border-radius:28px;padding:2rem 2rem 1.6rem;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vbr-k{margin:0 0 .4rem;color:#e4e4e7;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+#vbr-t{margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em;font-family:inherit;color:#fff}.vbr-s{color:#A1A1AA;margin:.4rem 0 1.3rem}
+.vbr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
+.vbr-it{position:relative;font:inherit;text-align:left;display:grid;gap:.25rem;padding:1.1rem 1.15rem;border-radius:18px;border:1px solid #27272A;background:#1B1B1F;color:#fff;cursor:pointer;transition:border-color .15s,transform .15s}
+.vbr-it:hover,.vbr-it:focus-visible{border-color:#a1a1aa;transform:translateY(-1px);outline:none}.vbr-it.on{border-color:#e4e4e7}
+.vbr-it b{font-size:1.08rem}.vbr-it span{color:#A1A1AA;font-size:.88rem;line-height:1.4}.vbr-it .vbr-ic{font-size:1.9rem;color:inherit;line-height:1;margin-bottom:.2rem}
+.vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#111;background:#e4e4e7;border-radius:999px;padding:.15rem .55rem}
+.vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}html.vbr-open #vbg-ov{display:none!important}
+@media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.85rem .95rem}.vbr-it .vbr-ic{grid-row:span 2;font-size:1.6rem;margin:0}.vbr-it em{top:.55rem;right:.6rem}}`;
+ const iniciar=()=>{if(window.VB_MED)return;
+  if(!document.getElementById('sal-vbr-css')){const st=document.createElement('style');st.id='sal-vbr-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}
+  window.vbRubroElegir=()=>abrir(true);if(typeof A==='object')A.vbRubro=()=>abrir(true);
+  setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='✂ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
+  setTimeout(()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;/* entrando directo al equipo no se pregunta */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);},300);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else setTimeout(iniciar,0);}
 })();

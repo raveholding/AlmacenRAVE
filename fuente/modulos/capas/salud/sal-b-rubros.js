@@ -43,7 +43,15 @@ const R={
   cats:['Tatuajes y piercing','Cuidado del tatuaje','Joyería de titanio','Higiene','Merch y regalos'],
   prod:[['Crema cicatrizante','Para las primeras semanas.'],['Film protector','Segunda piel transpirable.'],['Jabón neutro','Limpieza sin perfume.'],['Protector solar para tatuajes','Cuida el color.'],['Manteca hidratante','Mantenimiento diario.'],['Aro de titanio para lóbulo','Hipoalergénico.'],['Barbell de titanio','Para cartílago.'],['Argolla clicker','Varias medidas.'],['Septum','Titanio grado implante.'],['Labret','Rosca interna.'],['Solución salina','Limpieza del piercing.'],['Gasas estériles','Sobre individual.'],['Spray limpiador','Sin alcohol.'],['Remera del estudio','Algodón.'],['Gorra del estudio','Bordada.'],['Gift card de tatuaje','Regalá una sesión.'],['Stickers flash','Diseños del estudio.']],
   staff:[['Martín Ferreyra','Tincho','Realismo'],['Nicolás Paz','Nico','Old school'],['Tomás Gutiérrez','Tomi','Fine line'],['Brenda Sosa','Bren','Piercing'],['Lucas Medina','Luki','Black work'],['Florencia Ruiz','Flor','Acuarela'],['Kevin Ortiz','Kevo','Lettering'],['Sofía Vera','Sofi','Piercing y fine line']]}};
-const RK=()=>{const d=window.VB_MED?'medico':'estetica'; /* la demo abre como spa y estética, no como barbería */const k=(S.cfg&&S.cfg.bcRub)||d;return R[k]?k:(R[d]?d:Object.keys(R)[0]);};
+/* V27.85 · rubro elegido: por la URL (?rubro=barberia|peluqueria|spa|unas|tatuajes, así enlaza cada tarjeta de la web) o el que se eligió
+   antes (se guarda); se usa desde el primer pintado (sin pantallazos de otro rubro). Sin elección: barbería (salud) o consultorio (medicina). */
+const RUB_AL={spa:'estetica',estetica:'estetica',belleza:'estetica',barberia:'barberia',barber:'barberia',peluqueria:'peluqueria',unas:'unas',pestanas:'unas',nails:'unas',tatuajes:'tatuajes',tatuaje:'tatuajes',tattoo:'tatuajes',piercing:'tatuajes',odontologia:'odonto',kinesiologia:'kinesio',psicologia:'psico'};
+const rubK=()=>{const B=window.RAVE_BUILD||{};return (B.db||location.pathname)+'|vb2.'+(window.VB_MED?'medv':'salv');};
+let rubPre=null;
+const rubElegido=()=>{if(rubPre===null){rubPre='';try{const m=/[?&]rubro=([a-z_-]+)/i.exec(location.search);let v=m?m[1].toLowerCase():'';v=RUB_AL[v]||v;
+  if(v&&R[v]){rubPre=v;localStorage.setItem(rubK(),v);}else{const g=localStorage.getItem(rubK())||'';if(g&&R[g])rubPre=g;}}catch(e){}}return rubPre&&R[rubPre]?rubPre:'';};
+window.bcRubElegir=v=>{if(!R[v])return;rubPre=v;try{localStorage.setItem(rubK(),v);}catch(e){}};
+const RK=()=>{const d=window.VB_MED?'medico':'barberia';const k=rubElegido()||(S.cfg&&S.cfg.bcRub)||d;return R[k]?k:(R[d]?d:Object.keys(R)[0]);};
 const RP=()=>R[RK()];
 window.bcRub=RK;
 /* ---------- palabras ---------- */
@@ -117,7 +125,7 @@ const ensure=()=>{try{noAsis();if(S.bc&&S.bc.turnos&&(G()._rubV||'barberia')!==R
 setTimeout(()=>{Object.keys(SCREENS).forEach(k=>{const sc=SCREENS[k];if(sc._ens)return;sc._ens=1;const r=sc.render;sc.render=function(){ensure();return r.apply(this,arguments);};});},0);
 /* elegir el tipo de local */
 const SEL=()=>`<label for="bcr-sel" class="sm" style="font-weight:600">Tipo de local</label> <select id="bcr-sel" class="bcr-sel" style="max-width:320px">${Object.keys(R).map(k=>`<option value="${k}"${RK()===k?' selected':''}>${esc(R[k].t)}</option>`).join('')}</select>`;
-document.addEventListener('change',e=>{const x=e.target;if(!x||!x.classList||!x.classList.contains('bcr-sel'))return;S.cfg.bcRub=R[x.value]?x.value:RK();apply();audit('RUBRO_LOCAL',R[RK()].t);
+document.addEventListener('change',e=>{const x=e.target;if(!x||!x.classList||!x.classList.contains('bcr-sel'))return;if(R[x.value])window.bcRubElegir(x.value);S.cfg.bcRub=R[x.value]?x.value:RK();apply();audit('RUBRO_LOCAL',R[RK()].t);
  try{if(typeof pubRefresh==='function')pubRefresh();}catch(e){}if(typeof paintHead==='function')try{paintHead();}catch(e){}rerender();toast('Listo: el sistema quedó como '+R[RK()].t.toLowerCase()+'.');});
 if(SCREENS.bchoy){const _h=SCREENS.bchoy.render;SCREENS.bchoy.render=function(){const h=_h.apply(this,arguments);if(!can('config'))return h;return `<div class="card row" style="flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem">${SEL()}<span class="sm mut">Demo: cambiá el rubro y el sistema se adapta (servicios, equipo, fichas y turnero).</span></div>`+h;};}
 if(SCREENS.config){const _c=SCREENS.config.render;SCREENS.config.render=function(){const h=_c.apply(this,arguments);const card=`<div class="card" style="margin:1rem 0"><h2>Rubro del local</h2><p class="sm mut">Elegí el tipo de local: cambian los servicios, las palabras del sistema, las fichas de clientes y el turnero web.</p>${SEL()}</div>`;const i=h.indexOf('</h1>');return i<0?card+h:h.slice(0,i+5)+card+h.slice(i+5);};}

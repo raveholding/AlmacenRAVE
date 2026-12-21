@@ -18,6 +18,10 @@ with sync_playwright() as p:
     pg.on('console',lambda m:errs.append(m.text[:200]) if m.type=='error' and 'Failed to load resource' not in m.text and 'fonts.g' not in m.text else None)
     # ---- 1) arranca en el turnero; doble clic en el logo abre el acceso ----
     pg.goto(URL);pg.wait_for_timeout(2800)
+    # V27.85 · sin ?rubro= abre el selector de rubro; con ?rubro=tatuajes la web ya es del estudio de tatuajes
+    if '?rubro=' not in URL:
+        chk(ev("!!document.getElementById('vbr-ov')"),'sin ?rubro= se elige el tipo de local al abrir')
+        pg.locator('#vbr-ov .vbr-it[data-k=barberia]').click();pg.wait_for_timeout(1500)
     if ev("!!document.getElementById('vbg-ov')"):pg.locator('#vbg-ov [data-v=ok]').click();pg.wait_for_timeout(400)
     fr=pg.frame_locator('#pubframe')
     txt=fr.locator('body').inner_text()

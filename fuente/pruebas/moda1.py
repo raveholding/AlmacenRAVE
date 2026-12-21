@@ -61,7 +61,7 @@ with sync_playwright() as p:
     for k in ['mtab','mven','monl','mvar','mweb','mred']: chk(k in side,'barra lateral: entrada «%s» del rubro'%ev("k=>UX_GROUPS[k].t()",k))
     if CAP: pg.screenshot(path=os.path.join(CAP,cat+'-panel-1280.png'))
     # ---- pantallas ----
-    L=SCR+(['probador','taller'] if ropa else [])
+    L=[k for k in SCR if ropa or k!='diseno']+(['probador','taller'] if ropa else [])   # V27.85 · bazar sin diseño de tienda de moda
     bad=[];ws=set()
     for k in L:
         ev("k=>go(k)",k);pg.wait_for_timeout(250)

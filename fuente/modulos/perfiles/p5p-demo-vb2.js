@@ -15,12 +15,15 @@ const lsG=k=>{try{return localStorage.getItem(ns+k);}catch(e){return null;}},lsS
 try{const V="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#242220'/><path d='M15 16h9l8 22 8-22h9L37 48h-10z' fill='#FF841A'/></svg>");
  document.querySelectorAll('link[rel~="icon"]').forEach(l=>l.remove());const l=document.createElement('link');l.rel='icon';l.href=V;document.head.appendChild(l);}catch(e){}
 /* ---------- 5) al llegar de elegir rubro: tapa hasta que se ve la tienda ---------- */
-try{if(window.name==='vb2-tienda'||/[?&]rubro=/.test(location.search)){
+try{const pre=document.getElementById('vb2-tapa');if(pre||window.name==='vb2-tienda'||/[?&]rubro=/.test(location.search)){
  const st=document.createElement('style');st.textContent='#vb2-tapa{position:fixed;inset:0;z-index:2147483646;background:#0b0b0d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#f4f1ea;font:600 15px Poppins,system-ui,sans-serif;transition:opacity .25s}#vb2-tapa i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#FF841A;animation:vb2g 0.8s linear infinite}@keyframes vb2g{to{transform:rotate(360deg)}}';
- document.head.appendChild(st);const t=document.createElement('div');t.id='vb2-tapa';t.innerHTML='<i></i><span>Abriendo la tienda de la demo…</span>';(document.body||document.documentElement).appendChild(t);
- const t0=Date.now();const fin=()=>{t.style.opacity='0';setTimeout(()=>{t.remove();st.remove();},260);};
+ let t=pre;if(!t){document.head.appendChild(st);t=document.createElement('div');t.id='vb2-tapa';t.innerHTML='<i></i><span>Abriendo la demo…</span>';(document.body||document.documentElement).appendChild(t);}
+ const t0=Date.now();const fin=()=>{t.style.opacity='0';setTimeout(()=>{t.remove();st.remove();const s0=document.getElementById('vb2-tapa-css');s0&&s0.remove();},260);};let d0=null,n0=0;
  const chk=()=>{const f=document.getElementById('pubframe')||document.querySelector('iframe[name=pubframe]');let ok=false;
-  try{ok=!!(f&&f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentDocument.body&&f.contentDocument.body.children.length);}catch(e){ok=!!f;}
+  try{const d=f&&f.contentDocument;ok=!!(d&&d.readyState==='complete'&&d.body&&d.body.children.length&&!d.getElementById('moda-pre'));
+   /* la tienda tiene que quedar quieta (mismo documento dos vueltas seguidas): si el marco se rearma, se espera */
+   if(ok){if(d!==d0){d0=d;n0=0;ok=false;}else if(++n0<2)ok=false;}}catch(e){ok=!!f;}
+  if(document.getElementById('vbr-ov'))ok=true;   /* el selector de rubro ya está a la vista */
   if(!ok&&!f&&document.readyState==='complete'&&Date.now()-t0>1200&&!document.querySelector('iframe[srcdoc]'))ok=true;   /* demos sin marco */
   if(/^#acceso/.test(location.hash))ok=true;
   if(ok||Date.now()-t0>7000){setTimeout(fin,ok?350:0);return;}setTimeout(chk,120);};
@@ -31,20 +34,40 @@ function abrirAcceso(){try{if(window.RAVE_API&&typeof window.RAVE_API.openPanel=
  const b=[...document.querySelectorAll('a,button')].find(x=>/acceso del equipo/i.test(x.textContent||''));if(b)return b.click();location.hash='#acceso';}
 window.vbAbrirAcceso=abrirAcceso;
 const LOGOS='.gfx-bar b,nav > div > b:first-child,.fx-brand,#brand-title,header .logo,header img,.brand-logo,.pub-logo,.hero-logo,.ap-logo,img[class*=logo],.logo,[data-vb-logo]';
-const RCSS=`.vb2-rib{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147482000;display:flex;align-items:center;gap:.55rem;max-width:calc(100vw - 150px);box-sizing:border-box;
- padding:.42rem .45rem .42rem .8rem;border-radius:999px;font:500 12.5px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e9e9ee;background:rgba(18,18,22,.92);
- border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(8px);white-space:nowrap}
-.vb2-rib b{font-weight:700;color:#fff}.vb2-rib .vb2-k{padding:.08rem .45rem;border-radius:99px;background:rgba(255,132,26,.18);color:#ff9a45;font-weight:800;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
-.vb2-rib .vb2-m{overflow:hidden;text-overflow:ellipsis}
-.vb2-rib button{font:inherit;cursor:pointer;border-radius:99px;min-height:32px}.vb2-rib .vb2-go{padding:.25rem .85rem;border:0;background:#ff841a;color:#111;font-weight:800}
-.vb2-rib .vb2-go:hover{filter:brightness(1.06)}.vb2-rib .vb2-x{width:30px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;padding:0}
-.vb2-rib .vb2-x:hover{color:#fff}@media (max-width:640px){.vb2-rib{bottom:84px;max-width:calc(100vw - 24px)}.vb2-rib .vb2-t2{display:none}}`;
+/* V27.85 · píldora: SÓLO el botón «Entrar al sistema» (con ✕ para ocultarla), con el acento de cada demo (--vb2-acc / --vb2-ink, o el naranja
+   que las capas tiñen), y se corre sola si tapa un botón o una barra fija del frente (abajo al centro → izquierda → más arriba). */
+const RCSS=`.vb2-rib{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482000;display:flex;align-items:center;gap:2px;
+ box-sizing:border-box;padding:4px;border-radius:999px;background:rgba(18,18,22,.9);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(0,0,0,.28);
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:700 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;transition:opacity .2s}
+.vb2-rib.vb2-izq{left:12px;transform:none}.vb2-rib.vb2-der{left:auto;right:12px;transform:none}
+.vb2-rib button{font:inherit;cursor:pointer;margin:0;-webkit-tap-highlight-color:transparent}
+.vb2-rib .vb2-go{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 15px;border:0;border-radius:999px;background:var(--vb2-acc,#ff841a);color:var(--vb2-ink,#111);letter-spacing:.01em}
+.vb2-rib .vb2-go svg{width:15px;height:15px;flex:none}.vb2-rib .vb2-go:hover{filter:brightness(1.08)}.vb2-rib .vb2-go:focus-visible,.vb2-rib .vb2-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vb2-rib .vb2-x{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#a1a1aa;font-size:14px;line-height:1;padding:0}.vb2-rib .vb2-x:hover{color:#fff;background:rgba(255,255,255,.08)}
+@media print{.vb2-rib{display:none}}`;
+const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>';
+/* ¿la píldora tapa algo que se toca (botón, enlace, campo) o una barra fija del frente? */
+const TOCA='a,button,input,select,textarea,summary,label,[role=button],[role=tab],[onclick],[tabindex]:not([tabindex="-1"])';
+function tapa(doc,r){let n=0;try{const R=r.getBoundingClientRect();if(!R.width)return false;const fr=doc.defaultView.frameElement;const F=fr?fr.getBoundingClientRect():{left:0,top:0};
+ const pts=[[R.left+6,R.top+R.height/2],[R.right-6,R.top+R.height/2],[R.left+R.width/2,R.top+3],[R.left+R.width/2,R.bottom-3],[R.left+R.width*.25,R.top+R.height/2],[R.left+R.width*.75,R.top+R.height/2]];
+ const fija=e=>{for(let x=e,n=0;x&&x.nodeType===1&&n<12;x=x.parentElement,n++){const p=doc.defaultView.getComputedStyle(x).position;if(p==='fixed'||p==='sticky')return true;}return false;};
+ for(const[x,y]of pts){const L=doc.elementsFromPoint(x,y).filter(e=>!r.contains(e));const e=L[0];
+  if(e&&e!==doc.body&&e!==doc.documentElement&&(e.closest(TOCA)||fija(e)))n++;
+  if(fr){const P=document.elementsFromPoint(x+F.left,y+F.top);for(const q of P){if(q===fr||q.contains(fr))break;if(q.closest('#vbg-ov,#vbr-ov,#vb2-tapa'))continue;if(q.closest(TOCA)){n++;break;}}}}
+ }catch(e){}return n;}
+const POS=[['',16],['vb2-izq',16],['vb2-der',16],['',74],['vb2-izq',74],['',132],['vb2-izq',132]];
+const pon=(r,c,b)=>{r.classList.remove('vb2-izq','vb2-der');if(c)r.classList.add(c);r.style.bottom='calc('+b+'px + env(safe-area-inset-bottom,0px))';};
+function ubicar(doc,r){if(!r||!r.isConnected)return;let best=null;for(const[c,b]of POS){pon(r,c,b);const n=tapa(doc,r);if(!n)return;if(!best||n<best[2])best=[c,b,n];}if(best)pon(r,best[0],best[1]);}
 function ribbon(doc){if(!doc||!doc.body||doc.querySelector('.vb2-rib')||lsG('vb2.rib')==='0')return;
  if(!doc.getElementById('vb2-rcss')){const st=doc.createElement('style');st.id='vb2-rcss';st.textContent=RCSS;(doc.head||doc.body).appendChild(st);}
- const r=doc.createElement('div');r.className='vb2-rib';r.setAttribute('role','note');
- r.innerHTML='<span class="vb2-k">Demo</span><span class="vb2-m">Para entrar al sistema: <b>doble clic en el logo</b><span class="vb2-t2"> o «Acceso del equipo»</span></span><button type="button" class="vb2-go">Entrar al sistema</button><button type="button" class="vb2-x" aria-label="Ocultar este aviso" title="Ocultar">✕</button>';
+ const r=doc.createElement('div');r.className='vb2-rib';r.setAttribute('role','region');r.setAttribute('aria-label','Demo: acceso al sistema');
+ r.innerHTML='<button type="button" class="vb2-go" title="También: doble clic en el logo">'+ICO+'<span>Entrar al sistema</span></button><button type="button" class="vb2-x" aria-label="Ocultar el botón Entrar al sistema" title="Ocultar">✕</button>';
  r.querySelector('.vb2-go').onclick=abrirAcceso;r.querySelector('.vb2-x').onclick=()=>{lsS('vb2.rib','0');r.remove();};
- doc.body.appendChild(r);}
+ doc.body.appendChild(r);const w=doc.defaultView;let t=0;const re=()=>{clearTimeout(t);t=setTimeout(()=>ubicar(doc,r),180);};
+ try{w.addEventListener('scroll',re,{passive:true});w.addEventListener('resize',re);addEventListener('resize',re);}catch(e){}
+ setTimeout(()=>ubicar(doc,r),60);setTimeout(()=>ubicar(doc,r),900);
+ /* se revisa cada tanto (aparecen botones flotantes, se cierra la guía, cambia la página) */
+ const iv=setInterval(()=>{if(!r.isConnected)return clearInterval(iv);if(!doc.hidden)ubicar(doc,r);},2500);}
 function enganchar(doc){if(!doc||!doc.body||doc.__vb2)return;doc.__vb2=1;
  doc.addEventListener('dblclick',e=>{const t=e.target&&e.target.closest&&e.target.closest(LOGOS);if(t){e.preventDefault();abrirAcceso();}},true);
  const L=doc.querySelector(LOGOS);if(L&&!L.title)L.title='Doble clic: acceso del equipo';}

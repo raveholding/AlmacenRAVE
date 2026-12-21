@@ -50,3 +50,11 @@ después del núcleo, en orden alfabético. Reglas:
 - **`rubro`** se apila antes (`DEMO_CAPA=rubro,<capa>`): integración, web pública, cobro en Vender y carga a cuenta corriente escritos una vez (ver `rubro/LEEME.md`).
 - **Filtro de clientes por provincia y localidad** en el núcleo (`clientes-club/p6n-geo.js`): las capas que listan clientes pueden sumar
   `<th data-vbt-cat>Provincia</th>` / `data-vbt-dep="Provincia"` y leer el filtro con `vbtFilters(pantalla)`.
+
+## V27.85 · aperturas sin pantallazos y píldora
+- **Tapa de carga desde el `<head>`** (build.py, demos con VB2): cubre la apertura hasta que la tienda del marco quedó quieta (p5p la saca); no va con `#acceso`/`#panel`.
+- **Moda/bazar/óptica**: el documento de la tienda arranca oculto (`#moda-pre`) y se muestra cuando la tienda del rubro ya se armó (no se ve el menú base).
+- **Píldora**: sólo «Entrar al sistema» + ✕, color `--vb2-acc`/`--vb2-ink` (o el naranja que tiñe cada capa); se corre sola si tapa un botón o una barra fija.
+- **Salud**: `?rubro=barberia|peluqueria|spa|unas|tatuajes` (se guarda como rubro elegido, se usa desde el primer pintado); sin elección, selector de rubro al abrir.
+- **Clientes**: la etiqueta minorista/mayorista y el arqueo por canal sólo con el canal mayorista prendido.
+- **Bazar**: sin textos de ropa en el sistema (tablero, variantes, chats y campañas de ejemplo, ventas por sección, diseño de tienda de moda).
