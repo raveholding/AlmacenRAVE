@@ -92,6 +92,23 @@ KINI_LOGO="$H/serviciotecnico.svg" KINI_LOGO_TICKET="$H/serviciotecnico-ticket.s
  DEMO_NOMBRE="Servicio Técnico Demo" DEMO_SLOGAN="Celulares, computadoras, audio, TV y consolas · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=servtec DEMO_RUBRO=servtec DEMO_FIJO=1 DEMO_CAPA=servicios \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/serviciotecnico/index.html" | tail -1
 exit 0; fi
+# V27.83 · Estacionamiento, Camping y Corralón desde la fuente única: núcleo + capa común «rubro» (integración y web) + capa del rubro.
+# Sin push, sin Centro Inteligente, plan Pro, acento propio (cian, verde y amarillo obra) sin el naranja #FF841A.
+if [ "$2" = "estacionamiento" ]; then mk estacionamiento
+KINI_LOGO="$H/estacionamiento.svg" KINI_LOGO_TICKET="$H/estacionamiento-ticket.svg" KINI_C1='#242220' KINI_C2='#0e7490' KINI_C3='#0b5f76' DEMO_ID=vb-demo-estacionamiento PUBLIC_URL=https://raveholding.github.io/svb-demo.estacionamiento/ \
+ DEMO_NOMBRE="Estacionamiento Demo" DEMO_SLOGAN="Playas de estacionamiento por hora, día y mes · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=estacionamiento DEMO_FIJO=1 DEMO_CAPA=rubro,estacionamiento \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/estacionamiento/index.html" | tail -1
+exit 0; fi
+if [ "$2" = "camping" ]; then mk camping
+KINI_LOGO="$H/camping.svg" KINI_LOGO_TICKET="$H/camping-ticket.svg" KINI_C1='#242220' KINI_C2='#16a34a' KINI_C3='#15803d' DEMO_ID=vb-demo-camping PUBLIC_URL=https://raveholding.github.io/svb-demo.clubcamping/ \
+ DEMO_NOMBRE="Club Camping Demo" DEMO_SLOGAN="Clubes de camping, cabañas, pileta y canchas · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=camping DEMO_FIJO=1 DEMO_CAPA=rubro,camping \
+ DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/camping/index.html" | tail -1
+exit 0; fi
+if [ "$2" = "corralon" ]; then mk corralon
+KINI_LOGO="$H/corralon.svg" KINI_LOGO_TICKET="$H/corralon-ticket.svg" KINI_C1='#242220' KINI_C2='#ca8a04' KINI_C3='#a16207' DEMO_ID=vb-demo-corralon PUBLIC_URL=https://raveholding.github.io/vb-demo.corralon/ \
+ DEMO_NOMBRE="Corralón Demo" DEMO_SLOGAN="Corralones y materiales para la construcción · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=corralon DEMO_FIJO=1 DEMO_CAPA=rubro,corralon \
+ DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,depots,stockpile python3 build.py kini "$OUT/corralon/index.html" | tail -1
+exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \

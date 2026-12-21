@@ -44,3 +44,9 @@ después del núcleo, en orden alfabético. Reglas:
 - **Selector de rubro al abrir** propio de cada capa (no aparece si se entra directo por `#acceso` o `#panel`).
 - **Web pública como documento generado en JS** (`srv-d-web.js`): dentro de un archivo de capa nunca escribir `</script>` literal (va `<\/script>`).
 - La mano de obra y los servicios no tienen stock: la capa guarda y repone su stock alrededor de `commitSale` (también dentro de un combo/kit).
+
+## V27.83 · capa común `rubro` y capas `estacionamiento`, `camping` y `corralon`
+
+- **`rubro`** se apila antes (`DEMO_CAPA=rubro,<capa>`): integración, web pública, cobro en Vender y carga a cuenta corriente escritos una vez (ver `rubro/LEEME.md`).
+- **Filtro de clientes por provincia y localidad** en el núcleo (`clientes-club/p6n-geo.js`): las capas que listan clientes pueden sumar
+  `<th data-vbt-cat>Provincia</th>` / `data-vbt-dep="Provincia"` y leer el filtro con `vbtFilters(pantalla)`.
