@@ -147,7 +147,7 @@ function invQueryParse(q){const out={words:[],min:null,max:null,eq:[]};
    Con presentaciones mayoristas también encuentra por su precio por unidad o por bulto. */
 function prodPrices(p){const L=[(+p.price||0)];(Array.isArray(p.pres)?p.pres:[]).forEach(k=>{if(k&&k.unit>0){L.push(+k.unit);if(k.qty>0)L.push(Math.round(k.unit*k.qty));}});return L.map(c=>c/100);}
 function prodMatch(p,Q){const pr=(+p.price||0)/100;const r=rub(p.rubro);const pres=Array.isArray(p.pres)?p.pres:[];
- const hay=foldTxt([p.name,p.sub,p.group,p.grupo,p.barcode,p.plu,r&&r.name].concat(pres.map(k=>[typeof wsLvName==='function'?wsLvName(k.lv):'',k.barcode].join(' '))).filter(Boolean).join(' '));
+ const hay=foldTxt([p.name,p.sub,p.group,p.grupo,p.barcode,p.plu,r&&r.name,p.cod,p.alt,p.compat].concat(pres.map(k=>[typeof wsLvName==='function'?wsLvName(k.lv):'',k.barcode].join(' '))).filter(Boolean).join(' '));
  if(Q.min!=null&&pr<Q.min-0.001)return false;if(Q.max!=null&&pr>Q.max+0.001)return false;
  if(!Q.words.every(w=>hay.includes(w)))return false;
  if(!Q.eq.length)return true;const PR=prodPrices(p);

@@ -16,7 +16,7 @@ const geoTxt=v=>v?String(v):GEO_SD;
 /* localidades ya cargadas (de una provincia, o todas): sugerencias del campo y para no duplicar «Oran» y «Orán» */
 function geoLocs(prov){const m=new Map();(S.customers||[]).forEach(c=>{if(c.elim||!c.loc)return;if(prov&&c.prov!==prov)return;const k=geoN(c.loc);if(!m.has(k))m.set(k,c.loc);});return [...m.values()].sort((a,b)=>a.localeCompare(b,'es'));}
 function locCanon(s,prov){const t=String(s??'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);if(!t)return '';const k=geoN(t);const tc=t===t.toLowerCase()?t.replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):t;const ex=geoLocs(prov).find(x=>geoN(x)===k)||geoLocs('').find(x=>geoN(x)===k);return ex||tc;}
-function geoFieldsHTML(c){const pv=c&&c.prov||'',lc=c&&c.loc||'';
+function geoFieldsHTML(c){const pv=c?(c.prov||''):((typeof S==='object'&&S&&S.cfg&&S.cfg.provDef)||''),lc=c&&c.loc||'';
  return `<div class="grid g2"><div><label for="cu-pv">Provincia</label><select id="cu-pv"><option value="">${GEO_SD}</option>${PROV_AR.map(p=>`<option ${p===pv?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
  <div><label for="cu-lc">Localidad</label><input id="cu-lc" list="cu-lcl" maxlength="40" autocomplete="off" placeholder="Ej.: San Ramón de la Nueva Orán" value="${esc(lc)}"><datalist id="cu-lcl">${geoLocs(pv).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
  ${c&&(c.addr||c.zone)?`<p class="sm mut" style="margin:.1rem 0 .4rem">${c.addr?'Dirección: '+esc(c.addr):''}${c.addr&&c.zone?' · ':''}${c.zone?'Zona: '+esc(c.zone):''} (se conservan)</p>`:''}`;}

@@ -1,0 +1,26 @@
+#!/bin/sh
+# V27.84 · Arma los sistemas de los CLIENTES distribuidores de Vincular Business desde la fuente única (molde Distribuidora:
+# preventa, pedidos, reparto, cuentas corrientes, listas de precios y filtro de clientes por provincia/localidad)
+# + capa fuente/modulos/capas/distcli (catálogo, clientes del NOA, usuarios y «Empezar con mis datos").
+#   membranassalta → Membranas Salta (membranas e impermeabilización, Salta)      https://raveholding.github.io/membranassalta/
+#   repuestost     → Repuestos T (repuestos de motos, Tucumán)                     https://raveholding.github.io/repuestost/
+# Sin nube todavía (modo local, como las demos), sin Centro Inteligente, sin notificaciones push, plan Pro, estética de Almacén RAVE.
+# Uso: sh tools/clientes/armar-clientes.sh <salida> [membranassalta|repuestost] [carpeta de repos]
+#      deja <salida>/<cliente>/{index.html,sw.js,app*.png,app.webmanifest,club.webmanifest}; con la carpeta de repos copia el armado a <repos>/<cliente>/
+# Post común (cierres de ejemplo y service worker) y módulo de comercio (pie fiscal de ejemplo) con las herramientas de VB-Demo-mostrador.
+set -e
+H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/cli}"; SOLO="$2"; R="$3"; M="${VBM:-/home/claude/vb-demo-mostrador/tools}"
+export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
+MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline
+uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"
+  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" PUBLIC_URL="https://raveholding.github.io/$k/" \
+    DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
+    python3 build.py kini "$OUT/$k/index.html" | tail -1 )
+  d="$OUT/$k"; T="$(mktemp -d)"
+  python3 "$M/vb_post.py" "$d" >/dev/null
+  cp "$M/vb_comercio.py" "$M/vb_comercio.js" "$T/"; cp "$H/$k-comercio-cfg.js" "$T/vb_comercio_cfg.js"; python3 "$T/vb_comercio.py" "$d/index.html" >/dev/null; rm -rf "$T"
+  python3 -c "import sys;p=sys.argv[1];s=open(p,encoding='utf8').read();s=s.replace('<title>'+sys.argv[2]+' · Demo</title>','<title>'+sys.argv[2]+' · Sistema</title>',1);open(p,'w',encoding='utf8').write(s)" "$d/index.html" "$4"
+  if [ -n "$R" ] && [ -d "$R/$k/.git" ]; then cp "$d"/index.html "$d"/sw.js "$d"/app*.png "$d"/*.webmanifest "$R/$k/"; touch "$R/$k/.nojekyll"; fi
+  echo "OK $k $(wc -c < "$d/index.html")"; }
+uno membranassalta '#14b8a6' '#0d9488' 'Membranas Salta' 'Distribuidor de membranas e impermeabilización · Salta y todo el NOA' membranas
+uno repuestost '#ef4444' '#dc2626' 'Repuestos T' 'Distribuidor de repuestos de motos · Tucumán y todo el NOA' motos

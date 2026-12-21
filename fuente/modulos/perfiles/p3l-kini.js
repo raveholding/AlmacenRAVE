@@ -286,17 +286,19 @@ function demoDistriSeed(){if(!window.RAVE_DEMO||!giOn('orders')||S.cfg.distriSee
  try{
   if(!S.roles.preventista)S.roles.preventista=['presale','orders','sell','customers'];
   if(!S.users.some(u=>u.role==='preventista'))S.users.push({id:'u-prev',name:'Lucas (preventista)',role:'preventista',pin:'5555',active:true});
-  const Z=['Centro','Zona Norte','Zona Sur'],LL=[[-24.7883,-65.4106],[-24.7701,-65.4093],[-24.8052,-65.4201]],DIAS=[[1,4],[2,5],[3,6]];
-  const N=[['Despensa San Cayetano','27301112225','Av. Belgrano 1450',0,1500000,15],['Kiosco La Terminal','20334445551','Av. Hipólito Yrigoyen 200',0,800000,7],['Autoservicio El Tunal','30715556665','Av. Bolivia 4100',1,4000000,30],
+  /* V27.84 · un sistema de cliente armado desde la fuente (capa distcli) trae su propia cartera de ejemplo con window.VB_DISTRI_DEMO {Z,LL,N,G,loc,prov,origen} */
+  const DX=window.VB_DISTRI_DEMO||{};
+  const Z=DX.Z||['Centro','Zona Norte','Zona Sur'],LL=DX.LL||[[-24.7883,-65.4106],[-24.7701,-65.4093],[-24.8052,-65.4201]],DIAS=[[1,4],[2,5],[3,6]];
+  const N=DX.N||[['Despensa San Cayetano','27301112225','Av. Belgrano 1450',0,1500000,15],['Kiosco La Terminal','20334445551','Av. Hipólito Yrigoyen 200',0,800000,7],['Autoservicio El Tunal','30715556665','Av. Bolivia 4100',1,4000000,30],
    ['Almacén Los Pinos','27389990006','Pasaje Los Pinos 120',1,1000000,15],['Minimercado Tres Cerritos','30716667770','Los Ceibos 55',1,2500000,30],['Despensa Don Julio','20298887771','Av. Tavella 3300',2,1200000,15],
    ['Kiosco Universitario','27412223336','Av. Bolivia 5150',2,600000,7],['Bar El Patio','30717778886','Caseros 980',0,900000,15]];
   N.forEach(([n,cuit,dir,z,lim,term],i)=>{if(!arcaCuitOk(cuit)||S.customers.some(c=>c.taxid===cuit))return;
    S.customers.push({id:'dc'+i,num:100+i,name:n,last:'',birth:'',wa:'+5493874'+String(600000+i*137),dni:'',cards:[],cardSecrets:{},origin:'ejemplo',consent:{club:false,comm:true,analytics:false,version:'v1-2026-demo',ts:t0-40*DAY},ts:t0-40*DAY,
-    status:'activo',limit:lim*100,secret:'dc-ej-'+i+'-0000000000',notes:'',channel:'mayorista',taxid:cuit,term,zone:Z[z],seller:'u-prev',addr:dir+', Salta',example:true,
-    prov:'Salta',loc:'Salta',pv:{zona:Z[z],dias:DIAS[i%3],seller:'u-prev',ord:i,lat:LL[z][0]+((i*37)%9-4)*0.002,lng:LL[z][1]+((i*53)%9-4)*0.002}});});
+    status:'activo',limit:lim*100,secret:'dc-ej-'+i+'-0000000000',notes:'',channel:'mayorista',taxid:cuit,term,zone:Z[z],seller:'u-prev',addr:dir+', '+(DX.loc||'Salta'),example:true,
+    prov:DX.prov||'Salta',loc:DX.loc||'Salta',pv:{zona:Z[z],dias:DIAS[i%3],seller:'u-prev',ord:i,lat:LL[z][0]+((i*37)%9-4)*0.002,lng:LL[z][1]+((i*53)%9-4)*0.002}});});
   /* V27.83 · clientes del interior y de otras provincias (ejemplo) para probar el filtro por provincia y localidad */
-  [['Ferretería del Norte (ejemplo)','20301234563','Av. San Martín 450','Salta','San Ramón de la Nueva Orán'],['Repuestos Tartagal (ejemplo)','30718889991','Rivadavia 120','Salta','Tartagal'],
-   ['Distribuidora Andina (ejemplo)','30719990009','Belgrano 900','Jujuy','San Salvador de Jujuy'],['Membranas del Valle (ejemplo)','20335556667','Av. Mate de Luna 2100','Tucumán','San Miguel de Tucumán']].forEach(([n,cuit,dir,pr,lc],i)=>{
+  (DX.G||[['Ferretería del Norte (ejemplo)','20301234563','Av. San Martín 450','Salta','San Ramón de la Nueva Orán'],['Repuestos Tartagal (ejemplo)','30718889991','Rivadavia 120','Salta','Tartagal'],
+   ['Distribuidora Andina (ejemplo)','30719990009','Belgrano 900','Jujuy','San Salvador de Jujuy'],['Membranas del Valle (ejemplo)','20335556667','Av. Mate de Luna 2100','Tucumán','San Miguel de Tucumán']]).forEach(([n,cuit,dir,pr,lc],i)=>{
    if(!arcaCuitOk(cuit)||S.customers.some(c=>c.taxid===cuit))return;
    S.customers.push({id:'dg'+i,num:120+i,name:n,last:'',birth:'',wa:'+5493874'+String(700000+i*211),dni:'',cards:[],cardSecrets:{},origin:'ejemplo',consent:{club:false,comm:true,analytics:false,version:'v1-2026-demo',ts:t0-20*DAY},ts:t0-20*DAY,
     status:'activo',limit:200000000,secret:'dg-ej-'+i+'-0000000000',notes:'Cliente del interior (ejemplo)',channel:'mayorista',taxid:cuit,term:30,zone:'Interior',seller:'u-prev',addr:dir+', '+lc,prov:pr,loc:lc,example:true,
@@ -315,12 +317,12 @@ function demoDistriSeed(){if(!window.RAVE_DEMO||!giOn('orders')||S.cfg.distriSee
   const ruta=pvRoute('',new Date(t0).getDay());ruta.slice(0,3).forEach((c,i)=>pvVisit(c.id,['Compró','Tiene stock','Cerrado'][i],['Pedido cargado','Vuelve en la próxima visita',''][i]));
   S.customers.filter(c=>debtOf(c.id)>200000).slice(0,2).forEach((c,i)=>pvCobro(c.id,Math.min(debtOf(c.id),[5000000,3000000][i]),i?'transferencia':'efectivo',i?'TRF 4512':''));
   user=adm;
-  if(typeof repCfg==='function'){const rc=repCfg();rc.on=true;rc.origen={lat:-24.7859,lng:-65.4117,dir:'Depósito · Av. Ex Combatientes de Malvinas 3900, Salta (ejemplo)'};
-   rc.zonas=[{id:'rz1',nombre:'Centro',tarifa:0,minimo:0,eta:'2 a 4 h',radio:3,activo:true},{id:'rz2',nombre:'Zona Norte',tarifa:0,minimo:0,eta:'en el día',radio:6,activo:true},{id:'rz3',nombre:'Zona Sur',tarifa:0,minimo:0,eta:'en el día',radio:6,activo:true}];
+  if(typeof repCfg==='function'){const rc=repCfg();rc.on=true;rc.origen=DX.origen||{lat:-24.7859,lng:-65.4117,dir:'Depósito · Av. Ex Combatientes de Malvinas 3900, Salta (ejemplo)'};
+   rc.zonas=[{id:'rz1',nombre:Z[0],tarifa:0,minimo:0,eta:'2 a 4 h',radio:3,activo:true},{id:'rz2',nombre:Z[1],tarifa:0,minimo:0,eta:'en el día',radio:6,activo:true},{id:'rz3',nombre:Z[2],tarifa:0,minimo:0,eta:'en el día',radio:6,activo:true}];
    rc.reps=[{id:'rr1',nombre:'Martín (camioneta)',tel:'3874001001',veh:'Camioneta',cap:12,kg:900,m3:4,fijo:0,pct:0,login:(S.users.find(u=>u.role==='repartidor')||{}).id||'',activo:true},{id:'rr2',nombre:'Diego (moto)',tel:'3874001002',veh:'Moto con baúl',cap:6,kg:60,m3:0.15,fijo:0,pct:0,login:'',activo:true}];
    const env=[];['dc0','dc2','dc3','dc5','dc6','dc4'].forEach((cid,i)=>{const c=custById(cid);if(!c||!c.pv)return;const zi=Math.max(0,Z.indexOf(c.pv.zona));
     const items=[0,1,2].slice(0,1+i%3).map(k=>{const p=prod(pid(i*3+k));const q=6*(1+(i+k)%3);return{pid:p.id,name:pfull(p),rubro:p.rubro,qty:q,price:p.price,cost:p.cost||0,unit:p.unit||'u'};});
-    const e=repNuevo({orig:i%2?'pos':'menu',cli:{nombre:c.name,tel:c.wa,dir:c.addr,loc:'Salta',ref:'',lat:c.pv.lat,lng:c.pv.lng,custId:c.id},zona:['rz1','rz2','rz3'][zi],tarifa:0,items,total:items.reduce((a,x)=>a+x.price*x.qty,0),cobro:{modo:i%2?'pagado':'efectivo',abona:0},nota:''});
+    const e=repNuevo({orig:i%2?'pos':'menu',cli:{nombre:c.name,tel:c.wa,dir:c.addr,loc:c.loc||'Salta',ref:'',lat:c.pv.lat,lng:c.pv.lng,custId:c.id},zona:['rz1','rz2','rz3'][zi],tarifa:0,items,total:items.reduce((a,x)=>a+x.price*x.qty,0),cobro:{modo:i%2?'pagado':'efectivo',abona:0},nota:''});
     e.ts=t0-(6-i)*H;env.push(e);});
    if(env.length>=6){repSetEst(env[0],'preparando');['listo'].forEach(s=>{repSetEst(env[1],s);repSetEst(env[2],s);repSetEst(env[3],s);});repSetEst(env[5],'entregado');
     const ids=[env[1].id,env[2].id];const r={id:uid(),n:repRutaNum(),ts:t0,rep:'rr1',repNom:'Martín (camioneta)',envios:ids,estado:'armada',cambio:0,km:repKm(ids),via:'cálculo propio (gratis)',url:repMapsUrl(ids),user:adm.name};

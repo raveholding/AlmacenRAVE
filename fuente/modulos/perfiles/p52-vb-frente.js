@@ -6,7 +6,8 @@
 (function(){
 const D=(typeof window!=='undefined'&&(window.RAVE_DEMO||window.VBF_DEMO))||null;if(!D||typeof buildPubDoc!=='function')return;
 /* V27.78 · un catálogo que no es de comercio (p. ej. gimnasio) viene de una capa de rubro con su propia elección de rubro y su propia web */
-if(D.catalogo&&!['almacen','carniceria'].includes(D.catalogo))return;
+/* V27.84 · los sistemas de clientes distribuidores (capa distcli: membranas, motos) usan este frente con su propio tema */
+if(D.catalogo&&!['almacen','carniceria','membranas','motos'].includes(D.catalogo))return;
 const FAM=D.catalogo==='almacen'?'mostrador':D.catalogo==='carniceria'?'carniceria':D.canal==='may'?'distribuidora':'mayorista';
 /* [color principal, color oscuro, ícono, etiqueta, título, bajada] */
 const T={
@@ -30,6 +31,8 @@ const T={
  corralon:['#F59E0B','#2A1F0E','🧱','Corralón y materiales','Todo para tu obra, <em>en un solo lugar</em>','Cemento, áridos, hierros, ladrillos, sanitarios y pisos. Precio por cantidad y entrega en obra.'],
  limpieza:['#1A9BB0','#07323A','🧴','Limpieza por mayor','Limpieza e higiene, <em>por bulto</em>','Lavandina, detergente, papel, perfumería e insumos con precio por cantidad.']};
 T.fiambrerm=T.fiambreria;T.repuestos=T.repuestosm;T.parafernalia=T.parafernaliam;
+T.membranas=['#0d9488','#06302C','🏠','Distribuidor de impermeabilización','Tu techo sin goteras, <em>con el material justo</em>','Membranas asfálticas y líquidas, pinturas, selladores, imprimación y accesorios. Precio por rollo, balde y palet, con entrega en todo el NOA.'];
+T.motos=['#dc2626','#3A0B0B','🏍️','Distribuidor de repuestos de motos','El repuesto justo <em>para cada moto</em>','Transmisión, frenos, filtros, eléctrico, cubiertas y lubricantes para Honda, Yamaha, Motomel, Gilera, Corven, Zanella, Keller y Bajaj. Buscá por modelo, código o código alternativo.'];
 T.textil=['#2F6FA8','#0D2540','🧵','Textil por mayor','Ropa de trabajo y básicos, <em>por docena y por fardo</em>','Remeras, buzos, pantalones, blanquería y mercería con precio por cantidad.'];
 T.representante=['#5B6B8C','#161C2E','🤝','Representante de marcas','Tus marcas de siempre, <em>en tu zona</em>','Pedidos para comercios con precio por cantidad, entrega y cuenta corriente.'];
 const DEF={mostrador:'almacen',carniceria:'carniceria',mayorista:'bebidas',distribuidora:'bebidas'}[FAM];
@@ -38,8 +41,8 @@ const BEN={mostrador:[['🛍️','Retiro en el local','Sin cargo y sin fila'],['
  mayorista:[['📦','Precio por cantidad','Display, fardo y pallet'],['🧾','Factura A y B','Para tu negocio'],['🚚','Entrega a comercios','Coordinamos por WhatsApp'],['💳','Cuenta corriente','Para clientes habituales']],
  distribuidora:[['📦','Precio por bulto','Display, fardo y pallet'],['🧑‍💼','Preventista','Te visitamos con el pedido'],['🚚','Reparto programado','Hoja de ruta por zona'],['💳','Cuenta corriente','Para comercios habituales']]}[FAM];
 window.vbFrenteProds=function(){try{const R={};(S.rubros||[]).forEach(r=>{R[r.id]=r.name;});return S.products.map(p=>({id:p.id,name:p.name,price:p.price,unit:p.unit,cat:R[p.rubro]||''}));}catch(e){return[];}};
-window.vbFrenteCfg=function(){let k=window.VBF_RUBRO||'';if(!k)try{k=localStorage.getItem('vbr.rubro')||'';}catch(e){}if(!T[k])k=DEF;const t=T[k];const tn=(typeof S==='object'&&S&&S.tenant)||{};
- return{k,acc:t[0],dark:t[1],ic:t[2],kick:t[3],h1:t[4],sub:t[5],ben:k==='corralon'?[['🚚','Entrega en obra','Con camión propio'],['📦','Precio por cantidad','Por bolsa, pallet y metro'],['🧾','Factura A y B','Para empresas y constructores'],['💳','Cuenta corriente','Para clientes habituales']]:BEN,may:FAM==='mayorista'||FAM==='distribuidora',
+window.vbFrenteCfg=function(){let k=window.VBF_RUBRO||(T[D.catalogo]?D.catalogo:'');if(!k)try{k=localStorage.getItem('vbr.rubro')||'';}catch(e){}if(!T[k])k=DEF;const t=T[k];const tn=(typeof S==='object'&&S&&S.tenant)||{};
+ return{k,acc:t[0],dark:t[1],ic:t[2],kick:t[3],h1:t[4],sub:t[5],ben:window.VBF_BEN||(k==='corralon'?[['🚚','Entrega en obra','Con camión propio'],['📦','Precio por cantidad','Por bolsa, pallet y metro'],['🧾','Factura A y B','Para empresas y constructores'],['💳','Cuenta corriente','Para clientes habituales']]:BEN),may:FAM==='mayorista'||FAM==='distribuidora',
   name:tn.name||D.nombre,slogan:tn.slogan||'',addr:tn.address||'',phone:tn.phone||'',wa:String(tn.wa||'').replace(/\D/g,'')};};
 /* lo que corre dentro de la tienda */
 const FRONT=function(){
