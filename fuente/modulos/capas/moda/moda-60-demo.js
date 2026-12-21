@@ -95,7 +95,6 @@ const CSS=`.ur-tabs{margin:0 0 .9rem}.ur-bar{align-items:center;gap:.5rem;margin
 .ur-chat{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:.8rem;align-items:start}@media(max-width:760px){.ur-chat{grid-template-columns:minmax(0,1fr)}}
 #view input.ur-chk{width:18px;height:18px;min-height:0;min-width:0;flex:none;padding:0;margin:0;accent-color:var(--gold)}
 .ur-f select,.ur-f input{width:auto;min-width:170px;max-width:100%;flex:0 1 auto}
-/* celular: los accesos del Resumen en dos columnas (como en la capa de gimnasio) */
-@media (max-width:600px){#ux-secnav .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ux-secnav .ux-chip{min-width:0}#ux-secnav .ux-chip *{overflow-wrap:anywhere}}`;
+/* V27.83: los accesos del Resumen en el celular los acomoda el núcleo (p5j-ux-pro) */`;
 const st=document.createElement('style');st.id='moda-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
 })();

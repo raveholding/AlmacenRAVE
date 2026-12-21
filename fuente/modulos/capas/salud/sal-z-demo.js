@@ -40,7 +40,7 @@ if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r
    b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);});}catch(e){}return r;};}
 
 /* celular: tarjetas del Resumen y acciones de cada pantalla dentro de la pantalla */
-{const st=document.createElement('style');st.id='sal-cel';st.textContent='@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}#view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}#view .bc-gridw{max-width:100%}#view .bc-chairs{grid-template-columns:minmax(0,1fr)}#view .bc-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}';(document.head||document.documentElement).appendChild(st);}
+{const st=document.createElement('style');st.id='sal-cel';st.textContent='@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}#view .bc-gridw{max-width:100%}#view .bc-chairs{grid-template-columns:minmax(0,1fr)}#view .bc-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}';(document.head||document.documentElement).appendChild(st);}
 
 /* ---------- 5 · acento del rubro ----------
    El acento sale del rubro elegido (sal-b pinta --gold en <html>); por defecto, el rojo de la barbería. Los naranjas fijos del núcleo

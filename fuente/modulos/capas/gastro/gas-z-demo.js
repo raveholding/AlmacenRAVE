@@ -33,7 +33,7 @@ if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r
    b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);});}catch(e){}return r;};}
 
 /* celular: las tarjetas del Resumen y de las secciones no se salen de la pantalla (como gimnasio y moda) */
-{const st=document.createElement('style');st.id='gas-cel';st.textContent='@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}#view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}}';(document.head||document.documentElement).appendChild(st);}
+{const st=document.createElement('style');st.id='gas-cel';st.textContent='@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}}';(document.head||document.documentElement).appendChild(st);}
 /* ---------- 4 · acento del rubro (no el naranja del tema oscuro del núcleo) ---------- */
 const AC=GAS_ACC[gasRubro()]||GAS_ACC.restaurante,a=AC[0],a2=AC[1],a3=AC[2];
 const hx=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};const [r0,g0,b0]=hx(a),[r1,g1,b1]=hx(a2);

@@ -112,8 +112,6 @@ const CSS=`#vbr-ov{position:fixed;inset:0;z-index:200;background:rgba(5,5,7,.82)
 .vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#0B0B0D;background:var(--gold);border-radius:999px;padding:.15rem .55rem}
 .vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}
 html.vbr-open #vbg-ov{display:none!important}
-@media (max-width:600px){#view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}}
-@media (max-width:600px){#ux-secnav .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ux-secnav .ux-chip{min-width:0}#ux-secnav .ux-chip *{overflow-wrap:anywhere}}
 @media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.9rem 1rem}.vbr-it .vbr-ic{grid-row:span 2;align-self:center;margin:0}}
 .g-idle{border:2px dashed var(--line,#ccc);border-radius:14px;padding:1.2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem}
 .g-gate{border-radius:14px;padding:1rem 1.1rem;border:2px solid}.g-gate.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.g-gate.warn{background:var(--warnbg);border-color:#c98a00;color:#8a5a00}.g-gate.bad{background:var(--redbg);border-color:var(--red);color:var(--red)}.g-gate.mute{border-color:var(--line,#ccc)}

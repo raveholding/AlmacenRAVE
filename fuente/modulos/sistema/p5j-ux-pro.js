@@ -156,6 +156,15 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
 #ux-secnav.ux-gcfg .ux-chip.on{border-color:var(--gold,#C8963E);background:color-mix(in srgb,var(--gold,#C8963E) 10%,var(--card,#fff));box-shadow:inset 0 0 0 1px var(--gold,#C8963E)}
 #ux-secnav.ux-gcfg .ux-chip:hover{border-color:var(--gold,#C8963E)}
 @media(max-width:600px){#ux-secnav.ux-gcfg .ux-chips{grid-template-columns:1fr 1fr}#ux-secnav.ux-gcfg .ux-chip{min-height:60px;padding:.55rem;gap:.45rem}}
+/* V27.83 · celular (390 px): los accesos del Resumen y de las páginas largas en dos columnas que no se salen del ancho
+   (antes cada capa de rubro lo parchaba con CSS propio); acciones de las filas y tarjetas de números que se acomodan */
+@media(max-width:600px){#ux-secnav .ux-chips{max-width:100%}#ux-secnav.ux-gcfg .ux-chips,#ux-secnav.ux-mcfg .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #ux-secnav .ux-chip{min-width:0;max-width:100%}#ux-secnav.ux-gcfg .ux-chip *,#ux-secnav.ux-mcfg .ux-chip *{overflow-wrap:anywhere;min-width:0}
+ #view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}#view .kpi{min-width:0}#view .kpi *{overflow-wrap:anywhere}
+ /* botones con textos largos (Legal: «Registrar confirmación del asesor…») parten la línea en vez de correr la pantalla */
+ #view .btn{max-width:100%;white-space:normal}
+ /* tablas: un poco menos de margen interno para que entren 4 columnas sin cortarse (Arqueo, Proveedores, Presupuestos) */
+ #view .tw th,#view .tw td{padding-left:.4rem;padding-right:.4rem}#view .tw th{letter-spacing:.2px}}
 /* vacíos */
 #view .card>p.mut:only-child,#view .card>h3+p.mut:last-child{text-align:center;padding:1.4rem .5rem;color:var(--mut,#777)}
 /* ---- menú lateral: siempre del mismo ancho (la barra de desplazamiento no le roba lugar) ---- */

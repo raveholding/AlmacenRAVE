@@ -51,7 +51,7 @@ const css=`.vbt-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;m
 .vbt-wa:hover{filter:brightness(.95)}
 .inv-pager{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;margin:.8rem 0 .2rem}.inv-pager>span{margin-right:auto}
 .vbt-empty td{text-align:center;color:var(--mut,#6d675f);padding:1.2rem!important}
-@media (max-width:700px){.vbt-bar{gap:.4rem}.vbt-b span{display:none}.vbt-pg{justify-content:center}}`;
+@media (max-width:700px){.vbt-bar{gap:.4rem}.vbt-b span{display:none}.vbt-pg{justify-content:center}.vbt-pg nav{flex-wrap:wrap;justify-content:center;max-width:100%}.vbt-pg>span{flex:1 1 100%;text-align:center}}`;
 if(!document.getElementById('vbt-css')){const s=document.createElement('style');s.id='vbt-css';s.textContent=css;(document.head||document.documentElement).appendChild(s);}
 const AVC=['#e8f0fe|#1a56c4','#fde8e8|#b4232a','#e6f4ea|#1e7a46','#fff4dc|#8a5a00','#f3e8fd|#6b2fb3','#e0f7f7|#0e7c7b','#fde8f3|#a3246b','#eef0f3|#3d4654'];
 const avC=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length].split('|');};
@@ -83,7 +83,8 @@ function autoHide(tb,st){applyCols(tb,[]);const w=wrapOf(tb);const room=(w.clien
  for(const c of cand){hid.push(c.i);applyCols(tb,hid);if(tb.scrollWidth<=room)return hid;}
  /* si todavía no entra: de derecha a izquierda, dejando al menos 4 columnas con datos (el botón «Columnas» avisa cuántas) */
  const rest=C.filter(c=>!c.fixed&&c.i>1&&!NAME.test(c.t)&&!hid.includes(c.i)).reverse();
- for(const c of rest){if(C.filter(x=>!x.fixed&&!hid.includes(x.i)).length<=4)break;hid.push(c.i);applyCols(tb,hid);if(tb.scrollWidth<=room)break;}
+ const minC=innerWidth<=480?2:4; /* V27.83: en el celular puede quedar con 2 columnas de datos (el botón «Columnas» avisa) */
+ for(const c of rest){if(C.filter(x=>!x.fixed&&!hid.includes(x.i)).length<=minC)break;hid.push(c.i);applyCols(tb,hid);if(tb.scrollWidth<=room)break;}
  return hid;}
 
 /* ---- filas ---- */
