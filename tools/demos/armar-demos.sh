@@ -6,7 +6,7 @@ H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbf}"; R="${2:-/home/claude}"
 sh "$H/build-demos.sh" "$OUT" >/dev/null
 sh "$H/build-demos.sh" "$OUT" carniceria >/dev/null
 sh "$H/build-demos.sh" "$OUT" gimnasio >/dev/null
-for x in ropa bazar opticas gastronomia cafeteria salud medicina taller serviciotecnico estacionamiento; do sh "$H/build-demos.sh" "$OUT" $x >/dev/null; done
+for x in ropa bazar opticas gastronomia cafeteria salud medicina taller serviciotecnico estacionamiento corralon; do sh "$H/build-demos.sh" "$OUT" $x >/dev/null; done
 post(){ d="$OUT/$1"; t="$R/$2/tools"; cp "$R/$2/sw.js" "$d/sw.js" 2>/dev/null || true
   python3 "$t/vb_guia.py" "$3" "$d/index.html" >/dev/null
   python3 "$t/vb_post.py" "$d" >/dev/null
@@ -58,3 +58,4 @@ postv taller taller servicios/archivos/srv-comercio-taller.js
 postv serviciotecnico servtec servicios/archivos/srv-comercio-servtec.js
 # V27.83 · Estacionamiento (capas rubro + estacionamiento): misma guía y post que las de servicios
 postv estacionamiento estacionamiento estacionamiento/archivos/est-comercio-cfg.js
+postv corralon corralon corralon/archivos/corr-comercio-cfg.js

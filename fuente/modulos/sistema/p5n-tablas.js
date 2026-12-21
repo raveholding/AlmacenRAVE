@@ -113,6 +113,12 @@ function setup(tb){const key=keyOf(tb);tb.dataset.vbk=key;const st=ST[key]||(ST[
  return {key,st,tools,pg,w};}
 function apply(tb){if(!ok(tb))return;const o=setup(tb);const {key,st,tools,pg}=o;
  const R=rowsOf(tb);const C=colInfo(tb);const big=R.length>300;
+ /* nombre con iniciales y WhatsApp (V27.83: antes de ocultar columnas, así el ancho ya los cuenta) */
+ const ni=C.findIndex(c=>NAME.test(c.t)),pi=C.findIndex(c=>PHONE.test(c.t));
+ if(ni>=0||pi>=0)R.filter(r=>!r.g).forEach(r=>{const c=cellsByCol(r.tr);
+  const a=ni>=0&&c[ni];if(a&&!a.querySelector('.vbt-av,img')&&!a.dataset.vbtA){a.dataset.vbtA='1';const name=txt(a.querySelector('b,strong,a')||a);if(name&&/\p{L}/u.test(name)){const [bg,fg]=avC(name);const s=document.createElement('span');s.className='vbt-av';s.style.background=bg;s.style.color=fg;s.dataset.i=ini(name);s.setAttribute('aria-hidden','true');
+   const box=document.createElement('span');box.className='vbt-nm';const inner=document.createElement('span');while(a.firstChild)inner.appendChild(a.firstChild);box.appendChild(s);box.appendChild(inner);a.appendChild(box);}}
+  const p=pi>=0&&c[pi];if(p&&!p.querySelector('a[href*="wa.me"],.vbt-wa')){let dg=txt(p).replace(/\D/g,'').replace(/^0+/,'');if(dg.length===10)dg='549'+dg;if(dg.length>=10){const l=document.createElement('a');l.className='vbt-wa';l.href='https://wa.me/'+dg;l.target='_blank';l.rel='noopener noreferrer';l.title='Escribir por WhatsApp';l.setAttribute('aria-label','Escribir por WhatsApp a '+txt(p));l.innerHTML=ico.w;p.appendChild(l);p.style.whiteSpace='nowrap';}}});
  /* columnas */
  const auto=st.cols?[]:(big&&st.ah&&st.ahW===innerWidth?st.ah:(st.ah=autoHide(tb,st),st.ahW=innerWidth,st.ah));
  const hid=(st.cols||auto).filter(i=>C[i]&&!C[i].fixed);applyCols(tb,hid);
@@ -129,12 +135,6 @@ function apply(tb){if(!ok(tb))return;const o=setup(tb);const {key,st,tools,pg}=o
  R.filter(r=>r.g).forEach(({g})=>g.tr.classList.toggle('vbt-h',g.kids.length>0&&!g.kids.some(k=>on.has(k))));
  let em=tb.querySelector(':scope>tbody>tr.vbt-empty');const fil=Object.values(st.f).some(x=>x)||(st.d&&(st.d.a||st.d.b));
  if(!n&&fil&&data.length){if(!em){em=document.createElement('tr');em.className='vbt-empty';em.innerHTML=`<td colspan="${C.length}">No hay filas con esos filtros. <button type="button" class="vbt-b" data-vbt="clr" style="margin-left:.5rem">Quitar filtros</button></td>`;tb.tBodies[0].appendChild(em);}}else if(em)em.remove();
- /* nombre con iniciales y WhatsApp */
- const ni=C.findIndex(c=>NAME.test(c.t)),pi=C.findIndex(c=>PHONE.test(c.t));
- if(ni>=0||pi>=0)data.forEach(r=>{const c=cellsByCol(r.tr);
-  const a=ni>=0&&c[ni];if(a&&!a.querySelector('.vbt-av,img')&&!a.dataset.vbtA){a.dataset.vbtA='1';const name=txt(a.querySelector('b,strong,a')||a);if(name&&/\p{L}/u.test(name)){const [bg,fg]=avC(name);const s=document.createElement('span');s.className='vbt-av';s.style.background=bg;s.style.color=fg;s.dataset.i=ini(name);s.setAttribute('aria-hidden','true');
-   const box=document.createElement('span');box.className='vbt-nm';const inner=document.createElement('span');while(a.firstChild)inner.appendChild(a.firstChild);box.appendChild(s);box.appendChild(inner);a.appendChild(box);}}
-  const p=pi>=0&&c[pi];if(p&&!p.querySelector('a[href*="wa.me"],.vbt-wa')){let dg=txt(p).replace(/\D/g,'').replace(/^0+/,'');if(dg.length===10)dg='549'+dg;if(dg.length>=10){const l=document.createElement('a');l.className='vbt-wa';l.href='https://wa.me/'+dg;l.target='_blank';l.rel='noopener noreferrer';l.title='Escribir por WhatsApp';l.setAttribute('aria-label','Escribir por WhatsApp a '+txt(p));l.innerHTML=ico.w;p.appendChild(l);p.style.whiteSpace='nowrap';}}});
  /* barra */
  const nf=Object.values(st.f).filter(x=>x).length,nh=hid.length;
  const html=(cats.length?`<button type="button" class="vbt-b${nf?' on':''}" data-vbt="f" aria-haspopup="true">${ico.f}<span> Filtrar </span>${nf?`<i>${nf}</i>`:''}</button>`:'')

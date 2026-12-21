@@ -15,7 +15,7 @@ VBR.integrar=function(o){
  window.VB_CAPA_PANTALLAS=MIAS.concat(o.extra||[]);
  function secciones(){try{if(typeof UX_SEC_ORDER==='object'&&!UX_SEC_ORDER.includes(SEC))UX_SEC_ORDER.splice(1,0,SEC);if(typeof QS_SEC==='object'&&!QS_SEC.includes(SEC))QS_SEC.splice(1,0,SEC);
   MIAS.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=(o.qs&&o.qs[k])||SEC;});
-  if(typeof NAV==='object'){MIAS.forEach(k=>{if(!NAV.some(x=>x[0]===k))NAV.push([k,SEC]);});NAV.forEach(x=>{if(MIAS.includes(x[0]))x[1]=SEC;});}
+  if(typeof NAV==='object'){MIAS.concat(o.nav||[]).forEach(k=>{if(SCREENS[k]&&!NAV.some(x=>x[0]===k))NAV.push([k,SEC]);});NAV.forEach(x=>{if(MIAS.includes(x[0])||(o.nav||[]).includes(x[0]))x[1]=SEC;});}
   if(typeof QS_EMO==='object'&&o.emo)Object.assign(QS_EMO,o.emo);if(typeof UX_DESC==='object'&&o.desc)Object.assign(UX_DESC,o.desc);
   if(typeof UX_COMPACT_OK==='object')(o.compact||MIAS.slice(0,2)).forEach(k=>{if(!UX_COMPACT_OK.includes(k))UX_COMPACT_OK.push(k);});
   if(o.secciones)o.secciones();}catch(e){}}
@@ -129,8 +129,8 @@ VBR.aVender=function(lines,src,custId){if(typeof pos!=='object')return false;if(
  $$('#modal-root .ov').forEach(x=>x.remove());go('vender');setTimeout(()=>{try{if(typeof posCart==='function')posCart();}catch(e){}},200);return true;};
 const CIERRES={};VBR.alCobrar=(tipo,fn)=>{CIERRES[tipo]=fn;};
 if(typeof commitSale==='function'){const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=typeof pos==='object'&&pos.vbrSrc&&lines===pos.lines?pos.vbrSrc:null;
- const keep=[];try{S.products.forEach(p=>{if(p.vbrSvc)keep.push([p,p.stock]);});}catch(e){}
- const r=_cs.apply(this,arguments);try{keep.forEach(([p,s])=>{p.stock=s;});if(r&&r.sale&&src){r.sale.vbr={tipo:src.tipo,id:src.id};if(CIERRES[src.tipo])CIERRES[src.tipo](src,r.sale);pos.vbrSrc=null;}if(keep.length||src)save();}catch(e){console.warn(e);}return r;};}
+ const keep=[];try{S.products.forEach(p=>{if(p.vbrSvc){keep.push([p,p.stock]);p.stock=1e9;}});}catch(e){} /* los servicios no tienen stock */
+ let r;try{r=_cs.apply(this,arguments);}finally{keep.forEach(([p,s])=>{p.stock=s;});}try{keep.forEach(([p,s])=>{p.stock=s;});if(r&&r.sale&&src){r.sale.vbr={tipo:src.tipo,id:src.id};if(CIERRES[src.tipo])CIERRES[src.tipo](src,r.sale);pos.vbrSrc=null;}if(keep.length||src)save();}catch(e){console.warn(e);}return r;};}
 if(typeof SCREENS==='object'&&SCREENS.vender){const _v=SCREENS.vender.render;SCREENS.vender.render=function(){const h=_v.apply(this,arguments);if(!pos.vbrSrc)return h;
  return `<div class="vbr-bar"><span>Cobrando <b>${esc0(pos.vbrSrc.label)}</b>: al cobrar se cierra solo.</span><button class="btn sm" data-act="vbrSrcX">Soltar</button></div>`+h;};}
 if(typeof A==='object')A.vbrSrcX=()=>{pos.vbrSrc=null;rerender();toast('La venta sigue en Vender, sin cerrar la operación.');};
