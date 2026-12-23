@@ -55,8 +55,9 @@ if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r
 if(typeof buildPubDoc==='function'&&typeof GYM_PUB_DOC==='string'){const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);
   /* se conserva lo que el núcleo inyecta en el documento (idioma, V4 y dirección canónica) */
   const m=/<script>window\.__QS=[\s\S]*?<\/script><link rel="canonical" href="[^"]*">/.exec(h);return GYM_PUB_DOC.replace('<body>','<body>'+(m?m[0]:''));};}
-if(typeof pubSite==='function'){const o=pubSite;pubSite=function(){const r=o.apply(this,arguments);try{r.canchas=typeof canchasPublic==='function'?canchasPublic():null;}catch(e){}return r;};}
+if(typeof pubSite==='function'){const o=pubSite;pubSite=function(){const r=o.apply(this,arguments);try{r.canchas=typeof canchasPublic==='function'?canchasPublic():null;r.clases=typeof clasesPublic==='function'?clasesPublic():null;}catch(e){}return r;};}
 try{if(window.RAVE_API)window.RAVE_API.courtReq=x=>typeof canchasReq==='function'?canchasReq(x):{ok:false};}catch(e){}
+try{if(window.RAVE_API){/* V27.86: RAVE_API.site quedaba con el pubSite del arranque (sin canchas ni clases): la web nunca mostraba esas secciones */window.RAVE_API.site=function(){return pubSite.apply(this,arguments);};window.RAVE_API.clsReq=x=>typeof clasesReq==='function'?clasesReq(x):{ok:false};window.RAVE_API.clsPub=()=>typeof clasesPublic==='function'?clasesPublic():null;}}catch(e){}
 
 /* ---------- 3 · elegir el rubro al abrir ---------- */
 const B=window.RAVE_BUILD||{};const K=(B.db||location.pathname)+'|vb2.gymv';

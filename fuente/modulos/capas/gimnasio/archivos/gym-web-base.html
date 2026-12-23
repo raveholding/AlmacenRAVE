@@ -155,6 +155,12 @@ footer b{color:var(--fg)}footer a{color:var(--fg)}
  <div class="cn-grid" id="cn-grid" aria-live="polite"></div>
  <form class="cn-form" id="cn-form" hidden novalidate><div class="cn-sum" id="cn-sum"></div><div class="cn-2"><div><label for="cn-n" id="cn-nl">Tu nombre</label><input id="cn-n" autocomplete="name" maxlength="40" required></div><div><label for="cn-w" id="cn-wl">Tu WhatsApp</label><input id="cn-w" inputmode="tel" autocomplete="tel" maxlength="20" required></div></div>
  <button class="btn acc" type="submit" id="cn-send">Pedir el turno por WhatsApp</button><p class="msg" id="cn-msg" role="status"></p></form><p class="msg ok" id="cn-done" role="status" style="margin-top:14px"></p></section></div>
+<div class="wrap"><section class="cn" id="clases" hidden aria-labelledby="cl-h"><span class="badge">Clases con cupo · reservá online</span><h2 id="cl-h">Reservá tu clase</h2><p class="cn-p">Elegí el día y la clase. Si está completa te anotamos en la lista de espera y te avisamos cuando se libere un lugar.</p>
+ <div class="cn-pills" id="cl-days" role="group" aria-label="Día"></div>
+ <div class="cn-grid" id="cl-grid" aria-live="polite"></div>
+ <form class="cn-form" id="cl-form" hidden novalidate><div class="cn-sum" id="cl-sum"></div><div class="cn-2"><div><label for="cl-id">Tu DNI o WhatsApp de socio</label><input id="cl-id" inputmode="numeric" autocomplete="off" maxlength="20" required></div></div>
+ <p class="cn-m" id="cl-demo" hidden style="margin:6px 0 0"></p>
+ <button class="btn acc" type="submit" id="cl-send">Reservar mi lugar</button><p class="msg" id="cl-msg" role="status"></p></form><p class="msg ok" id="cl-done" role="status" style="margin-top:14px"></p></section></div>
 <div class="wrap"><section class="club" id="club" hidden><div><span class="badge" data-t="clubk">Club de socios</span><h2 id="club-h"></h2><p id="club-p"></p></div>
  <form id="club-f" novalidate><div><label for="cn" data-t="cn">Nombre y apellido</label><input id="cn" autocomplete="name" required></div><div><label for="cw" data-t="cw">WhatsApp</label><input id="cw" inputmode="tel" autocomplete="tel" required></div><div><label for="cb" data-t="cb">Fecha de cumpleaños</label><input id="cb" type="date" required></div>
  <label class="chk"><input type="checkbox" id="cc"><span data-t="cc">Acepto recibir avisos y promociones por WhatsApp (opcional).</span></label><button class="btn acc" type="submit" data-t="cj">Sumarme al club</button><div class="msg" id="cm" role="status"></div></form></section></div>
@@ -289,7 +295,28 @@ $('#cn-form').addEventListener('submit',function(e){e.preventDefault();var m=$('
  var u=waUrl(ct('msg')+' '+cnLine()+'. '+(L==='en'?'My name is ':'Mi nombre es ')+nm+(L==='en'?', WhatsApp ':', mi WhatsApp ')+w+'.');
  try{window.open(u,'_blank','noopener');}catch(x){}
  m.textContent='';$('#cn-done').innerHTML=esc(ct('ok'))+'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(ct('okl'))+'</a>.';cnSel=null;load();renderCn();});
-function all(){load();site();render();bar();renderCn();}
+
+/* V27.86 · clases con cupo y lista de espera (mismo motor del sistema) */
+var clD='',clSel=null;
+function clLab(d,i){if(i===0)return 'Hoy';if(i===1)return 'Mañana';var x=new Date(d+'T12:00:00');return WD.es[x.getDay()]+' '+d.slice(8)+'/'+d.slice(5,7);}
+function renderCl(){var C=SITE.clases,sec=$('#clases');if(!C||!C.classes||!C.classes.length){sec.hidden=true;return;}sec.hidden=false;
+ var ds=C.days.filter(function(d){return C.classes.some(function(c){return c.date===d;});});if(ds.indexOf(clD)<0)clD=ds[0];
+ $('#cl-days').innerHTML=ds.map(function(d){return '<button type="button" class="cn-pill" data-cld="'+d+'" aria-pressed="'+(d===clD)+'">'+esc(clLab(d,C.days.indexOf(d)))+'</button>';}).join('');
+ $('#cl-grid').innerHTML=C.classes.filter(function(c){return c.date===clD;}).map(function(c){var sel=clSel&&clSel.cid===c.id&&clSel.date===c.date;
+  return '<article class="cn-c"><h3>'+esc(c.time+' · '+c.name)+'</h3><div class="cn-m">'+esc([c.trainer,c.free?c.free+' lugar'+(c.free>1?'es':'')+' libre'+(c.free>1?'s':'')+' de '+c.cap:'Completa'+(c.wl?' · '+c.wl+' en espera':'')].filter(Boolean).join(' · '))+'</div><div class="cn-sls"><button type="button" class="cn-sl" data-clc="'+esc(c.id)+'" aria-pressed="'+!!sel+'"><b>'+(c.free?'Reservar':'Lista de espera')+'</b><span>'+c.used+'/'+c.cap+'</span></button></div></article>';}).join('');
+ var f=$('#cl-form');if(!clSel||clSel.date!==clD){f.hidden=true;return;}f.hidden=false;var c=C.classes.find(function(x){return x.id===clSel.cid&&x.date===clSel.date;});
+ $('#cl-sum').innerHTML='<em>'+esc(c?c.name+' · '+clLab(c.date,C.days.indexOf(c.date))+' '+c.time+' h'+(c.free?'':' · lista de espera'):'')+'</em>';$('#cl-send').textContent=c&&!c.free?'Anotarme en la lista de espera':'Reservar mi lugar';
+ var dm=null;try{dm=window.parent&&window.parent.RAVE_DEMO&&window.parent.gActives&&window.parent.gActives()[0];}catch(x){}var h=$('#cl-demo');h.hidden=!dm;if(dm)h.textContent='Demo: probá con el DNI '+(dm.dni||'')+' (socio de ejemplo).';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cld],[data-clc]');if(!b)return;
+ if(b.hasAttribute('data-cld')){clD=b.getAttribute('data-cld');clSel=null;renderCl();return;}
+ clSel={cid:b.getAttribute('data-clc'),date:clD};$('#cl-msg').textContent='';$('#cl-done').textContent='';renderCl();setTimeout(function(){$('#cl-id').focus({preventScroll:true});$('#cl-form').scrollIntoView({behavior:'smooth',block:'nearest'});},30);});
+$('#cl-form').addEventListener('submit',function(e){e.preventDefault();var m=$('#cl-msg');if(!clSel)return;var v=$('#cl-id').value.replace(/\D/g,'');
+ if(v.length<6){m.className='msg bad';m.textContent='Ingresá tu DNI o tu WhatsApp.';return;}
+ var r=null;try{if(API&&API.clsReq)r=API.clsReq({cid:clSel.cid,date:clSel.date,dni:v,tel:v,src:'web'});}catch(x){}
+ if(!r){m.className='msg bad';m.textContent='Las reservas online no están disponibles ahora. Escribinos por WhatsApp.';return;}
+ if(!r.ok){m.className='msg bad';m.textContent=r.msg||'No se pudo reservar.';return;}
+ m.textContent='';$('#cl-done').textContent=(r.k==='espera'?'Listo, '+r.name+': quedaste '+r.pos+'º en la lista de espera de '+r.cls+'. Te avisamos si se libera un lugar.':'¡Listo, '+r.name+'! Tenés tu lugar en '+r.cls+'.');clSel=null;load();renderCl();});
+function all(){load();site();render();bar();renderCn();renderCl();}
 document.addEventListener('click',function(e){var b=e.target.closest('button,a');if(!b)return;
  if(b.matches('.lang button')){L=b.getAttribute('data-l');try{localStorage.setItem('__KEY__-lang',L);}catch(x){}all();return;}
  if(b.classList.contains('pill')){cat=b.getAttribute('data-c');render();var y=$('#planes').getBoundingClientRect().top+scrollY-68;if(scrollY>y)scrollTo({top:y,behavior:'smooth'});return;}

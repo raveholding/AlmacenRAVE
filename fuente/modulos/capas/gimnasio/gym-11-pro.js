@@ -112,7 +112,7 @@ function sweep(){if(!on('greservas'))return 0;const p=P(),cfg=p.cfg,t=now();let 
  p.wl=p.wl.filter(w=>{const c=clsOf(w.cid);return c&&clsTs(w.date,c.time)>t;});
  if(n){audit('GYM_RESERVAS_AUTO',n+' lugar(es) liberado(s) automáticamente');save();}return n;}
 window.gSweep=sweep;
-A.gCls=el=>{$$('#modal-root .ov').forEach(o=>o.remove());sweep();const c=clsOf(el.dataset.id);if(!c)return;const nd=gNextDate(c.day),p=P();
+A.gCls=el=>{$$('#modal-root .ov').forEach(o=>o.remove());sweep();const c=clsOf(el.dataset.id);if(!c)return;const nd=gClsNext(c),p=P();
  const R=G().res.filter(r=>r.cid===c.id&&r.date===nd),W=p.wl.filter(w=>w.cid===c.id&&w.date===nd).sort((a,b)=>a.ts-b.ts),L=p.rlog.filter(x=>x.cid===c.id&&x.date===nd&&x.st!=='promovido');
  const taken=new Set(R.map(r=>r.cust).concat(W.map(w=>w.cust))),full=R.length>=c.cap,done=new Set(G().catt.filter(a=>a.cid===c.id&&a.date===nd).map(a=>a.cust));
  const free=gActives().filter(x=>{const m=gm(x.id);return m.due>=gT()&&!gFrozen(m)&&!taken.has(x.id);}).sort((a,b)=>gName(a).localeCompare(gName(b),'es'));
@@ -124,7 +124,7 @@ A.gCls=el=>{$$('#modal-root .ov').forEach(o=>o.remove());sweep();const c=clsOf(e
  ${L.map(x=>`<tr style="opacity:.7"><td>${esc(gName(gCust(x.cust)))}</td><td>${rTag(x.st)}</td><td></td></tr>`).join('')}</tbody></table></div>
  <label for="gr-m">${full?'Anotar en la lista de espera':'Reservar un lugar'}</label><div class="row"><select id="gr-m" style="flex:1">${free.slice(0,200).map(x=>`<option value="${x.id}">${esc(gName(x))}</option>`).join('')}</select><button class="btn gold" data-act="gClsRes" data-cid="${c.id}">${full?'Anotar en espera':'Reservar'}</button></div>
  <p class="sm mut" style="margin-top:.6rem">Estados: Disponible → Reservado → Confirmado → Presente. Si cancela, el lugar pasa solo al primero de la lista de espera. Sin confirmar ${p.cfg.confirmH} h antes y con gente esperando, se libera; sin presente ${p.cfg.noShowMin} min después del inicio, queda Ausente.</p>${can('gym_admin')?`<p><button class="btn sm" data-act="gClsRm" data-id="${c.id}">Quitar la clase de la grilla</button></p>`:''}`,{ok:false,cancelText:'Cerrar',wide:true});};
-A.gClsRes=el=>{const c=clsOf(el.dataset.cid),cid=val('gr-m');if(!c||!cid)return;const nd=gNextDate(c.day),p=P(),cu=gCust(cid),m=gm(cid);
+A.gClsRes=el=>{const c=clsOf(el.dataset.cid),cid=val('gr-m');if(!c||!cid)return;const nd=gClsNext(c),p=P(),cu=gCust(cid),m=gm(cid);
  if(G().res.some(r=>r.cid===c.id&&r.date===nd&&r.cust===cid)||p.wl.some(w=>w.cid===c.id&&w.date===nd&&w.cust===cid))return toast('Ya está anotado.',1);
  const cr=credOf(m);if(cr!=null){const fut=G().res.filter(r=>r.cust===cid&&r.date>=gT()).length;if(cr-fut<=0)return toast('No le quedan créditos libres en su pack: renová el pack en Vender.',1);}
  if(G().res.filter(r=>r.cid===c.id&&r.date===nd).length>=c.cap){p.wl.push({id:uid(),cid:c.id,date:nd,cust:cid,ts:now()});audit('GYM_ESPERA',gName(cu)+' · '+c.name+' '+dmy(nd));save();A.gCls({dataset:{id:c.id}});return toast('Anotado en la lista de espera.');}
@@ -135,7 +135,7 @@ A.gClsDel=el=>{const r=G().res.find(x=>x.id===el.dataset.id),c=clsOf(el.dataset.
  if(late){const cr=credOf(gm(r.cust));if(cr!=null)useCredit(gCust(r.cust),'cancelación tardía '+c.name);}
  const pr=promote(c,r.date);audit('GYM_RESERVA_CANCELADA',gName(gCust(r.cust))+' · '+c.name+(late?' · tardía':''));save();A.gCls({dataset:{id:c.id}});toast(pr?'Cancelada. El lugar pasó a '+gName(pr)+' (avisale por WhatsApp desde el Panel).':'Reserva cancelada'+(late?' fuera de término':''));};
 A.gWlDel=el=>{const p=P();p.wl=p.wl.filter(w=>w.id!==el.dataset.id);save();A.gCls({dataset:{id:el.dataset.cid}});};
-const _pres=A.gClsPres;A.gClsPres=el=>{const c=clsOf(el.dataset.cid),cu=gCust(el.dataset.id);if(c&&cu){const nd=gNextDate(c.day);if(!G().catt.some(a=>a.cid===c.id&&a.date===nd&&a.cust===cu.id))useCredit(cu,'clase '+c.name);}_pres(el);};
+const _pres=A.gClsPres;A.gClsPres=el=>{const c=clsOf(el.dataset.cid),cu=gCust(el.dataset.id);if(c&&cu){const nd=gClsNext(c);if(!G().catt.some(a=>a.cid===c.id&&a.date===nd&&a.cust===cu.id))useCredit(cu,'clase '+c.name);}_pres(el);};
 
 /* ---------- lockers ---------- */
 const LSZ={S:['Chico',4000],M:['Mediano',6000],L:['Grande',8000],XL:['VIP / extra grande',12000]};
@@ -388,7 +388,7 @@ function metrics(){const t=gT(),g=+G().cfg.grace||0,A0=gActives(),M=gMembers();
  const churn=lost.length/Math.max(1,paying.length+lost.length);
  const due30=A0.filter(c=>{const m=gm(c.id);return m.due>=t&&m.due<=addDays(t,30);});const gross=due30.reduce((s,c)=>{const pl=gPlanOf(gm(c.id));return s+(pl?gPrice(pl):0);},0);
  const cls=G().classes;const capW=cls.reduce((s,c)=>s+(+c.cap||0),0);const from=addDays(t,-28);const att=G().catt.filter(a=>a.date>=from&&a.date<t).length;const occ=capW?att/(capW*4):0;
- const next=cls.reduce((s,c)=>s+G().res.filter(r=>r.cid===c.id&&r.date===gNextDate(c.day)).length,0);const occN=capW?next/capW:0;
+ const next=cls.reduce((s,c)=>s+G().res.filter(r=>r.cid===c.id&&r.date===gClsNext(c)).length,0);const occN=capW?next/capW:0;
  const arpu=paying.length?mrr/paying.length:0,ltv=churn>0?arpu/churn:arpu*24;
  return{mrr,churn,lost,paying,gross,exp:gross*(1-churn),due30,occ,occN,arpu,ltv};}
 function live(){const t=gT(),A0=G().acc.filter(a=>dkey(a.ts)===t).sort((a,b)=>b.ts-a.ts),ok=A0.filter(a=>a.res!=='denied'),den=A0.length-ok.length,h2=ok.filter(a=>now()-a.ts<2*36e5).length;
@@ -457,7 +457,7 @@ function seed(){const p=P(),t=gT(),A0=gActives();if(!A0.length)return;let s=7;co
  if(on('gwod')&&!p.wod.some(w=>w.date===t)){p.wod.push({id:uid(),date:t,name:'Fran',type:'time',cap:10,body:'21-15-9\nThrusters (43/30 kg)\nDominadas',res:A0.slice(0,7).map((c,i)=>({cust:c.id,v:240+Math.floor(R()*300),rx:i%3!==2}))});}
  if(on('gcontacto')&&!p.contSeed){A0.forEach((c,i)=>{const m=gm(c.id);if(!kgOf(m)&&i%4!==3)m.kg=55+Math.round(R()*40);if(!m.lvl)m.lvl=LV[Math.floor(R()*3)];});p.contSeed=1;}
  if(on('gcred')&&!p.credSeed){A0.forEach((c,i)=>{const m=gm(c.id),n=credPack(gPlanOf(m));if(n&&m.cred==null)m.cred=Math.floor(R()*(n+1));});p.credSeed=1;}
- if(on('greservas')&&!p.resSeed){G().res.forEach((r,i)=>{if(!r.st)r.st=i%3?'confirmado':'reservado';});const c0=G().classes.slice().sort((a,b)=>a.day-b.day)[0];if(c0){const nd=gNextDate(c0.day),used=G().res.filter(r=>r.cid===c0.id&&r.date===nd);const free=A0.filter(c=>!used.some(r=>r.cust===c.id));
+ if(on('greservas')&&!p.resSeed){G().res.forEach((r,i)=>{if(!r.st)r.st=i%3?'confirmado':'reservado';});const c0=G().classes.slice().sort((a,b)=>a.day-b.day)[0];if(c0){const nd=gClsNext(c0),used=G().res.filter(r=>r.cid===c0.id&&r.date===nd);const free=A0.filter(c=>!used.some(r=>r.cust===c.id));
   free.slice(0,Math.max(0,c0.cap-used.length)).forEach(c=>G().res.push({id:uid(),cid:c0.id,date:nd,cust:c.id,st:'confirmado',ts:now()}));free.slice(Math.max(0,c0.cap-used.length),Math.max(0,c0.cap-used.length)+3).forEach((c,i)=>p.wl.push({id:uid(),cid:c0.id,date:nd,cust:c.id,ts:now()+i}));}
   const past=addDays(t,-6);G().classes.slice(0,4).forEach(c=>{A0.slice(10,13).forEach(cu=>p.rlog.push({id:uid(),cid:c.id,date:past,cust:cu.id,st:'ausente',ts:now()}));});p.resSeed=1;}
  save();}
@@ -530,5 +530,34 @@ if(typeof A.login==='function'){const _l=A.login;A.login=function(){const r=_l.a
 try{applyNav();}catch(e){}setTimeout(()=>['reparto','copiloto'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;}),0);
 setInterval(()=>{try{if(curScreen==='gdash'&&!$('#modal-root .ov')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rerender();}catch(e){}},15000);
 setInterval(()=>{try{if(typeof user!=='undefined'&&user&&sweep()&&/glases|gclases|gdash/.test(location.hash))rerender();}catch(e){}},60000);
+/* ===== V27.86 · Reservas de clases desde la web del gimnasio y desde la app del socio (con cupo y lista de espera) =====
+   clasesPublic(): grilla de los próximos 7 días (lugares libres por clase).  clasesReq({cid,date,dni|tel|code,name,src}):
+   identifica al socio por DNI, WhatsApp o código de la app y usa el mismo motor del sistema: lugar si hay cupo, si no lista de espera. */
+function clsFind(o){const dni=String(o.dni||'').replace(/\D/g,''),tel=String(o.tel||'').replace(/\D/g,''),code=String(o.code||'').trim().toUpperCase();
+ return gMembers().find(c=>(code&&gCode(c)===code)||(dni.length>=6&&String(c.dni||'').replace(/\D/g,'')===dni)||(tel.length>=8&&String(c.wa||c.whatsapp||c.phone||'').replace(/\D/g,'').slice(-8)===tel.slice(-8)))||null;}
+function clasesPublic(){try{if(isNC()||!G().classes||!G().classes.length)return null;const t=gT(),ms=Date.now(),days=[];for(let i=0;i<7;i++)days.push(addDays(t,i));
+ const L=[];days.forEach(d=>{const dw=dowOfKey(d);G().classes.filter(c=>c.day===dw).forEach(c=>{if(clsTs(d,c.time)<ms)return;const used=G().res.filter(r=>r.cid===c.id&&r.date===d).length,tr=(S.employees||[]).find(e=>e.id===c.trainer);
+  L.push({id:c.id,name:c.name,time:c.time,date:d,cap:c.cap,used,free:Math.max(0,c.cap-used),wl:(P().wl||[]).filter(w=>w.cid===c.id&&w.date===d).length,trainer:tr?tr.name:''});});});
+ return{on:true,days,classes:L.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};}catch(e){return null;}}
+function clasesReq(o){try{o=o||{};const c=clsOf(o.cid),d=String(o.date||'');if(!c)return{ok:false,msg:'Elegí una clase.'};
+ const pub=clasesPublic();if(!pub||!pub.classes.some(x=>x.id===c.id&&x.date===d))return{ok:false,msg:'Esa clase ya no está disponible. Elegí otra.'};
+ const cu=clsFind(o);if(!cu)return{ok:false,msg:'No encontramos tu ficha de socio. Ingresá el DNI o el WhatsApp con el que te anotaste en el gimnasio.'};
+ const m=gm(cu.id),st=gStatus(cu);if(m.baja)return{ok:false,msg:'Tu membresía está dada de baja. Escribinos para volver.'};
+ if(gDiff(m.due,gT())>(+G().cfg.grace||0))return{ok:false,msg:'Tu cuota está vencida: renovala para reservar.'};
+ const p=P(),src=o.src==='app'?'app':'web';
+ if(G().res.some(r=>r.cid===c.id&&r.date===d&&r.cust===cu.id)||p.wl.some(w=>w.cid===c.id&&w.date===d&&w.cust===cu.id))return{ok:false,msg:'Ya estás anotado en esa clase.'};
+ const cr=credOf(m);if(cr!=null){const fut=G().res.filter(r=>r.cust===cu.id&&r.date>=gT()).length;if(cr-fut<=0)return{ok:false,msg:'No te quedan clases en tu pack: renovalo para reservar.'};}
+ let k='reservado';if(G().res.filter(r=>r.cid===c.id&&r.date===d).length>=c.cap){if(!on('greservas'))return{ok:false,msg:'La clase está completa.'};p.wl.push({id:uid(),cid:c.id,date:d,cust:cu.id,ts:now(),src});k='espera';}
+ else G().res.push({id:uid(),cid:c.id,date:d,cust:cu.id,st:'reservado',ts:now(),src});
+ audit(k==='espera'?'GYM_ESPERA':'GYM_RESERVA',gName(cu)+' · '+c.name+' '+dmy(d)+' · '+(src==='app'?'app del socio':'web'));save();
+ try{if(typeof rerender==='function'&&/gclases|ginicio/.test(location.hash))rerender();}catch(e){}
+ const pos=k==='espera'?p.wl.filter(w=>w.cid===c.id&&w.date===d).length:0;return{ok:true,k,pos,name:gName(cu),cls:c.name+' · '+GDAYS[dowOfKey(d)]+' '+dmy(d)+' '+c.time};}catch(e){return{ok:false,msg:'No se pudo registrar la reserva.'};}}
+window.clasesPublic=clasesPublic;window.clasesReq=clasesReq;window.gCredOf=credOf;
+/* la app del socio (socio.html, mismo sitio) deja los pedidos en una cola local cuando no ve al sistema abierto */
+/* acceso directo por propiedad: en las demos getItem/setItem llevan el prefijo de cada demo y socio.html escribe la clave sin prefijo */
+function clsQueue(){try{const LS=window.localStorage,q=JSON.parse(LS['vbgym-clsq']||'[]');if(!q.length)return;LS['vbgym-clsq']='[]';const out=JSON.parse(LS['vbgym-clsr']||'{}');
+ q.forEach(x=>{out[x.id]=clasesReq(x);});LS['vbgym-clsr']=JSON.stringify(out);}catch(e){}}
+window.gClsQueue=clsQueue;try{window.addEventListener('storage',e=>{if(e.key==='vbgym-clsq')clsQueue();});setTimeout(clsQueue,1500);}catch(e){}
 })();}
+
 
