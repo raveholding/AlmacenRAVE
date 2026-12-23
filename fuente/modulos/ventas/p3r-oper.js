@@ -62,7 +62,7 @@ function devBtn(s){return can('void')&&!devAllowed(s)?`<button class="btn" data-
 function devCommit(s,lines,refund,motivo){const e=devAllowed(s);if(e)return{err:e};if(!lines.length)return{err:'Elegí qué se devuelve.'};if(String(motivo||'').trim().length<3)return{err:'Escribí el motivo de la devolución.'};
  const out=[];let total=0;
  for(const l of lines){const it=s.items[l.i];if(!it)return{err:'Línea inexistente.'};const left=Math.round((it.qty-retQty(s.id,l.i))*1000)/1000;if(!(l.qty>0)||l.qty>left+1e-9)return{err:'De «'+it.name+'» se pueden devolver hasta '+numAR(left,3)+'.'};
-  if(it.unit==='u'&&!Number.isInteger(l.qty))return{err:'«'+it.name+'» se devuelve por unidad entera.'};
+  if(it.unit==='u'&&!it.porG&&!Number.isInteger(l.qty))return{err:'«'+it.name+'» se devuelve por unidad entera.'};
   const amt=Math.round(lineTotal(it)*l.qty/it.qty);out.push({i:l.i,pid:it.pid,name:it.name,rubro:it.rubro,qty:l.qty,amount:amt});total+=amt;}
  if(!(total>0))return{err:'El importe a devolver es cero.'};
  const cust=s.cust?custById(s.cust):null;if(refund==='monedero'&&(!cust||!fidCfg().wallet.on))return{err:'Para reintegrar al monedero la venta tiene que tener un cliente y el monedero estar activo.'};

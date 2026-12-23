@@ -13,7 +13,7 @@ const touch=()=>typeof posTouchOnly==='function'&&posTouchOnly();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="padd"]');if(b&&!b.disabled&&!touch())ask=Date.now();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='psearch'&&!touch())ask=Date.now();},true);
 if(typeof addByCode==='function'){const _ab=addByCode;addByCode=function(){const sv=ask;ask=0;const r=_ab.apply(this,arguments);if(!r)ask=sv;return r;};}
-const qtyField=()=>{const i=pos.sel>=0?pos.sel:pos.lines.length-1;const L=pos.lines[i];if(!L||L.unit!=='u')return null;return document.querySelector(`#pcart [data-line="${i}"][data-fld="qty"]`);};
+const qtyField=()=>{const i=pos.sel>=0?pos.sel:pos.lines.length-1;const L=pos.lines[i];if(!L||L.unit!=='u'||L.porG)return null;return document.querySelector(`#pcart [data-line="${i}"][data-fld="qty"]`);};
 const _fs=posFocusSearch;
 posFocusSearch=function(){
  if(ask&&Date.now()-ask<900){ask=0;
