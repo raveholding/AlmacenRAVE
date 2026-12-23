@@ -10,7 +10,7 @@
      Systel: 9600 8N1, pide el peso con ENQ (0x05); también puede enviar en continuo.
      Kretz:  9600 8N1, pide con «P»+CR; responde «PE» + peso (estable) o «PI» + peso (moviéndose).
      Genérico: pide con «W»+CR, o envío continuo. */
-const SCALE_MAX=300;          /* kg: cubre balanzas de mostrador (31 kg) y básculas (300 kg) */
+const SCALE_MAX=300;          /* kg: cubre balanzas de mostrador (31 Kg.) y básculas (300 Kg.) */
 const SCALE_ZERO=0.005;       /* kg: hasta acá se considera «plato vacío» */
 const SCALE_PROTOS={
  continuo:{name:'Envío continuo',req:null},
@@ -58,7 +58,7 @@ function scaleDupCheck(g,kg,t){
  if(g.lastKg===null||g.sawZero)return{ok:true};
  const same=Math.abs(kg-g.lastKg)<=1e-9;
  if(!same&&t-g.lastT>=3000)return{ok:true};
- return{ok:false,same,why:same?'Mismo peso que el anterior ('+kg.toFixed(3).replace('.',',')+' kg) sin que la balanza vuelva a cero. ¿Es otro producto?'
+ return{ok:false,same,why:same?'Mismo peso que el anterior ('+kg.toFixed(3).replace('.',',')+' Kg.) sin que la balanza vuelva a cero. ¿Es otro producto?'
                              :'La balanza no volvió a cero desde el peso anterior. ¿Es otro producto?'};}
 function scaleDupMark(g,kg,t){g.lastKg=kg;g.lastT=t;g.sawZero=false;}
 
@@ -82,7 +82,7 @@ function scaleLabelParse(code,layouts,globalMode){
  return{plu,mode:'peso',kg,prefix:f.prefix};}
 
 /* peso con 3 decimales y precio por kg cuyo producto redondeado da EXACTO el importe de la etiqueta.
-   1) con el precio del sistema, si algún peso de ±3 g lo logra; 2) si no, se ajusta el precio de la línea
+   1) con el precio del sistema, si algún peso de ±3 Gr. lo logra; 2) si no, se ajusta el precio de la línea
    (el precio de la balanza no coincide con el del sistema) y se avisa. */
 function scaleLabelQty(priceC,unitC){
  if(!(priceC>0&&unitC>0))return null;

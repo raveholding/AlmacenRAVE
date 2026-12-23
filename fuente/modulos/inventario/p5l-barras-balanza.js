@@ -119,22 +119,22 @@ function weighCard(dlg,self){const u=dlg.querySelector('#pm-u');const plu=dlg.qu
  /* tara: se guarda en el producto al confirmar */
  const ok=dlg.querySelector('.mf [data-m=ok]');if(ok)ok.addEventListener('click',()=>{const t=Math.max(0,Math.round(+String((dlg.querySelector('#pm-tara')||{}).value||'0').replace(/\D/g,'')||0));const nm=(dlg.querySelector('#pm-n')||{}).value.trim();const pl=plu.value.trim();
   setTimeout(()=>{if(document.body.contains(dlg))return;const p=(self&&S.products.find(x=>x.id===self.id))||S.products.slice().reverse().find(x=>x.name===nm&&(!pl||String(x.plu)===pl));if(!p)return;const old=+p.tare||0;
-   if(old!==t){if(t>0)p.tare=t;else delete p.tare;if(typeof audit==='function')audit('TARA_PRODUCTO',p.name+' · '+old+' g → '+t+' g');if(typeof save==='function')save();}},250);},true);}
+   if(old!==t){if(t>0)p.tare=t;else delete p.tare;if(typeof audit==='function')audit('TARA_PRODUCTO',p.name+' · '+old+' Gr. → '+t+' Gr.');if(typeof save==='function')save();}},250);},true);}
 
 /* ---------- Vender: tara, ticket con código y limpio después de pesar ---------- */
 let frP=null;
 if(typeof frModal==='function'){const _fm=frModal;frModal=function(p){frP=p;const w=_fm.apply(this,arguments);try{frExtra(w,p);}catch(e){}return w;};}
-if(typeof scaleRead==='function'){const _sr=scaleRead;scaleRead=async function(){let kg=await _sr.apply(this,arguments);if(kg!=null&&frP&&+frP.tare>0&&document.querySelector('#fr-n')){const t=+frP.tare/1000;kg=Math.max(0,Math.round((kg-t)*1000)/1000);try{toast('Tara descontada: '+(+frP.tare)+' g');}catch(e){}}return kg;};}
+if(typeof scaleRead==='function'){const _sr=scaleRead;scaleRead=async function(){let kg=await _sr.apply(this,arguments);if(kg!=null&&frP&&+frP.tare>0&&document.querySelector('#fr-n')){const t=+frP.tare/1000;kg=Math.max(0,Math.round((kg-t)*1000)/1000);try{toast('Tara descontada: '+(+frP.tare)+' Gr.');}catch(e){}}return kg;};}
 function frExtra(w,p){if(!w||!p||p.unit!=='kg'||!balOn())return;const r=w.querySelector('#fr-r');if(!r||w.querySelector('#bb-tk'))return;style();
  const b=document.createElement('button');b.type='button';b.className='btn';b.id='bb-tk';b.style.cssText='margin-top:.6rem;width:100%;min-height:46px';b.textContent='🖨️ Imprimir ticket con código';
  if(!p.plu){b.disabled=true;b.title='Cargale un PLU al producto para poder imprimir el ticket con código';}
- if(+p.tare>0){const t=document.createElement('p');t.className='sm mut';t.style.margin='.4rem 0 0';t.textContent='Tara configurada: '+(+p.tare)+' g (se descuenta al leer la balanza).';r.insertAdjacentElement('beforebegin',t);}
+ if(+p.tare>0){const t=document.createElement('p');t.className='sm mut';t.style.margin='.4rem 0 0';t.textContent='Tara configurada: '+(+p.tare)+' Gr. (se descuenta al leer la balanza).';r.insertAdjacentElement('beforebegin',t);}
  r.insertAdjacentElement('afterend',b);
  b.addEventListener('click',()=>{const N=w.querySelector('#fr-n'),U=w.querySelector('#fr-u'),M=w.querySelector('#fr-m');let kg=0;const m=parseNum(M&&M.value||'');
   if(M&&M.value.trim()&&m>0)kg=Math.round(m*100/p.price*1000)/1000;else{const n=parseNum(N&&N.value||'');kg=n>0?Math.round(n*(+U.value)/1000*1000)/1000:0;}
   if(!(kg>0))return toast('Indicá el peso primero.',1);const F=scaleFmt();const code=genScaleEAN13(F.prefix,p.plu,F.pluLen,kg);if(!code)return toast('El peso no entra en la etiqueta (formato '+F.prefix+').',1);
-  const imp=Math.round(kg*p.price);if(typeof audit==='function')audit('TICKET_BALANZA',p.name+' '+kg+' kg · '+code);
-  printHtml('Ticket '+p.name,`<h1>${E((S.tenant&&S.tenant.name)||'')}</h1><p class="big">${E(p.name)}</p><p>${numAR(kg,3)} kg × ${money(p.price)} / kg</p><p class="big">${money(imp)}</p>${ean13Svg(code,46)}<p>${new Date().toLocaleString('es-AR')}</p><p>Presentá este ticket en la caja</p>`);});}
+  const imp=Math.round(kg*p.price);if(typeof audit==='function')audit('TICKET_BALANZA',p.name+' '+kg+' Kg. · '+code);
+  printHtml('Ticket '+p.name,`<h1>${E((S.tenant&&S.tenant.name)||'')}</h1><p class="big">${E(p.name)}</p><p>${numAR(kg,3)} Kg. × ${money(p.price)} / Kg.</p><p class="big">${money(imp)}</p>${ean13Svg(code,46)}<p>${new Date().toLocaleString('es-AR')}</p><p>Presentá este ticket en la caja</p>`);});}
 if(typeof frAdd==='function'){const _fa=frAdd;frAdd=function(){const r=_fa.apply(this,arguments);try{if(r!==false&&typeof pos!=='undefined'&&(String(pos.q||'').trim()||pos.rub)){pos.q='';pos.rub='';const s=document.getElementById('psearch');if(s)s.value='';
   document.querySelectorAll('[data-act="prub"]').forEach(x=>x.classList.toggle('on',x.dataset.id===''));if(typeof posGrid==='function')posGrid();}}catch(e){}return r;};}
 
@@ -154,15 +154,15 @@ if(typeof A.padj==='function'){const _pj=A.padj;A.padj=function(el){ajP=typeof p
 function ajModal(dlg){const d=dlg.querySelector('#aj-d');if(!d||d.dataset.bb||!ajP)return;d.dataset.bb='1';const p=ajP;const t=dlg.querySelector('#aj-t');
  if(p.unit==='kg'){const l=dlg.querySelector('label[for="aj-d"]');if(l)l.textContent='Cantidad en kilos (ej.: 0,350 · use - para restar)';d.placeholder='0,000';}
  if(typeof can!=='function'||!can('view_cost')||!(+p.cost>0))return;const o=document.createElement('p');o.className='bb-mloss';o.setAttribute('aria-live','polite');const anchor=dlg.querySelector('#aj-m')||d;anchor.insertAdjacentElement('afterend',o);
- const paint=()=>{const q=Math.abs(parseNum(d.value||''));const tipo=t?t.value:'ajuste';if(!(q>0)||tipo==='ajuste'){o.textContent='';return;}o.textContent='Pérdida estimada: '+money(Math.round(q*p.cost))+' ('+numAR(q,p.unit==='kg'?3:0)+' '+unitLbl(p.unit)+' × '+money(p.cost)+(p.unit==='kg'?' / kg':'')+')';};
+ const paint=()=>{const q=Math.abs(parseNum(d.value||''));const tipo=t?t.value:'ajuste';if(!(q>0)||tipo==='ajuste'){o.textContent='';return;}o.textContent='Pérdida estimada: '+money(Math.round(q*p.cost))+' ('+numAR(q,p.unit==='kg'?3:0)+' '+unitLbl(p.unit)+' × '+money(p.cost)+(p.unit==='kg'?' / Kg.':'')+')';};
  d.addEventListener('input',paint);t&&t.addEventListener('change',paint);paint();}
 
 /* ---------- Compras: producto por peso en kilos netos y costo del bulto ---------- */
 function cmpRows(v){v.querySelectorAll('.cmp-row').forEach(row=>{const ip=row.querySelector('.r-prod');if(!ip)return;const i=+row.dataset.i;const mode=(row.querySelector('[data-mode]')||{}).dataset;const md=mode&&mode.mode;
   const rows=typeof cmpRowsOf==='function'?cmpRowsOf(md):null;const r=rows&&rows[i];const p=r&&r.pid?S.products.find(x=>x.id===r.pid):null;const kg=!!(p&&p.unit==='kg');
   const lq=row.querySelector('.fq label'),lc=row.querySelector('.fc label');if(lq&&!lq.dataset.bbo){lq.dataset.bbo=lq.textContent;lc&&(lc.dataset.bbo=lc.textContent);}
-  if(lq)lq.textContent=kg?'Kilos netos':lq.dataset.bbo;if(lc)lc.textContent=kg?(md==='oc'?'Costo pactado por kg ($)':'Costo por kg ($)'):lc.dataset.bbo;
-  let bk=row.querySelector('.bb-bulk');if(kg&&md!=='oc'){if(!bk){bk=document.createElement('div');bk.className='bb-bulk';bk.innerHTML='<input class="bb-tot" inputmode="decimal" autocomplete="off" placeholder="o total del bulto $" aria-label="Costo total del bulto"><small>Total ÷ kilos = costo por kg</small>';row.querySelector('.fc').appendChild(bk);
+  if(lq)lq.textContent=kg?'Kilos netos':lq.dataset.bbo;if(lc)lc.textContent=kg?(md==='oc'?'Costo pactado por Kg. ($)':'Costo por Kg. ($)'):lc.dataset.bbo;
+  let bk=row.querySelector('.bb-bulk');if(kg&&md!=='oc'){if(!bk){bk=document.createElement('div');bk.className='bb-bulk';bk.innerHTML='<input class="bb-tot" inputmode="decimal" autocomplete="off" placeholder="o total del bulto $" aria-label="Costo total del bulto"><small>Total ÷ kilos = costo por Kg.</small>';row.querySelector('.fc').appendChild(bk);
     bk.querySelector('.bb-tot').addEventListener('input',e=>{const tot=parseNum(e.target.value),q=parseNum(row.querySelector('.r-qty').value);const c=row.querySelector('.r-cost');if(tot>0&&q>0&&c){c.value=String(Math.round(tot/q*100)/100).replace('.',',');c.dispatchEvent(new Event('input',{bubbles:true}));}});}}
   else if(bk)bk.remove();});}
 

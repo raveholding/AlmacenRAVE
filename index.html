@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-23 04:11 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-23 12:04 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -1048,7 +1048,7 @@ const vbFooter=(withBanner)=>`<div class="vbcred" style="margin-top:1rem">${with
 const MET={efectivo:'Efectivo',fiado:'Cta. cte. / Fiado',mixto:'Pago mixto',debito:'Débito',credito:'Crédito',transferencia:'Transferencia',qr:'QR / Mercado Pago',modo:'MODO',pedidosya:'PedidosYa',monedero:'Monedero (saldo)',giftcard:'Gift card / voucher'};
 const rubName=id=>(S.rubros.find(r=>r.id===id)||{name:'(sin rubro)'}).name;
 const rub=id=>S.rubros.find(r=>r.id===id);
-const UNITS={u:'und',kg:'kg',l:'lt'};const unitLbl=u=>UNITS[u]||u;
+const UNITS={u:'Und.',kg:'Kg.',l:'Lt.'};const unitLbl=u=>UNITS[u]||u;
 const negOK=()=>S.cfg.negStock!==false;
 /* ===== V26.14 · Tipo de negocio =====
    · 'rubros' (por defecto, Almacén RAVE): cada rubro es una persona; reparto, sueldo, impuesto y caja por rubro.
@@ -1806,6 +1806,10 @@ function arqueoCalc(sess,inp){
   const cubierto=tax-falS[i];const fis=q.cash+q.cing-q.cegr-gaS[i]-(inp.payFromCash?(sS[i]+gmS[i]):0);
   return{id:r.id,name:r.name,owner:r.owner,sold:q.sold,profit:q.profit-q.fees,mov:q.mov,sueldo:sS[i],merienda:0,gastos:sG[i],base,pre,tax,taxOwn,cubierto,falta:falS[i],net:pre-tax,cash:q.cash,dig:q.dig,fia:q.fia,ccob:q.ccob||0,ing:q.ing,egr:q.egr,adj:q.adj,fis};});
  const pool=n>0;const netSum=reparte.reduce((a,r)=>a+r.net,0);const fin=split(netSum,n);reparte.forEach((r,i)=>{r.final=pool?fin[i]:r.net;});
+  /* V27.87 (Almacén RAVE, pedido del dueño): de la ganancia de todos se paga el empleado, se SEPARAN los impuestos de cada uno
+     (los de Juan para Juan, los de Nico para Nico) y el resto es ganancia a partes iguales. «Se lleva» = su mitad + sus impuestos separados.
+     Si la ganancia no alcanza para todos los impuestos, lo que se separa se reparte en proporción a los impuestos de cada uno. */
+  {let acc=0;reparte.forEach((r,i)=>{const sep=taxTot>0?(i===n-1?cubTot-acc:Math.round(cubTot*taxIn[i]/taxTot)):0;acc+=sep;r.sep=sep;r.lleva=r.final+sep;});}
  const otros=S.rubros.filter(r=>r.kind==='rubro'&&!r.reparte).map(r=>{const q=R[r.id];return{id:r.id,name:r.name,owner:r.owner,sold:q.sold,profit:q.profit-q.fees,mov:q.mov,net:q.profit-q.fees+q.mov,cash:q.cash,dig:q.dig,fia:q.fia,ccob:q.ccob||0,ing:q.ing,egr:q.egr,adj:q.adj,fis:q.cash+q.cing-q.cegr};});
  const cashSales=(byMethod.efectivo||{}).gross||0;const tr=(typeof transfersFor==='function')?transfersFor(sess):{tin:0,tout:0,list:[]};
  const paid=inp.payFromCash?(sueldo+inp.gastosManual):0;
@@ -1837,11 +1841,12 @@ function buildReport(a,dayKey,who,inp){if(a.owner&&typeof buildReportOwner==='fu
   if(a.sueldo)P((a.empName?a.empName.toUpperCase():'EMPLEADO')+(a.hours?' '+numAR(a.hours)+' hs × '+money(a.rate):'')+' = '+money(a.sueldo)+' · a medias:');
   a.reparte.forEach(r=>{if(a.sueldo)P('  Sueldo '+(r.owner||r.name)+' : - '+money(r.sueldo));});
   if(a.gastos)a.reparte.forEach(r=>P('  Gastos '+(r.owner||r.name)+' : - '+money(r.gastos)+(r===a.reparte[0]&&a.gAuto&&a.gManual?' (caja '+money(a.gAuto)+' + otros '+money(a.gManual)+', a medias)':'')));
-  {const tt=a.reparte.reduce((s,r)=>s+r.tax,0),ff=a.reparte.reduce((s,r)=>s+r.falta,0);P('  Impuestos del día : '+money(tt)+' ('+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.taxOwn||0)).join(' + ')+') · a medias:',ff>0?'w':'');
-   a.reparte.forEach(r=>P('  Impuesto '+(r.owner||r.name)+' : - '+money(r.tax)));if(ff>0)P('  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
+  {const tt=a.reparte.reduce((s,r)=>s+r.tax,0),ff=a.reparte.reduce((s,r)=>s+r.falta,0);P('  Impuestos del día : '+money(tt)+' · se separan para cada uno: '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.taxOwn||0)).join(' · '),ff>0?'w':'');
+   if(ff>0)P('  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
   P('');P('GANANCIA (todo a medias) :','h');
   P('  Ganancia de ventas : '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.profit)).join(' + ')+' = '+money(a.reparte.reduce((s,r)=>s+r.profit,0)));
   P('  GANANCIA TOTAL (ventas − sueldo − gastos − impuestos) : '+money(a.netSum),a.netSum<0?'w':'h');a.reparte.forEach(r=>P('  A '+(r.owner||r.name).toUpperCase()+' LE CORRESPONDE (la mitad) : '+money(r.final),r.final<0?'w':'h'));
+  if(a.reparte.some(r=>r.sep))a.reparte.forEach(r=>P('  '+(r.owner||r.name).toUpperCase()+' SE LLEVA (su mitad + sus impuestos separados '+money(r.sep||0)+') : '+money(r.lleva),r.lleva<0?'w':'h'));
   a.otros.forEach(r=>P(r.name+(r.owner?' ('+r.owner+')':'')+' : '+money(r.net),r.net<0?'w':''));}
  if(typeof accReportLines==='function')accReportLines(a.accts,P);
  if(a.declared!==null){P('');P('EFECTIVO : esperado '+money(a.expectedCash)+' · declarado '+money(a.declared)+' · '+(a.diff===0?'sin diferencia':(a.diff>0?'sobrante ':'faltante ')+money(Math.abs(a.diff))),a.diff<0?'w':'');}
@@ -2298,7 +2303,7 @@ function posCart(){const c=$('#pcart');if(!c)return;const sess=openSess();if(typ
  const fb=$('#fbar');if(fb)fb.innerHTML=fbarHTML();
  c.innerHTML=(sess?'':`<div class="warnbox">No hay caja abierta. <a href="#panel/caja">Abrí la caja</a> para vender.</div>`)+
  (pos.lines.length?pos.lines.map((l,i)=>[l,i]).reverse().map(([l,i])=>`<div class="cline${i===pos.sel?' sel':''}"><div class="row"><b class="sp">${esc(l.name)}</b><span class="tag">${esc(rubName(l.rubro))}</span><button class="btn sm red" data-act="prm" data-i="${i}" aria-label="Quitar">✕</button></div>
-  <div class="f"><div><label>Cant.${l.porG?' (×'+l.porG+' g = '+numAR(Math.round(l.qty*l.porG),3)+' g)':l.unit!=='u'?' ('+unitLbl(l.unit)+')':''}</label><input inputmode="decimal" data-line="${i}" data-fld="qty" value="${esc(String(l.qty).replace('.',','))}"></div><div><label>Precio $</label><input inputmode="decimal" data-line="${i}" data-fld="price" value="${esc(pesosStr(l.price))}"></div><div><label>Importe $</label><input inputmode="decimal" data-line="${i}" data-fld="amt" value="${esc(pesosStr(lineTotal(l)))}"></div></div>${typeof posSaveBtn==='function'?posSaveBtn(l,i):''}${(()=>{const q=prod(l.pid);if(q&&isKit(q)){const short=kitComps(q).filter(x=>{const n=kitNeed(pos.lines)[x.pid]||0;return n>x.p.stock+1e-9;});return`<div class="sm mut" style="margin-top:.2rem">Combo: descuenta ${esc(kitTxt(q))}</div>`+(short.length?`<div class="tag bad" style="margin-top:.3rem">Sin stock: ${short.map(x=>esc(pfull(x.p))).join(', ')} quedará en negativo</div>`:'');}return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class="tag bad" style="margin-top:.3rem">Sin stock: quedará en negativo (${stockTxt({stock:q.stock-qtyIn(l.pid),unit:q.unit})})</div>`:'';})()}${typeof wsLineInfo==='function'?wsLineInfo(l,i):''}${l.price!==l.list?`<div class="sm warn tag warn" style="margin-top:.3rem">Precio de lista ${money(l.list)} · modificado</div>`:''}${(l.unit!=='u'&&scaleReady())?`<button class="btn sm" data-act="pesar" data-i="${i}">⚖ Pesar</button>`:''}</div>`).join(''):'<p class="mut">Tocá un producto o pasá el lector de código de barras.</p>')+
+  <div class="f"><div><label>Cant.${l.porG?' (×'+l.porG+' Gr. = '+numAR(Math.round(l.qty*l.porG),3)+' Gr.)':l.unit!=='u'?' ('+unitLbl(l.unit)+')':''}</label><input inputmode="decimal" data-line="${i}" data-fld="qty" value="${esc(String(l.qty).replace('.',','))}"></div><div><label>Precio $</label><input inputmode="decimal" data-line="${i}" data-fld="price" value="${esc(pesosStr(l.price))}"></div><div><label>Importe $</label><input inputmode="decimal" data-line="${i}" data-fld="amt" value="${esc(pesosStr(lineTotal(l)))}"></div></div>${typeof posSaveBtn==='function'?posSaveBtn(l,i):''}${(()=>{const q=prod(l.pid);if(q&&isKit(q)){const short=kitComps(q).filter(x=>{const n=kitNeed(pos.lines)[x.pid]||0;return n>x.p.stock+1e-9;});return`<div class="sm mut" style="margin-top:.2rem">Combo: descuenta ${esc(kitTxt(q))}</div>`+(short.length?`<div class="tag bad" style="margin-top:.3rem">Sin stock: ${short.map(x=>esc(pfull(x.p))).join(', ')} quedará en negativo</div>`:'');}return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class="tag bad" style="margin-top:.3rem">Sin stock: quedará en negativo (${stockTxt({stock:q.stock-qtyIn(l.pid),unit:q.unit})})</div>`:'';})()}${typeof wsLineInfo==='function'?wsLineInfo(l,i):''}${l.price!==l.list?`<div class="sm warn tag warn" style="margin-top:.3rem">Precio de lista ${money(l.list)} · modificado</div>`:''}${(l.unit!=='u'&&scaleReady())?`<button class="btn sm" data-act="pesar" data-i="${i}">⚖ Pesar</button>`:''}</div>`).join(''):'<p class="mut">Tocá un producto o pasá el lector de código de barras.</p>')+
  `${typeof wsCartBar==='function'?wsCartBar():''}<div class="row" style="margin:.7rem 0"><span class="sp mut">Total</span><span class="total">${money(posTotal())}</span></div>${typeof paCartHTML==='function'?paCartHTML():''}
  <p class="sm ${pos.arca?'':'mut'}">${pos.arca?'Documento: Factura electrónica (el CAE se pide a ARCA al cobrar)':'Documento: Ticket interno — DOCUMENTO NO VÁLIDO COMO FACTURA'}</p>
  <p class="sm mut">Medio elegido: <b>${esc(MET[pos.method]||pos.method)}</b></p>
@@ -2482,7 +2487,7 @@ function addByCode(code){code=String(code).trim();
    let qty,price=p.price,man;
    if(E.mode==='peso'){qty=E.kg;if(!(qty>0&&qty<=50)){toast('Peso fuera de rango en la etiqueta.',1);return true;}}
    else{const q=scaleLabelQty(E.priceC,p.price);if(!q||!(q.qty>0&&q.qty<=50)){toast('Importe fuera de rango en la etiqueta.',1);return true;}qty=q.qty;price=q.price;man=1;
-    if(q.adj&&q.diffPct>1)toast('El precio por kg de la balanza no coincide con el del sistema ('+money(p.price)+'): se cobra el importe de la etiqueta. Actualizá el precio en la balanza.',1);}
+    if(q.adj&&q.diffPct>1)toast('El precio por Kg. de la balanza no coincide con el del sistema ('+money(p.price)+'): se cobra el importe de la etiqueta. Actualizá el precio en la balanza.',1);}
    if(pos.lastLbl===code&&pos.lines.some(l=>l.lbl===code)){const add=()=>{pos.lastLbl='';scanAddLabel(p,qty,price,man,code);};modal('Etiqueta repetida',`<p>Esta misma etiqueta ya se leyó en este ticket. ¿La sumás de nuevo?</p>`,{okText:'Sí, sumar otra vez',onOk:()=>{audit('ETIQUETA_REPETIDA',code);add();}});return true;}
    if(!canOver(p)&&qty>p.stock){toast('Sin stock suficiente de '+p.name,1);return true;}
    scanAddLabel(p,qty,price,man,code);return true;}}
@@ -2752,14 +2757,14 @@ let pos3All=false;
 A.pos3All=()=>{pos3All=true;posGrid();pos3All=false;};
 
 /* ===== V27.46 · Vender fraccionado por peso o medida (sólo Almacén RAVE) =====
-   Al tocar (o escanear) un producto por kilo o por litro, en vez de sumar 1 kg se abre «¿Cuánto?»:
-   gramos / kilos (o ml / litros), botones rápidos (100 · 250 · 500 g · 1 kg), «por importe» ($ → cantidad) y «Leer balanza»
-   si hay una conectada. El precio sale del producto ($ por kg o por L). Las etiquetas de balanza siguen igual (ya traen el peso). */
+   Al tocar (o escanear) un producto por kilo o por litro, en vez de sumar 1 Kg. se abre «¿Cuánto?»:
+   gramos / kilos (o ml / litros), botones rápidos (100 · 250 · 500 Gr. · 1 Kg.), «por importe» ($ → cantidad) y «Leer balanza»
+   si hay una conectada. El precio sale del producto ($ por Kg. o por L). Las etiquetas de balanza siguen igual (ya traen el peso). */
 /* V27.86 (Almacén RAVE, pedido del dueño: «todavía no se puede vender por gramos»): los fiambres y quesos se cargan como
-   «100 G JAMON» (precio cada 100 g, unidad «und»). Al tocarlos se abre «¿Cuántos gramos?» y la línea queda con la porción
-   fraccionada (250 g de «100 G JAMON» = 2,5 × $ 1.800). El stock se descuenta en porciones (2,5). */
+   «100 G JAMON» (precio cada 100 Gr., unidad «und»). Al tocarlos se abre «¿Cuántos gramos?» y la línea queda con la porción
+   fraccionada (250 Gr. de «100 G JAMON» = 2,5 × $ 1.800). El stock se descuenta en porciones (2,5). */
 function frPorG(p){if(!p||p.unit!=='u'||(typeof isKit==='function'&&isKit(p)))return 0;if(p.porG>0)return +p.porG;const m=/^\s*(\d{1,4})\s*(?:G|GR|GRS|GRAMOS?)\.?\s+\S/i.exec(p.name||'');return m&&+m[1]>0?+m[1]:0;}
-function frUnits(p){if(frPorG(p))return{chico:'g',grande:'kg',big:'gramos',q:[[50,'50 g'],[100,'100 g'],[150,'150 g'],[200,'200 g'],[250,'¼ kg'],[500,'½ kg']]};return p.unit==='l'?{chico:'ml',grande:'L',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'g',grande:'kg',big:'kilos',q:[[100,'100 g'],[200,'200 g'],[250,'¼ kg'],[500,'½ kg'],[750,'¾ kg'],[1000,'1 kg']]};}
+function frUnits(p){if(frPorG(p))return{chico:'Gr.',grande:'Kg.',big:'gramos',q:[[50,'50 Gr.'],[100,'100 Gr.'],[150,'150 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.']]};return p.unit==='l'?{chico:'Ml.',grande:'Lt.',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'Gr.',grande:'Kg.',big:'kilos',q:[[100,'100 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.'],[750,'¾ Kg.'],[1000,'1 Kg.']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+(frPorG(p)?'porciones':unitLbl(p.unit))+')',1);return false;}
  if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
@@ -2767,7 +2772,7 @@ function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast
  try{const id=p.id;$$('[data-act="padd"][data-id="'+id+'"]').forEach(x=>{x.classList.remove('p3-hit');void x.offsetWidth;x.classList.add('p3-hit');setTimeout(()=>x.classList.remove('p3-hit'),450);});}catch(e){}
  if(typeof posFocusSearch==='function')posFocusSearch();return true;}
 function frModal(p){const U=frUnits(p);const scOk=typeof scaleState==='function'&&typeof scaleRead==='function'&&(()=>{try{const s=scaleState();return !!(s&&(s.conn||s.on||s.port||s.lastT));}catch(e){return false;}})();
- const PG=frPorG(p);const w=modal((PG?'¿Cuántos gramos de ':'¿Cuánto de ')+pfull(p)+'?',`<p class="sm mut" style="margin-top:0">${PG?money(p.price)+' cada '+PG+' g · stock '+numAR(stockOf(p)*PG/1000,3)+' kg':money(p.price)+' por '+U.grande+' · stock '+numAR(stockOf(p),3)+' '+unitLbl(p.unit)}</p>
+ const PG=frPorG(p);const w=modal((PG?'¿Cuántos gramos de ':'¿Cuánto de ')+pfull(p)+'?',`<p class="sm mut" style="margin-top:0">${PG?money(p.price)+' cada '+PG+' Gr. · stock '+numAR(stockOf(p)*PG/1000,3)+' Kg.':money(p.price)+' por '+U.grande+' · stock '+numAR(stockOf(p),3)+' '+unitLbl(p.unit)}</p>
   <div class="row fr-q" style="gap:.4rem;flex-wrap:wrap;margin:.2rem 0 .6rem">${U.q.map(([v,t])=>`<button type="button" class="btn" data-fr="${v}" style="min-height:48px;flex:1 1 70px;font-weight:700">${t}</button>`).join('')}</div>
   <div class="grid g2"><div><label for="fr-n">Cantidad</label><div class="row" style="gap:.3rem"><input id="fr-n" inputmode="decimal" autocomplete="off" placeholder="Ej.: 250" style="flex:1;font-size:1.3rem">
    <select id="fr-u" aria-label="Unidad"><option value="1">${U.chico}</option><option value="1000">${U.grande}</option></select></div></div>
@@ -2777,7 +2782,7 @@ function frModal(p){const U=frUnits(p);const scOk=typeof scaleState==='function'
   {okText:'Agregar al ticket',onOk:x=>{const q=calc();if(!(q>0))return x._err('Indicá la cantidad o el importe.'),false;if(frAdd(p,q,src)===false)return false;}});
  let src='fraccionado';const N=w.querySelector('#fr-n'),UU=w.querySelector('#fr-u'),M=w.querySelector('#fr-m'),R=w.querySelector('#fr-r');
  function calc(){const m=parseNum(M.value);if(M.value.trim()&&m>0)return Math.round(m*100/p.price*1000)/1000;const n=parseNum(N.value);if(!(n>0))return 0;return PG?Math.round(n*(+UU.value)/PG*1000)/1000:Math.round(n*(+UU.value)/1000*1000)/1000;}
- function paint(){const q=calc();R.textContent=q>0?((PG?numAR(Math.round(q*PG),3)+' g':numAR(q,3)+' '+unitLbl(p.unit))+' = '+money(Math.round(q*p.price))):'—';}
+ function paint(){const q=calc();R.textContent=q>0?((PG?numAR(Math.round(q*PG),3)+' Gr.':numAR(q,3)+' '+unitLbl(p.unit))+' = '+money(Math.round(q*p.price))):'—';}
  N.addEventListener('input',()=>{if(N.value.trim())M.value='';src='fraccionado';paint();});UU.addEventListener('change',paint);
  M.addEventListener('input',()=>{if(M.value.trim())N.value='';src='por importe';paint();});
  w.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>{N.value=b.dataset.fr;UU.value='1';M.value='';src='fraccionado';paint();const ok=w.querySelector('[data-m=ok]');if(ok)ok.focus();}));
@@ -3795,9 +3800,10 @@ function rcLiqHTML(a){if(!(a.reparte||[]).length)return'<p class="mut">Marcá en
  ${row('1 · Ganancia de sus ventas',r=>money(r.base))}
  ${row('2 · Sueldo'+(a.empName?' de '+esc(a.empName):'')+' (a medias'+(a.hours?' · '+numAR(a.hours)+' hs × '+money(a.rate):'')+')',r=>'- '+money(r.sueldo))}
  ${row('3 · Gastos (a medias)',r=>'- '+money(r.gastos))}
- ${row('4 · Impuestos del día (total '+money(rp.reduce((s,r)=>s+r.tax,0))+', a medias)',r=>'- '+money(r.tax)+(r.falta>0?'<div class="sm neg">no alcanza: faltan '+money(r.falta)+'</div>':''))}
- <tr><td><b>5 · Ganancia total a dividir</b> (ventas − sueldo − gastos − impuestos)</td><td class="r" colspan="${rp.length}"><b class="${a.netSum<0?'neg':''}">${money(a.netSum)}</b></td></tr>
- ${row('<b>6 · Le corresponde a cada uno (la mitad)</b>',r=>`<b class="${r.final<0?'neg':''}">${money(r.final)}</b>`,'tot')}
+ ${row('4 · Impuestos que se separan para cada uno (total '+money(rp.reduce((s,r)=>s+(r.taxOwn||0),0))+')',r=>money(r.sep!==undefined?r.sep:(r.taxOwn||0))+(r.falta>0?'<div class="sm neg">no alcanza: faltan '+money(r.falta)+'</div>':''))}
+ <tr><td><b>5 · Ganancia total a dividir</b> (ventas de todos − sueldo − gastos − impuestos)</td><td class="r" colspan="${rp.length}"><b class="${a.netSum<0?'neg':''}">${money(a.netSum)}</b></td></tr>
+ ${row('<b>6 · Ganancia de cada uno (partes iguales)</b>',r=>`<b class="${r.final<0?'neg':''}">${money(r.final)}</b>`,'tot')}
+ ${rp.some(r=>r.sep)?row('<b>7 · Se lleva cada uno</b> (su ganancia + sus impuestos separados)',r=>`<b class="${(r.lleva||0)<0?'neg':''}">${money(r.lleva!==undefined?r.lleva:r.final)}</b>`,'tot'):''}
  </tbody></table></div>`;}
 function arqTablesHTML(a){const ac=typeof accArqHTML==='function'?accArqHTML(a&&a.accts):'';if(a&&a.owner&&typeof ownerTablesHTML==='function')return ownerTablesHTML(a)+ac;return ac+ `<h3>Por rubro</h3>${rcTableHTML(a)}<h3 style="margin-top:1rem">Liquidación</h3>${rcLiqHTML(a)}`;}
 /* tarjeta viva en Caja: cuánto tiene físicamente cada rubro ahora */
@@ -9651,7 +9657,7 @@ function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushClo
      Systel: 9600 8N1, pide el peso con ENQ (0x05); también puede enviar en continuo.
      Kretz:  9600 8N1, pide con «P»+CR; responde «PE» + peso (estable) o «PI» + peso (moviéndose).
      Genérico: pide con «W»+CR, o envío continuo. */
-const SCALE_MAX=300;          /* kg: cubre balanzas de mostrador (31 kg) y básculas (300 kg) */
+const SCALE_MAX=300;          /* kg: cubre balanzas de mostrador (31 Kg.) y básculas (300 Kg.) */
 const SCALE_ZERO=0.005;       /* kg: hasta acá se considera «plato vacío» */
 const SCALE_PROTOS={
  continuo:{name:'Envío continuo',req:null},
@@ -9699,7 +9705,7 @@ function scaleDupCheck(g,kg,t){
  if(g.lastKg===null||g.sawZero)return{ok:true};
  const same=Math.abs(kg-g.lastKg)<=1e-9;
  if(!same&&t-g.lastT>=3000)return{ok:true};
- return{ok:false,same,why:same?'Mismo peso que el anterior ('+kg.toFixed(3).replace('.',',')+' kg) sin que la balanza vuelva a cero. ¿Es otro producto?'
+ return{ok:false,same,why:same?'Mismo peso que el anterior ('+kg.toFixed(3).replace('.',',')+' Kg.) sin que la balanza vuelva a cero. ¿Es otro producto?'
                              :'La balanza no volvió a cero desde el peso anterior. ¿Es otro producto?'};}
 function scaleDupMark(g,kg,t){g.lastKg=kg;g.lastT=t;g.sawZero=false;}
 
@@ -9723,7 +9729,7 @@ function scaleLabelParse(code,layouts,globalMode){
  return{plu,mode:'peso',kg,prefix:f.prefix};}
 
 /* peso con 3 decimales y precio por kg cuyo producto redondeado da EXACTO el importe de la etiqueta.
-   1) con el precio del sistema, si algún peso de ±3 g lo logra; 2) si no, se ajusta el precio de la línea
+   1) con el precio del sistema, si algún peso de ±3 Gr. lo logra; 2) si no, se ajusta el precio de la línea
    (el precio de la balanza no coincide con el del sistema) y se avisa. */
 function scaleLabelQty(priceC,unitC){
  if(!(priceC>0&&unitC>0))return null;
@@ -9775,7 +9781,7 @@ function ticketModel(sale,W){const T=S.tenant,cfg=S.cfg.ticket;const B=[];const 
  else{add('c',{s:arca?'FACTURA — PENDIENTE DE CAE':'TICKET',b:1});add('l',{l:'N.º '+sale.n,r:fmtDT(sale.ts)});add('l',{l:'Atendió: '+sale.user,r:'Caja '+sale.caja});if(sale.cliTipo&&sale.cliTipo!=='5'&&typeof ivaTxt==='function')add('t',{s:'Cliente: '+ivaTxt(sale.cliTipo)});}
  if(sale.custName)add('t',{s:'Cliente: '+sale.custName});
  add('sep');
- sale.items.forEach(it=>{wrapTxt(it.name,W).forEach(l=>add('t',{s:l}));const q=Number.isInteger(it.qty)?String(it.qty):numAR(it.qty,3);if(it.porG)add('t',{s:'  '+numAR(it.g||Math.round(it.qty*it.porG),3)+' g'});add('l',{l:'  '+q+(it.qty!==1||true?' x ':'')+money(it.price),r:money(Math.round(it.qty*it.price))});if(it.disc)add('l',{l:'  Descuento',r:'- '+money(it.disc).replace(/^- /,'')});});
+ sale.items.forEach(it=>{wrapTxt(it.name,W).forEach(l=>add('t',{s:l}));const q=Number.isInteger(it.qty)?String(it.qty):numAR(it.qty,3);if(it.porG)add('t',{s:'  '+numAR(it.g||Math.round(it.qty*it.porG),3)+' Gr.'});add('l',{l:'  '+q+(it.qty!==1||true?' x ':'')+money(it.price),r:money(Math.round(it.qty*it.price))});if(it.disc)add('l',{l:'  Descuento',r:'- '+money(it.disc).replace(/^- /,'')});});
  add('sep');
  const gross=sale.items.reduce((a,i)=>a+Math.round(i.qty*i.price),0);
  if(sale.benefit){add('l',{l:'Subtotal',r:money(gross)});add('l',{l:sale.benefit.label,r:'- '+money(sale.benefit.disc).replace(/^- /,'')});}
@@ -9873,7 +9879,7 @@ function devQuitar(id){const d=devById(id);if(!d)return;if(d.conn==='usb'&&DEV.u
  S.devices.list=devList().filter(x=>x.id!==id);audit('DISPOSITIVO_BAJA',d.name);save();devTag();}
 async function devTest(id){const d=devById(id);if(!d)return;const sale={id:'test',n:'PRUEBA',ts:now(),user:user?user.name:'sistema',caja:S.tenant.caja,items:[{name:'Producto de prueba',qty:1,price:123450,disc:0}],total:123450,method:'efectivo',recv:150000,doc:'ticket_interno',cust:'',fiado:false,benefit:null};
  if(d.type.startsWith('printer')){try{if(d.type==='printer_windows'){browserPrint(sale);}else await devSend(d,await escposTicket(sale));d.tested=true;audit('DISPOSITIVO_PRUEBA',d.name);save();toast('Hoja de prueba enviada a '+d.name);}catch(e){toast('Falló la prueba: '+(e.message||e),1);}}
- else if(d.type==='scale'){const w=await scaleRead(3000);toast(w?'Peso leído: '+numAR(w,3)+' kg':'No se obtuvo un peso estable.',!w);}
+ else if(d.type==='scale'){const w=await scaleRead(3000);toast(w?'Peso leído: '+numAR(w,3)+' Kg.':'No se obtuvo un peso estable.',!w);}
  rerender();}
 /* reconexión automática (al abrir, al enchufar y cada 30 s) + aviso si se desconecta */
 async function devReconnect(){try{
@@ -9929,9 +9935,9 @@ function scaleRead(timeout){return new Promise(res=>{const t0=Date.now();const i
 function scaleTake(i,kg,devId){pos.sg=pos.sg||scaleDupNew();const t=Date.now();const c=scaleDupCheck(pos.sg,kg,t);
  const go=()=>{scaleDupMark(pos.sg,kg,Date.now());const L=pos.lines[i];if(L){L.src='balanza';if(devId)L.dev=devId;}lineEdit(i,'qty',kg);const L2=pos.lines[i];if(L2){L2.src='balanza';if(devId)L2.dev=devId;}};
  if(c.ok)return go();
- modal('Confirmar el peso',`<p>${esc(c.why)}</p><p class="sm mut">Si es el mismo producto pesado dos veces, cancelá. Si son dos productos distintos que pesan lo mismo, confirmá.</p>`,{okText:'Sí, es otro producto',onOk:()=>{audit('BALANZA_CONFIRMADO',(c.same?'peso repetido ':'sin volver a cero ')+numAR(kg,3)+' kg');go();}});}
+ modal('Confirmar el peso',`<p>${esc(c.why)}</p><p class="sm mut">Si es el mismo producto pesado dos veces, cancelá. Si son dos productos distintos que pesan lo mismo, confirmá.</p>`,{okText:'Sí, es otro producto',onOk:()=>{audit('BALANZA_CONFIRMADO',(c.same?'peso repetido ':'sin volver a cero ')+numAR(kg,3)+' Kg.');go();}});}
 A.pesar=async el=>{const i=+el.dataset.i;const L=pos.lines[i];if(!L)return;const d=devList().find(x=>x.type==='scale'&&x.status==='conectado');if(!d)return toast('No hay balanza conectada.',1);
- if(d.sim){modal('Balanza simulada',`<p class="sm mut">Simula el peso estable que informaría la balanza (sólo para evaluar el flujo). Escribí 0 para simular el plato vacío.</p><label for="bs-w">Peso (kg)</label><input id="bs-w" inputmode="decimal" placeholder="0,000" autocomplete="off">`,{okText:'Usar este peso',onOk:w=>{const p=scaleFrame(val('bs-w')+' kg');if(p&&p.zero){pos.sg=pos.sg||scaleDupNew();scaleDupSeen(pos.sg,p);toast('Plato vacío (0,000 kg)');return;}if(!p||!(p.kg>0&&p.kg<=50))return w._err('Peso fuera de rango (0 a 50 kg).'),false;setTimeout(()=>scaleTake(i,p.kg,d.id),30);}});return;}
+ if(d.sim){modal('Balanza simulada',`<p class="sm mut">Simula el peso estable que informaría la balanza (sólo para evaluar el flujo). Escribí 0 para simular el plato vacío.</p><label for="bs-w">Peso (Kg.)</label><input id="bs-w" inputmode="decimal" placeholder="0,000" autocomplete="off">`,{okText:'Usar este peso',onOk:w=>{const p=scaleFrame(val('bs-w')+' kg');if(p&&p.zero){pos.sg=pos.sg||scaleDupNew();scaleDupSeen(pos.sg,p);toast('Plato vacío (0,000 Kg.)');return;}if(!p||!(p.kg>0&&p.kg<=50))return w._err('Peso fuera de rango (0 a 50 Kg.).'),false;setTimeout(()=>scaleTake(i,p.kg,d.id),30);}});return;}
  const w=await scaleRead(3000);if(!w)return toast('No se obtuvo un peso estable. Reintentá con la balanza quieta.',1);scaleTake(i,w,d.id);};
 
 /* ================= PANTALLA: PERIFÉRICOS Y TICKET ================= */
@@ -9969,12 +9975,12 @@ function scaleCardHtml(){const L=scaleLabelsCfg();const sc=DEV.scale||{};const r
  return `<tr><td><input id="sl-p${i}" inputmode="numeric" maxlength="2" style="width:4.5em" value="${esc(x.prefix||'')}" aria-label="Prefijo fila ${i+1}"></td><td><select id="sl-n${i}" aria-label="Cifras de PLU fila ${i+1}">${[4,5,6].map(n=>`<option ${+x.pluLen===n?'selected':''}>${n}</option>`).join('')}</select></td><td><select id="sl-m${i}" aria-label="Contenido fila ${i+1}"><option value="peso" ${x.mode==='peso'?'selected':''}>Peso (gramos)</option><option value="precio" ${x.mode==='precio'&&+x.dec!==2?'selected':''}>Importe en pesos</option><option value="precio2" ${x.mode==='precio'&&+x.dec===2?'selected':''}>Importe con centavos</option></select></td></tr>`;}).join('');
  return `<div class="card" style="margin-top:1rem"><h3>Balanza y etiquetas</h3>
  <p class="sm">«Balanza (reconoce Systel / Kretz)»: elegís el puerto una vez y el sistema prueba solo la velocidad y el protocolo (envío continuo, Systel con pedido ENQ, Kretz con pedido P, genérico). Después se reconecta solo al abrir y al enchufar el cable. El peso se toma cuando queda quieto 400 ms; si se repite sin que el plato vuelva a cero, pide confirmación. <b>[VERIFICAR con el equipo real]</b></p>
- <div class="grid g2"><div><label for="sl-tol">Tolerancia de estabilidad</label><select id="sl-tol"><option value="0" ${!(+S.cfg.scaleTol>0)?'selected':''}>Idéntico (recomendado)</option><option value="0.002" ${+S.cfg.scaleTol===0.002?'selected':''}>± 2 g</option><option value="0.005" ${+S.cfg.scaleTol===0.005?'selected':''}>± 5 g</option></select></div><div></div></div>
+ <div class="grid g2"><div><label for="sl-tol">Tolerancia de estabilidad</label><select id="sl-tol"><option value="0" ${!(+S.cfg.scaleTol>0)?'selected':''}>Idéntico (recomendado)</option><option value="0.002" ${+S.cfg.scaleTol===0.002?'selected':''}>± 2 Gr.</option><option value="0.005" ${+S.cfg.scaleTol===0.005?'selected':''}>± 5 Gr.</option></select></div><div></div></div>
  <h4 style="margin:.8rem 0 .3rem">Formato de las etiquetas EAN-13 (13 cifras: prefijo + PLU + valor + verificador)</h4>
  <div class="tw"><table><thead><tr><th>Prefijo</th><th>Cifras del PLU</th><th>El valor es</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="sm mut">Por defecto: 20 = peso, 21 = importe, PLU de 5 cifras. Los prefijos 22 a 29 sin fila se leen como peso con PLU de 5 cifras. El dígito verificador se controla siempre.</p>
  <div class="row"><button class="btn gold" data-act="slSave">Guardar</button><button class="btn" data-act="slDef">Volver a los valores de fábrica</button></div>
- <h4 style="margin:.8rem 0 .3rem">Diagnóstico (últimas tramas recibidas)</h4>${raw.length?`<pre class="rep sm">${raw.map(r=>esc(new Date(r.t).toLocaleTimeString('es-AR'))+'  '+esc(JSON.stringify(r.s))).join('\n')}</pre><p class="sm">Último peso: ${sc.last?numAR(sc.last.kg,3)+' kg'+(sc.last.stable?'':' (moviéndose)'):'—'} · estable: ${sc.stableKg!=null?numAR(sc.stableKg,3)+' kg':'no'}</p>`:'<p class="sm mut">Todavía no llegó ninguna trama de una balanza.</p>'}</div>`;}
+ <h4 style="margin:.8rem 0 .3rem">Diagnóstico (últimas tramas recibidas)</h4>${raw.length?`<pre class="rep sm">${raw.map(r=>esc(new Date(r.t).toLocaleTimeString('es-AR'))+'  '+esc(JSON.stringify(r.s))).join('\n')}</pre><p class="sm">Último peso: ${sc.last?numAR(sc.last.kg,3)+' Kg.'+(sc.last.stable?'':' (moviéndose)'):'—'} · estable: ${sc.stableKg!=null?numAR(sc.stableKg,3)+' Kg.':'no'}</p>`:'<p class="sm mut">Todavía no llegó ninguna trama de una balanza.</p>'}</div>`;}
 A.slSave=()=>{const out=[];for(let i=0;i<4;i++){const p=(val('sl-p'+i)||'').trim();if(!p)continue;if(!/^2\d$/.test(p))return toast('El prefijo de la fila '+(i+1)+' debe ser de 20 a 29.',1);if(out.some(x=>x.prefix===p))return toast('El prefijo '+p+' está repetido.',1);
   const m=val('sl-m'+i);out.push({prefix:p,pluLen:+val('sl-n'+i),mode:m==='peso'?'peso':'precio',dec:m==='peso'?3:m==='precio2'?2:0});}
  const prev=JSON.stringify(scaleLabelsCfg());S.cfg.scaleLabels=out.length?out:SCALE_LABELS_DEF.slice();S.cfg.scaleTol=+val('sl-tol')||0;if(DEV.scale)DEV.scale.stab=null;
@@ -19482,13 +19488,14 @@ function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi n
   const su=RP.reduce((t,r)=>t+num(r.sueldo),0);if(su)P('   '+(d.empName?d.empName:'Empleado')+(num(d.hours)?' '+numAR(d.hours)+' hs × '+money(d.rate):'')+' = '+money(su)+' · '+RP.map(r=>'sueldo '+nmR(r)+' −'+money(num(r.sueldo))).join(' · '));
   const ga=RP.reduce((t,r)=>t+num(r.gastos),0);if(ga)P('   Gastos '+money(ga)+(num(d.gAuto)&&num(d.gManual)?' (caja '+money(d.gAuto)+' + otros '+money(d.gManual)+')':'')+' · '+RP.map(r=>nmR(r)+' −'+money(num(r.gastos))).join(' · '));
   const tt=RP.reduce((t,r)=>t+num(r.tax),0),ff=RP.reduce((t,r)=>t+num(r.falta),0);
-  P('   Impuestos del día '+money(tt)+' ('+RP.map(r=>nmR(r)+' '+money(num(r.taxOwn))).join(' + ')+') · a medias: '+RP.map(r=>nmR(r)+' −'+money(num(r.tax))).join(' · '));
+  P('   Impuestos del día '+money(tt)+' · se separan para cada uno: '+RP.map(r=>nmR(r)+' '+money(num(r.sep!==undefined?r.sep:r.taxOwn))).join(' · '));
   if(ff>0)P('   ⚠️ La ganancia no alcanza para los impuestos: faltan '+money(ff));
   const gv=RP.reduce((t,r)=>t+num(r.profit),0);const ns=d.netSum!==undefined?num(d.netSum):RP.reduce((t,r)=>t+num(r.final),0);
   nb();P('📈 *Ganancia (todo a medias)*');
   P('   De ventas: '+RP.map(r=>nmR(r)+' '+money(num(r.profit))).join(' + ')+' = '+money(gv));
   P('   *Ganancia total:* '+money(ns)+' _(ventas − sueldo − gastos − impuestos)_');
   P('🤝 *Le corresponde (la mitad):* '+RP.map(r=>nmR(r)+' *'+money(num(r.final))+'*').join(' · '));
+  if(RP.some(r=>num(r.sep)))P('💼 *Se lleva cada uno (su mitad + sus impuestos):* '+RP.map(r=>nmR(r)+' *'+money(num(r.lleva!==undefined?r.lleva:r.final))+'*').join(' · '));
   const OT=d.otros||[];if(OT.length)P('   '+OT.map(r=>r.name+(own(r)?' ('+r.owner+')':'')+' '+money(num(r.net!==undefined?r.net:r.profit))).join(' · '));}
  if(typeof accReportLines==='function'&&d.accts){const X=[];try{accReportLines(d.accts,(t)=>X.push(t));}catch(e){}const Y=X.filter(t=>t!==undefined);if(Y.some(t=>String(t).trim())){nb();Y.forEach(t=>P(String(t)));}}
  if(m.cajas&&m.cajas.length>1){nb();P('🏪 *Por caja*');
@@ -20274,22 +20281,22 @@ function weighCard(dlg,self){const u=dlg.querySelector('#pm-u');const plu=dlg.qu
  /* tara: se guarda en el producto al confirmar */
  const ok=dlg.querySelector('.mf [data-m=ok]');if(ok)ok.addEventListener('click',()=>{const t=Math.max(0,Math.round(+String((dlg.querySelector('#pm-tara')||{}).value||'0').replace(/\D/g,'')||0));const nm=(dlg.querySelector('#pm-n')||{}).value.trim();const pl=plu.value.trim();
   setTimeout(()=>{if(document.body.contains(dlg))return;const p=(self&&S.products.find(x=>x.id===self.id))||S.products.slice().reverse().find(x=>x.name===nm&&(!pl||String(x.plu)===pl));if(!p)return;const old=+p.tare||0;
-   if(old!==t){if(t>0)p.tare=t;else delete p.tare;if(typeof audit==='function')audit('TARA_PRODUCTO',p.name+' · '+old+' g → '+t+' g');if(typeof save==='function')save();}},250);},true);}
+   if(old!==t){if(t>0)p.tare=t;else delete p.tare;if(typeof audit==='function')audit('TARA_PRODUCTO',p.name+' · '+old+' Gr. → '+t+' Gr.');if(typeof save==='function')save();}},250);},true);}
 
 /* ---------- Vender: tara, ticket con código y limpio después de pesar ---------- */
 let frP=null;
 if(typeof frModal==='function'){const _fm=frModal;frModal=function(p){frP=p;const w=_fm.apply(this,arguments);try{frExtra(w,p);}catch(e){}return w;};}
-if(typeof scaleRead==='function'){const _sr=scaleRead;scaleRead=async function(){let kg=await _sr.apply(this,arguments);if(kg!=null&&frP&&+frP.tare>0&&document.querySelector('#fr-n')){const t=+frP.tare/1000;kg=Math.max(0,Math.round((kg-t)*1000)/1000);try{toast('Tara descontada: '+(+frP.tare)+' g');}catch(e){}}return kg;};}
+if(typeof scaleRead==='function'){const _sr=scaleRead;scaleRead=async function(){let kg=await _sr.apply(this,arguments);if(kg!=null&&frP&&+frP.tare>0&&document.querySelector('#fr-n')){const t=+frP.tare/1000;kg=Math.max(0,Math.round((kg-t)*1000)/1000);try{toast('Tara descontada: '+(+frP.tare)+' Gr.');}catch(e){}}return kg;};}
 function frExtra(w,p){if(!w||!p||p.unit!=='kg'||!balOn())return;const r=w.querySelector('#fr-r');if(!r||w.querySelector('#bb-tk'))return;style();
  const b=document.createElement('button');b.type='button';b.className='btn';b.id='bb-tk';b.style.cssText='margin-top:.6rem;width:100%;min-height:46px';b.textContent='🖨️ Imprimir ticket con código';
  if(!p.plu){b.disabled=true;b.title='Cargale un PLU al producto para poder imprimir el ticket con código';}
- if(+p.tare>0){const t=document.createElement('p');t.className='sm mut';t.style.margin='.4rem 0 0';t.textContent='Tara configurada: '+(+p.tare)+' g (se descuenta al leer la balanza).';r.insertAdjacentElement('beforebegin',t);}
+ if(+p.tare>0){const t=document.createElement('p');t.className='sm mut';t.style.margin='.4rem 0 0';t.textContent='Tara configurada: '+(+p.tare)+' Gr. (se descuenta al leer la balanza).';r.insertAdjacentElement('beforebegin',t);}
  r.insertAdjacentElement('afterend',b);
  b.addEventListener('click',()=>{const N=w.querySelector('#fr-n'),U=w.querySelector('#fr-u'),M=w.querySelector('#fr-m');let kg=0;const m=parseNum(M&&M.value||'');
   if(M&&M.value.trim()&&m>0)kg=Math.round(m*100/p.price*1000)/1000;else{const n=parseNum(N&&N.value||'');kg=n>0?Math.round(n*(+U.value)/1000*1000)/1000:0;}
   if(!(kg>0))return toast('Indicá el peso primero.',1);const F=scaleFmt();const code=genScaleEAN13(F.prefix,p.plu,F.pluLen,kg);if(!code)return toast('El peso no entra en la etiqueta (formato '+F.prefix+').',1);
-  const imp=Math.round(kg*p.price);if(typeof audit==='function')audit('TICKET_BALANZA',p.name+' '+kg+' kg · '+code);
-  printHtml('Ticket '+p.name,`<h1>${E((S.tenant&&S.tenant.name)||'')}</h1><p class="big">${E(p.name)}</p><p>${numAR(kg,3)} kg × ${money(p.price)} / kg</p><p class="big">${money(imp)}</p>${ean13Svg(code,46)}<p>${new Date().toLocaleString('es-AR')}</p><p>Presentá este ticket en la caja</p>`);});}
+  const imp=Math.round(kg*p.price);if(typeof audit==='function')audit('TICKET_BALANZA',p.name+' '+kg+' Kg. · '+code);
+  printHtml('Ticket '+p.name,`<h1>${E((S.tenant&&S.tenant.name)||'')}</h1><p class="big">${E(p.name)}</p><p>${numAR(kg,3)} Kg. × ${money(p.price)} / Kg.</p><p class="big">${money(imp)}</p>${ean13Svg(code,46)}<p>${new Date().toLocaleString('es-AR')}</p><p>Presentá este ticket en la caja</p>`);});}
 if(typeof frAdd==='function'){const _fa=frAdd;frAdd=function(){const r=_fa.apply(this,arguments);try{if(r!==false&&typeof pos!=='undefined'&&(String(pos.q||'').trim()||pos.rub)){pos.q='';pos.rub='';const s=document.getElementById('psearch');if(s)s.value='';
   document.querySelectorAll('[data-act="prub"]').forEach(x=>x.classList.toggle('on',x.dataset.id===''));if(typeof posGrid==='function')posGrid();}}catch(e){}return r;};}
 
@@ -20309,15 +20316,15 @@ if(typeof A.padj==='function'){const _pj=A.padj;A.padj=function(el){ajP=typeof p
 function ajModal(dlg){const d=dlg.querySelector('#aj-d');if(!d||d.dataset.bb||!ajP)return;d.dataset.bb='1';const p=ajP;const t=dlg.querySelector('#aj-t');
  if(p.unit==='kg'){const l=dlg.querySelector('label[for="aj-d"]');if(l)l.textContent='Cantidad en kilos (ej.: 0,350 · use - para restar)';d.placeholder='0,000';}
  if(typeof can!=='function'||!can('view_cost')||!(+p.cost>0))return;const o=document.createElement('p');o.className='bb-mloss';o.setAttribute('aria-live','polite');const anchor=dlg.querySelector('#aj-m')||d;anchor.insertAdjacentElement('afterend',o);
- const paint=()=>{const q=Math.abs(parseNum(d.value||''));const tipo=t?t.value:'ajuste';if(!(q>0)||tipo==='ajuste'){o.textContent='';return;}o.textContent='Pérdida estimada: '+money(Math.round(q*p.cost))+' ('+numAR(q,p.unit==='kg'?3:0)+' '+unitLbl(p.unit)+' × '+money(p.cost)+(p.unit==='kg'?' / kg':'')+')';};
+ const paint=()=>{const q=Math.abs(parseNum(d.value||''));const tipo=t?t.value:'ajuste';if(!(q>0)||tipo==='ajuste'){o.textContent='';return;}o.textContent='Pérdida estimada: '+money(Math.round(q*p.cost))+' ('+numAR(q,p.unit==='kg'?3:0)+' '+unitLbl(p.unit)+' × '+money(p.cost)+(p.unit==='kg'?' / Kg.':'')+')';};
  d.addEventListener('input',paint);t&&t.addEventListener('change',paint);paint();}
 
 /* ---------- Compras: producto por peso en kilos netos y costo del bulto ---------- */
 function cmpRows(v){v.querySelectorAll('.cmp-row').forEach(row=>{const ip=row.querySelector('.r-prod');if(!ip)return;const i=+row.dataset.i;const mode=(row.querySelector('[data-mode]')||{}).dataset;const md=mode&&mode.mode;
   const rows=typeof cmpRowsOf==='function'?cmpRowsOf(md):null;const r=rows&&rows[i];const p=r&&r.pid?S.products.find(x=>x.id===r.pid):null;const kg=!!(p&&p.unit==='kg');
   const lq=row.querySelector('.fq label'),lc=row.querySelector('.fc label');if(lq&&!lq.dataset.bbo){lq.dataset.bbo=lq.textContent;lc&&(lc.dataset.bbo=lc.textContent);}
-  if(lq)lq.textContent=kg?'Kilos netos':lq.dataset.bbo;if(lc)lc.textContent=kg?(md==='oc'?'Costo pactado por kg ($)':'Costo por kg ($)'):lc.dataset.bbo;
-  let bk=row.querySelector('.bb-bulk');if(kg&&md!=='oc'){if(!bk){bk=document.createElement('div');bk.className='bb-bulk';bk.innerHTML='<input class="bb-tot" inputmode="decimal" autocomplete="off" placeholder="o total del bulto $" aria-label="Costo total del bulto"><small>Total ÷ kilos = costo por kg</small>';row.querySelector('.fc').appendChild(bk);
+  if(lq)lq.textContent=kg?'Kilos netos':lq.dataset.bbo;if(lc)lc.textContent=kg?(md==='oc'?'Costo pactado por Kg. ($)':'Costo por Kg. ($)'):lc.dataset.bbo;
+  let bk=row.querySelector('.bb-bulk');if(kg&&md!=='oc'){if(!bk){bk=document.createElement('div');bk.className='bb-bulk';bk.innerHTML='<input class="bb-tot" inputmode="decimal" autocomplete="off" placeholder="o total del bulto $" aria-label="Costo total del bulto"><small>Total ÷ kilos = costo por Kg.</small>';row.querySelector('.fc').appendChild(bk);
     bk.querySelector('.bb-tot').addEventListener('input',e=>{const tot=parseNum(e.target.value),q=parseNum(row.querySelector('.r-qty').value);const c=row.querySelector('.r-cost');if(tot>0&&q>0&&c){c.value=String(Math.round(tot/q*100)/100).replace('.',',');c.dispatchEvent(new Event('input',{bubbles:true}));}});}}
   else if(bk)bk.remove();});}
 

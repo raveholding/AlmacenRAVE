@@ -83,13 +83,14 @@ function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi n
   const su=RP.reduce((t,r)=>t+num(r.sueldo),0);if(su)P('   '+(d.empName?d.empName:'Empleado')+(num(d.hours)?' '+numAR(d.hours)+' hs × '+money(d.rate):'')+' = '+money(su)+' · '+RP.map(r=>'sueldo '+nmR(r)+' −'+money(num(r.sueldo))).join(' · '));
   const ga=RP.reduce((t,r)=>t+num(r.gastos),0);if(ga)P('   Gastos '+money(ga)+(num(d.gAuto)&&num(d.gManual)?' (caja '+money(d.gAuto)+' + otros '+money(d.gManual)+')':'')+' · '+RP.map(r=>nmR(r)+' −'+money(num(r.gastos))).join(' · '));
   const tt=RP.reduce((t,r)=>t+num(r.tax),0),ff=RP.reduce((t,r)=>t+num(r.falta),0);
-  P('   Impuestos del día '+money(tt)+' ('+RP.map(r=>nmR(r)+' '+money(num(r.taxOwn))).join(' + ')+') · a medias: '+RP.map(r=>nmR(r)+' −'+money(num(r.tax))).join(' · '));
+  P('   Impuestos del día '+money(tt)+' · se separan para cada uno: '+RP.map(r=>nmR(r)+' '+money(num(r.sep!==undefined?r.sep:r.taxOwn))).join(' · '));
   if(ff>0)P('   ⚠️ La ganancia no alcanza para los impuestos: faltan '+money(ff));
   const gv=RP.reduce((t,r)=>t+num(r.profit),0);const ns=d.netSum!==undefined?num(d.netSum):RP.reduce((t,r)=>t+num(r.final),0);
   nb();P('📈 *Ganancia (todo a medias)*');
   P('   De ventas: '+RP.map(r=>nmR(r)+' '+money(num(r.profit))).join(' + ')+' = '+money(gv));
   P('   *Ganancia total:* '+money(ns)+' _(ventas − sueldo − gastos − impuestos)_');
   P('🤝 *Le corresponde (la mitad):* '+RP.map(r=>nmR(r)+' *'+money(num(r.final))+'*').join(' · '));
+  if(RP.some(r=>num(r.sep)))P('💼 *Se lleva cada uno (su mitad + sus impuestos):* '+RP.map(r=>nmR(r)+' *'+money(num(r.lleva!==undefined?r.lleva:r.final))+'*').join(' · '));
   const OT=d.otros||[];if(OT.length)P('   '+OT.map(r=>r.name+(own(r)?' ('+r.owner+')':'')+' '+money(num(r.net!==undefined?r.net:r.profit))).join(' · '));}
  if(typeof accReportLines==='function'&&d.accts){const X=[];try{accReportLines(d.accts,(t)=>X.push(t));}catch(e){}const Y=X.filter(t=>t!==undefined);if(Y.some(t=>String(t).trim())){nb();Y.forEach(t=>P(String(t)));}}
  if(m.cajas&&m.cajas.length>1){nb();P('🏪 *Por caja*');

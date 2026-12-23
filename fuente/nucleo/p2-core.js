@@ -207,7 +207,7 @@ const vbFooter=(withBanner)=>`<div class="vbcred" style="margin-top:1rem">${with
 const MET={efectivo:'Efectivo',fiado:'Cta. cte. / Fiado',mixto:'Pago mixto',debito:'Débito',credito:'Crédito',transferencia:'Transferencia',qr:'QR / Mercado Pago',modo:'MODO',pedidosya:'PedidosYa',monedero:'Monedero (saldo)',giftcard:'Gift card / voucher'};
 const rubName=id=>(S.rubros.find(r=>r.id===id)||{name:'(sin rubro)'}).name;
 const rub=id=>S.rubros.find(r=>r.id===id);
-const UNITS={u:'und',kg:'kg',l:'lt'};const unitLbl=u=>UNITS[u]||u;
+const UNITS={u:'Und.',kg:'Kg.',l:'Lt.'};const unitLbl=u=>UNITS[u]||u;
 const negOK=()=>S.cfg.negStock!==false;
 /* ===== V26.14 · Tipo de negocio =====
    · 'rubros' (por defecto, Almacén RAVE): cada rubro es una persona; reparto, sueldo, impuesto y caja por rubro.

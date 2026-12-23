@@ -47,6 +47,10 @@ function arqueoCalc(sess,inp){
   const cubierto=tax-falS[i];const fis=q.cash+q.cing-q.cegr-gaS[i]-(inp.payFromCash?(sS[i]+gmS[i]):0);
   return{id:r.id,name:r.name,owner:r.owner,sold:q.sold,profit:q.profit-q.fees,mov:q.mov,sueldo:sS[i],merienda:0,gastos:sG[i],base,pre,tax,taxOwn,cubierto,falta:falS[i],net:pre-tax,cash:q.cash,dig:q.dig,fia:q.fia,ccob:q.ccob||0,ing:q.ing,egr:q.egr,adj:q.adj,fis};});
  const pool=n>0;const netSum=reparte.reduce((a,r)=>a+r.net,0);const fin=split(netSum,n);reparte.forEach((r,i)=>{r.final=pool?fin[i]:r.net;});
+  /* V27.87 (Almacén RAVE, pedido del dueño): de la ganancia de todos se paga el empleado, se SEPARAN los impuestos de cada uno
+     (los de Juan para Juan, los de Nico para Nico) y el resto es ganancia a partes iguales. «Se lleva» = su mitad + sus impuestos separados.
+     Si la ganancia no alcanza para todos los impuestos, lo que se separa se reparte en proporción a los impuestos de cada uno. */
+  {let acc=0;reparte.forEach((r,i)=>{const sep=taxTot>0?(i===n-1?cubTot-acc:Math.round(cubTot*taxIn[i]/taxTot)):0;acc+=sep;r.sep=sep;r.lleva=r.final+sep;});}
  const otros=S.rubros.filter(r=>r.kind==='rubro'&&!r.reparte).map(r=>{const q=R[r.id];return{id:r.id,name:r.name,owner:r.owner,sold:q.sold,profit:q.profit-q.fees,mov:q.mov,net:q.profit-q.fees+q.mov,cash:q.cash,dig:q.dig,fia:q.fia,ccob:q.ccob||0,ing:q.ing,egr:q.egr,adj:q.adj,fis:q.cash+q.cing-q.cegr};});
  const cashSales=(byMethod.efectivo||{}).gross||0;const tr=(typeof transfersFor==='function')?transfersFor(sess):{tin:0,tout:0,list:[]};
  const paid=inp.payFromCash?(sueldo+inp.gastosManual):0;
@@ -78,11 +82,12 @@ function buildReport(a,dayKey,who,inp){if(a.owner&&typeof buildReportOwner==='fu
   if(a.sueldo)P((a.empName?a.empName.toUpperCase():'EMPLEADO')+(a.hours?' '+numAR(a.hours)+' hs × '+money(a.rate):'')+' = '+money(a.sueldo)+' · a medias:');
   a.reparte.forEach(r=>{if(a.sueldo)P('  Sueldo '+(r.owner||r.name)+' : - '+money(r.sueldo));});
   if(a.gastos)a.reparte.forEach(r=>P('  Gastos '+(r.owner||r.name)+' : - '+money(r.gastos)+(r===a.reparte[0]&&a.gAuto&&a.gManual?' (caja '+money(a.gAuto)+' + otros '+money(a.gManual)+', a medias)':'')));
-  {const tt=a.reparte.reduce((s,r)=>s+r.tax,0),ff=a.reparte.reduce((s,r)=>s+r.falta,0);P('  Impuestos del día : '+money(tt)+' ('+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.taxOwn||0)).join(' + ')+') · a medias:',ff>0?'w':'');
-   a.reparte.forEach(r=>P('  Impuesto '+(r.owner||r.name)+' : - '+money(r.tax)));if(ff>0)P('  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
+  {const tt=a.reparte.reduce((s,r)=>s+r.tax,0),ff=a.reparte.reduce((s,r)=>s+r.falta,0);P('  Impuestos del día : '+money(tt)+' · se separan para cada uno: '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.taxOwn||0)).join(' · '),ff>0?'w':'');
+   if(ff>0)P('  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
   P('');P('GANANCIA (todo a medias) :','h');
   P('  Ganancia de ventas : '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.profit)).join(' + ')+' = '+money(a.reparte.reduce((s,r)=>s+r.profit,0)));
   P('  GANANCIA TOTAL (ventas − sueldo − gastos − impuestos) : '+money(a.netSum),a.netSum<0?'w':'h');a.reparte.forEach(r=>P('  A '+(r.owner||r.name).toUpperCase()+' LE CORRESPONDE (la mitad) : '+money(r.final),r.final<0?'w':'h'));
+  if(a.reparte.some(r=>r.sep))a.reparte.forEach(r=>P('  '+(r.owner||r.name).toUpperCase()+' SE LLEVA (su mitad + sus impuestos separados '+money(r.sep||0)+') : '+money(r.lleva),r.lleva<0?'w':'h'));
   a.otros.forEach(r=>P(r.name+(r.owner?' ('+r.owner+')':'')+' : '+money(r.net),r.net<0?'w':''));}
  if(typeof accReportLines==='function')accReportLines(a.accts,P);
  if(a.declared!==null){P('');P('EFECTIVO : esperado '+money(a.expectedCash)+' · declarado '+money(a.declared)+' · '+(a.diff===0?'sin diferencia':(a.diff>0?'sobrante ':'faltante ')+money(Math.abs(a.diff))),a.diff<0?'w':'');}
