@@ -12,8 +12,8 @@ function posPriceCheck(p,pr){if(!(pr>0))return'El precio de venta debe ser mayor
  const P=(Array.isArray(p.pres)?p.pres:[]).filter(k=>k&&k.unit>pr);
  if(P.length)return'Con ese precio, '+P.map(k=>(typeof wsLvName==='function'?wsLvName(k.lv):'la presentación')+' ('+money(k.unit)+' c/u)').join(', ')+' quedaría más caro por unidad que la unidad suelta. Usá «Editar todo» para ajustar también las presentaciones.';
  return'';}
-function posApplyPrice(p,pr,cost){const old=p.price,oc=p.cost;if(old===pr&&(cost==null||oc===cost))return false;
- audit('PRECIO_PRODUCTO',p.name+': precio '+money(old)+' → '+money(pr)+(cost!=null&&oc!==cost?' · costo '+money(oc)+' → '+money(cost):'')+' · desde Vender');
+function posApplyPrice(p,pr,cost,desde){const old=p.price,oc=p.cost;if(old===pr&&(cost==null||oc===cost))return false;
+ audit('PRECIO_PRODUCTO',p.name+': precio '+money(old)+' → '+money(pr)+(cost!=null&&oc!==cost?' · costo '+money(oc)+' → '+money(cost):'')+' · desde '+(desde||'Vender'));
  p.price=pr;if(cost!=null)p.cost=cost;
  /* las líneas del ticket con el precio anterior (no puestas a mano) pasan al precio nuevo */
  pos.lines.forEach(l=>{if(l.pid===p.id&&!l.man&&l.price===old){l.price=pr;l.list=pr;}if(l.pid===p.id&&cost!=null)l.cost=cost;});

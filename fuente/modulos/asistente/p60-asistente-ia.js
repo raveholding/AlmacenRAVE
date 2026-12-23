@@ -11,7 +11,7 @@
 const ASIS={tab:'hablar',pub:false,av:[],at:0,ia:null,iaMsg:'',cloud:null,hold:false,nuevos:new Set(),toasted:false,hist:[]};
 /* demo de Vincular Business (no los sistemas de clientes que usan el mismo molde): se ve en todas; al elegir un plan en la vista previa, aparece sólo en VB Total */
 /* Telegram y WhatsApp: poner en true cuando estén instaladas en la nube las funciones «telegram» y «canales» de V27.89 */
-const ASIS_CANALES=false;
+const ASIS_CANALES=true;
 const ASIS_DEMO=!IS_CLIENT&&(!!window.ASIS_TEST||/demo de Vincular Business/i.test(String((window.RAVE_DEMO||{}).slogan||'')));
 if(typeof GI_MODS!=='undefined')GI_MODS.push({k:'asistia',t:'Asistente inteligente (voz, avisos e IA)',d:'Avisa solo lo urgente y las oportunidades (stock que se termina, vencimientos, lo que no se vende, combos, fechas, caja), responde por voz o escrito y puede atender clientes por Telegram y WhatsApp.'+(ASIS_DEMO?' En tu negocio viene con VB Total.':''),get plan(){return ASIS_DEMO&&!(S&&S.cfg&&S.cfg.planVisto)?'esencial':'total';},scr:'config'});
 const asisOn=()=>{try{return typeof giOn==='function'&&giOn('asistia')&&asCfg().on!==false;}catch(e){return false;}};
