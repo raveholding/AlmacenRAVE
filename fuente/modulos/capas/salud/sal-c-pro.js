@@ -202,6 +202,7 @@ if(SCREENS.config){const _c=SCREENS.config.render;SCREENS.config.render=function
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='br-buf'){CF().buf=Math.max(0,Math.min(60,parseInt(e.target.value,10)||0));audit('REGLAS_AGENDA','limpieza '+CF().buf+' min');save();toast('Guardado');}});
 
 /* ---------- selector «Modo demo» en la barra superior ---------- */
+(function(){try{const st=document.createElement('style');st.textContent='@media (max-width:600px){#top .bcr-top{max-width:36vw;min-width:0;overflow:hidden;margin-left:.2rem!important}#top .bcr-top>:not(select){display:none}#top .bcr-top select{max-width:100%;min-width:0;text-overflow:ellipsis;font-size:.78rem}}';document.head.appendChild(st);}catch(e){}})();   /* V27.88 · el selector de rubro de la barra de arriba no se corta en el celular */
 function topSel(){try{const tp=document.getElementById('top');if(!tp||!user||!can('config')||tp.querySelector('.bcr-top'))return;const d=document.createElement('label');d.className='bcr-top';d.style.cssText='display:inline-flex;gap:.35rem;align-items:center;font-size:.82rem;font-weight:600;margin-left:.4rem';
  d.innerHTML=`Modo demo <select class="bcr-sel" aria-label="Rubro de la demo" style="min-height:32px;padding:0 .4rem">${Object.keys(B.R).map(k=>`<option value="${k}"${RK()===k?' selected':''}>${esc(B.R[k].t)}</option>`).join('')}</select>`;
  const b=tp.querySelector(':scope > b');if(b)b.after(d);else tp.appendChild(d);}catch(e){}}
