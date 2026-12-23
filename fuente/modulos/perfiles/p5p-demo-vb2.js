@@ -71,8 +71,17 @@ function ribbon(doc){if(!doc||!doc.body||doc.querySelector('.vb2-rib')||lsG('vb2
 function enganchar(doc){if(!doc||!doc.body||doc.__vb2)return;doc.__vb2=1;
  doc.addEventListener('dblclick',e=>{const t=e.target&&e.target.closest&&e.target.closest(LOGOS);if(t){e.preventDefault();abrirAcceso();}},true);
  const L=doc.querySelector(LOGOS);if(L&&!L.title)L.title='Doble clic: acceso del equipo';}
+/* V27.86 · menú público a ancho completo (estética de Vincular Business): en escritorio los contenedores de cada frente pasan de
+   ~1080–1220 px (y la carta de gastronomía de 560 px) a hasta 1520 px, con más columnas en las grillas. En celular no cambia nada. */
+const ANCHO=`@media (min-width:1100px){
+html body .sheet,html body .fx-in,html body .fx-fcols,html body .wrap,html body .vbleg-in,html body p.vbleg-mini,html body p.fx-vb{max-width:min(1520px,calc(100% - 48px))!important}
+html body #root.cx{max-width:min(1480px,calc(100% - 48px))!important}
+#root.cx>main.body{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}
+#root.cx>main.body>*:not(.item){grid-column:1/-1}#root.cx>main.body>.item{margin:0!important;height:100%}
+}`;
+function ancho(d){try{if(!d||!d.head||d.getElementById('vb2-ancho'))return;const st=d.createElement('style');st.id='vb2-ancho';st.textContent=ANCHO;d.head.appendChild(st);}catch(e){}}
 function frames(){const f=document.getElementById('pubframe')||document.querySelector('iframe[name=pubframe]');
- if(f){const r0=document.querySelector('body>.vb2-rib');r0&&r0.remove();try{const d=f.contentDocument;if(d&&d.body&&d.body.children.length){enganchar(d);ribbon(d);}}catch(e){}return;}
+ if(f){const r0=document.querySelector('body>.vb2-rib');r0&&r0.remove();try{const d=f.contentDocument;if(d&&d.body&&d.body.children.length){enganchar(d);ribbon(d);ancho(d);}}catch(e){}return;}
  if(document.readyState!=='complete'||document.querySelector('iframe[srcdoc]'))return;
  /* demos sin marco: la tienda está en el mismo documento mientras no se ve el panel */
  const panel=document.getElementById('panel');const acc=[...document.querySelectorAll('a,button')].some(x=>x.offsetParent&&/acceso del equipo/i.test(x.textContent||''));
