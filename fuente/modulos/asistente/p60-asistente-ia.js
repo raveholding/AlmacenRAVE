@@ -64,8 +64,9 @@ A.asisLeer=el=>{const L=el.dataset.id?ASIS.av.filter(x=>x.id===el.dataset.id):AS
 A.asisTab=el=>{ASIS.tab=el.dataset.t;if(ASIS.tab==='avisos')asisCalc(true);asPaint();};
 A.asisModo=el=>{ASIS.pub=el.dataset.p==='1';AS.pending=null;ASIS.hist=[];asPush('a',ASIS.pub?ASN.publico('hola',asisPub()).msg:'Volviste al modo del equipo.','');asPaint();};
 A.asisDecir=el=>asRun(el.dataset.q,'text');
-{const _b=A.uxBell;A.uxBell=function(){if(!asisOn())return _b.apply(this,arguments);if(AS.open&&ASIS.tab==='avisos'){AS.open=false;return asPaint();}ASIS.tab='avisos';AS.open=true;asisCalc(true);asisCampana();asPaint();};}
-{const _s=showPanel;showPanel=function(){asisInit();const r=_s.apply(this,arguments);try{if(asisOn()){asisCampana();if(ASIS.ses!==user){ASIS.ses=user;ASIS.pub=false;ASIS.hist=[];ASIS.tab='hablar';setTimeout(()=>{asisRonda();asisEstado();},1200);}asPaint();}}catch(e){}return r;};}
+/* se engancha al entrar (después de las capas de rubro, que también cambian la campana) */
+function asisCampanaOn(){if(!A.uxBell||A.uxBell._asis)return;const _b=A.uxBell;A.uxBell=function(){if(!asisOn())return _b.apply(this,arguments);if(AS.open&&ASIS.tab==='avisos'){AS.open=false;return asPaint();}ASIS.tab='avisos';AS.open=true;asisCalc(true);asisCampana();asPaint();};A.uxBell._asis=1;}
+{const _s=showPanel;showPanel=function(){asisInit();asisCampanaOn();const r=_s.apply(this,arguments);try{if(asisOn()){asisCampana();if(ASIS.ses!==user){ASIS.ses=user;ASIS.pub=false;ASIS.hist=[];ASIS.tab='hablar';setTimeout(()=>{asisRonda();asisEstado();},1200);}asPaint();}}catch(e){}return r;};}
 
 /* ---------- voz ---------- */
 let asisVz=null;function asisVoz(){if(asisVz)return asisVz;try{const V=speechSynthesis.getVoices();asisVz=V.find(v=>/es[-_]AR/i.test(v.lang))||V.find(v=>/es[-_](419|MX|US|UY|CL)/i.test(v.lang))||V.find(v=>/^es/i.test(v.lang))||null;}catch(e){}return asisVz;}

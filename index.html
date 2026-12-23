@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-23 16:23 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-23 16:33 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -20964,8 +20964,9 @@ A.asisLeer=el=>{const L=el.dataset.id?ASIS.av.filter(x=>x.id===el.dataset.id):AS
 A.asisTab=el=>{ASIS.tab=el.dataset.t;if(ASIS.tab==='avisos')asisCalc(true);asPaint();};
 A.asisModo=el=>{ASIS.pub=el.dataset.p==='1';AS.pending=null;ASIS.hist=[];asPush('a',ASIS.pub?ASN.publico('hola',asisPub()).msg:'Volviste al modo del equipo.','');asPaint();};
 A.asisDecir=el=>asRun(el.dataset.q,'text');
-{const _b=A.uxBell;A.uxBell=function(){if(!asisOn())return _b.apply(this,arguments);if(AS.open&&ASIS.tab==='avisos'){AS.open=false;return asPaint();}ASIS.tab='avisos';AS.open=true;asisCalc(true);asisCampana();asPaint();};}
-{const _s=showPanel;showPanel=function(){asisInit();const r=_s.apply(this,arguments);try{if(asisOn()){asisCampana();if(ASIS.ses!==user){ASIS.ses=user;ASIS.pub=false;ASIS.hist=[];ASIS.tab='hablar';setTimeout(()=>{asisRonda();asisEstado();},1200);}asPaint();}}catch(e){}return r;};}
+/* se engancha al entrar (después de las capas de rubro, que también cambian la campana) */
+function asisCampanaOn(){if(!A.uxBell||A.uxBell._asis)return;const _b=A.uxBell;A.uxBell=function(){if(!asisOn())return _b.apply(this,arguments);if(AS.open&&ASIS.tab==='avisos'){AS.open=false;return asPaint();}ASIS.tab='avisos';AS.open=true;asisCalc(true);asisCampana();asPaint();};A.uxBell._asis=1;}
+{const _s=showPanel;showPanel=function(){asisInit();asisCampanaOn();const r=_s.apply(this,arguments);try{if(asisOn()){asisCampana();if(ASIS.ses!==user){ASIS.ses=user;ASIS.pub=false;ASIS.hist=[];ASIS.tab='hablar';setTimeout(()=>{asisRonda();asisEstado();},1200);}asPaint();}}catch(e){}return r;};}
 
 /* ---------- voz ---------- */
 let asisVz=null;function asisVoz(){if(asisVz)return asisVz;try{const V=speechSynthesis.getVoices();asisVz=V.find(v=>/es[-_]AR/i.test(v.lang))||V.find(v=>/es[-_](419|MX|US|UY|CL)/i.test(v.lang))||V.find(v=>/^es/i.test(v.lang))||null;}catch(e){}return asisVz;}
