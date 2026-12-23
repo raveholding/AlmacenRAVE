@@ -87,11 +87,11 @@ if((volvio||/[?&]rubro=/.test(location.search))&&/^#acceso/.test(location.hash))
 /* ---------- 2) sin Centro Inteligente ---------- */
 /* scrOk es const: se fija el «show» de cada pantalla y se bloquea para que otra capa no lo vuelva a cambiar */
 const fija=(k,v)=>{try{const s=typeof SCREENS==='object'&&SCREENS[k];if(!s||s.__vb2)return;s.__vb2=1;const f=()=>v;Object.defineProperty(s,'show',{get:()=>f,set:()=>{},configurable:true});}catch(e){}};
-fija('centro',false);
+fija('centro',false);fija('launch',false);   /* V27.86: Launch pad no va en ninguna demo */
 const PUSH_OK=(B.capas||[]).some(c=>/^(gastro|gastronomia|cafe|cafeteria|heladeria)$/.test(c));
 if(!PUSH_OK)fija('push',false);
-const SIN=['centro'].concat(PUSH_OK?[]:['push']);
-const sinCentro=()=>{SIN.forEach(id=>document.querySelectorAll(`#side [data-id="${id}"],a[href="#panel/${id}"],[data-act="nav"][data-id="${id}"],.lp-go[data-id="${id}"],[data-go="${id}"],.gi-mod[data-id="${id}"],[data-mod="${id}"]`).forEach(e=>{const li=e.closest(id==='push'?'li,.vbf-row':'li');(li||e).remove();}));};
+const SIN=['centro','launch'].concat(PUSH_OK?[]:['push']);
+const sinCentro=()=>{SIN.forEach(id=>document.querySelectorAll(`#side [data-id="${id}"],a[href="#panel/${id}"],[data-act="nav"][data-id="${id}"],.lp-go[data-id="${id}"],[data-go="${id}"],[data-qa="${id}"],.gi-mod[data-id="${id}"],[data-mod="${id}"]`).forEach(e=>{const li=e.closest(id==='push'?'li,.vbf-row':'li');(li||e).remove();}));};
 
 /* ---------- 3) «Menú y web» con Menú público y Legal ---------- */
 fija('menuadmin',true);fija('legal',true);   /* las dos funciones de la web, en todas las demos */
@@ -104,7 +104,18 @@ function menuWeb(){const side=document.getElementById('side');if(!side)return;
   body=document.createElement('div');body.className='ux-sec-b';body.id='uxs-Menyweb';sis.parentNode.insertBefore(hb,sis);sis.parentNode.insertBefore(body,sis);}
  if(!body)return;want.forEach(a=>{if(a.parentNode!==body){const old=a.parentNode;body.appendChild(a);if(old&&old.classList&&old.classList.contains('ux-sec-b')&&!old.querySelector('a')){const h=old.previousElementSibling;if(h&&h.classList.contains('ux-sec'))h.remove();old.remove();}}});
  const ma=body.querySelector('a[data-id="menuadmin"]'),lg=body.querySelector('a[data-id="legal"]');if(ma&&lg&&ma.nextElementSibling!==lg)ma.insertAdjacentElement('afterend',lg);if(ma&&body.firstElementChild!==ma)body.insertBefore(ma,body.firstChild);}
-let q=0;const run=()=>{q=0;try{sinCentro();menuWeb();}catch(e){}};
+/* ---------- 4) V27.86 · barra lateral sin repetidos y sin «RAVE» (marca de Almacén RAVE) ----------
+   · el enlace al portal de Vincular Business del pie decía «Mi portal», igual que el «Mi portal» del equipo: pasa a «Portal VB»
+   · entradas repetidas (mismo id) se dejan una sola vez; grupos con el mismo título se juntan en el primero
+   · textos «Club RAVE» / «RAVE» visibles en la barra se cambian por «Club» */
+function sinRepetidos(){const side=document.getElementById('side');if(!side)return;
+ side.querySelectorAll('a.pt').forEach(a=>{if(/Mi portal/.test(a.textContent))a.innerHTML=a.innerHTML.replace('Mi portal','Portal VB');});
+ const vis={};side.querySelectorAll('a[data-act="nav"][data-id]').forEach(a=>{const k=a.dataset.id;if(vis[k]){const li=a.closest('li');(li&&li.parentNode!==side?li:a).remove();}else vis[k]=1;});
+ const nm=b=>((b.dataset&&b.dataset.s)||((b.querySelector('.sp')||b).textContent)||'').replace(/[▾▸]/g,'').trim();const H={};
+ [...side.querySelectorAll('button.ux-sec')].forEach(b=>{const k=nm(b);const body=document.getElementById(b.getAttribute('aria-controls'))||b.nextElementSibling;
+  if(H[k]&&body&&H[k]!==body){[...body.children].forEach(c=>H[k].appendChild(c));body.remove();b.remove();}else if(body)H[k]=body;});
+ const tw=document.createTreeWalker(side,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if(/\bRAVE\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Club\s+RAVE/g,'Club').replace(/\s*\bRAVE\b/g,'');}
+let q=0;const run=()=>{q=0;try{sinCentro();menuWeb();sinRepetidos();}catch(e){}};
 const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);});
 const start=()=>{const s=document.getElementById('side');if(s)mo.observe(s,{childList:true,subtree:true});const v=document.getElementById('view');if(v)mo.observe(v,{childList:true});run();frames();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

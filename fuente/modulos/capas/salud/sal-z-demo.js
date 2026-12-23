@@ -23,7 +23,7 @@ if(typeof kiniSeedAsync==='function'){kiniSeedAsync=async function(){if(!S||!S.c
 /* ---------- 2 · barra lateral: todo lo de turnos en «Agenda y turnos» ---------- */
 try{if(typeof UX_SEC_ORDER==='object'){const i=UX_SEC_ORDER.indexOf('Barbería');if(i>=0)UX_SEC_ORDER.splice(i,1);if(!UX_SEC_ORDER.includes(SEC))UX_SEC_ORDER.splice(1,0,SEC);}
  if(typeof QS_SEC==='object'&&!QS_SEC.includes(SEC))QS_SEC.splice(1,0,SEC);
- BCS.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=k==='bcstock'||k==='bcins'?'Productos y stock':k==='bcmkt'||k==='bccrm'||k==='bcgift'?'Clientes y fidelidad':k==='bcbarb'||k==='bcrank'||k==='bcmis'?'Equipo':SEC;});
+ BCS.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=k==='bcstock'||k==='bcins'?'Productos y stock':k==='bcmkt'||k==='bccrm'||k==='bcgift'?'Clientes':k==='bcbarb'||k==='bcrank'||k==='bcmis'?'Equipo':SEC;});
  if(typeof NAV==='object')NAV.forEach(x=>{if(BCS.includes(x[0]))x[1]=SEC;});
  if(typeof QS_EMO==='object')Object.assign(QS_EMO,{bchoy:'💈',bcagenda:'📅',bcficha:'📋',bcdia:'🗓️',bccrm:'⭐',bcins:'🧴',bcgift:'🎁',bcbarb:'💇',bcrank:'🏆',bcmis:'📈',bcstock:'📦',bcmkt:'📣'});
  window.uxSecHook=null;}catch(e){}
@@ -69,7 +69,7 @@ setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.co
   ['estetica','🌸','Spa y estética','Faciales, masajes y depilación con anamnesis y paquetes'],['unas','💅','Uñas y pestañas','Semipermanente, esculpidas y lifting con señas'],
   ['tatuajes','🖋️','Tatuajes y piercing','Sesiones, señas, consentimiento firmado y fichas del cliente']];
  const Bd=window.RAVE_BUILD||{};const K=(Bd.db||location.pathname)+'|vb2.salv';
- const get=()=>{try{return localStorage.getItem(K)||'';}catch(e){return '';}};
+ const get=()=>{try{return window.bcRubGuardado?window.bcRubGuardado():(sessionStorage.getItem(K)||'');}catch(e){return '';}};
  const listo=()=>typeof S!=='undefined'&&S&&S.bc&&S.bc.turnos&&S.cfg;
  function aplicar(v){if(window.bcRubElegir)window.bcRubElegir(v);const run=()=>{const box=document.createElement('div');box.hidden=true;box.innerHTML='<select class="bcr-sel"><option value="'+v+'" selected>'+v+'</option></select>';
    document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();};

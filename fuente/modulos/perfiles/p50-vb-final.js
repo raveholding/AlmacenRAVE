@@ -16,14 +16,14 @@ const g=window;
 try{
  GI_PLANS.esencial={t:'VB Base',d:'Vender, caja y cierres, stock, precios y etiquetas, clientes y Club.'};
  GI_PLANS.mayorista={t:'VB Crecer',d:'Base + venta mayorista, cuenta corriente, personal, Atención al cliente y más módulos.'};
- GI_PLANS.pro={t:'VB Pro',d:'Crecer + Launch pad, Centro inteligente, Estudio de diseño y Cartelera TV, Notificaciones push y Finanzas. Portero y seguridad opcional.'};
+ GI_PLANS.pro={t:'VB Pro',d:'Crecer + Centro inteligente, Estudio de diseño y Cartelera TV, Notificaciones push y Finanzas. Portero y seguridad opcional.'};
  GI_PLANS.total={t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, bots y contabilidad completa, con prioridad en soporte.'};
  if(!GI_PORD.includes('pro'))GI_PORD.splice(GI_PORD.indexOf('total'),0,'pro');
  GI_EXIST.forEach(x=>{if(/^Finanzas|^Contabilidad|^Notificaciones push/.test(x.t))x.plan='pro';});
 }catch(e){}
 const enPlan=p=>{try{return giInPlan(p);}catch(e){return true;}};
-const PRO=[['launch','Launch pad','Todo el sistema a un toque: accesos, favoritos y recientes.','🚀'],
- ['centro','Centro inteligente','Mapa del negocio, alertas y sugerencias en una sola pantalla.','✨'],
+/* V27.86: sin Launch pad en las demos (p5p también lo saca del menú, Resumen y buscador) */
+const PRO=[['centro','Centro inteligente','Mapa del negocio, alertas y sugerencias en una sola pantalla.','✨'],
  ['estudio','Estudio de diseño','Carteles, promos y etiquetas con tus productos y precios, listos para imprimir o compartir.','🎨'],
  ['cartelera','Cartelera TV','Tus precios y promos en el televisor del local, con «AGOTADO» en vivo.','📺'],
  ['push','Notificaciones push','Avisos al celular de tus clientes: promos, pedidos listos y novedades del Club.','🔔'],

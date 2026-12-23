@@ -25,7 +25,7 @@ V.pubHook(inj=>{const c=window.CAMP_API.ctx();const T=c.T;const m=v=>money(v);
 V.integrar({sec:'Camping',pantallas:['cmpmapa','cmpres','cmpgas','cmpinst','cmpsoc','cmpsub','cmptar'],extra:['personal','tareas','rrhh','portal','vales','crm','contable'],acento:ACC,
  emo:{cmpmapa:'🏕️',cmpres:'📅',cmpgas:'🍽️',cmpinst:'🏊',cmpsoc:'🪪',cmpsub:'🔑',cmptar:'💲'},
  desc:{cmpmapa:'Parcelas, cabañas y domos: check-in, consumos, pagos y check-out.',cmpres:'Reservas futuras y estadías, sin superposición.',cmpgas:'14 mesas: cuenta, cobro o imputación a la parcela.',cmpinst:'Entradas a la pileta y turnos de canchas y salón con seña.',cmpsoc:'Socios, cuotas y solicitudes de la web.',cmpsub:'Propietarios y liquidación 70/30.',cmptar:'Base por noche, adicionales, temporada alta y socio.'},
- qs:{cmptar:'Sistema',cmpsoc:'Clientes y fidelidad'},login:[['mostrador','Recepción: predio, reservas y caja'],['mozo','Bar: mapa gastronómico y cuentas']],
+ qs:{cmptar:'Sistema',cmpsoc:'Clientes'},login:[['mostrador','Recepción: predio, reservas y caja'],['mozo','Bar: mapa gastronómico y cuentas']],
  home:u=>u&&u.role==='mozo'?'cmpgas':u&&u.role==='mostrador'?'cmpmapa':''});
 try{if(typeof ROLES_LBL==='object')ROLES_LBL.mozo='Bar y restaurante';}catch(e){}
 })();

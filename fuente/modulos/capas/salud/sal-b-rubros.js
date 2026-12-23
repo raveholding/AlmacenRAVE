@@ -47,11 +47,16 @@ const R={
    antes (se guarda); se usa desde el primer pintado (sin pantallazos de otro rubro). Sin elección: barbería (salud) o consultorio (medicina). */
 const RUB_AL={spa:'estetica',estetica:'estetica',belleza:'estetica',barberia:'barberia',barber:'barberia',peluqueria:'peluqueria',unas:'unas',pestanas:'unas',nails:'unas',tatuajes:'tatuajes',tatuaje:'tatuajes',tattoo:'tatuajes',piercing:'tatuajes',odontologia:'odonto',kinesiologia:'kinesio',psicologia:'psico'};
 const rubK=()=>{const B=window.RAVE_BUILD||{};return (B.db||location.pathname)+'|vb2.'+(window.VB_MED?'medv':'salv');};
+/* V27.86 · demo de salud y estética: la elección dura la visita (sessionStorage). Antes quedaba guardada para siempre (y además en S.cfg.bcRub):
+   quien probó Tatuajes una vez volvía a abrir la demo directo en Tatuajes, sin el «¿Qué tipo de local tenés?». Medicina sigue como estaba. */
+const rubDemo=()=>{const B=window.RAVE_BUILD||{};return B.variant==='demo'&&!window.VB_MED;};
+const rubSt=()=>{try{return rubDemo()?window.sessionStorage:window.localStorage;}catch(e){return window.localStorage;}};
 let rubPre=null;
 const rubElegido=()=>{if(rubPre===null){rubPre='';try{const m=/[?&]rubro=([a-z_-]+)/i.exec(location.search);let v=m?m[1].toLowerCase():'';v=RUB_AL[v]||v;
-  if(v&&R[v]){rubPre=v;localStorage.setItem(rubK(),v);}else{const g=localStorage.getItem(rubK())||'';if(g&&R[g])rubPre=g;}}catch(e){}}return rubPre&&R[rubPre]?rubPre:'';};
-window.bcRubElegir=v=>{if(!R[v])return;rubPre=v;try{localStorage.setItem(rubK(),v);}catch(e){}};
-const RK=()=>{const d=window.VB_MED?'medico':'barberia';const k=rubElegido()||(S.cfg&&S.cfg.bcRub)||d;return R[k]?k:(R[d]?d:Object.keys(R)[0]);};
+  if(v&&R[v]){rubPre=v;rubSt().setItem(rubK(),v);}else{const g=rubSt().getItem(rubK())||'';if(g&&R[g])rubPre=g;}}catch(e){}}return rubPre&&R[rubPre]?rubPre:'';};
+window.bcRubElegir=v=>{if(!R[v])return;rubPre=v;try{rubSt().setItem(rubK(),v);}catch(e){}};
+window.bcRubGuardado=()=>{try{const g=rubSt().getItem(rubK())||'';return R[g]?g:'';}catch(e){return '';}};
+const RK=()=>{const d=window.VB_MED?'medico':'barberia';const k=rubElegido()||(rubDemo()?'':(S.cfg&&S.cfg.bcRub))||d;return R[k]?k:(R[d]?d:Object.keys(R)[0]);};
 const RP=()=>R[RK()];
 window.bcRub=RK;
 /* ---------- palabras ---------- */
