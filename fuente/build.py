@@ -249,6 +249,9 @@ VB2=(V=='cliente' or os.environ.get('VB2')=='1') and 'p3b-pos.js' in parts
 for f in ('p5m-cantidad.js','p5o-perif.js','p5n-tablas.js'):
     if VB2 and EX(f): parts.append(f)
 if DEMO and VB2 and EX('p5p-demo-vb2.js'): parts.append('p5p-demo-vb2.js')
+# V27.89 · Asistente inteligente (avisos proactivos, voz e IA opcional): Almacén RAVE, demos y clientes nuevos (VB2). Módulo «asistia», según el plan. ASIS=1 lo fuerza y ASIS=0 lo saca.
+if EX('p60-asistente-ia.js') and 'p17-gestion.js' in parts and (V=='cliente' or VB2 or os.environ.get('ASIS')=='1') and os.environ.get('ASIS')!='0':
+    parts.append('p59-asistente-nucleo.js');parts.append('p60-asistente-ia.js')
 # V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,
 # después del núcleo. Cada capa usa prefijo propio en sus archivos (gym-*.js, moda-*.js …) porque los nombres deben ser únicos.
 for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]:

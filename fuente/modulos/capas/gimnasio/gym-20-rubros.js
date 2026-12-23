@@ -50,9 +50,9 @@ const PF=()=>PROF[VG()]||PROF.todo;
 window.gwVert=()=>W8(PF().w);
 
 /* ---------- 2) lo que no es de un gimnasio ---------- */
-const noAsis=()=>{try{S.cfg.assistant={on:false,voice:false,tts:false};}catch(e){}};noAsis();
-try{assistCfgCard=function(){return '';};}catch(e){}
-try{asBtn=function(){return '';};}catch(e){}
+const noAsis=()=>{if(typeof ASIS!=='undefined')return;/* V27.89: el asistente inteligente sí sirve en este rubro */try{S.cfg.assistant={on:false,voice:false,tts:false};}catch(e){}};noAsis();
+try{if(typeof ASIS==='undefined')assistCfgCard=function(){return '';};}catch(e){}
+try{if(typeof ASIS==='undefined')asBtn=function(){return '';};}catch(e){}
 window.uxSecHook=k=>k==='Gimnasio'?W8(PF().w).g:'';
 ['pedidos','mermas','reparto','copiloto'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;});
 setTimeout(()=>['pedidos','mermas'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;}),0);

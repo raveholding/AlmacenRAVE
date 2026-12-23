@@ -134,7 +134,7 @@ function crmInbound(p,srv){if(!p||!CONV_RX.test(String(p.conv||'')))return false
  if(cmsgs().some(x=>x.id===mid))return null;
  if(p.t==='csat'){const v=Math.round(+p.v);if(!(v>=1&&v<=5))return false;c.csat=v;crmAdd(c,'sys','El cliente calificó la atención (CSAT): '+v+'/5',{id:mid,kind:'csat'});audit('CRM_CSAT','chat web · '+v+'/5');return true;}
  if(p.t==='nps'){const v=Math.round(+p.v);if(!(v>=0&&v<=10))return false;c.nps=v;crmAdd(c,'sys','El cliente respondió la encuesta NPS: '+v+'/10',{id:mid,kind:'nps'});audit('CRM_NPS','chat web · '+v+'/10');return true;}
- if(!text)return false;crmAdd(c,'in',text,{id:mid,ts:Math.min(now(),+p.ts||now())});if(isNew)crmRoute(c,text);crmBot(c,text);return true;}
+ if(!text)return false;crmAdd(c,'in',text,{id:mid,ts:Math.min(now(),+p.ts||now())});if(isNew)crmRoute(c,text);if(p.bot)crmAdd(c,'out',crmTxt(p.bot),{id:mid+'b',kind:'bot',by:'Asistente automático',noState:1,ts:Math.min(now(),(+p.ts||now())+1)});else crmBot(c,text);return true;}
 
 /* ---------- salida: responder por el canal de la conversación ---------- */
 async function crmAesSeal(kB64,obj){const k=await crypto.subtle.importKey('raw',unb64(kB64),'AES-GCM',false,['encrypt']);const iv=rnd(12);

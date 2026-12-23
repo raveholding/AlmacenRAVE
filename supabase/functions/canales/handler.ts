@@ -9,7 +9,9 @@
 //   POST ?c=mail&k=MAIL_IN_SECRET      correo reenviado (Postmark, Mailgun, Cloudflare Email Worker o JSON {from,name,subject,text})
 //   POST {accion:'estado'|'enviar'|'tg_conectar'|'probar', comercio, ...}   con la sesión del usuario
 import { cuentaPara, enviarCorreo } from "../conectar/correo.ts";
-export type Entorno = { OAUTH_KEY?: string; GOOGLE_BASE?: string; MS_BASE?: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; SUPABASE_SERVICE_ROLE_KEY: string; ALLOWED_ORIGINS?: string; FUNCTION_URL?: string;
+import { responderPublico } from "../asistente/publico.ts";
+import { baseDatos, responderInterno } from "../telegram/handler.ts";
+export type Entorno = { ANTHROPIC_API_KEY?: string; OPENAI_API_KEY?: string; GEMINI_API_KEY?: string; IA_MODELO?: string; OAUTH_KEY?: string; GOOGLE_BASE?: string; MS_BASE?: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; SUPABASE_SERVICE_ROLE_KEY: string; ALLOWED_ORIGINS?: string; FUNCTION_URL?: string;
   CANALES_COMERCIO?: string; TG_CLIENTES_TOKEN?: string; TG_CLIENTES_SECRET?: string; META_VERIFY_TOKEN?: string; META_APP_SECRET?: string; META_PAGE_TOKEN?: string;
   WA_TOKEN?: string; WA_PHONE_ID?: string; WA_WABA_ID?: string; RESEND_API_KEY?: string; MAIL_FROM?: string; MAIL_IN_SECRET?: string; TG_API_BASE?: string; GRAPH_BASE?: string };
 type F = typeof fetch; type J = any;
@@ -77,12 +79,35 @@ export async function manejar(req: Request, env: Entorno, f: F = fetch): Promise
     if (!a[0]) return null; const m = await f(`${base}/rest/v1/menus?select=contenido->clubkey&comercio_id=eq.${a[0].id}`, { headers: SR }); const mm = m.ok ? await m.json() : [];
     return { id: a[0].id, key: mm[0]?.clubkey ?? null };
   }
+  // V27.89 · Asistente: contesta a clientes por Telegram y WhatsApp si el administrador lo prendió. Si no sabe, no contesta y queda para una persona.
+  // Un WhatsApp autorizado del equipo recibe consultas internas (el rol sale de la base) y no entra en Atención al cliente.
+  async function atender(x: Entrante): Promise<{ interno?: boolean; bot?: string }> {
+    if (x.mid && !limite("mid|" + x.mid, 1, 3600_000)) return {}; // Meta y Telegram pueden repetir el aviso
+    if ((x.chan !== "tg" && x.chan !== "wa") || !x.text || /^\/start\b/.test(x.text)) return {};
+    try {
+      const co = await comercio(); if (!co) return {}; const db = baseDatos(env as never, f), rpc = (n: string, a: Record<string, unknown>) => db.rpc(n, a);
+      if (x.chan === "wa") { const q = await rpc("asis_srv_numero", { p_comercio: co.id, p_numero: x.ext });
+        if (q?.ok) { if (limite("as|" + x.ext, 40, 3600_000)) await mandar(co.id, "wa", x.ext, await responderInterno(env as never, f, db, co.id, x.text, q, Date.now())); return { interno: true }; } }
+      const cfg = await rpc("asis_srv_config", { p_comercio: co.id, p_admin: false }); if (!cfg?.[x.chan === "tg" ? "publico_tg" : "publico_wa"]) return {};
+      if (x.ts && Date.now() - x.ts > 600_000) return {}; // aviso atrasado: no contestar tarde
+      if (!limite("as|" + x.ext, 40, 3600_000) || !await rpc("asis_srv_libre", { p_comercio: co.id, p_conv: await convDe(x.chan, x.ext) })) return {};
+      const r = await responderPublico(env, f, rpc, co.id, cfg, x.text, x.chan === "tg" ? "telegram" : "whatsapp"); if (!r.ok) return {};
+      return await mandar(co.id, x.chan, x.ext, r.msg) ? { bot: r.msg } : {};
+    } catch (e) { console.error("canales asistente:", String((e as Error).message).slice(0, 160)); return {}; }
+  }
+  async function mandar(com: string, k: string, para: string, txt: string): Promise<boolean> {
+    if (k === "tg") { await tg(env, f, "sendMessage", { chat_id: para, text: txt }); return true; }
+    const oa = env.WA_TOKEN && env.WA_PHONE_ID ? null : await cuentaPara(env, f, com, "wa"), ph = oa ? oa.datos?.wa?.[0]?.phone_id : env.WA_PHONE_ID, tk = oa ? oa.tok.at : env.WA_TOKEN; if (!ph || !tk) return false;
+    const r = await f(`${env.GRAPH_BASE ?? "https://graph.facebook.com"}/v21.0/${encodeURIComponent(ph)}/messages`, { method: "POST", headers: { authorization: "Bearer " + tk, "content-type": "application/json" }, body: JSON.stringify({ messaging_product: "whatsapp", to: para, type: "text", text: { body: txt.slice(0, 3500), preview_url: false } }) });
+    return r.ok;
+  }
   async function guardar(L: Entrante[]) {
     if (!L.length) return 0; const co = await comercio(); if (!co || !co.key) return 0; let n = 0;
     for (const x of L.slice(0, 20)) {
       if (!limite("in|" + x.chan + "|" + x.ext, 30, 3600_000)) continue;
+      const at = await atender(x); if (at.interno) { n++; continue; }
       const conv = await convDe(x.chan, x.ext);
-      const cifrado = await sellar(co.key, { conv, chan: x.chan, ext: x.ext, name: (x.name ?? "").slice(0, 60), email: x.email ?? "", text: x.text, mid: x.mid, ts: x.ts || Date.now() });
+      const cifrado = await sellar(co.key, { conv, chan: x.chan, ext: x.ext, name: (x.name ?? "").slice(0, 60), email: x.email ?? "", text: x.text, mid: x.mid, ts: x.ts || Date.now(), ...(at.bot ? { bot: at.bot.slice(0, 1500) } : {}) });
       const r = await f(`${base}/rest/v1/crm_entrantes`, { method: "POST", headers: { ...SR, prefer: "return=minimal" }, body: JSON.stringify({ comercio_id: co.id, conv, cifrado }) });
       if (r.ok) n++;
     }

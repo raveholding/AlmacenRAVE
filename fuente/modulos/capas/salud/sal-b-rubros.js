@@ -74,8 +74,8 @@ function rwTree(root){if(RK()==='barberia'||!root)return;const P0=pairs();const 
  L.forEach(t=>{const v=t.nodeValue;if(!/arber|illa|liente|corte/.test(v))return;let o=v;P0.forEach(([a,b])=>{if(o.indexOf(a)>=0)o=o.split(a).join(b);});if(o!==v)t.nodeValue=o;});}
 try{let q=0;new MutationObserver(M=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;paintRub();if(RK()!=='barberia')rwTree(document.body);});}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 /* sin asistente de texto y voz en la demo de turnos */
-const noAsis=()=>{try{S.cfg.assistant={on:false,voice:false,tts:false};}catch(e){}};
-try{assistCfgCard=function(){return '';};}catch(e){}try{asBtn=function(){return '';};}catch(e){}
+const noAsis=()=>{if(typeof ASIS!=='undefined')return;/* V27.89: el asistente inteligente sí sirve en este rubro */try{S.cfg.assistant={on:false,voice:false,tts:false};}catch(e){}};
+try{if(typeof ASIS==='undefined')assistCfgCard=function(){return '';};}catch(e){}try{if(typeof ASIS==='undefined')asBtn=function(){return '';};}catch(e){}
 /* emblema, color y título del rubro (la barbería conserva su logo original) */
 function logoURI(P){if(!P||!P.emo)return'';const W=String(P.ten).replace(/^Mi /,'').toUpperCase().split(' ');
  /* nombre en una o dos líneas, con el tamaño que entra en el emblema */
