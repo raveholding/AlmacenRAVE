@@ -58,6 +58,7 @@ html[data-theme=light] .lgin{--lg-bg:#F6F6F7;--lg-card:rgba(255,255,255,.92);--l
  .lg-form{height:100vh;overflow:auto}
  .lg-show{display:flex;position:relative;overflow:hidden;align-items:center;justify-content:center;padding:48px;background:radial-gradient(900px 600px at 70% 20%,rgba(255,132,26,.28),transparent 60%),radial-gradient(700px 500px at 20% 90%,rgba(255,132,26,.12),transparent 60%),linear-gradient(160deg,#17110B,#0B0B0D 60%)}
  .lg-show::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--lg-bg),transparent 30%);pointer-events:none}
+ html[data-theme=light] .lg-show::before{display:none}
  .lg-sw{position:relative;max-width:520px;width:100%;color:#F4F4F5}
  .lg-sw h2{font-size:34px;line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:-.02em;color:#fff}
  .lg-sw>p{margin:0 0 22px;color:#C9C9CE;font-size:16px}
@@ -93,7 +94,7 @@ loginHtml=function(mode,msg,pre){const em=esc((pre&&pre.email)||(cl.meta&&cl.met
   <p><b>Si sos el administrador:</b> escribí tu correo y pedí el correo para elegir otra; después usá tu <b>código de recuperación</b> (el que guardaste al crear el comercio) para volver a abrir los datos.</p></div>${mail}<button type="button" class="lg-go" data-act="cloudForgot" style="margin-top:12px">Enviarme un correo para elegir otra</button>${googleOn?'<p class="lg-note" style="margin-top:10px">También podés entrar con «Ingresar con Google» si tu Gmail está asociado.</p>':''}`;}
  /* [PIN] Futuro «Ingreso rápido con PIN (4 dígitos)» para cajeros en la compu del mostrador: sumar un 4.º botón en .lg-seg y un modo 'pin' acá, con el mismo contenedor. */
  return `<div class="lgin"><section class="lg-form"><div class="lg-util">${typeof appBtn==='function'?appBtn():'<span></span>'}${themeBtn()}</div>
- <div class="lg-card"><div class="lg-id"><img src="${LOGO_MENU}" alt="RAVE"><h1>Acceso del equipo</h1><p>${esc(S.tenant.legal||'Sistema RAVE')}</p></div>
+ <div class="lg-card"><div class="lg-id"><img src="${window.LOGO_FINO||LOGO_MENU}" alt="RAVE"><h1>Acceso del equipo</h1><p>${esc(S.tenant.legal||'Sistema RAVE')}</p></div>
  <div class="lg-seg" role="tablist" aria-label="Cómo querés entrar">${tab('ingresar','Ingresar')}${tab('crear','Crear comercio')}${tab('unirme','Tengo invitación')}</div>
  ${f}<div class="merr" id="lerr" role="alert">${esc(msg||'')}</div>
  ${btn?`<button class="lg-go" data-act="cloudGo" data-mode="${mode}" id="cl-go">${btn}</button>`:''}
