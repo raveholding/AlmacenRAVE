@@ -28,7 +28,7 @@ async function pinOpen(email,pin){
   return{pass};
  }catch(e){r.fails=(r.fails||0)+1;if(r.fails>=PN.max){await kvDel(kk(email));return{err:'bloq',left:0};}await kvPut(kk(email),r);return{err:'mal',left:PN.max-r.fails};}}
 const td=new TextDecoder();
-async function pinLoad(){const m=(cl.meta&&cl.meta.email)||'';PN.mail=m;PN.has=!!(m&&await kvGet(kk(m)));return PN.has;}
+async function pinLoad(){const m=PN.sel||(cl.meta&&cl.meta.email)||''; /* V27.92: PN.sel = persona elegida en la pantalla de acceso */PN.mail=m;PN.has=!!(m&&await kvGet(kk(m)));return PN.has;}
 /* ---- pantalla de acceso ---- */
 const _lh=loginHtml;
 loginHtml=function(mode,msg,pre){let h=_lh(mode,msg,pre);

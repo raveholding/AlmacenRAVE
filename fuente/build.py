@@ -254,6 +254,11 @@ if DEMO and VB2 and EX('p5p-demo-vb2.js'): parts.append('p5p-demo-vb2.js')
 # V27.89 · Asistente inteligente (avisos proactivos, voz e IA opcional): Almacén RAVE, demos y clientes nuevos (VB2). Módulo «asistia», según el plan. ASIS=1 lo fuerza y ASIS=0 lo saca.
 if EX('p60-asistente-ia.js') and 'p17-gestion.js' in parts and (V=='cliente' or VB2 or os.environ.get('ASIS')=='1') and os.environ.get('ASIS')!='0':
     parts.append('p59-asistente-nucleo.js');parts.append('p60-asistente-ia.js');parts.append('p61-asistente-precios.js')
+# V27.92 · comprar con el celular (p62), menú que se pliega (p63) e ingreso con huella + ficha del usuario (p64). REP=0 saca el escáner.
+if EX('p62-reposicion.js') and 'p17-gestion.js' in parts and 'p4d-compras-ui.js' in parts and 'p29-producto-web.js' in parts and (V=='cliente' or VB2) and os.environ.get('REP')!='0':
+    parts.append('p62a-lector1d.js');parts.append('p62-reposicion.js')
+if EX('p63-menu-plegable.js') and (V=='cliente' or VB2): parts.append('p63-menu-plegable.js')
+if EX('p64-huella-ficha.js') and 'p47-pin-nube.js' in parts: parts.append('p64-huella-ficha.js')
 # V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,
 # después del núcleo. Cada capa usa prefijo propio en sus archivos (gym-*.js, moda-*.js …) porque los nombres deben ser únicos.
 for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]:

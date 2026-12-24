@@ -54,6 +54,10 @@ autoriz = true; w = await wa("ventas hoy"); chk(w.some((x) => /Ventas · hoy/.te
 rol = "mostrador"; w = await wa("ventas hoy"); chk(!w.some((x) => /\$ [\d.]+/.test(x.text ?? "")), "número autorizado vendedor: sin ventas"); w = await wa("stock coca"); chk(w.some((x) => /COCA/.test(x.text)), "vendedor: stock sí"); autoriz = false; rol = "admin";
 // voz
 for (const [a, b] of [["$4.500 c/u", "cuatro mil quinientos pesos cada uno"], ["2x1 en 1,5 Lt.", "dos por uno en uno coma cinco litros"], ["10 % hasta el 24/12", "diez por ciento hasta el veinticuatro de diciembre"], ["$ 1.000.000", "un millón de pesos"], ["1 Kg. y 21 Und.", "un kilo y veintiuna unidades"], ["efectivo/tarjeta", "efectivo o tarjeta"]]) chk(ASN.hablado(a) === b, a + " → " + ASN.hablado(a));
+// foto
+{ const im = "data:image/jpeg;base64," + "A".repeat(40000); iaTxt = 'Claro: {"marca":"Zumbita","producto":"Cola","contenido":"2.25 L","texto":["sin","azúcar"]}'; rol = "supervisor";
+  let r = await web({ accion: "foto", imagen: im }); chk(r.s === 200 && r.datos.marca === "Zumbita" && r.datos.texto === "sin azúcar" && r.datos.variante === "", "foto: devuelve los datos leídos"); chk(iaOut.at(-1).messages[0].content[0].type === "image", "foto: la imagen llega al modelo");
+  rol = "mostrador"; r = await web({ accion: "foto", imagen: im }); chk(r.s === 403, "foto: el vendedor no"); rol = "admin"; r = await web({ accion: "foto", imagen: "https://x" }); chk(r.s === 400, "foto: sólo imágenes"); r = await web({ accion: "foto", imagen: im }, { ...E, ANTHROPIC_API_KEY: undefined }); chk(r.s === 412, "foto sin clave: avisa"); r = await web({ accion: "preguntar", texto: "a", relleno: "x".repeat(30000) }); chk(r.s === 413, "lo demás sigue con su límite"); iaTxt = "Sí, claro."; }
 chk(ASN.partir("Dale.\nCMD: agregá 2 coca").cmd === "agregá 2 coca", "separa el comando");
 chk(readFileSync(new URL("./nucleo.js", import.meta.url), "utf8").includes(readFileSync(new URL("../../../fuente/modulos/asistente/p59-asistente-nucleo.js", import.meta.url), "utf8")), "núcleo de la nube = núcleo de la página");
 console.log(`${ok} OK / ${mal} FALLAN de ${ok + mal}`);
