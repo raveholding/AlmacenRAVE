@@ -457,7 +457,7 @@ A.emptyDemo=()=>confirmBox('Borrar todo y empezar vacío','Se borran productos, 
 `;
   let hecho=false;const _rt=route;
   route=function(){if(!hecho&&typeof SCREENS==='object'){hecho=true;
-    Object.entries(SCREENS).forEach(([k,s])=>{const sh=s.show;s.show=()=>{const L=lista();return(!L||L.has(k))&&(!sh||sh());};});
+    Object.entries(SCREENS).forEach(([k,s])=>{const sh=s.show;s.show=()=>{const L=lista();return(!L||L.has(k)||(k==='repesc'&&L.has('proveedores')))&&(!sh||sh());};});
     if(typeof UX_SEC_OF==='object'){['depositos','inventariof','acopios','reparto','copiloto','equipo','etiquetas','precios'].forEach(k=>{UX_SEC_OF[k]='Logística e inventario';});
      ['pedidosv','preventa','portalb2b'].forEach(k=>{UX_SEC_OF[k]='Operación comercial';});['personal','vales'].forEach(k=>{UX_SEC_OF[k]='Equipo';});}
     if(typeof giPackApply==='function'){giPackApply=function(ch){if(S&&S.cfg)S.cfg.demoTodo=false;planDe(ch);return[];};}
