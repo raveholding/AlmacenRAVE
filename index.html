@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-24 22:23 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-24 22:45 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -21384,7 +21384,9 @@ function rpPantalla(){const D=rpD(),L=D.items.filter(i=>prod(i.pid)),cv=rpCv(),s
  ${si.length||no.length?`<div class="row" style="margin-top:.8rem;flex-wrap:wrap">${si.length?'<button type="button" class="btn gold" data-act="rpGuardar">Guardar como orden de compra</button>':''}<button type="button" class="btn" data-act="rpVaciar">Vaciar</button></div>`:''}</div>`;}
 A.rpEditar=async el=>{const p=prod(el.dataset.id);if(!p)return;await A.rpAbrir();RP.code='';rpVer(p,'nombre',1);};
 reg('repesc','Comprar con el celular','truck','purchases',rpPantalla,null,'Operación');SCREENS.repesc.show=rpOn;
-{const i=NAV.findIndex(x=>x[0]==='proveedores');NAV.splice(i+1,0,['repesc','Operación']);}
+/* V27.97 · va en «Productos y stock», debajo de Proveedores, con el ícono del celular */
+try{if(typeof QS_OF==='object')QS_OF.repesc='Productos y stock';if(typeof QS_EMO==='object')QS_EMO.repesc='📱';if(typeof UX_SEC_OF==='object')UX_SEC_OF.repesc='Productos y stock';}catch(e){}
+{const i=NAV.findIndex(x=>x[0]==='proveedores');NAV.splice(i+1,0,['repesc',i>=0?NAV[i][1]:'Productos y stock']);}
 {const _c=cmpRender;const nueva=function(){const h=_c.apply(this,arguments);return rpOn()?h.replace('<button class="btn" data-act="cmpOcNew">','<button class="btn" data-act="nav" data-id="repesc">📷 Con el celular</button><button class="btn" data-act="cmpOcNew">'):h;};cmpRender=nueva;if(SCREENS.proveedores)SCREENS.proveedores.render=nueva;}
 window.addEventListener('hashchange',()=>{if($('#rp-ov')&&!/repesc/.test(location.hash)){rpStop();$('#rp-ov').remove();document.documentElement.classList.remove('rp-abierto');}});
 {const _o=A.logout;A.logout=function(){rpStop();const o=$('#rp-ov');if(o)o.remove();document.documentElement.classList.remove('rp-abierto');RP.ia=null;return _o.apply(this,arguments);};}
@@ -21568,7 +21570,7 @@ window.LOGO_FINO="data:image/webp;base64,UklGRsoVAQBXRUJQVlA4WAoAAAAQAAAAzwIAjwE
 .lg-id img{height:96px!important;max-width:220px!important}html[data-theme=light] .lg-id img{background:#333;border-radius:14px!important;padding:10px 14px;box-sizing:content-box;height:76px!important}
 @media(max-width:767px){.lg-id img{height:80px!important}html[data-theme=light] .lg-id img{height:64px!important}}`;document.head.appendChild(st);}
 
-/* V27.96 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
+/* V27.97 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
    Lo que se achica es el nombre del comercio (con «…») y no los íconos. Sólo estilo: no saca ni cambia funciones. */
 (function(){
 const s=document.createElement('style');s.id='bs-css';s.textContent=`

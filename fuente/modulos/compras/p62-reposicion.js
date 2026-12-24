@@ -176,7 +176,9 @@ function rpPantalla(){const D=rpD(),L=D.items.filter(i=>prod(i.pid)),cv=rpCv(),s
  ${si.length||no.length?`<div class="row" style="margin-top:.8rem;flex-wrap:wrap">${si.length?'<button type="button" class="btn gold" data-act="rpGuardar">Guardar como orden de compra</button>':''}<button type="button" class="btn" data-act="rpVaciar">Vaciar</button></div>`:''}</div>`;}
 A.rpEditar=async el=>{const p=prod(el.dataset.id);if(!p)return;await A.rpAbrir();RP.code='';rpVer(p,'nombre',1);};
 reg('repesc','Comprar con el celular','truck','purchases',rpPantalla,null,'Operación');SCREENS.repesc.show=rpOn;
-{const i=NAV.findIndex(x=>x[0]==='proveedores');NAV.splice(i+1,0,['repesc','Operación']);}
+/* V27.97 · va en «Productos y stock», debajo de Proveedores, con el ícono del celular */
+try{if(typeof QS_OF==='object')QS_OF.repesc='Productos y stock';if(typeof QS_EMO==='object')QS_EMO.repesc='📱';if(typeof UX_SEC_OF==='object')UX_SEC_OF.repesc='Productos y stock';}catch(e){}
+{const i=NAV.findIndex(x=>x[0]==='proveedores');NAV.splice(i+1,0,['repesc',i>=0?NAV[i][1]:'Productos y stock']);}
 {const _c=cmpRender;const nueva=function(){const h=_c.apply(this,arguments);return rpOn()?h.replace('<button class="btn" data-act="cmpOcNew">','<button class="btn" data-act="nav" data-id="repesc">📷 Con el celular</button><button class="btn" data-act="cmpOcNew">'):h;};cmpRender=nueva;if(SCREENS.proveedores)SCREENS.proveedores.render=nueva;}
 window.addEventListener('hashchange',()=>{if($('#rp-ov')&&!/repesc/.test(location.hash)){rpStop();$('#rp-ov').remove();document.documentElement.classList.remove('rp-abierto');}});
 {const _o=A.logout;A.logout=function(){rpStop();const o=$('#rp-ov');if(o)o.remove();document.documentElement.classList.remove('rp-abierto');RP.ia=null;return _o.apply(this,arguments);};}
