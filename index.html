@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-24 22:13 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-24 22:23 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -21446,6 +21446,9 @@ html.mp-auto #side:not(.mp-ab) .bp-foot>*:not(.mp-pin):not(.bp-user){display:non
 html.mp-auto #side:not(.mp-ab) .bp-user,html.mp-auto #side:not(.mp-ab) .mp-pin{justify-content:center;padding-left:0;padding-right:0}
 }
 @media (prefers-reduced-motion:reduce){html.mp-auto #side{transition:none}}
+/* V27.96 · sección abierta: el aviso ya está en cada renglón (el punto quedaba suelto arriba del logo); íconos negros aclarados para el menú oscuro */
+#side .ux-sec[aria-expanded="true"].mp-av::after{display:none!important}
+#side img.fe[alt^="👥"],#side img.fe[alt^="👤"],#side img.fe[alt^="👓"],#side img.fe[alt^="🕶"]{filter:invert(1) hue-rotate(180deg) brightness(1.15)}
 @media print{html.mp-auto #side{display:none!important}}`;document.head.appendChild(css);
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',IF=PIN+'<path d="M12 17v5M9 3h6l-1 7 4 4H6l4-4z"/></svg>',IP=PIN+'<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>';
 const SEC={'Ventas y caja':'💵','Pedidos y reparto':'🛵','Productos y stock':'📦',Clientes:'⭐',Finanzas:'💰',Equipo:'💼','Menú y web':'🌐',Sistema:'⚙️'};
@@ -21565,7 +21568,7 @@ window.LOGO_FINO="data:image/webp;base64,UklGRsoVAQBXRUJQVlA4WAoAAAAQAAAAzwIAjwE
 .lg-id img{height:96px!important;max-width:220px!important}html[data-theme=light] .lg-id img{background:#333;border-radius:14px!important;padding:10px 14px;box-sizing:content-box;height:76px!important}
 @media(max-width:767px){.lg-id img{height:80px!important}html[data-theme=light] .lg-id img{height:64px!important}}`;document.head.appendChild(st);}
 
-/* V27.95 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
+/* V27.96 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
    Lo que se achica es el nombre del comercio (con «…») y no los íconos. Sólo estilo: no saca ni cambia funciones. */
 (function(){
 const s=document.createElement('style');s.id='bs-css';s.textContent=`

@@ -32,6 +32,9 @@ html.mp-auto #side:not(.mp-ab) .bp-foot>*:not(.mp-pin):not(.bp-user){display:non
 html.mp-auto #side:not(.mp-ab) .bp-user,html.mp-auto #side:not(.mp-ab) .mp-pin{justify-content:center;padding-left:0;padding-right:0}
 }
 @media (prefers-reduced-motion:reduce){html.mp-auto #side{transition:none}}
+/* V27.96 · sección abierta: el aviso ya está en cada renglón (el punto quedaba suelto arriba del logo); íconos negros aclarados para el menú oscuro */
+#side .ux-sec[aria-expanded="true"].mp-av::after{display:none!important}
+#side img.fe[alt^="👥"],#side img.fe[alt^="👤"],#side img.fe[alt^="👓"],#side img.fe[alt^="🕶"]{filter:invert(1) hue-rotate(180deg) brightness(1.15)}
 @media print{html.mp-auto #side{display:none!important}}`;document.head.appendChild(css);
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',IF=PIN+'<path d="M12 17v5M9 3h6l-1 7 4 4H6l4-4z"/></svg>',IP=PIN+'<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>';
 const SEC={'Ventas y caja':'💵','Pedidos y reparto':'🛵','Productos y stock':'📦',Clientes:'⭐',Finanzas:'💰',Equipo:'💼','Menú y web':'🌐',Sistema:'⚙️'};
