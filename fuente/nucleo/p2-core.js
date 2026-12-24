@@ -224,7 +224,7 @@ const ownerRubro=()=>ensureRubro('sys-gen','Caja del negocio','sysgen');
 const canOver=p=>negOK()&&!(p&&p.needStock)&&!(typeof isKit==='function'&&isKit(p)&&p.kit.some(k=>{const c=prod(k.pid);return c&&c.needStock;}));
 const stockTxt=p=>{const v=(typeof isKit==='function'&&isKit(p))?kitStock(p):p.stock;return(v<0?'−'+Math.abs(v):String(v).replace('.',','))+' '+unitLbl(p.unit)+(typeof isKit==='function'&&isKit(p)?' (combo)':'');};
 const empName=id=>(S.employees.find(e=>e.id===id)||{name:'—'}).name;
-const openSess=()=>S.sessions.find(s=>!s.closedAt&&(s.caja===undefined||s.caja===S.tenant.caja)); /* la sesión abierta de ESTE equipo (otros equipos tienen la suya) */
+const openSess=()=>(typeof cajaJoin==='function'&&cajaJoin())||S.sessions.find(s=>!s.closedAt&&(s.caja===undefined||s.caja===S.tenant.caja)); /* la sesión abierta de ESTE equipo (otros equipos tienen la suya) */
 const saleOk=s=>s.status==='ok';
 const lineTotal=it=>(it.tr&&it.amt>0?it.amt:Math.round(it.qty*it.price))-(it.disc||0)+(it.pa||0); /* V26.49: pa = recargo(+)/descuento(−) por medio de pago repartido */
 const lineCost=it=>Math.round(it.qty*it.cost);

@@ -22,11 +22,40 @@ const regName=id=>{const r=regOf(id);return r?r.name:'(caja eliminada)';};
 function cashOpenPick(){if(!cashOn())return'';const rs=(S.registers||[]).filter(r=>r.active!==false);
  if(!rs.length)return`<p class="errtxt">No hay cajas definidas. ${can('config')?'Creá una en <a href="#panel/cajasx">Cajas y sucursales</a>.':'Pedile al administrador que defina las cajas.'}</p>`;
  const free=rs.filter(r=>!S.sessions.some(s=>!s.closedAt&&s.regId===r.id));
- return`<label for="ap-reg">Caja a abrir</label><select id="ap-reg">${rs.map(r=>`<option value="${r.id}" ${(S.tenant.regId===r.id)?'selected':''} ${free.includes(r)?'':'disabled'}>${esc(r.name)}${r.type==='main'?' (principal)':''}${brOn()&&r.branchId?' · '+esc((brOf(r.branchId)||{}).name||''):''}${free.includes(r)?'':' · ya abierta'}</option>`).join('')}</select>`;}
+ const pre=(free.find(cajaMia)||free.find(r=>r.id===S.tenant.regId)||free[0]||{}).id;
+ return`<label for="ap-reg">Caja a abrir</label><select id="ap-reg">${rs.map(r=>`<option value="${r.id}" ${(pre===r.id)?'selected':''} ${free.includes(r)?'':'disabled'}>${esc(r.name)}${r.type==='main'?' (principal)':''}${brOn()&&r.branchId?' · '+esc((brOf(r.branchId)||{}).name||''):''}${free.includes(r)?'':' · ya abierta'}</option>`).join('')}</select>`;}
 function cashOpenCheck(){if(!cashOn())return{extra:{}};const id=val('ap-reg')||S.tenant.regId;const r=regOf(id);
  if(!r||r.active===false)return{err:'Elegí la caja que vas a abrir.'};
- if(S.sessions.some(s=>!s.closedAt&&s.regId===r.id))return{err:'Esa caja ya está abierta en otro equipo.'};
+ if(S.sessions.some(s=>!s.closedAt&&s.regId===r.id))return{err:'Esa caja ya está abierta en otro equipo. Para usarla también acá, tocá «Seguir con esa caja».'};
  return{extra:{regId:r.id,regName:r.name,branchId:r.branchId||''}};}
+/* ===== V27.91 · LA MISMA CAJA EN LA COMPUTADORA Y EN EL CELULAR =====
+   Cada persona sigue con SU caja abierta desde cualquier equipo (corte de luz, reparto, segundo puesto): no se abre otra, se suma a la misma
+   sesión. Las ventas y movimientos llevan el sessId de esa caja, así que el arqueo y el cierre son uno solo. El número del equipo (S.tenant.caja)
+   sigue siendo propio, para que los tickets no se repitan. La elección queda en ESTE equipo y por usuario; al cerrarse la caja se suelta sola. */
+let CJ_J=null;const CJ_K='vb_caja_sigo';
+const cjUid=()=>user?String(user.id||user.name||''):'';
+function cjMap(){if(!CJ_J){try{CJ_J=JSON.parse(localStorage.getItem(CJ_K)||'{}')||{};}catch(e){CJ_J={};}}return CJ_J;}
+function cjSet(id){const m=cjMap();if(id)m[cjUid()]=id;else delete m[cjUid()];try{localStorage.setItem(CJ_K,JSON.stringify(m));}catch(e){}}
+function cajaJoin(){if(!user)return null;const id=cjMap()[cjUid()];return id?S.sessions.find(s=>s.id===id&&!s.closedAt)||null:null;}
+const cjF=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/^caja /,'').trim();
+/* ¿la caja lleva el nombre de quien ingresó? «Guille» → Guillermo, «Caja Nico» → Nicolas */
+function cajaMia(r){const a=cjF(r&&(r.name||r.regName)),b=cjF(user&&user.name).split(' ')[0];return a.length>2&&b.length>2&&(a===b||b.startsWith(a)||a.startsWith(b+' '));}
+/* cajas abiertas en otro equipo que esta persona puede seguir: las suyas; el administrador, cualquiera */
+function cajaSigo(){if(!user||openSess()||!can('sell'))return[];const L=S.sessions.filter(s=>!s.closedAt&&!s.demo);
+ const mia=s=>s.openedBy===user.name||cajaMia(s);const M=L.filter(mia);return can('config')&&cashOn()?M.concat(L.filter(s=>!mia(s))):M;}
+const cajaNom=s=>s.regName?'Caja '+String(s.regName).replace(/^caja /i,''):'Caja '+s.caja;
+function cajaSigoHTML(){const L=cajaSigo();if(!L.length)return'';
+ return`<div class="cj-sigo"><p style="margin-top:0"><b>Ya hay una caja abierta en otro equipo.</b> Seguí con la misma acá: todo suma a un solo arqueo.</p>${L.map((s,i)=>`<button class="btn ${i?'':'gold'}" style="width:100%;min-height:48px;margin:.25rem 0" data-act="cajaSeguir" data-id="${esc(s.id)}">Seguir con ${esc(cajaNom(s))}<span class="sm" style="font-weight:400"> · abrió ${esc(s.openedBy||'')} ${fmtDT(s.openedAt)}</span></button>`).join('')}</div><hr>`;}
+function cajaSigoBtn(){const s=cajaSigo()[0];return s?`<br><button class="btn gold" style="margin-top:.5rem;min-height:44px" data-act="cajaSeguir" data-id="${esc(s.id)}">Seguir con ${esc(cajaNom(s))}</button>`:'';}
+A.cajaSeguir=el=>{const s=cajaSigo().find(x=>x.id===el.dataset.id);if(!s)return toast('Esa caja ya no está abierta.',1);cjSet(s.id);audit('CAJA_SEGUIR',cajaNom(s)+' · también en este equipo');save();rerender();toast('Listo: seguís con '+cajaNom(s));};
+A.cajaSoltar=()=>{const s=cajaJoin();cjSet('');if(s)audit('CAJA_SOLTAR',cajaNom(s)+' · este equipo dejó de usarla');save();rerender();toast('Listo. La caja sigue abierta en el otro equipo.');};
+function cajaJoinHTML(s){const j=cajaJoin();if(j&&s&&j.id===s.id)return`<div class="warnbox row" style="gap:.6rem;flex-wrap:wrap"><span class="sp"><b>Usás ${esc(cajaNom(s))} también en este equipo.</b> Hay un solo arqueo. Antes de cerrarla, fijate que los dos equipos digan «☁ Al día».</span><button class="btn sm" data-act="cajaSoltar">Dejar de usarla acá</button></div>`;return'';}
+/* arqueo: avisa si la caja se usó en más de un equipo (una venta sin subir no entraría en el cierre) */
+function cajaDosHTML(ids){const S0=S.sessions.filter(s=>ids.includes(s.id));const n=S0.filter(s=>S.sales.some(v=>v.sessId===s.id&&v.caja!==undefined&&String(v.caja)!==String(s.caja)));
+ return n.length?`<div class="warnbox"><b>${n.map(s=>esc(cajaNom(s))).join(', ')}: se vendió desde más de un equipo.</b> Antes de cerrar, abrí el sistema en el celular con internet y esperá a que diga «☁ Al día», así entran todas las ventas.</div>`:'';}
+const cashFree=()=>(S.registers||[]).filter(r=>r.active!==false&&!S.sessions.some(s=>!s.closedAt&&s.regId===r.id));
+const cashAllBusy=()=>cashOn()&&(S.registers||[]).some(r=>r.active!==false)&&!cashFree().length;
+const cashBusyHTML=()=>`<p class="sm">Todas las cajas están abiertas.${cajaSigo().length?' Seguí con una de las de arriba.':' Pedile al administrador que cierre una o agregue otra.'}${can('config')?' Si necesitás una más, creala en <a href="#panel/cajasx">Cajas y sucursales</a>.':''}</p>`;
 const cashHdr=s=>s&&s.regName?` · ${esc(s.regName)}`:'';
 /* --- tarjeta en Configuración (sólo admin) --- */
 function cashCfgCard(){const pr=cashProfile();

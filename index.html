@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-23 18:30 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-24 12:08 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -1065,7 +1065,7 @@ const ownerRubro=()=>ensureRubro('sys-gen','Caja del negocio','sysgen');
 const canOver=p=>negOK()&&!(p&&p.needStock)&&!(typeof isKit==='function'&&isKit(p)&&p.kit.some(k=>{const c=prod(k.pid);return c&&c.needStock;}));
 const stockTxt=p=>{const v=(typeof isKit==='function'&&isKit(p))?kitStock(p):p.stock;return(v<0?'−'+Math.abs(v):String(v).replace('.',','))+' '+unitLbl(p.unit)+(typeof isKit==='function'&&isKit(p)?' (combo)':'');};
 const empName=id=>(S.employees.find(e=>e.id===id)||{name:'—'}).name;
-const openSess=()=>S.sessions.find(s=>!s.closedAt&&(s.caja===undefined||s.caja===S.tenant.caja)); /* la sesión abierta de ESTE equipo (otros equipos tienen la suya) */
+const openSess=()=>(typeof cajaJoin==='function'&&cajaJoin())||S.sessions.find(s=>!s.closedAt&&(s.caja===undefined||s.caja===S.tenant.caja)); /* la sesión abierta de ESTE equipo (otros equipos tienen la suya) */
 const saleOk=s=>s.status==='ok';
 const lineTotal=it=>(it.tr&&it.amt>0?it.amt:Math.round(it.qty*it.price))-(it.disc||0)+(it.pa||0); /* V26.49: pa = recargo(+)/descuento(−) por medio de pago repartido */
 const lineCost=it=>Math.round(it.qty*it.cost);
@@ -2072,11 +2072,11 @@ function stockAdjust(p,d,motivo,origen){p.stock=Math.round((p.stock+d)*1000)/100
 
 /* ===== Caja ===== */
 reg('caja','Caja','cash','cash_mov',()=>{const s=openSess();
- if(!s)return `<h1>Caja</h1><div class="card" style="max-width:480px"><p>No hay caja abierta.</p>${cashOpenPick()}<label for="ap">Efectivo inicial (apertura) $</label>${numIn('ap',0,'0')}${xfOpenHint()}<button class="btn gold" style="margin-top:.8rem" data-act="openCaja">Abrir caja ${S.tenant.caja}</button></div>${S.sessions.length||IS_CLIENT?'':'<p class="mut sm">Tip: en Configuración podés cargar la jornada de ejemplo del 6/10 para ver el arqueo completo.</p>'}`;
+ if(!s)return `<h1>Caja</h1><div class="card" style="max-width:480px">${cajaSigoHTML()}${cashAllBusy()?cashBusyHTML():`<p>${cajaSigo().length?'<b>O abrí otra caja en este equipo</b>':'No hay caja abierta.'}</p>${cashOpenPick()}<label for="ap">Efectivo inicial (apertura) $</label>${numIn('ap',0,'0')}${xfOpenHint()}<button class="btn ${cajaSigo().length?'':'gold'}" style="margin-top:.8rem" data-act="openCaja">Abrir caja ${cashOn()?'':S.tenant.caja}</button>`}</div>${S.sessions.length||IS_CLIENT?'':'<p class="mut sm">Tip: en Configuración podés cargar la jornada de ejemplo del 6/10 para ver el arqueo completo.</p>'}`;
  const inp=arqInputs(s),a=arqueoCalc(s,inp),ms=S.movs.filter(m=>m.sessId===s.id);
  const old=dkey(s.openedAt)!==dkey(now());
- return `<div class="row"><h1 class="sp">Caja ${S.tenant.caja}${cashHdr(s)}</h1>${expBar('movimientos')}${typeof tkDrawer==='function'&&tkDrawer().when!=='no'?'<button class="btn" data-act="openDrawer">Abrir cajón</button>':''}<button class="btn gold" data-act="nav" data-id="arqueo">Arqueo y cierre →</button></div>
- ${old?`<div class="errbox">Esta caja se abrió el ${dmy(dkey(s.openedAt))} y sigue abierta: hay días con ventas sin cierre.</div>`:''}
+ return `<div class="row"><h1 class="sp">Caja ${s.caja||S.tenant.caja}${cashHdr(s)}</h1>${expBar('movimientos')}${typeof tkDrawer==='function'&&tkDrawer().when!=='no'?'<button class="btn" data-act="openDrawer">Abrir cajón</button>':''}<button class="btn gold" data-act="nav" data-id="arqueo">Arqueo y cierre →</button></div>
+ ${cajaJoinHTML(s)}${old?`<div class="errbox">Esta caja se abrió el ${dmy(dkey(s.openedAt))} y sigue abierta: hay días con ventas sin cierre.</div>`:''}
  <div class="grid g4"><div class="card kpi"><b>${money(s.opening)}</b><span>Apertura (${esc(s.openedBy)} · ${fmtDT(s.openedAt)})</span></div><div class="card kpi"><b>${money(a.total)}</b><span>Ventas confirmadas (${a.count})</span></div><div class="card kpi"><b>${money(a.cobrado)}</b><span>Cobrado real hoy</span></div>${a.aCtaCte?`<div class="card kpi"><b class="neg">${money(a.aCtaCte)}</b><span>A cuenta corriente (no entró a caja)${a.aFiado?` · Fiado ${money(a.aFiado)} · Cta. cte. ${money(a.aCC)}`:''}</span></div>`:''}<div class="card kpi"><b>${money(a.expectedCash)}</b><span>Efectivo esperado hoy</span></div>${a.pend.n?`<div class="card kpi"><b class="neg">${a.pend.n}</b><span>Cobros digitales pendientes · ${money(a.pend.total)}</span></div>`:''}</div>
  ${ownerMode()?'':(typeof rubCashCard==='function'?rubCashCard(s):'')}
  <div class="row" style="margin:1rem 0"><button class="btn" data-act="mov" data-type="ingreso">+ Ingreso de efectivo</button><button class="btn" data-act="mov" data-type="egreso">− Egreso de efectivo</button></div>
@@ -2107,13 +2107,13 @@ function unionCalc(vs,inp){const ids=new Set(vs.union);const keep={sales:S.sales
   return arqueoCalc(vs,inp);}finally{Object.assign(S,keep);}}
 function arqDeclSum(vs,d){if(!vs.union)return null;let t=0;for(const id of vs.union){const v=d.decl&&d.decl[id];if(v===undefined||v===''||isNaN(cents(v)))return NaN;t+=cents(v);}return t;}
 reg('arqueo','Arqueo / cierre','list','close_cash',()=>{const s=arqSess();if(!s)return `<h1>Arqueo</h1><div class="card"><p>No hay caja abierta. Abrila en <a href="#panel/caja">Caja</a>.</p></div>`;
- if(ownerMode())return arqOwnerHTML(s);
+ if(ownerMode())return cajaDosHTML([s.id])+arqOwnerHTML(s);
  const d=arqDraft(s);const emps=S.employees.filter(e=>e.active);const rp=repartRubros();
  const many=!ownerMode()&&typeof cashOn==='function'&&cashOn()&&openAllSess().length>=2,uni=!!s.union;
  const modeBar=many?`<div class="card" style="margin-bottom:1rem"><div class="row"><b class="sp">Hay ${openAllSess().length} cajas abiertas: ${esc(openAllSess().map(x=>x.regName||('caja '+x.caja)).join(' y '))}</b><button class="btn ${uni?'gold':''}" data-act="arqMode" data-id="union">Cierre unificado (todas las cajas)</button><button class="btn ${uni?'':'gold'}" data-act="arqMode" data-id="one">Sólo la caja de este equipo</button></div><p class="sm mut" style="margin:.4rem 0 0">${uni?'Se juntan las ventas de todas las cajas; el sueldo, los gastos y los impuestos se cuentan <b>una sola vez</b> y la ganancia se reparte sobre el total. Al confirmar se cierran <b>todas</b> las cajas (cada una con su efectivo contado y su sello).':'Se arquea y cierra sólo la caja de este equipo.'}</p></div>`:'';
  const declHtml=uni?openAllSess().map(x=>`<label for="aq-dc-${x.id}">Efectivo contado en ${esc(x.regName||('caja '+x.caja))} ($)</label><input id="aq-dc-${x.id}" data-aq="decl" data-sid="${x.id}" inputmode="decimal" placeholder="Escribí el número" value="${esc((d.decl&&d.decl[x.id])||'')}" autocomplete="off">`).join('')+`<label for="aq-pay">¿De qué caja se pagaron el sueldo y los gastos?</label><select id="aq-pay" data-aq="payer">${openAllSess().map(x=>`<option value="${x.id}" ${(d.payer||(openSess()||{}).id||openAllSess()[0].id)===x.id?'selected':''}>${esc(x.regName||('caja '+x.caja))}</option>`).join('')}</select>`
   :`<label for="aq-d">Efectivo contado en caja ($)</label><input id="aq-d" data-aq="declared" inputmode="decimal" placeholder="Escribí el número" value="${esc(d.declared||'')}" autocomplete="off">`;
- return `${modeBar}<div class="row"><h1 class="sp">${uni?'Arqueo unificado de todas las cajas':'Arqueo y detalle de reparto'}</h1><span class="tag warn">Vista previa · todavía no cierra ${uni?'las cajas':'la caja'}</span><button class="btn" data-act="corteX" title="Guarda e imprime una foto del turno sin cerrar la caja">Corte X</button></div>
+ return `${cajaDosHTML(s.union||[s.id])}${modeBar}<div class="row"><h1 class="sp">${uni?'Arqueo unificado de todas las cajas':'Arqueo y detalle de reparto'}</h1><span class="tag warn">Vista previa · todavía no cierra ${uni?'las cajas':'la caja'}</span><button class="btn" data-act="corteX" title="Guarda e imprime una foto del turno sin cerrar la caja">Corte X</button></div>
  <div class="grid g2" style="align-items:start"><div class="card"><h3>1 · Sueldo del empleado</h3>
  <label for="aq-emp">Empleado</label><select id="aq-emp" data-aq="empId"><option value="">— Sin empleado —</option>${emps.map(e=>`<option value="${e.id}" ${d.empId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
  <div class="grid g2"><div><label for="aq-h">Horas trabajadas</label><input id="aq-h" data-aq="hours" inputmode="decimal" placeholder="0" value="${esc(d.hours||'')}" autocomplete="off"><div class="sm mut" id="aq-fich"></div></div><div><label for="aq-r">Valor hora ($)</label><input id="aq-r" data-aq="rate" inputmode="decimal" placeholder="valor del empleado" value="${esc(d.rate||'')}" autocomplete="off"></div></div>
@@ -2301,7 +2301,7 @@ function posGrid(){const g=$('#pgrid');if(!g)return;const q=pos.q.trim();const e
  g.innerHTML=list.map(p=>wsTile(p,`<div class="ptw${ed?' ed':''}">${ed?`<button type="button" class="pedq" data-act="posEditPrice" data-id="${p.id}" aria-label="Cambiar precio de ${esc(p.name)}" title="Cambiar precio">✎ $</button>`:''}<button class="pbtn" data-act="padd" data-id="${p.id}" ${(stockOf(p)<=0&&!canOver(p))?'disabled':''}><b>${esc(p.name)}</b>${p.sub?`<span>${esc(p.sub)}</span>`:''}<span><i class="rdot" style="background:${rub(p.rubro)?safeColor(rub(p.rubro).color):'#999'}"></i>${esc(rubName(p.rubro))}</span><span>${money(p.price)}${p.unit!=='u'?' / '+unitLbl(p.unit):''} · <span class="${stockOf(p)<0?'negs':''}">stock ${stockTxt(p)}</span></span></button></div>`)).join('')||nores;}
 function posCart(){const c=$('#pcart');if(!c)return;const sess=openSess();if(typeof wsRecalc==='function'){wsRecalc();wsGridSync();}
  const fb=$('#fbar');if(fb)fb.innerHTML=fbarHTML();
- c.innerHTML=(sess?'':`<div class="warnbox">No hay caja abierta. <a href="#panel/caja">Abrí la caja</a> para vender.</div>`)+
+ c.innerHTML=(sess?'':`<div class="warnbox">No hay caja abierta. <a href="#panel/caja">Abrí la caja</a> para vender.${typeof cajaSigoBtn==='function'?cajaSigoBtn():''}</div>`)+
  (pos.lines.length?pos.lines.map((l,i)=>[l,i]).reverse().map(([l,i])=>`<div class="cline${i===pos.sel?' sel':''}"><div class="row"><b class="sp">${esc(l.name)}</b><span class="tag">${esc(rubName(l.rubro))}</span><button class="btn sm red" data-act="prm" data-i="${i}" aria-label="Quitar">✕</button></div>
   <div class="f"><div><label>Cant.${l.porG?' (×'+l.porG+' Gr. = '+numAR(Math.round(l.qty*l.porG),3)+' Gr.)':l.unit!=='u'?' ('+unitLbl(l.unit)+')':''}</label><input inputmode="decimal" data-line="${i}" data-fld="qty" value="${esc(String(l.qty).replace('.',','))}"></div><div><label>Precio $</label><input inputmode="decimal" data-line="${i}" data-fld="price" value="${esc(pesosStr(l.price))}"></div><div><label>Importe $</label><input inputmode="decimal" data-line="${i}" data-fld="amt" value="${esc(pesosStr(lineTotal(l)))}"></div></div>${typeof posSaveBtn==='function'?posSaveBtn(l,i):''}${(()=>{const q=prod(l.pid);if(q&&isKit(q)){const short=kitComps(q).filter(x=>{const n=kitNeed(pos.lines)[x.pid]||0;return n>x.p.stock+1e-9;});return`<div class="sm mut" style="margin-top:.2rem">Combo: descuenta ${esc(kitTxt(q))}</div>`+(short.length?`<div class="tag bad" style="margin-top:.3rem">Sin stock: ${short.map(x=>esc(pfull(x.p))).join(', ')} quedará en negativo</div>`:'');}return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class="tag bad" style="margin-top:.3rem">Sin stock: quedará en negativo (${stockTxt({stock:q.stock-qtyIn(l.pid),unit:q.unit})})</div>`:'';})()}${typeof wsLineInfo==='function'?wsLineInfo(l,i):''}${l.price!==l.list?`<div class="sm warn tag warn" style="margin-top:.3rem">Precio de lista ${money(l.list)} · modificado</div>`:''}${(l.unit!=='u'&&scaleReady())?`<button class="btn sm" data-act="pesar" data-i="${i}">⚖ Pesar</button>`:''}</div>`).join(''):'<p class="mut">Tocá un producto o pasá el lector de código de barras.</p>')+
  `${typeof wsCartBar==='function'?wsCartBar():''}<div class="row" style="margin:.7rem 0"><span class="sp mut">Total</span><span class="total">${money(posTotal())}</span></div>${typeof paCartHTML==='function'?paCartHTML():''}
@@ -2815,11 +2815,40 @@ const regName=id=>{const r=regOf(id);return r?r.name:'(caja eliminada)';};
 function cashOpenPick(){if(!cashOn())return'';const rs=(S.registers||[]).filter(r=>r.active!==false);
  if(!rs.length)return`<p class="errtxt">No hay cajas definidas. ${can('config')?'Creá una en <a href="#panel/cajasx">Cajas y sucursales</a>.':'Pedile al administrador que defina las cajas.'}</p>`;
  const free=rs.filter(r=>!S.sessions.some(s=>!s.closedAt&&s.regId===r.id));
- return`<label for="ap-reg">Caja a abrir</label><select id="ap-reg">${rs.map(r=>`<option value="${r.id}" ${(S.tenant.regId===r.id)?'selected':''} ${free.includes(r)?'':'disabled'}>${esc(r.name)}${r.type==='main'?' (principal)':''}${brOn()&&r.branchId?' · '+esc((brOf(r.branchId)||{}).name||''):''}${free.includes(r)?'':' · ya abierta'}</option>`).join('')}</select>`;}
+ const pre=(free.find(cajaMia)||free.find(r=>r.id===S.tenant.regId)||free[0]||{}).id;
+ return`<label for="ap-reg">Caja a abrir</label><select id="ap-reg">${rs.map(r=>`<option value="${r.id}" ${(pre===r.id)?'selected':''} ${free.includes(r)?'':'disabled'}>${esc(r.name)}${r.type==='main'?' (principal)':''}${brOn()&&r.branchId?' · '+esc((brOf(r.branchId)||{}).name||''):''}${free.includes(r)?'':' · ya abierta'}</option>`).join('')}</select>`;}
 function cashOpenCheck(){if(!cashOn())return{extra:{}};const id=val('ap-reg')||S.tenant.regId;const r=regOf(id);
  if(!r||r.active===false)return{err:'Elegí la caja que vas a abrir.'};
- if(S.sessions.some(s=>!s.closedAt&&s.regId===r.id))return{err:'Esa caja ya está abierta en otro equipo.'};
+ if(S.sessions.some(s=>!s.closedAt&&s.regId===r.id))return{err:'Esa caja ya está abierta en otro equipo. Para usarla también acá, tocá «Seguir con esa caja».'};
  return{extra:{regId:r.id,regName:r.name,branchId:r.branchId||''}};}
+/* ===== V27.91 · LA MISMA CAJA EN LA COMPUTADORA Y EN EL CELULAR =====
+   Cada persona sigue con SU caja abierta desde cualquier equipo (corte de luz, reparto, segundo puesto): no se abre otra, se suma a la misma
+   sesión. Las ventas y movimientos llevan el sessId de esa caja, así que el arqueo y el cierre son uno solo. El número del equipo (S.tenant.caja)
+   sigue siendo propio, para que los tickets no se repitan. La elección queda en ESTE equipo y por usuario; al cerrarse la caja se suelta sola. */
+let CJ_J=null;const CJ_K='vb_caja_sigo';
+const cjUid=()=>user?String(user.id||user.name||''):'';
+function cjMap(){if(!CJ_J){try{CJ_J=JSON.parse(localStorage.getItem(CJ_K)||'{}')||{};}catch(e){CJ_J={};}}return CJ_J;}
+function cjSet(id){const m=cjMap();if(id)m[cjUid()]=id;else delete m[cjUid()];try{localStorage.setItem(CJ_K,JSON.stringify(m));}catch(e){}}
+function cajaJoin(){if(!user)return null;const id=cjMap()[cjUid()];return id?S.sessions.find(s=>s.id===id&&!s.closedAt)||null:null;}
+const cjF=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/^caja /,'').trim();
+/* ¿la caja lleva el nombre de quien ingresó? «Guille» → Guillermo, «Caja Nico» → Nicolas */
+function cajaMia(r){const a=cjF(r&&(r.name||r.regName)),b=cjF(user&&user.name).split(' ')[0];return a.length>2&&b.length>2&&(a===b||b.startsWith(a)||a.startsWith(b+' '));}
+/* cajas abiertas en otro equipo que esta persona puede seguir: las suyas; el administrador, cualquiera */
+function cajaSigo(){if(!user||openSess()||!can('sell'))return[];const L=S.sessions.filter(s=>!s.closedAt&&!s.demo);
+ const mia=s=>s.openedBy===user.name||cajaMia(s);const M=L.filter(mia);return can('config')&&cashOn()?M.concat(L.filter(s=>!mia(s))):M;}
+const cajaNom=s=>s.regName?'Caja '+String(s.regName).replace(/^caja /i,''):'Caja '+s.caja;
+function cajaSigoHTML(){const L=cajaSigo();if(!L.length)return'';
+ return`<div class="cj-sigo"><p style="margin-top:0"><b>Ya hay una caja abierta en otro equipo.</b> Seguí con la misma acá: todo suma a un solo arqueo.</p>${L.map((s,i)=>`<button class="btn ${i?'':'gold'}" style="width:100%;min-height:48px;margin:.25rem 0" data-act="cajaSeguir" data-id="${esc(s.id)}">Seguir con ${esc(cajaNom(s))}<span class="sm" style="font-weight:400"> · abrió ${esc(s.openedBy||'')} ${fmtDT(s.openedAt)}</span></button>`).join('')}</div><hr>`;}
+function cajaSigoBtn(){const s=cajaSigo()[0];return s?`<br><button class="btn gold" style="margin-top:.5rem;min-height:44px" data-act="cajaSeguir" data-id="${esc(s.id)}">Seguir con ${esc(cajaNom(s))}</button>`:'';}
+A.cajaSeguir=el=>{const s=cajaSigo().find(x=>x.id===el.dataset.id);if(!s)return toast('Esa caja ya no está abierta.',1);cjSet(s.id);audit('CAJA_SEGUIR',cajaNom(s)+' · también en este equipo');save();rerender();toast('Listo: seguís con '+cajaNom(s));};
+A.cajaSoltar=()=>{const s=cajaJoin();cjSet('');if(s)audit('CAJA_SOLTAR',cajaNom(s)+' · este equipo dejó de usarla');save();rerender();toast('Listo. La caja sigue abierta en el otro equipo.');};
+function cajaJoinHTML(s){const j=cajaJoin();if(j&&s&&j.id===s.id)return`<div class="warnbox row" style="gap:.6rem;flex-wrap:wrap"><span class="sp"><b>Usás ${esc(cajaNom(s))} también en este equipo.</b> Hay un solo arqueo. Antes de cerrarla, fijate que los dos equipos digan «☁ Al día».</span><button class="btn sm" data-act="cajaSoltar">Dejar de usarla acá</button></div>`;return'';}
+/* arqueo: avisa si la caja se usó en más de un equipo (una venta sin subir no entraría en el cierre) */
+function cajaDosHTML(ids){const S0=S.sessions.filter(s=>ids.includes(s.id));const n=S0.filter(s=>S.sales.some(v=>v.sessId===s.id&&v.caja!==undefined&&String(v.caja)!==String(s.caja)));
+ return n.length?`<div class="warnbox"><b>${n.map(s=>esc(cajaNom(s))).join(', ')}: se vendió desde más de un equipo.</b> Antes de cerrar, abrí el sistema en el celular con internet y esperá a que diga «☁ Al día», así entran todas las ventas.</div>`:'';}
+const cashFree=()=>(S.registers||[]).filter(r=>r.active!==false&&!S.sessions.some(s=>!s.closedAt&&s.regId===r.id));
+const cashAllBusy=()=>cashOn()&&(S.registers||[]).some(r=>r.active!==false)&&!cashFree().length;
+const cashBusyHTML=()=>`<p class="sm">Todas las cajas están abiertas.${cajaSigo().length?' Seguí con una de las de arriba.':' Pedile al administrador que cierre una o agregue otra.'}${can('config')?' Si necesitás una más, creala en <a href="#panel/cajasx">Cajas y sucursales</a>.':''}</p>`;
 const cashHdr=s=>s&&s.regName?` · ${esc(s.regName)}`:'';
 /* --- tarjeta en Configuración (sólo admin) --- */
 function cashCfgCard(){const pr=cashProfile();
@@ -10593,6 +10622,11 @@ A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;
  }catch(e){lerr(errTxt(e));}finally{el.disabled=false;}};
 /* V26.47 · número de caja ocupado: explica por qué (cada navegador/equipo reserva su número para que los tickets no se repitan),
    muestra qué cajas están en uso, por quién y su último ingreso, y propone el primer número libre */
+/* V27.91 · el número del equipo se asigna solo en celulares y para quien no es administrador: antes el cartel trababa el ingreso, y al
+   cancelarlo el equipo quedaba con un número repetido. En la computadora el administrador sigue eligiendo (puede recuperar el suyo). */
+async function cajaNroSolo(fuerza){const cel=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820;
+ if(!fuerza&&!cel&&cl.rol==='admin')return null;
+ try{const L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro')||[];const u=new Set(L.map(x=>+x.nro));for(let i=1;i<=99;i++)if(!u.has(i))return String(i);}catch(e){}return null;}
 async function askCajaNro(cur){let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto&order=nro')||[];}catch(e){L=[];}
  const used=new Set(L.map(x=>+x.nro));let free=1;while(used.has(free)&&free<99)free++;
  const f=t=>{try{return fmtDT(new Date(t).getTime());}catch(e){return'';}};const o=L.find(x=>+x.nro===cur);
@@ -10667,7 +10701,7 @@ async function cloudSignInFlow(email,pass,opts){
  else{S=st;S.users=[];}
  cl.ready=true;user={id:cl.uid,name:cl.nombre,role:cl.rol};
  if(!offline){let ok=true;for(let i=0;i<5&&ok;i++){try{ok=!(await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:+S.tenant.caja||1,p_disp:cl.dev,p_nombre:cl.nombre}));}catch(e){ok=false;break;}
-   if(ok){const n=await askCajaNro(+S.tenant.caja||1);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
+   if(ok){const n=(await cajaNroSolo())||await askCajaNro(+S.tenant.caja||1)||await cajaNroSolo(true);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
  await cloudMetaSave();
  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();

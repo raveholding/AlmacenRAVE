@@ -294,6 +294,11 @@ A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;
  }catch(e){lerr(errTxt(e));}finally{el.disabled=false;}};
 /* V26.47 · número de caja ocupado: explica por qué (cada navegador/equipo reserva su número para que los tickets no se repitan),
    muestra qué cajas están en uso, por quién y su último ingreso, y propone el primer número libre */
+/* V27.91 · el número del equipo se asigna solo en celulares y para quien no es administrador: antes el cartel trababa el ingreso, y al
+   cancelarlo el equipo quedaba con un número repetido. En la computadora el administrador sigue eligiendo (puede recuperar el suyo). */
+async function cajaNroSolo(fuerza){const cel=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820;
+ if(!fuerza&&!cel&&cl.rol==='admin')return null;
+ try{const L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro')||[];const u=new Set(L.map(x=>+x.nro));for(let i=1;i<=99;i++)if(!u.has(i))return String(i);}catch(e){}return null;}
 async function askCajaNro(cur){let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto&order=nro')||[];}catch(e){L=[];}
  const used=new Set(L.map(x=>+x.nro));let free=1;while(used.has(free)&&free<99)free++;
  const f=t=>{try{return fmtDT(new Date(t).getTime());}catch(e){return'';}};const o=L.find(x=>+x.nro===cur);
@@ -368,7 +373,7 @@ async function cloudSignInFlow(email,pass,opts){
  else{S=st;S.users=[];}
  cl.ready=true;user={id:cl.uid,name:cl.nombre,role:cl.rol};
  if(!offline){let ok=true;for(let i=0;i<5&&ok;i++){try{ok=!(await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:+S.tenant.caja||1,p_disp:cl.dev,p_nombre:cl.nombre}));}catch(e){ok=false;break;}
-   if(ok){const n=await askCajaNro(+S.tenant.caja||1);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
+   if(ok){const n=(await cajaNroSolo())||await askCajaNro(+S.tenant.caja||1)||await cajaNroSolo(true);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
  await cloudMetaSave();
  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();
