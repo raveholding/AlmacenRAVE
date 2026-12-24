@@ -1,4 +1,4 @@
-/* V27.97 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
+/* V27.98 · Barra superior pareja en todos los sistemas: mismos botones, mismo tamaño y ninguno queda fuera de la pantalla.
    Lo que se achica es el nombre del comercio (con «…») y no los íconos. Sólo estilo: no saca ni cambia funciones. */
 (function(){
 const s=document.createElement('style');s.id='bs-css';s.textContent=`
