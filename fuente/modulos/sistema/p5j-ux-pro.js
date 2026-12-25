@@ -98,7 +98,7 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
 #ux-secnav.ux-mcfg .ux-chip:hover{border-color:var(--gold,#C8963E)}
 .ux-mc-i{font-size:1.35rem;line-height:1;flex:none;width:1.8rem;text-align:center}
 .ux-mc-t{display:flex;flex-direction:column;gap:.2rem;min-width:0}.ux-mc-t b{font-size:.92rem;line-height:1.2}
-.ux-mc-s{font-size:.78rem;color:var(--mut,#777);font-weight:500}.ux-mc-s.ok{color:#1f8f50;font-weight:600}.ux-mc-s.warn{color:#b8730c;font-weight:600}
+.ux-mc-s{overflow-wrap:anywhere;font-size:.78rem;color:var(--mut,#777);font-weight:500}.ux-mc-s.ok{color:#1f8f50;font-weight:600}.ux-mc-s.warn{color:#b8730c;font-weight:600}
 @media(min-width:1280px){#view.ux-mpv{padding-right:356px;position:relative}
  .ux-mpv-side{position:absolute;top:0;right:0;bottom:0;width:336px}
  .ux-phone-w{position:sticky;top:84px;display:flex;flex-direction:column;align-items:center;gap:.5rem}

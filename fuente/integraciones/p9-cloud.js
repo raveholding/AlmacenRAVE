@@ -35,6 +35,13 @@ function canon(o){if(o===null||typeof o!=='object')return JSON.stringify(o===und
  return'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}';}
 /* ---------- almacenamiento local (IndexedDB, misma base que el sistema) ---------- */
 async function kvGet(k){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}catch(e){return null;}}
+/* V28.4 · lectura que distingue «no hay dato» de «no se pudo leer»: si falla, reintenta; antes un tropiezo del navegador al arrancar
+   hacía pasar al equipo por nuevo y le pisaba su identidad */
+async function kvLeer(k){for(let i=0;i<4;i++){try{const db=await idb();return{ok:true,v:await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);})};}catch(e){await new Promise(f=>setTimeout(f,150*(i+1)));}}return{ok:false,v:null};}
+/* copia de la identidad del equipo (sin datos ni claves): su código y su número de caja, por si se pierde la base del navegador */
+const EQ_LS='vb.equipo|'+DBNAME;
+const eqCopia=()=>{try{const o=JSON.parse(localStorage.getItem(EQ_LS)||'null');return o&&/^d\w{8,}$/.test(o.dev||'')?o:null;}catch(e){return null;}};
+function eqGuarda(){try{if(!cl.ready||!cl.dev||!cl.comercio)return;localStorage.setItem(EQ_LS,JSON.stringify({dev:cl.dev,caja:+S.tenant.caja||1,cid:cl.comercio.id}));}catch(e){}}
 async function kvPut(k,v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});return true;}catch(e){return false;}}
 async function kvDel(k){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').delete(k);}catch(e){}}
 /* ---------- HTTP ---------- */
@@ -162,7 +169,8 @@ async function sealPii(col,id,w){if(!col||!col.pii||!col.pii.length)return w;con
 async function openPii(col,id,d){if(!d||!d.__pii)return d;const o=Object.assign({},d);const box=o.__pii;delete o.__pii;
  try{Object.assign(o,await openJ(box,cl.dek,'pii|'+cl.comercio.id+'|'+col.c+'|'+id));}catch(e){o.__piiError=true;}return o;}
 /* ---------- meta local ---------- */
-async function cloudMetaSave(){await kvPut('cloud',{v:1,ses:cl.ses,uid:cl.uid,email:cl.email,rol:cl.rol,nombre:cl.nombre,comercio:cl.comercio,dev:cl.dev,snum:cl.snum,fp:cl.fp,base:cl.base,outStock:cl.outStock,cursor:cl.cursor,dekWrap:cl.dekWrap||null,rejects:cl.rejects.slice(-30),pubHash:cl.pubHash||'',adopted:cl.adopted,cajaNo:cl.cajaNo,lastOk:cl.lastOk});}
+async function eqRelee(){if(!cl.sinLeer)return;const z=await kvLeer('cloud');if(!z.ok)return;cl.sinLeer=false;if(z.v&&z.v.dev){cl.dev=z.v.dev;cl.snum=z.v.snum||0;cl.meta=z.v;}}
+async function cloudMetaSave(){if(cl.sinLeer&&!cl.ready){await eqRelee();if(cl.sinLeer)return;}eqGuarda();await kvPut('cloud',{v:1,ses:cl.ses,uid:cl.uid,email:cl.email,rol:cl.rol,nombre:cl.nombre,comercio:cl.comercio,dev:cl.dev,snum:cl.snum,fp:cl.fp,base:cl.base,outStock:cl.outStock,cursor:cl.cursor,dekWrap:cl.dekWrap||null,rejects:cl.rejects.slice(-30),pubHash:cl.pubHash||'',adopted:cl.adopted,cajaNo:cl.cajaNo,lastOk:cl.lastOk});}
 /* ---------- empujar cambios ---------- */
 function outSum(pid){return cl.outStock.reduce((a,m)=>a+(m.pid===pid?m.d:0),0);}
 function queueStock(){for(const p of S.products){if(!p||!p.id)continue;const b=cl.base[p.id]===undefined?0:cl.base[p.id];const d=r3((+p.stock||0)-b);
@@ -243,10 +251,12 @@ function cloudBadge(){const el=document.getElementById('cloudtag');if(!el)return
  else{el.className='tag ok';el.textContent='☁ Al día'+(n?' · '+n+' por subir':'');}}
 function pendingCount(){let n=cl.outStock.length;for(const it of collectAll())if(cl.fp[it.c+'|'+it.id]!==cyrb(canon(it.w)))n++;return n;}
 async function cloudBoot(){
- const meta=await kvGet('cloud');
- cl.dev=(meta&&meta.dev)||('d'+uid()+uid());cl.snum=(meta&&meta.snum)||0;cl.meta=meta||null;
+ const leido=await kvLeer('cloud'),meta=leido.v,cp=meta&&meta.dev?null:eqCopia();
+ cl.sinLeer=!leido.ok;
+ /* si vuelve por la copia, los movimientos de stock siguen con números nuevos para no repetir ninguno */
+ cl.dev=(meta&&meta.dev)||(cp&&cp.dev)||('d'+uid()+uid());cl.snum=(meta&&meta.snum)||(cp?Math.floor(Date.now()/1000):0);cl.meta=meta||null;
  S=DEF();S.users=[];
- if(!meta)await kvPut('cloud',{v:1,dev:cl.dev,snum:0});
+ if(!meta&&leido.ok)await kvPut('cloud',{v:1,dev:cl.dev,snum:cl.snum});
  CLOUD_HOOK=cloudHook;
  loadPubSnap().then(()=>{if(location.hash===''||location.hash==='#menu')pubReload();});
  const m=/access_token=([^&]+).*type=recovery/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname+location.search+'#acceso');cl.recoveryToken=decodeURIComponent(m[1]);}
@@ -294,11 +304,9 @@ A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;
  }catch(e){lerr(errTxt(e));}finally{el.disabled=false;}};
 /* V26.47 · número de caja ocupado: explica por qué (cada navegador/equipo reserva su número para que los tickets no se repitan),
    muestra qué cajas están en uso, por quién y su último ingreso, y propone el primer número libre */
-/* V27.91 · el número del equipo se asigna solo en celulares y para quien no es administrador: antes el cartel trababa el ingreso, y al
-   cancelarlo el equipo quedaba con un número repetido. En la computadora el administrador sigue eligiendo (puede recuperar el suyo). */
-async function cajaNroSolo(fuerza){const cel=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820;
- if(!fuerza&&!cel&&cl.rol==='admin')return null;
- try{const L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro')||[];const u=new Set(L.map(x=>+x.nro));for(let i=1;i<=99;i++)if(!u.has(i))return String(i);}catch(e){}return null;}
+/* V27.91 / V28.4 · el número del equipo se asigna solo, siempre: el cartel trababa el ingreso. Para recuperar un número está
+   Nube → Números de caja de los equipos → «Usar en este equipo». El cartel queda sólo si no se pudo leer la lista. */
+async function cajaNroSolo(){try{const L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro');if(!Array.isArray(L))return null;const u=new Set(L.map(x=>+x.nro));for(let i=1;i<=99;i++)if(!u.has(i))return String(i);}catch(e){}return null;}
 async function askCajaNro(cur){let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto&order=nro')||[];}catch(e){L=[];}
  const used=new Set(L.map(x=>+x.nro));let free=1;while(used.has(free)&&free<99)free++;
  const f=t=>{try{return fmtDT(new Date(t).getTime());}catch(e){return'';}};const o=L.find(x=>+x.nro===cur);
@@ -325,6 +333,7 @@ async function cloudFetchMember(email){
  if(!Array.isArray(mem)||!mem.length)return null;
  return mem.find(m=>m.comercios&&m.comercios.slug===CLOUD.slug)||mem[0];}
 async function cloudSignInFlow(email,pass,opts){
+ await eqRelee();
  let offline=false,raw,mem=null,created=false;const meta=cl.meta||{};
  if(!opts.already){try{await signIn(email,pass);}catch(e){if(e.net&&meta.email===email&&meta.dekWrap&&meta.comercio){offline=true;}
   else{const alt=normCode(pass); /* V26.66: la clave temporal se puede escribir en minúsculas o sin guiones */
@@ -372,8 +381,10 @@ async function cloudSignInFlow(email,pass,opts){
  if(!st){S=created?DEF():blankState();S.users=[];cl.fp={};cl.base={};cl.outStock=[];cl.cursor=null;if(created){S.tenant.legal=cl.comercio.nombre;S.tenant.name=cl.comercio.nombre.slice(0,24);S.customers=[];}}
  else{S=st;S.users=[];}
  cl.ready=true;user={id:cl.uid,name:cl.nombre,role:cl.rol};
+ if(!st){const c=eqCopia();if(c&&c.dev===cl.dev&&c.cid===cl.comercio.id&&c.caja>=1&&c.caja<=99)S.tenant.caja=c.caja;}
+ try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});}catch(e){} /* que el navegador no borre los datos del sistema por falta de espacio */
  if(!offline){let ok=true;for(let i=0;i<5&&ok;i++){try{ok=!(await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:+S.tenant.caja||1,p_disp:cl.dev,p_nombre:cl.nombre}));}catch(e){ok=false;break;}
-   if(ok){const n=(await cajaNroSolo())||await askCajaNro(+S.tenant.caja||1)||await cajaNroSolo(true);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
+   if(ok){const n=(await cajaNroSolo())||await askCajaNro(+S.tenant.caja||1);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
  await cloudMetaSave();
  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();
@@ -580,10 +591,14 @@ async function cajasInit(){const box=document.getElementById('nb-cajas');if(!box
  let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto,dispositivo&order=nro')||[];}catch(e){box.textContent='No se pudo leer: '+errTxt(e);return;}
  if(!L.length){box.textContent='Sin números reservados.';return;}
  box.className='';box.innerHTML=`<div class="tw"><table data-nosort><thead><tr><th>Caja</th><th>Equipo de</th><th>Último ingreso</th><th></th></tr></thead><tbody>${L.map(x=>{const mine=x.dispositivo===cl.dev;
-  return`<tr><td><b>${+x.nro}</b></td><td>${esc(x.nombre||'—')}${mine?' <span class="tag ok">este equipo</span>':''}</td><td>${x.visto?esc(fmtDT(Date.parse(x.visto))):'—'}</td><td>${mine?'':`<button class="btn sm" data-act="nbCajaLib" data-id="${+x.nro}">Liberar</button>`}</td></tr>`;}).join('')}</tbody></table></div>`;}
+  return`<tr><td><b>${+x.nro}</b></td><td>${esc(x.nombre||'—')}${mine?' <span class="tag ok">este equipo</span>':''}</td><td>${x.visto?esc(fmtDT(Date.parse(x.visto))):'—'}</td><td>${mine?'':`<button class="btn sm" data-act="nbCajaLib" data-id="${+x.nro}">Liberar</button> <button class="btn sm" data-act="nbCajaUsar" data-id="${+x.nro}">Usar en este equipo</button>`}</td></tr>`;}).join('')}</tbody></table></div>`;}
 A.nbCajaLib=el=>{const n=+el.dataset.id;if(!(n>=1))return;modal('Liberar la caja '+n,`<p>El número <b>${n}</b> queda libre para otro equipo. Hacelo sólo si el equipo que lo usaba <b>ya no se usa</b>: si dos equipos vendieran con el mismo número, los tickets se repetirían.</p><p class="sm mut">No se borran ventas, cajas ni cierres.</p>`,
  {okText:'Liberar',onOk:async w=>{try{const ok=await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev});audit('CAJA_LIBERADA','número de caja '+n+(ok?'':' (ya estaba libre)'));toast(ok?'Caja '+n+' liberada':'Ese número ya estaba libre');cajasInit();}
   catch(e){const m=errTxt(e);toast(/liberar_caja|PGRST202|404|Could not find/i.test(m)?'Falta instalar en la nube la función para liberar números de caja (19-liberar-caja.sql). Avisale a Vincular Business.':m,1);}}});};
+A.nbCajaUsar=el=>{const n=+el.dataset.id;if(!(n>=1))return;modal('Usar la caja '+n+' en este equipo',`<p>Este equipo pasa a ser la caja <b>${n}</b>. Hacelo sólo si el equipo que la usaba <b>ya no se usa</b>: si dos equipos vendieran con el mismo número, los tickets se repetirían.</p><p class="sm mut">No se borran ventas, cajas ni cierres.</p>`,
+ {okText:'Usar la caja '+n,onOk:async w=>{if(S.sessions.some(s=>!s.closedAt&&s.caja===S.tenant.caja)){w._err('Este equipo tiene su propia caja abierta. Cerrala primero y después cambiá el número.');return false;}
+  try{await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev});if(!await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev,p_nombre:cl.nombre}))throw new Error('Ese número lo acaba de tomar otro equipo.');S.tenant.caja=n;audit('CAJA_LIBERADA','número de caja '+n+' pasado a este equipo');save();await cloudMetaSave();toast('Este equipo ahora es la caja '+n);rerender();}
+  catch(e){w._err(errTxt(e));return false;}}});};
 A.nbSync=async()=>{await cloudSync(true);await importAltas().catch(()=>{});toast(cl.lastErr?cl.lastErr:'Sincronizado',!!cl.lastErr);rerender();};
 A.nbPublish=async()=>{try{const r=await cloudPublishMenu(true);audit('MENU_NUBE','publicado v'+(r.version||'?'));toast('Menú publicado v'+r.version);rerender();}catch(e){toast(errTxt(e),1);}};
 A.nbAltas=async()=>{try{const n=await importAltas();toast(n?n+' altas nuevas del Club':'No hay altas nuevas');rerender();}catch(e){toast(errTxt(e),1);}};
