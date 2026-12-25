@@ -160,6 +160,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--teal)}
 <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <div id="timer-host"></div>
 <div id="toast-host" aria-live="polite"></div>
+<script>/* V28 · estación leída por QR/NFC: se toma antes de que la app limpie la dirección */window.__VB_EST=(function(){try{return new URLSearchParams(location.search).get('estacion')||''}catch(e){return''}})();</script>
 <script>
 var QR = (function(){
   'use strict';
@@ -797,6 +798,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 document.addEventListener('change',e=>{const id=e.target.dataset.done;if(id==null)return;const k=doneKey(),o=read(k,{});if(e.target.checked)o[id]=1;else delete o[id];store(k,o);render()});
 try{const th=localStorage.getItem('svbgym-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
 addEventListener('hashchange',()=>{if(/[#&]s=/.test(location.hash))location.reload()});
+/* V28 · gancho para módulos de la app (Mapa del local) */window.VB_SOCIO={D:D,ui:ui,A:A,V:V,render:render,toast:toast,waGym:waGym,read:read,store:store};
 render();
 })();
 </script>
@@ -822,5 +824,101 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;if(ios){setTimeout(function(){document.getElementById('pwa-tx').innerHTML='Para instalarla: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.';document.getElementById('pwa-ok').hidden=true;bar.hidden=false;},2500);}
 document.getElementById('pwa-ok').addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){bar.hidden=true;ev=null;});});
 document.getElementById('pwa-no').addEventListener('click',function(){bar.hidden=true;try{localStorage.setItem(k,'1')}catch(e){}});window.addEventListener('appinstalled',function(){bar.hidden=true;});})();
+</script>
+<script src="mapa-visor.js"></script>
+<script>
+/* V28 · Mapa del local en la app del socio: ?estacion=CÓDIGO, QR con la cámara (BarcodeDetector), Web NFC donde exista y selector manual.
+   Al leer una estación: centra y resalta en el mapa 2D/3D y abre el panel inferior (estado, ejercicios, «Ir a entrenar»; en canchas y salones
+   la próxima reserva o clase con su botón). El plano viene en el enlace del socio (D.mp); en la vista de demostración se usa uno de ejemplo. */
+(function(){
+var SO=window.VB_SOCIO;if(!SO)return;var D=SO.D,ui=SO.ui,A=SO.A,V=SO.V;
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var norm=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
+var TIP={maquina:'Máquina',sector:'Sector',cancha:'Cancha',salon:'Salón',locker:'Lockers',acceso:'Acceso',otro:'Lugar'};
+function demoMp(){return{g:[.5,48,32],z:[['z-acc','Acceso y recepción','#e4e4e7'],['z-mus','Musculación','#65a30d'],['z-kb','Sector Kettlebells','#c6f135'],['z-car','Cardio','#22d3ee'],['z-fun','Funcional','#a78bfa']],e:[
+ ['el1','acceso','Portero digital','z-acc',0,13,2,6,0,0,'VB-GYM-ACC1','NFC-PRUEBA-ACC1',[],{}],
+ ['el2','maquina','Prensa 45°','z-mus',11,2,4,4,0,0,'VB-GYM-M01','NFC-PRUEBA-M01',[['Prensa',3,'12-15','60',45,'https://www.youtube.com/shorts/voXz7k7PXIA','Pies a la altura de la cadera. No bloquees las rodillas arriba.']],{}],
+ ['el3','maquina','Sillón de cuádriceps','z-mus',17,2,4,4,0,1,'VB-GYM-M02','',[['Sillón de cuádriceps',3,'12-15','25',45,'','']],{alt:'el2'}],
+ ['el4','maquina','Jalón al pecho','z-mus',23,2,4,3,0,0,'VB-GYM-M03','',[['Jalón al pecho',3,'12-15','30',45,'https://www.youtube.com/shorts/IYVK1-DXBBg','Llevá la barra a la parte alta del pecho.']],{}],
+ ['el5','sector','Sector Kettlebells','z-kb',31,2,9,9,0,0,'VB-GYM-KB03','NFC-PRUEBA-KB03',[['Swing ruso',3,'15','16',60,'','Cadera atrás y adelante: la fuerza sale de los glúteos.'],['Sentadilla goblet',3,'12','12',60,'https://www.youtube.com/shorts/_k4IXw5bGmc','Pesa pegada al pecho y codos adentro.'],['Turkish get-up',3,'3 por lado','8',90,'','Mirá la pesa todo el recorrido.']],{}],
+ ['el6','maquina','Cintas de correr (4)','z-car',11,24,5,6,0,0,'VB-GYM-C01','',[],{}],
+ ['el7','sector','Zona funcional','z-fun',30,14,12,9,0,0,'VB-GYM-FN01','',[['Burpees',4,'10','',45,'','']],{}]]};}
+if(!D.mp&&D.demo)D.mp=demoMp();
+function L(){var m=D.mp;if(!m||!m.g||!m.e)return null;if(m._L)return m._L;
+ m._L={grid:{cell_meters:+m.g[0]||.5,width_cells:+m.g[1]||48,height_cells:+m.g[2]||32},zonas:(m.z||[]).map(function(z){return{id:z[0],nombre:z[1],color:/^#[0-9a-f]{6}$/i.test(z[2])?z[2]:'#71717a'}}),
+  elementos:m.e.map(function(r){return{id:r[0],tipo:TIP[r[1]]?r[1]:'otro',nombre:r[2],zona_id:r[3],x:+r[4]||0,y:+r[5]||0,w:+r[6]||1,h:+r[7]||1,rot:+r[8]||0,estado:r[9]?'mantenimiento':'operativa',qr:String(r[10]||'').toUpperCase(),nfc:String(r[11]||''),ej:Array.isArray(r[12])?r[12]:[],ex:r[13]||{}}})};return m._L;}
+function byId(id){var l=L();return l&&l.elementos.find(function(e){return e.id===id})}
+function parse(raw){raw=String(raw||'').trim();if(!raw)return'';try{var u=new URL(raw);var c=u.searchParams.get('estacion');if(c)return c.toUpperCase();}catch(e){}var m=raw.match(/estacion=([A-Za-z0-9-]+)/);return(m?m[1]:raw).toUpperCase()}
+function find(code){var l=L();if(!l||!code)return null;var c=String(code).toUpperCase(),s=c.replace(/[^A-Z0-9]/g,'');return l.elementos.find(function(e){return e.qr===c||(e.nfc&&(e.nfc.toUpperCase()===c||e.nfc.toUpperCase().replace(/[^A-Z0-9]/g,'')===s))})||null}
+var VIS=null;ui.mpModo=ui.mpModo||'2d';
+var st=document.createElement('style');st.textContent='.mp-cvw{position:relative;height:min(56vh,500px);border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#101010;margin-top:12px}.mp-cvw canvas{width:100%;height:100%;display:block}'+
+ '.mp-zm{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.mp-zm button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(16,16,16,.85);color:#fff;font-size:18px;cursor:pointer}'+
+ '.mp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.mp-act .btn{min-height:46px;padding:0 16px;font-size:15px}.mp-act select{flex:1 1 180px;min-height:46px;border-radius:12px;background:var(--field);color:var(--fg);border:1px solid var(--line);padding:0 10px;font:inherit}'+
+ '#mp-sheet{position:fixed;left:max(8px,calc(50% - 320px));right:max(8px,calc(50% - 320px));bottom:var(--mp-b,84px);z-index:44;max-height:min(52vh,480px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}'+
+ '#mp-sheet h2{font-size:22px}.mp-hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.mp-x{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--fg);font-size:22px;cursor:pointer}'+
+ '.mp-pl{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin:6px 0}.mp-pl.ok{background:rgba(198,241,53,.15);color:var(--teal)}.mp-pl.bad{background:rgba(239,68,68,.16);color:#fca5a5}'+
+ '.mp-ej{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.mp-ej b{display:block}.mp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mp-chips button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--fg);padding:0 12px;cursor:pointer}'+
+ 'article.ex.mp-hl{outline:3px solid var(--teal);outline-offset:2px}.mp-vid{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}.mp-vid video{width:min(100%,480px);border-radius:16px}';
+document.head.appendChild(st);
+function bottom(){var t=$('#tabs');var h=t?t.getBoundingClientRect().height:72;document.documentElement.style.setProperty('--mp-b',Math.round(h+8)+'px')}
+function closeSheet(){var s=$('#mp-sheet');if(s)s.remove()}
+function sheet(e){var l=L();closeSheet();bottom();var z=(l.zonas.find(function(x){return x.id===e.zona_id})||{}).nombre||'',mt=e.estado==='mantenimiento',h='';
+ h+='<div class="mp-hd"><div><div class="eyebrow">'+esc(TIP[e.tipo])+(z?' · '+esc(z):'')+'</div><h2>'+esc(e.nombre)+'</h2></div><button type="button" class="mp-x" data-a="mpClose" aria-label="Cerrar">×</button></div>';
+ h+='<span class="mp-pl '+(mt?'bad':'ok')+'">'+(mt?'En mantenimiento':'Operativa')+'</span>';
+ if(mt){var a=e.ex.alt&&byId(e.ex.alt);h+='<p class="meta" style="font-size:15px">Hoy no se puede usar.'+(a?' Probá en <button type="button" class="btn sm ghost" data-a="mpSel" data-id="'+esc(a.id)+'">'+esc(a.nombre)+'</button>':' Consultá a tu profe.')+'</p>';}
+ if(e.tipo==='cancha'){h+='<p class="meta" style="font-size:15px">Próxima reserva: <b>'+esc(e.ex.nx||'sin reservas próximas')+'</b></p>';var lb=e.ex.lb||[];
+  h+=lb.length?'<div class="meta">Horarios libres</div><div class="mp-chips">'+lb.map(function(s){return'<button type="button" data-a="mpCn" data-id="'+esc(e.id)+'" data-d="'+esc(s[0])+'" data-h="'+esc(s[1])+'">'+esc(s[0].split('-').reverse().slice(0,2).join('/'))+' '+esc(s[1])+'</button>'}).join('')+'</div>':'';
+  h+='<button type="button" class="btn" data-a="mpCn" data-id="'+esc(e.id)+'">Reservar</button>';}
+ if(e.tipo==='salon'){var C=(D.cl||[]).filter(function(c){return(e.ex.cl||[]).indexOf(c[3])>=0});h+='<p class="meta" style="font-size:15px">Próxima clase: <b>'+esc(e.ex.nx||(C[0]?C[0][0]+' '+C[0][2]:'sin clases asignadas'))+'</b></p>';
+  h+=C.length?'<div class="mp-chips">'+C.slice(0,4).map(function(c){return'<button type="button" data-a="clRes" data-i="'+esc(c[3])+'" data-n="'+esc(c[0])+'" data-d="'+esc(c[1])+'" data-h="'+esc(c[2])+'">Reservar '+esc(c[0])+' · '+esc(c[2])+'</button>'}).join('')+'</div><p class="meta" style="font-size:13px">Si está completa quedás en la lista de espera.</p>':'';}
+ if(e.ej.length){h+='<h3 style="margin-top:10px">Ejercicios sugeridos</h3>'+e.ej.map(function(x){return'<div class="mp-ej"><div><b>'+esc(x[0])+'</b><span class="meta">'+esc(x[1])+' × '+esc(x[2])+(x[3]?' · '+esc(x[3])+' kg':'')+(x[4]?' · descanso '+esc(x[4])+' s':'')+'</span></div><button type="button" class="btn sm ghost" data-a="vid" data-n="'+esc(x[0])+'" data-u="'+esc(x[5]||'')+'" data-t="'+esc(x[6]||'')+'">Técnica</button></div>'}).join('');
+  if(!mt)h+='<button type="button" class="btn" style="width:100%;margin-top:8px" data-a="mpGo" data-id="'+esc(e.id)+'">Ir a entrenar</button>';}
+ var s=document.createElement('div');s.id='mp-sheet';s.setAttribute('role','dialog');s.setAttribute('aria-label',e.nombre);s.innerHTML=h;document.body.appendChild(s);}
+function focusEl(e){if(!e)return;if(ui.tab!=='mapa'){ui.tab='mapa';SO.render();window.scrollTo(0,0);}setTimeout(function(){init();VIS&&VIS.select(e.id,true);sheet(e);},60);}
+function init(){var cv=$('#mp-cv');if(!cv||cv.__ok||typeof VBMapaVisor==='undefined'||!L())return;cv.__ok=1;try{VIS&&VIS.destroy()}catch(x){}
+ VIS=VBMapaVisor.create(cv,{modo:ui.mpModo,edit:false,estado:function(e){return e.estado},onTap:function(id){var e=id&&byId(id);if(e)sheet(e);else closeSheet()}});VIS.set(L());}
+V.mapa=function(){var l=L();setTimeout(init,0);
+ if(!l)return'<section class="glass"><h2>Mapa del gimnasio</h2><p class="meta" style="margin-top:8px;font-size:15px">Tu gimnasio todavía no cargó el mapa. Pedí que te reenvíen el enlace de la app.</p></section>';
+ var nfc='NDEFReader' in window;
+ return'<section class="glass"><div class="eyebrow">Mapa del gimnasio</div><h2>¿En qué máquina estás?</h2><p class="meta" style="margin-top:6px;font-size:15px">Escaneá el QR de la máquina o sector'+(nfc?', acercá el celular a la etiqueta NFC':'')+' o elegila de la lista.</p>'+
+  '<div class="mp-act"><button type="button" class="btn" data-a="mpScan">Escanear QR</button>'+(nfc?'<button type="button" class="btn ghost" data-a="mpNfc">Leer NFC</button>':'')+
+  '<label class="sr" for="mp-sel" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Elegir estación</label><select id="mp-sel"><option value="">Elegir a mano…</option>'+l.elementos.filter(function(e){return e.tipo!=='otro'}).map(function(e){return'<option value="'+esc(e.id)+'">'+esc(e.nombre)+'</option>'}).join('')+'</select></div>'+
+  '<div class="seg" role="group" aria-label="Vista" style="margin-top:12px"><button type="button" data-a="mpModo" data-m="2d" aria-pressed="'+(ui.mpModo==='2d')+'">2D</button><button type="button" data-a="mpModo" data-m="3d" aria-pressed="'+(ui.mpModo==='3d')+'">3D</button></div></section>'+
+  '<div class="mp-cvw"><canvas id="mp-cv" aria-label="Mapa del gimnasio"></canvas><div class="mp-zm"><button type="button" data-a="mpZoom" data-f="1.25" aria-label="Acercar">+</button><button type="button" data-a="mpZoom" data-f="0.8" aria-label="Alejar">−</button><button type="button" data-a="mpFit" aria-label="Ver todo">⤢</button></div></div>'+
+  '<p class="meta" style="margin:10px 4px 0;font-size:13px">Pellizcá para acercar y arrastrá para moverte. Tocá una máquina para ver qué hacer.</p>';};
+var oIni=V.inicio;V.inicio=function(){var h=oIni.apply(this,arguments);if(!L())return h;var c='<section class="glass" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><div class="eyebrow">Mapa del gimnasio</div><p class="meta" style="font-size:15px;margin-top:4px">Escaneá una máquina y te dice qué hacer.</p></div><button type="button" class="btn" data-a="mpOpen">Ver mapa</button></section>';
+ var i=h.indexOf('<section class="glass cred">');return i>0?h.slice(0,i)+c+h.slice(i):c+h;};
+var oTab=A.tab;A.tab=function(d){closeSheet();VIS&&VIS.destroy&&VIS.destroy();VIS=null;oTab(d)};
+A.mpOpen=function(){closeSheet();ui.tab='mapa';SO.render();window.scrollTo(0,0)};
+A.mpClose=closeSheet;A.mpSel=function(d){focusEl(byId(d.id))};
+A.mpModo=function(d){ui.mpModo=d.m==='3d'?'3d':'2d';if(VIS)VIS.modo(ui.mpModo);document.querySelectorAll('[data-a=mpModo]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===ui.mpModo))})};
+A.mpZoom=function(d){VIS&&VIS.zoom(+d.f||1)};A.mpFit=function(){VIS&&VIS.fit()};
+A.mpGo=function(d){var e=byId(d.id);if(!e)return;closeSheet();var rt=D.rt,hit=null,names=e.ej.map(function(x){return norm(x[0])}).concat([norm(e.nombre)]);
+ if(rt&&rt[1])for(var di=0;di<rt[1].length&&!hit;di++){var it=rt[1][di][1];for(var i=0;i<it.length;i++){var n=norm(it[i][0]);if(names.some(function(m){return m&&(m===n||n.indexOf(m)>=0||m.indexOf(n)>=0)})){hit={di:di,n:it[i][0],s:+it[i][4]||60};break;}}}
+ var ej=e.ej[0];ui.tab='rutina';if(hit)ui.day=hit.di;SO.render();window.scrollTo(0,0);
+ setTimeout(function(){var art=null;if(hit)document.querySelectorAll('#app article.ex').forEach(function(a){var nm=a.querySelector('.nm');if(!art&&nm&&nm.textContent===hit.n)art=a;});
+  if(!art&&ej){var sec=document.createElement('section');sec.className='glass';sec.style.cssText='display:flex;flex-direction:column;gap:8px;margin-bottom:12px';sec.innerHTML='<div class="eyebrow">'+esc(e.nombre)+'</div><article class="ex mp-hl" id="mp-ex"><span class="nm">'+esc(ej[0])+'</span><div class="row"><span class="chip">'+esc(ej[1])+' × '+esc(ej[2])+'</span>'+(ej[3]?'<span class="chip">'+esc(ej[3])+' kg</span>':'')+'</div>'+(ej[6]?'<p class="meta">'+esc(ej[6])+'</p>':'')+'<div><button type="button" class="btn sm ghost" data-a="vid" data-n="'+esc(ej[0])+'" data-u="'+esc(ej[5]||'')+'" data-t="'+esc(ej[6]||'')+'">Ver técnica</button></div></article><p class="meta">No está en tu rutina de hoy: hacelo como sugiere la estación.</p>';
+   var app=$('#app'),hd=app.querySelector('header');hd&&hd.nextSibling?app.insertBefore(sec,hd.nextSibling):app.prepend(sec);art=sec.querySelector('article');}
+  if(art){art.classList.add('mp-hl');try{art.scrollIntoView({block:'center'})}catch(x){}}
+  A.rest({s:hit?hit.s:(ej&&+ej[4])||60});SO.toast(hit?'A entrenar: '+hit.n:'A entrenar en '+e.nombre);},60);};
+A.mpCn=function(d){var e=byId(d.id);if(!e)return;var msg='Hola, soy '+D.n+' ('+D.c+'). Quiero reservar '+e.nombre+(d.d?' el '+d.d.split('-').reverse().join('/')+' a las '+d.h:'')+'.';var api=null;
+ try{api=window.opener&&window.opener.RAVE_API}catch(x){}if(!api)try{api=window.parent!==window&&window.parent.RAVE_API}catch(x){}
+ if(api&&api.courtReq&&d.d&&D.tel){var r=api.courtReq({court:e.ex.cn||'',date:d.d,time:d.h,name:D.n,tel:D.tel});SO.toast(r&&r.ok?'¡Listo! Pedido de reserva enviado.':(r&&r.msg)||'No se pudo reservar');return;}
+ window.open(SO.waGym(msg),'_blank','noopener');};
+document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='mp-sel'&&ev.target.value)focusEl(byId(ev.target.value))});
+/* QR con la cámara: BarcodeDetector nativo (sin librerías). Si el navegador no lo tiene, la cámara del celular abre el enlace del QR igual. */
+var cam=null;function camStop(){if(cam){try{cam.s.getTracks().forEach(function(t){t.stop()})}catch(x){}clearInterval(cam.iv);cam.o.remove();cam=null}}
+A.mpCamX=camStop;
+A.mpScan=function(){if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){SO.toast('Este navegador no lee QR acá: abrí la cámara del celular y apuntá al QR, o elegí la estación de la lista');var s=$('#mp-sel');s&&s.focus();return;}
+ var o=document.createElement('div');o.className='mp-vid';o.setAttribute('role','dialog');o.setAttribute('aria-label','Escanear QR');o.innerHTML='<video playsinline muted autoplay></video><p style="color:#fff;margin:0">Apuntá al QR de la máquina</p><button type="button" class="btn ghost" data-a="mpCamX">Cancelar</button>';document.body.appendChild(o);
+ var det;try{det=new BarcodeDetector({formats:['qr_code']})}catch(x){o.remove();SO.toast('No se pudo usar el lector de QR');return;}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){var v=o.querySelector('video');v.srcObject=s;cam={s:s,o:o,iv:setInterval(function(){det.detect(v).then(function(r){if(!r||!r.length)return;var c=parse(r[0].rawValue);camStop();var e=find(c);if(e)focusEl(e);else SO.toast('Ese QR no es de una estación de este gimnasio');}).catch(function(){})},300)}}).catch(function(){o.remove();SO.toast('Sin permiso para la cámara: elegí la estación de la lista')});};
+/* Web NFC (Chrome en Android): lee el enlace o el código grabado en la etiqueta, o su número de serie */
+A.mpNfc=function(){if(!('NDEFReader' in window)){SO.toast('Este celular o navegador no lee NFC desde la web');return;}try{var r=new NDEFReader();r.scan().then(function(){SO.toast('Acercá el celular a la etiqueta NFC');
+ r.onreading=function(ev){var code='';try{(ev.message.records||[]).forEach(function(rec){var t=new TextDecoder(rec.encoding||'utf-8').decode(rec.data);var c=parse(t);if(c&&find(c))code=c})}catch(x){}var e=find(code)||find(ev.serialNumber||'');if(e)focusEl(e);else SO.toast('Esa etiqueta no es de este gimnasio')};}).catch(function(x){SO.toast('No se pudo usar NFC: '+((x&&x.message)||'permiso denegado'))});}catch(x){SO.toast('No se pudo usar NFC')}};
+window.VB_SOCIO_MAPA={find:find,focus:function(c){var e=find(c);if(e)focusEl(e);return!!e},L:L,visor:function(){return VIS}};
+var est=window.__VB_EST||'';if(est)setTimeout(function(){var e=find(parse(est));if(e)focusEl(e);else SO.toast('No encontramos la estación '+est);},150);
+})();
 </script>
 </body></html>

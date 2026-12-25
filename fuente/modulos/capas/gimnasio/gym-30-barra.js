@@ -9,7 +9,7 @@ const vis=k=>{try{return uxVis(k);}catch(e){return !!SCREENS[k];}};
 const GSPLIT=[['gini',()=>'Inicio y panel',['ginicio','gdash']],
  ['gsoc',()=>W().SS+' y acceso',['gacceso','gsocios','gplanes','gcred','gcontacto']],
  ['gent',()=>'Clases y entrenamiento',['gclases','grutinas','grx','gwod','gmaq','gacad','gagenda']],
- ['ginst',()=>{const v=['gcanchas','gtorneos','glockers'].filter(vis);return v.length===1&&v[0]==='glockers'?'Lockers':'Canchas y lockers';},['gcanchas','gtorneos','glockers']]];
+ ['ginst',()=>{const v=['gcanchas','gtorneos','glockers'].filter(vis);if(!v.length)return 'Mapa del local';return v.length===1&&v[0]==='glockers'?'Lockers y mapa':'Canchas y lockers';},['gcanchas','gtorneos','glockers','gmapa']]];
 function gymSplit(){try{const M=UX_GROUPS.gym;if(!M)return;const lbl=Object.fromEntries(M.items.map(i=>[i[0],i[1]]));const sec=W().g;
  GSPLIT.forEach(([key,t,ids])=>{const items=ids.filter(k=>lbl[k]).map(k=>[k,lbl[k]]);if(!UX_GROUPS[key])UX_GROUPS[key]={t,icon:'users',items:[]};UX_GROUPS[key].items.splice(0,UX_GROUPS[key].items.length,...items);ids.forEach(k=>{UX_SEC_OF[k]=sec;});});
  /* el grupo original queda último: así cada pantalla pertenece primero a su entrada nueva */

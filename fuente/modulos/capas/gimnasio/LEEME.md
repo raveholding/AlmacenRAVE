@@ -28,6 +28,8 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | `gym-30-barra.js` | El gimnasio en la barra lateral de Almacén RAVE: Inicio y panel · Socios y acceso · Clases y entrenamiento · Canchas y lockers; «¿Qué querés hacer?» del Resumen con las tareas del gimnasio |
 | `gym-50-web.js` | Web pública del gimnasio (generada por `archivos/gym_armar_web.py` desde `gym-web-base.html` + `gym-web-kit.js`) |
 | `gym-60-demo.js` | Integración: datos de ejemplo sobre la demo, proveedores del rubro, fotos de ejemplo, web en el marco del menú público, canchas online (`courtReq`), **elegir rubro al abrir** (8 tipos) con el aspecto de `p51-vb-rubros.js`, «Cambiar rubro» en el ingreso y en Configuración, Entrenador en el ingreso, tema oscuro inicial, estilos SÓLO de las piezas del gimnasio |
+| `gym-69-mapa-visor.js` | Visor del **Mapa del local**: 2D con grilla y 3D isométrico propio (Canvas, sin librerías ni CDN), arrastrar con imán, pellizcar/zoom, girar la vista, aviso de superposición. El mismo archivo lo usa `socio.html` como `mapa-visor.js` (lo copia `build-demos.sh`) |
+| `gym-70-mapa.js` | **Mapa del local** (pantalla `gmapa`, barra «Canchas y lockers» o «Mapa del local»): plano en `S.gym.mapa.plano` (grid · zonas · elementos, versionado, Exportar/Importar JSON, Versiones), editor 2D (imán 0,5/1 m, girar 45°/90°, tamaño, deshacer/rehacer), ejemplo por rubro rotulado «ejemplo», estado de máquinas leído de Máquinas, QR/NFC con etiquetas A4, permisos, auditoría, casilla en Rubro y módulos, plano compacto en el enlace del socio |
 | `gym-capa.json` | Orígenes extra para `frame-src` (videos de YouTube, Twitch, Kick) |
 | `archivos/` | App del socio (`socio.html`, manifiesto, íconos), `menu.html`, generador del portero (`gym_gen_portero.py` + bases), web del gimnasio y configuración del módulo de comercio (`gym-comercio-cfg.js`) |
 
@@ -51,6 +53,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | Academias (danza, teatro, modelaje) | Capa (gym-20) |
 | Panel de negocio | Capa (gym-11) |
 | App del socio | `socio.html` (archivos) + enlace firmado desde la ficha (gym-10) |
+| Mapa del local 2D/3D, QR/NFC de estaciones | Capa (gym-69, gym-70) + módulo del mapa al final de `socio.html` |
 | Caja, ventas, Vender, cierres, Club, cupones, Atención al cliente, personal y RR. HH., menú público y legales, periféricos, listas | **Núcleo** |
 
 ## Ganchos del núcleo que usa (genéricos, sirven para otras capas)
@@ -60,15 +63,28 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 - `<prefijo>-capa.json` con `frame_src` (build.py).
 - Se envuelven funciones del núcleo: `kiniBase`, `kiniExtras`, `kiniSeedAsync`, `buildPubDoc`, `pubSite`, `uxSideHTML`, `qaItems`, `qaPaint`, `showLogin`, `route`, `commitSale`.
 
+## Mapa del local (V28)
+
+- **Esquema** (`S.gym.mapa.plano`): `layout_id`, `version`, `rubro`, `ejemplo`, `propio`, `grid{cell_meters,width_cells,height_cells}`,
+  `zonas[{id,nombre,color}]`, `elementos[{id,maquina_id,vinculo,tipo,nombre,zona_id,x,y,w,h,rot,estado,tag{codigo_qr,nfc_id},ejercicios[],clases[]}]`
+  con `tipo` = maquina | sector | cancha | salon | locker | acceso | otro. Medidas en celdas. `S.gym.mapa.versiones` guarda las 12 anteriores; `S.gym.mapa.on` prende/apaga.
+- **Vínculos**: máquina → `G().mq` (estado de Máquinas), cancha → `pro.courts` (próxima reserva y libres), salón → clases (`clases[]`; en academias por sala del grupo), locker → zona de lockers, acceso → portero.
+- **Por rubro** (ejemplo, se rehace solo mientras no se guarde uno propio): gimnasio/pt (musculación, Sector Kettlebells `VB-GYM-KB03` / `NFC-PRUEBA-KB03`, cardio, funcional, lockers, portero), box (zona WOD), contacto (tatami y bolsas), club (canchas reales + gimnasio del club con Kettlebells), estudio (salas reformer/yoga/mat con sus clases y reformers), academia (salas de los grupos).
+- **Permisos**: editan quienes tienen `gym_admin` o `gym_mapa` (Dueño, Administración, Supervisor); `gym_train` (Entrenador) marca mantenimiento; el resto mira.
+- **Socio**: `socio.html?estacion=CÓDIGO`, QR con la cámara (BarcodeDetector), Web NFC (`NDEFReader`) y selector manual; panel inferior encima de la barra; «Ir a entrenar» abre la rutina activa en el ejercicio con el temporizador. Gancho de la app: `window.VB_SOCIO`.
+- **Base de datos**: el plano viaja con el estado sincronizado; para una tabla propia basta definir `window.VB_MAPA_DB={guardar(plano){…}}`.
+
 ## Límites (honestos)
 
 - La huella queda pendiente de dispositivo y revisión legal (dato biométrico): no se simula como real.
 - El link de pago es fijo; la confirmación automática por webhook necesita la cuenta del comercio y un servidor.
 - La app del socio muestra los datos del último enlace enviado; sin servidor no se sincroniza sola.
 - WhatsApp es asistido (lo envía una persona).
+- Web NFC sólo existe en Chrome para Android; la lectura real de etiquetas no se pudo probar acá (se prueba la búsqueda por número de serie). La cámara usa BarcodeDetector: donde no está, la cámara del celular abre el enlace del QR.
+- La reserva de cancha desde la app del socio va por WhatsApp (la app no tiene el teléfono del socio para el pedido online).
 - El perfil «nc» (entrenador personal Movimiento Inteligente) sigue en su propio sistema; el código lo contempla pero esta demo no lo arma.
 
 ## Pruebas
 
-`python3 fuente/pruebas/gym1.py` (recorrido principal) y `python3 fuente/pruebas/gym2.py` (8 rubros, Entrenador y celular),
+`python3 fuente/pruebas/gym1.py` (recorrido principal), `python3 fuente/pruebas/gym2.py` (8 rubros, Entrenador y celular) y `python3 fuente/pruebas/gym5.py` (Mapa del local: editor, versiones, permisos, rubros y app del socio),
 con la demo servida por http (`cd /tmp/gym-out/gimnasio && python3 -m http.server 8765`).
