@@ -198,3 +198,7 @@ Todas usan `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`. Su
 ## 7. Créditos
 
 Vincular Business · (387) 4484132 · vincularbusiness@gmail.com
+
+## Control de caja (V28.3)
+- Almacén RAVE, demos y clientes: `fuente/modulos/caja/p70-control.js` (prueba: `python3 fuente/pruebas/ctl1.py <carpeta>`). Copias aparte (Bacano, Di Parma, Movimiento, Centro de Salud): `tools/mejoras/inyectar.py … --control`.
+- ONG y taller (tienen caja propia): `tools/control/` → `sh tools/control/actualizar.sh`; después `build_cliente.py` para Medicinal Terps.
