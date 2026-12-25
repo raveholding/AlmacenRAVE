@@ -6,6 +6,10 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V28.1 · El portero sale de los sistemas (24/12/2026)
+- «Seguridad y portero» deja de armarse en todos los sistemas y demos: se ofrece como servicio extra, dentro del sistema de seguridad integral. `PORTERO=1` lo vuelve a incluir. En Almacén RAVE estaba apagado.
+- **Nube:** `supabase/51-respaldo-por-partes.sql`: el respaldo diario se guarda por partes (antes juntaba ~29 MB de una vez y la base se reinició el 20/12 y el 24/12). Ya aplicado.
+
 ## V27.75 · Las fotos de los productos ya no se pierden (19/12/2026)
 - **Causa:** un equipo con una copia vieja de los productos (sin las fotos que cargó otro equipo) la subía y pisaba las fotos en la nube (120 de 365 en Almacén RAVE, 8/12 y 13/12).
 - **Sistema:** cada foto lleva su fecha (`imgTs`); al bajar cambios, la foto del servidor se conserva aunque el equipo tenga cambios sin subir, y gana siempre la foto más nueva. Quitar la foto a propósito sigue funcionando. `integraciones/p9-cloud.js` (fotoMerge), `nucleo/p3-ops.js`, `modulos/canal-digital/p5c-menusec.js`.

@@ -16,7 +16,7 @@ const g=window;
 try{
  GI_PLANS.esencial={t:'VB Base',d:'Vender, caja y cierres, stock, precios y etiquetas, clientes y Club.'};
  GI_PLANS.mayorista={t:'VB Crecer',d:'Base + venta mayorista, cuenta corriente, personal, Atención al cliente y más módulos.'};
- GI_PLANS.pro={t:'VB Pro',d:'Crecer + Centro inteligente, Estudio de diseño y Cartelera TV, Notificaciones push y Finanzas. Portero y seguridad opcional.'};
+ GI_PLANS.pro={t:'VB Pro',d:'Crecer + Centro inteligente, Estudio de diseño y Cartelera TV, Notificaciones push y Finanzas.'};
  GI_PLANS.total={t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, bots y contabilidad completa, con prioridad en soporte.'};
  if(!GI_PORD.includes('pro'))GI_PORD.splice(GI_PORD.indexOf('total'),0,'pro');
  GI_EXIST.forEach(x=>{if(/^Finanzas|^Contabilidad|^Notificaciones push/.test(x.t))x.plan='pro';});
@@ -75,7 +75,7 @@ if(typeof A.cobrar==='function'){const o=A.cobrar;A.cobrar=function(){try{if(!fi
 /* ---------- Módulos Pro y Total (pantalla Módulos) ---------- */
 function proCard(){const p=enPlan('pro');const wa=t=>'https://wa.me/5493874484132?text='+encodeURIComponent('Hola Vincular Business, probé la demo «'+(D.nombre||'Sistema VB')+'» y quiero información sobre: '+t);
  return`<div id="vbf-pro"><div class="row" style="align-items:center;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid #222225"><h4 class="sp" style="margin:0;font-size:1.05rem">Módulos de los planes Pro y Total</h4><span class="tag ${p?'ok':''}">${p?'incluidos en tu plan':'🔒 desde VB Pro'}</span></div>
- <p class="sm mut">${p?'Están disponibles en este plan. Portero y seguridad es opcional: se prende sólo si tu negocio lo necesita.':'Tu plan es '+esc(GI_PLANS[giPlan()].t)+'. Estos módulos vienen con VB Pro y VB Total. En la demo podés verlos con la vista previa.'}</p>
+ <p class="sm mut">${p?'Están disponibles en este plan. '+(SCREENS.seguridad?'Portero y seguridad es opcional: se prende sólo si tu negocio lo necesita.':'Portero y seguridad se contrata aparte.')+'':'Tu plan es '+esc(GI_PLANS[giPlan()].t)+'. Estos módulos vienen con VB Pro y VB Total. En la demo podés verlos con la vista previa.'}</p>
  <div class="vbf-rows">${PRO.filter(x=>SCREENS[x[0]]).map(([k,t,d,ic])=>{const ok=proOk(k);const opt=k==='seguridad';
   return`<div class="vbf-row${p?'':' lock'}"><span class="vbf-ic" aria-hidden="true">${ic}</span><div class="vbf-rt"><b>${esc(t)}</b><span>${esc(d)}</span></div>${p?(opt?sw(porteroOn(),`data-act="vbfPortero" aria-label="Portero y seguridad"`):'')+(ok?`<button class="btn sm" data-act="nav" data-id="${k}">Abrir</button>`:''):`<a class="btn sm" target="_blank" rel="noopener" href="${wa(t)}">Pedir información</a>`}</div>`;}).join('')}</div>
  ${!p&&!IS_CLIENT?'<div class="row" style="margin-top:.9rem"><button class="btn gold" data-act="vbfVerPro">Ver la demo con el plan Pro</button></div>':''}</div>`;}

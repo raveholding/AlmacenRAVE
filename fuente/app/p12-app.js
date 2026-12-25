@@ -1,3 +1,5 @@
+/* V28.1 · sin el portero, sus permisos no aparecen en Roles */
+if(typeof ptCfg!=='function'){delete PERMS.security;delete PERMS.security_alarm;const i=NAV.findIndex(n=>n[0]==='seguridad');if(i>=0)NAV.splice(i,1);}
 /* ===== V26.69 · App instalable (PWA): sistema y Club del cliente =====
    · «Instalar app» en el acceso, en la barra del panel y en Configuración: en Android / Chrome / Edge abre el instalador del
      navegador; en iPhone / iPad muestra los 3 pasos (Compartir → Agregar a inicio); dentro de Instagram / WhatsApp / Facebook
