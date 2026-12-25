@@ -38,10 +38,10 @@ function vblEtapa(L){
  return{k:d<=1?'d1':d<=3?'d3':'d10',nivel:d<=3?'r':'a'};
 }
 function vblTexto(L){
- const e=vblEtapa(L);if(!e)return null;const qp=L.estado==='prueba'?'tu prueba gratis':'tu plan';const f=vblF(L.vence),d=L.dias;
+ const e=vblEtapa(L);if(!e)return null;const qp='tu plan';const f=vblF(L.vence),d=L.dias;
  if(e.k==='susp')return{t:'El servicio está suspendido',s:'Tus datos están guardados y respaldados. Regularizá el pago y lo reactivamos en el momento.'};
- if(e.k==='vencida')return{t:`${L.estado_cargado==='prueba'?'Tu prueba gratis terminó':'Tu plan venció'} el ${f}`,s:'El sistema sigue funcionando y tus datos están respaldados. Elegí tu plan para regularizar.'};
- if(e.k==='gracia')return{t:`${L.estado_cargado==='prueba'?'Tu prueba gratis terminó':'Tu plan venció'} el ${f}`,s:`Tenés unos días de gracia para pagar sin cortes. Avisanos y lo dejamos al día.`};
+ if(e.k==='vencida')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando y tus datos están respaldados. Elegí tu plan para regularizar.'};
+ if(e.k==='gracia')return{t:`Tu plan venció el ${f}`,s:`Tenés unos días de gracia para pagar sin cortes. Avisanos y lo dejamos al día.`};
  if(e.k==='d1')return{t:d<=0?`Último aviso: ${qp} termina hoy`:`Último aviso: ${qp} termina mañana (${f})`,s:'Pagá o renová ahora para seguir vendiendo sin cortes. Tus datos y tu configuración quedan como están.'};
  if(e.k==='d3')return{t:`Quedan ${d} días de ${qp}`,s:`Termina el ${f}. Elegí tu plan y seguís igual, con todo lo que ya cargaste.`};
  return{t:`${qp[0].toUpperCase()+qp.slice(1)} termina en ${d} días`,s:`Vence el ${f}. Elegí tu plan para seguir vendiendo más con el Sistema VB, sin cortes.`};
@@ -81,12 +81,12 @@ A.vblPague=async()=>{
 /* ---------- Consola Vincular Business (solo equipo VB) ---------- */
 function vblMsgCliente(c){
  const L=c.licencia||{};const e=vblEtapa(L);const n=(L.contacto_nombre||'').split(' ')[0];const hola=n?`Hola ${n}!`:'Hola!';
- const qp=(L.estado_cargado||L.estado)==='prueba'?'tu prueba gratis':'tu plan';const f=vblF(L.vence),com=c.nombre;
+ const qp='tu plan';const f=vblF(L.vence),com=c.nombre;
  if(!e)return{k:null,t:`${hola} Te escribimos de Vincular Business. ¿Cómo vienen las ventas con el sistema en ${com}? Cualquier cosa que necesites, estamos acá.`};
  if(e.k==='d10')return{k:'d10',t:`${hola} Te escribimos de Vincular Business. ${qp[0].toUpperCase()+qp.slice(1)} del Sistema VB en ${com} termina en ${L.dias} días, el ${f}. Para seguir vendiendo sin cortes, respondé este mensaje y te ayudamos a elegir el plan que más te conviene.`};
  if(e.k==='d3')return{k:'d3',t:`${hola} Quedan ${L.dias} días de ${qp} en ${com} (termina el ${f}). Respondé este mensaje y te pasamos el link de pago. Todo lo que cargaste queda igual.`};
  if(e.k==='d1')return{k:'d1',t:`${hola} Último aviso: ${L.dias<=0?'hoy':'mañana '+f} termina ${qp} en ${com}. Respondé y te mandamos el link de pago para seguir sin cortes. Ante cualquier duda, estamos acá.`};
- return{k:'vencida',t:`${hola} ${qp==='tu prueba gratis'?'Tu prueba gratis':'Tu plan'} de ${com} venció el ${f}. Tus datos están guardados y respaldados. Respondé este mensaje para regularizar y seguimos.`};
+ return{k:'vencida',t:`${hola} Tu plan de ${com} venció el ${f}. Tus datos están guardados y respaldados. Respondé este mensaje para regularizar y seguimos.`};
 }
 function vblChip(c){
  if(c.propio)return'<span class="chip ok">Sistema propio · sin vencimiento</span>';
