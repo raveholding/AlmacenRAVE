@@ -1,6 +1,7 @@
--- INSTALAR-TODO.sql · proyecto Supabase NUEVO · Vincular Business · Sistema VB V26F
--- Pegar el CONTENIDO completo en SQL Editor y ejecutar una sola vez. Incluye 01 a 31 y 41 (fotos de productos protegidas; no incluye 00 ni 90).
--- Si tu proyecto YA tenía 01 a 11 instalados, alcanza con pegar 12-pago-proveedor-cajas.sql y 13-tiendanube.sql (son aditivos e idempotentes, en ese orden). Si tenía 01 a 10, pegá 11, 12 y 13. Si ya tenía 01 a 13, alcanza con pegar 14-auditoria-search-path.sql y 15-custodia-google.sql. Si ya tenía 01 a 15, pegá 16-ajustes-medios-pago.sql, 17-fiado-cc-cortes.sql y 18-telegram.sql, en ese orden. Si ya tenía 01 a 19, alcanza con pegar 20-fidelizacion-operacion.sql. Si ya tenía 01 a 25, alcanza con pegar 26-reparto.sql (reparto y despacho, pedidos del menú y seguimiento). Si ya tenía 01 a 26, alcanza con pegar 27-finanzas-contable.sql (Finanzas y Contabilidad, rol contador). Si ya tenía 01 a 27, alcanza con pegar 28-push.sql (notificaciones push del Club). Si ya tenía 01 a 28, alcanza con pegar 29-omnicanal-finanzas.sql (OAuth, webhooks, API, Mercado Pago Point). Si ya tenía 01 a 29, alcanza con pegar 30-gestion-integral.sql (pedidos, remitos, preventa, GPS, depósitos, inventario, acopio, etiquetas; roles preventista y depósito). Si ya tenía 01 a 30, alcanza con pegar 31-pipeline.sql (oportunidades del pipeline de ventas). Si ya tenía 01 a 31, alcanza con pegar 32-licencias.sql (licencias y planes por comercio). Si ya tenía 01 a 32, alcanza con pegar 33-licencias-combos.sql (combos de la web; la licencia solo avisa).
+-- INSTALAR-TODO.sql · proyecto Supabase NUEVO · Vincular Business
+-- Pegar el CONTENIDO completo en SQL Editor y ejecutar. Incluye 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 48, 49, 50, 51, 52, 53 (no incluye 00, 41b ni 90).
+-- Se genera juntando los archivos numerados, en orden: no editar a mano.
+
 
 -- ===== 01-base.sql =====
 -- =====================================================================
@@ -366,6 +367,7 @@ begin
 end $$;
 revoke all on function public.rave_invitar_comercio(text, text, text) from public, anon, authenticated;
 
+
 -- ===== 02-sincronizacion.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 02 · Sincronización entre equipos
@@ -658,6 +660,7 @@ revoke all on public.llaves_recuperacion from anon;
 revoke delete, truncate on public.llaves_recuperacion from authenticated;
 grant select, insert, update on public.llaves_recuperacion to authenticated;
 
+
 -- ===== 03-recuperacion-soporte.sql =====
 -- =====================================================================
 -- Sistema RAVE · 03 · Recuperación de clave y soporte de Vincular Business
@@ -831,6 +834,7 @@ begin
 end $$;
 revoke all on function public.pedir_soporte(jsonb) from public;
 grant execute on function public.pedir_soporte(jsonb) to anon, authenticated;
+
 
 -- ===== 04-menu-publico.sql =====
 -- =====================================================================
@@ -1123,6 +1127,7 @@ begin
 end $$;
 revoke all on function public.menu_evento(text, text, int, bigint) from public;
 grant execute on function public.menu_evento(text, text, int, bigint) to anon, authenticated;
+
 
 -- ===== 05-arca.sql =====
 -- =====================================================================
@@ -1448,6 +1453,7 @@ begin
   return n = 1;
 end $$;
 revoke all on function public.arca_aplicar_venta(uuid, text, text, jsonb) from public, anon, authenticated;
+
 
 -- ===== 06-v26.sql =====
 -- =====================================================================
@@ -2044,6 +2050,7 @@ begin
 end $$;
 revoke all on function public.cc_movimientos(uuid, text) from public, anon;
 grant execute on function public.cc_movimientos(uuid, text) to authenticated;
+
 
 -- ===== 08-proveedores-compras.sql =====
 -- =====================================================================
@@ -2804,6 +2811,7 @@ begin
 end $$;
 revoke all on function public.rave_prod_refs(uuid, text) from public, anon, authenticated;
 
+
 -- ===== 09-club-tarjeta.sql =====
 -- =====================================================================
 -- SISTEMA VB · 09 · Tarjeta del Club desde el menú público (estado de la tarjeta)
@@ -2904,6 +2912,7 @@ begin
       'reward', left(coalesce(p->'loyalty'->>'reward', ''), 100))
   );
 end $$;
+
 
 -- ===== 10-mayorista-precios.sql =====
 -- =====================================================================
@@ -3285,6 +3294,7 @@ begin
 end $$;
 revoke all on function public.sincronizar(uuid, text, jsonb) from public, anon;
 grant execute on function public.sincronizar(uuid, text, jsonb) to authenticated;
+
 
 -- ===== 11-traspasos-cobros-auditoria.sql =====
 -- =====================================================================
@@ -4436,6 +4446,7 @@ end $$;
 revoke all on function public.sincronizar(uuid, text, jsonb) from public, anon;
 grant execute on function public.sincronizar(uuid, text, jsonb) to authenticated;
 
+
 -- ===== 12-pago-proveedor-cajas.sql =====
 -- =====================================================================
 -- 12 · V26.12 · Pago a proveedor repartido entre varias cajas (caja principal + operativas)
@@ -4525,6 +4536,7 @@ end $$;
 
 revoke all on function public.proveedor_pago_registrar(uuid, jsonb) from public, anon;
 grant execute on function public.proveedor_pago_registrar(uuid, jsonb) to authenticated;
+
 
 -- ===== 13-tiendanube.sql =====
 -- =====================================================================
@@ -4796,6 +4808,7 @@ revoke all on function public.tn_estado(uuid), public.tn_config_guardar(uuid, js
 grant execute on function public.tn_estado(uuid), public.tn_config_guardar(uuid, jsonb), public.tn_vincular(uuid, bigint, text, text),
   public.tn_ordenes_listar(uuid, text, int), public.tn_orden_registrar(uuid, bigint, text, boolean), public.tn_orden_liberar(uuid, bigint, text) to authenticated;
 
+
 -- ===== 14-auditoria-search-path.sql =====
 -- 14 · Auditoría V26.30 (2026-10-27): fija el search_path de las funciones auxiliares que el linter de Supabase
 -- marcó como «role mutable search_path». Es aditiva, idempotente y no cambia datos ni permisos.
@@ -4813,6 +4826,7 @@ begin
     end if;
   end loop;
 end $$;
+
 
 -- ===== 15-custodia-google.sql =====
 -- 15 · V26.31 · Ingresar SÓLO con Google (opcional): custodia de la llave de datos del comercio.
@@ -4847,7 +4861,7 @@ create policy custodia_eventos_leer on public.custodia_eventos for select to aut
 grant select on public.custodia_eventos to authenticated;
 
 
--- ======================= 16-ajustes-medios-pago.sql =======================
+-- ===== 16-ajustes-medios-pago.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 16 · V26.49 · 4.33 · Recargos y descuentos por medio de pago
 --
@@ -4899,7 +4913,7 @@ comment on function public.sincronizar(uuid, text, jsonb) is
   'Sincroniza cambios del equipo. V26.49 (16): cfg/payadj (sólo admin) y validación de pagos con ajuste por medio de pago.';
 
 
--- ======================= 17-fiado-cc-cortes.sql =======================
+-- ===== 17-fiado-cc-cortes.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 17 · V26.49 · 4.34 · Fiado / Cuenta corriente y cortes X
 --
@@ -4946,7 +4960,7 @@ end
 $mig$;
 
 
--- ======================= 18-telegram.sql =======================
+-- ===== 18-telegram.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 18 · V26.52 · 4.35 · R2AVE en Telegram (@R2aveBot) — sólo Almacén RAVE
 --
@@ -5341,6 +5355,7 @@ do $$ declare f text; begin
   end loop;
 end $$;
 
+
 -- ===== 19-liberar-caja.sql =====
 -- SISTEMA VB · 19 · Liberar el número de caja de un equipo que ya no se usa (V26.53)
 -- Cada navegador/equipo reserva su número de caja (registrar_caja) para que los tickets no se repitan.
@@ -5367,6 +5382,7 @@ begin
 end $$;
 revoke all on function public.liberar_caja(uuid, int, text) from public, anon;
 grant execute on function public.liberar_caja(uuid, int, text) to authenticated;
+
 
 -- ===== 20-fidelizacion-operacion.sql =====
 -- =====================================================================
@@ -5438,6 +5454,7 @@ begin
 end
 $mig$;
 
+
 -- ===== 21-tarjeta-digital.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 21 · V26.57 · Tarjeta digital del cliente: club_estado devuelve también el SALDO del monedero
@@ -5493,6 +5510,8 @@ end $$;
 revoke all on function public.club_estado(text, text) from public;
 grant execute on function public.club_estado(text, text) to anon, authenticated;
 
+
+-- ===== 22-crm.sql =====
 -- =====================================================================
 -- SISTEMA RAVE · 22 · V26.60 · CRM omnicanal (fase 1, sin costos)
 --
@@ -5662,6 +5681,7 @@ end $$;
 revoke all on function public.crm_entrantes_marcar(uuid, bigint[], text) from public, anon;
 grant execute on function public.crm_entrantes_marcar(uuid, bigint[], text) to authenticated;
 
+
 -- ===== 23-rrhh.sql =====
 -- =====================================================================
 -- SISTEMA VB · 23 · V26.64 · Recursos Humanos (Plan Micro / Plan Completo)
@@ -5709,6 +5729,7 @@ begin
 end
 $mig$;
 
+
 -- ===== 24-restablecer-acceso.sql =====
 -- =====================================================================
 -- 24 · V26.66 · El administrador restablece el acceso de alguien de su equipo EN UN PASO
@@ -5750,6 +5771,7 @@ begin
 end $$;
 revoke all on function public.restablecer_acceso_miembro(uuid, uuid, text, jsonb) from public, anon;
 grant execute on function public.restablecer_acceso_miembro(uuid, uuid, text, jsonb) to authenticated;
+
 
 -- ===== 25-sello-nfc-mostrador.sql =====
 -- =====================================================================
@@ -5891,6 +5913,7 @@ begin
 end $$;
 revoke all on function public.sello_resolver(uuid, bigint, text, text) from public, anon;
 grant execute on function public.sello_resolver(uuid, bigint, text, text) to authenticated;
+
 
 -- ===== 26-reparto.sql =====
 -- =====================================================================
@@ -6098,6 +6121,7 @@ grant execute on function public.reparto_estado_poner(uuid, text, text, text, te
 revoke all on function public.reparto_estado_ver(text, text[]) from public;
 grant execute on function public.reparto_estado_ver(text, text[]) to anon, authenticated;
 
+
 -- ===== 27-finanzas-contable.sql =====
 -- =====================================================================
 -- 27 · V26.72 · Finanzas y Contabilidad de gestión
@@ -6186,6 +6210,7 @@ $mig$;
 -- select position('''asiento''' in pg_get_functiondef('public.sincronizar(uuid,text,jsonb)'::regprocedure)) > 0,
 --        public.rave_puede_escribir('contador','audit','x') and not public.rave_puede_escribir('contador','asiento','x'),
 --        public.rave_puede_escribir('supervisor','asiento','x') and not public.rave_puede_escribir('mostrador','asiento','x');
+
 
 -- ===== 28-push.sql =====
 -- =====================================================================
@@ -6676,6 +6701,7 @@ begin
 end
 $mig$;
 
+
 -- ===== 29-omnicanal-finanzas.sql =====
 -- =====================================================================
 -- 29 · V26.74 · CRM omnicanal (conexión automática OAuth, eventos y webhooks, claves de API) y Finanzas para comercios
@@ -7048,6 +7074,7 @@ alter function public.push_dist_m(double precision, double precision, double pre
 revoke all on function public.vb_ev_registros() from public, anon, authenticated;
 revoke all on function public.vb_ev_entrantes() from public, anon, authenticated;
 
+
 -- ===== 30-gestion-integral.sql =====
 -- =====================================================================
 -- 30-gestion-integral.sql · V26.78 · Sistema Vincular Business
@@ -7149,6 +7176,7 @@ returns int language sql stable set search_path = public as $$ select 30 $$;
 revoke all on function public.vb_version() from public, anon;
 grant execute on function public.vb_version() to authenticated;
 
+
 -- ===== 31-pipeline.sql =====
 -- =====================================================================
 -- 31-pipeline.sql · V26.79 · Sistema Vincular Business
@@ -7189,6 +7217,7 @@ create or replace function public.vb_version()
 returns int language sql stable set search_path = public as $$ select 31 $$;
 revoke all on function public.vb_version() from public, anon;
 grant execute on function public.vb_version() to authenticated;
+
 
 -- ===== 32-licencias.sql =====
 -- =====================================================================
@@ -7305,6 +7334,7 @@ returns int language sql stable set search_path = public as $$ select 32 $$;
 revoke all on function public.vb_version() from public, anon;
 grant execute on function public.vb_version() to authenticated;
 
+
 -- ===== 33-licencias-combos.sql =====
 -- =====================================================================
 -- 33-licencias-combos.sql · Licencias alineadas con la web de Vincular Business
@@ -7368,7 +7398,583 @@ returns int language sql stable set search_path = public as $$ select 33 $$;
 revoke all on function public.vb_version() from public, anon;
 grant execute on function public.vb_version() to authenticated;
 
--- ===== 41-fotos-productos.sql (V27.75 · las fotos de los productos no se pierden; va en todos los comercios) =====
+
+-- ===== 34-preventa-logistica.sql =====
+-- =====================================================================
+-- 34-preventa-logistica.sql · V27.16 · Sistema Vincular Business
+-- Preventa y logística en la calle (Sprints 1 a 5):
+--  1) Colecciones nuevas en sincronizar():
+--       cambio (cambios y averías) · evid (fichas de fotos y firmas, sólo alta) · clog (auditoría de campo, sólo alta)
+--       devt (devoluciones en tránsito) · aviso (avisos al preventista)
+--  2) Permisos de escritura por rol (rave_puede_escribir).
+--  3) Bucket privado «evidencias» en Storage: cada comercio sube y ve sólo lo suyo; nadie puede reemplazar ni borrar una foto.
+--  4) auditoria_campo: copia inmutable de cada evento de campo (check-in, pedido, cambio, rechazo, entrega, cobro).
+--  5) vb_version() = 34: el sistema la consulta antes de subir estas colecciones y las fotos.
+-- Aditivo e idempotente: no borra ni cambia datos. Requiere 01 a 33.
+-- =====================================================================
+
+-- ---------- 1) sincronización: colecciones nuevas ----------
+do $mig$
+declare
+  d text;
+  ot constant text := $o$'acop','plog','lblq','hold','vale','deal'];$o$;
+  nt constant text := $n$'acop','plog','lblq','hold','vale','deal','cambio','evid','clog','devt','aviso'];$n$;
+  ou constant text := $o$'finiva','visit','gps','plog'];$o$;
+  nu constant text := $n$'finiva','visit','gps','plog','evid','clog'];$n$;
+begin
+  select pg_get_functiondef('public.sincronizar(uuid,text,jsonb)'::regprocedure) into d;
+  if position('''clog''' in d) = 0 then
+    if position(ot in d) = 0 or position(ou in d) = 0 then raise exception '34: no encontré las listas de sincronizar (¿falta correr 30 a 33?)'; end if;
+    d := replace(d, ot, nt);
+    d := replace(d, ou, nu);
+    execute d;
+  end if;
+end
+$mig$;
+
+-- ---------- 2) permisos de escritura por rol ----------
+do $mig$
+declare
+  d text;
+  os constant text := $o$'lblq','hold','vale','deal')$o$;
+  ns constant text := $n$'lblq','hold','vale','deal','cambio','evid','clog','devt','aviso')$n$;
+  om constant text := $o$'acop','plog','lblq','hold','deal')$o$;
+  nm constant text := $n$'acop','plog','lblq','hold','deal','cambio','evid','clog','devt','aviso')$n$;
+  orp constant text := $o$('envio','ruta','audit','fich','gps')$o$;
+  nrp constant text := $n$('envio','ruta','audit','fich','gps','evid','clog','devt')$n$;
+  opv constant text := $o$('pedv','visit','cobrr','gps','audit','fich')$o$;
+  npv constant text := $n$('pedv','visit','cobrr','gps','audit','fich','cambio','evid','clog','aviso')$n$;
+  odp constant text := $o$'plog','lblq','audit','fich')$o$;
+  ndp constant text := $n$'plog','lblq','audit','fich','devt','evid','clog')$n$;
+begin
+  select pg_get_functiondef('public.rave_puede_escribir(text,text,text)'::regprocedure) into d;
+  if position('''clog''' in d) = 0 then
+    if position(os in d) = 0 or position(om in d) = 0 or position(orp in d) = 0 or position(opv in d) = 0 or position(odp in d) = 0 then
+      raise exception '34: no encontré las listas de rave_puede_escribir (¿falta correr 30?)';
+    end if;
+    d := replace(d, os, ns);
+    d := replace(d, om, nm);
+    d := replace(d, orp, nrp);
+    d := replace(d, opv, npv);
+    d := replace(d, odp, ndp);
+    execute d;
+  end if;
+end
+$mig$;
+
+-- ---------- 3) Storage: bucket privado «evidencias» (ruta: <comercio>/<AAAA-MM>/<id>.<ext>) ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('evidencias', 'evidencias', false, 614400, array['image/webp','image/jpeg','image/png'])
+on conflict (id) do update set public = false, file_size_limit = 614400, allowed_mime_types = array['image/webp','image/jpeg','image/png'];
+
+drop policy if exists "evidencias: subir a mi comercio" on storage.objects;
+create policy "evidencias: subir a mi comercio" on storage.objects for insert to authenticated
+  with check (bucket_id = 'evidencias' and (storage.foldername(name))[1] in (select c::text from public.mis_comercios() c));
+drop policy if exists "evidencias: ver las de mi comercio" on storage.objects;
+create policy "evidencias: ver las de mi comercio" on storage.objects for select to authenticated
+  using (bucket_id = 'evidencias' and (storage.foldername(name))[1] in (select c::text from public.mis_comercios() c));
+-- sin políticas de update ni delete: una evidencia subida no se reemplaza ni se borra
+
+-- ---------- 4) auditoría de campo inmutable ----------
+create table if not exists public.auditoria_campo (
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  id          text not null,
+  datos       jsonb not null,
+  usuario_id  uuid,
+  recibido    timestamptz not null default clock_timestamp(),
+  primary key (comercio_id, id)
+);
+alter table public.auditoria_campo enable row level security;
+drop policy if exists "leer auditoria de campo de mi comercio" on public.auditoria_campo;
+create policy "leer auditoria de campo de mi comercio" on public.auditoria_campo for select to authenticated
+  using (comercio_id in (select public.mis_comercios()));
+revoke all on public.auditoria_campo from anon;
+revoke insert, update, delete, truncate on public.auditoria_campo from authenticated;
+
+create or replace function public.auditoria_campo_copiar()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.coleccion = 'clog' and not new.borrado then
+    insert into public.auditoria_campo (comercio_id, id, datos, usuario_id)
+    values (new.comercio_id, new.id, new.datos, new.usuario_id)
+    on conflict (comercio_id, id) do nothing;   -- la primera versión queda para siempre
+  end if;
+  return new;
+end $$;
+revoke all on function public.auditoria_campo_copiar() from public, anon, authenticated;
+drop trigger if exists auditoria_campo_copiar on public.registros;
+create trigger auditoria_campo_copiar after insert or update on public.registros
+  for each row when (new.coleccion = 'clog') execute function public.auditoria_campo_copiar();
+
+-- ---------- 5) versión del esquema ----------
+create or replace function public.vb_version()
+returns int language sql stable set search_path = public as $$ select 34 $$;
+revoke all on function public.vb_version() from public, anon;
+grant execute on function public.vb_version() to authenticated;
+
+
+-- ===== 35-licencias-respaldos.sql =====
+-- =====================================================================
+-- 35-licencias-respaldos.sql · Consola Vincular Business y respaldos automáticos
+--  · Prueba gratis automática de 30 días para cada comercio NUEVO (los
+--    existentes siguen sin licencia = sin restricciones).
+--  · Contacto del cliente, avisos enviados y «pago informado» en la licencia.
+--  · Acciones de alta/baja para el equipo VB (vb_licencia_accion). La baja
+--    nunca borra datos: primero hace un respaldo.
+--  · Respaldos diarios automáticos de cada comercio (pg_cron 03:15 ART):
+--    se guardan 7 diarios + 4 semanales (domingos), comprimidos, sin acceso
+--    directo desde la API. Solo el equipo VB y el dueño pueden descargarlos.
+-- Aditivo e idempotente. Requiere 01 a 34. vb_version() = 35.
+-- =====================================================================
+
+alter table public.licencias add column if not exists contacto_nombre   text;
+alter table public.licencias add column if not exists contacto_whatsapp text;
+alter table public.licencias add column if not exists avisos            jsonb not null default '{}'::jsonb;
+alter table public.licencias add column if not exists pago_informado    timestamptz;
+
+-- ---------- sistemas propios de Vincular Business: nunca vencen ni se dan de baja ----------
+create table if not exists public.vb_propios (
+  comercio_id uuid primary key references public.comercios(id) on delete cascade,
+  nota text, creado timestamptz not null default now()
+);
+alter table public.vb_propios enable row level security;
+revoke all on public.vb_propios from public, anon, authenticated;
+insert into public.vb_propios(comercio_id, nota)
+  select id, 'Sistema propio de Vincular Business (sin vencimientos)' from public.comercios where nombre = 'Almacén RAVE'
+  on conflict do nothing;
+-- por las dudas: un sistema propio no tiene licencia
+delete from public.licencias where comercio_id in (select comercio_id from public.vb_propios);
+
+-- ---------- estado efectivo (amplía el de 32) ----------
+create or replace function public.vb_lic_json(l public.licencias)
+returns jsonb language sql stable set search_path = public as $$
+  select jsonb_build_object(
+    'plan', l.plan, 'paquetes', to_jsonb(l.paquetes), 'estado_cargado', l.estado,
+    'vence', l.vence, 'gracia_dias', l.gracia_dias,
+    'estado', case
+      when l.estado = 'suspendida' then 'suspendida'
+      when l.vence is null or l.vence >= current_date then l.estado
+      when l.vence + l.gracia_dias >= current_date then 'gracia'
+      else 'vencida' end,
+    'dias', case when l.vence is null then null else l.vence - current_date end,
+    'contacto_nombre', l.contacto_nombre, 'contacto_whatsapp', l.contacto_whatsapp,
+    'avisos', l.avisos, 'pago_informado', l.pago_informado, 'nota', l.nota)
+$$;
+
+-- ---------- prueba gratis automática para comercios nuevos ----------
+create or replace function public.vb_lic_prueba_nueva()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists(select 1 from public.vb_propios where comercio_id = new.id) then return new; end if;
+  insert into public.licencias(comercio_id, plan, estado, vence, nota, actualizado_por)
+  values (new.id, 'esencial', 'prueba', current_date + 30, 'Prueba gratis automática', 'sistema')
+  on conflict (comercio_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists vb_lic_prueba_nueva on public.comercios;
+create trigger vb_lic_prueba_nueva after insert on public.comercios
+  for each row execute function public.vb_lic_prueba_nueva();
+
+-- ---------- respaldos ----------
+create table if not exists public.respaldos (
+  id          bigint generated always as identity primary key,
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  creado      timestamptz not null default now(),
+  tipo        text not null default 'diario' check (tipo in ('diario','semanal','manual','previo')),
+  filas       int not null,
+  bytes       int not null,
+  sha256      text not null,
+  hasta       timestamptz,
+  datos       text not null
+);
+do $$ begin
+  begin alter table public.respaldos alter column datos set compression lz4; exception when others then null; end;
+end $$;
+create index if not exists respaldos_comercio on public.respaldos(comercio_id, creado desc);
+alter table public.respaldos enable row level security;
+revoke all on public.respaldos from public, anon, authenticated;
+
+-- Crea un respaldo de un comercio (uso interno: lo llaman el cron y las funciones de abajo).
+create or replace function public.vb_respaldo_hacer(p_comercio uuid, p_tipo text default 'manual')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare t text; n int; h timestamptz; rid bigint;
+begin
+  select count(*), max(actualizado),
+         jsonb_build_object('formato','vb-respaldo-1','comercio',p_comercio,'creado',now(),
+           'registros', coalesce(jsonb_agg(jsonb_build_object('c',coleccion,'i',id,'d',datos,'b',borrado,'u',actualizado)
+                                  order by coleccion, id), '[]'::jsonb))::text
+    into n, h, t
+    from public.registros where comercio_id = p_comercio;
+  insert into public.respaldos(comercio_id, tipo, filas, bytes, sha256, hasta, datos)
+  values (p_comercio, p_tipo, n, octet_length(t), encode(extensions.digest(t,'sha256'),'hex'), h, t)
+  returning id into rid;
+  return jsonb_build_object('id', rid, 'filas', n, 'bytes', octet_length(t));
+end $$;
+revoke all on function public.vb_respaldo_hacer(uuid,text) from public, anon, authenticated;
+
+-- Respaldo diario de todos los comercios + limpieza (7 diarios, 4 semanales; manuales/previos: 90 días).
+create or replace function public.vb_respaldos_tick()
+returns int language plpgsql security definer set search_path = public as $$
+declare c record; k int := 0; ultimo timestamptz; cambio timestamptz;
+begin
+  for c in select id from public.comercios loop
+    select max(creado) into ultimo from public.respaldos where comercio_id = c.id and tipo in ('diario','semanal');
+    select max(actualizado) into cambio from public.registros where comercio_id = c.id;
+    -- sin cambios desde el último respaldo: no duplica (el anterior sigue siendo válido)
+    if ultimo is not null and (cambio is null or cambio <= ultimo) and ultimo > now() - interval '7 days' then continue; end if;
+    perform public.vb_respaldo_hacer(c.id, case when extract(dow from now() at time zone 'America/Argentina/Salta') = 0 then 'semanal' else 'diario' end);
+    k := k + 1;
+  end loop;
+  delete from public.respaldos r where r.tipo = 'diario' and r.id not in
+    (select id from public.respaldos x where x.comercio_id = r.comercio_id and x.tipo = 'diario' order by creado desc limit 7);
+  delete from public.respaldos r where r.tipo = 'semanal' and r.id not in
+    (select id from public.respaldos x where x.comercio_id = r.comercio_id and x.tipo = 'semanal' order by creado desc limit 4);
+  delete from public.respaldos where tipo in ('manual','previo') and creado < now() - interval '90 days';
+  return k;
+end $$;
+revoke all on function public.vb_respaldos_tick() from public, anon, authenticated;
+
+do $$ begin
+  perform cron.unschedule('vb-respaldos') where exists (select 1 from cron.job where jobname = 'vb-respaldos');
+  perform cron.schedule('vb-respaldos', '15 6 * * *', 'select public.vb_respaldos_tick()');  -- 03:15 en Argentina
+end $$;
+
+-- Lista de respaldos (equipo VB o dueño/admin del comercio).
+create or replace function public.vb_respaldos_listar(p_comercio uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.vb_es_staff() and coalesce(public.rol_en(p_comercio),'') <> 'admin' then
+    return jsonb_build_object('err','sin acceso'); end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id',id,'creado',creado,'tipo',tipo,'filas',filas,'bytes',bytes,'sha256',sha256) order by creado desc)
+    from public.respaldos where comercio_id = p_comercio), '[]'::jsonb);
+end $$;
+
+-- Descarga de un respaldo (texto JSON).
+create or replace function public.vb_respaldo_bajar(p_id bigint)
+returns text language plpgsql stable security definer set search_path = public as $$
+declare r public.respaldos;
+begin
+  select * into r from public.respaldos where id = p_id;
+  if not found then return null; end if;
+  if not public.vb_es_staff() and coalesce(public.rol_en(r.comercio_id),'') <> 'admin' then return null; end if;
+  return r.datos;
+end $$;
+
+-- Respaldo a pedido (equipo VB o dueño/admin), máximo uno cada 10 minutos por comercio.
+create or replace function public.vb_respaldo_ahora(p_comercio uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public.vb_es_staff() and coalesce(public.rol_en(p_comercio),'') <> 'admin' then
+    return jsonb_build_object('err','sin acceso'); end if;
+  if exists(select 1 from public.respaldos where comercio_id = p_comercio and tipo = 'manual' and creado > now() - interval '10 minutes') then
+    return jsonb_build_object('err','Ya se hizo un respaldo hace menos de 10 minutos'); end if;
+  return public.vb_respaldo_hacer(p_comercio, 'manual');
+end $$;
+
+-- ---------- acciones de alta y baja (solo equipo VB) ----------
+-- activar: plan activo por p_dias (30 por defecto) desde hoy o desde el vencimiento si todavía no venció.
+-- extender: suma p_dias al vencimiento actual sin cambiar el estado.
+-- prueba: reinicia una prueba gratis de p_dias.  suspender: baja (respaldo previo, no borra nada).
+-- reactivar: vuelve a 'activa' sin tocar el vencimiento.
+create or replace function public.vb_licencia_accion(p_comercio uuid, p_accion text, p_dias int default 30,
+  p_plan text default null, p_paquetes text[] default null, p_nota text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare l public.licencias; base date; d int := greatest(1, least(800, coalesce(p_dias,30)));
+begin
+  if not public.vb_es_staff() then return jsonb_build_object('err','solo Vincular Business'); end if;
+  if p_accion not in ('activar','extender','prueba','suspender','reactivar') then return jsonb_build_object('err','acción inválida'); end if;
+  if not exists(select 1 from public.comercios where id = p_comercio) then return jsonb_build_object('err','comercio inexistente'); end if;
+  if exists(select 1 from public.vb_propios where comercio_id = p_comercio) then return jsonb_build_object('err','Sistema propio de Vincular Business: no tiene vencimientos'); end if;
+  insert into public.licencias(comercio_id, estado, vence, actualizado_por) values (p_comercio, 'prueba', current_date + 30, public.mi_email())
+    on conflict (comercio_id) do nothing;
+  select * into l from public.licencias where comercio_id = p_comercio for update;
+  if p_accion = 'suspender' then perform public.vb_respaldo_hacer(p_comercio, 'previo'); end if;
+  base := case when l.vence is not null and l.vence >= current_date then l.vence else current_date end;
+  update public.licencias set
+    plan = coalesce(p_plan, plan),
+    paquetes = coalesce((select array_agg(distinct x order by x) from unnest(p_paquetes) x), paquetes),
+    estado = case p_accion when 'activar' then 'activa' when 'prueba' then 'prueba' when 'suspender' then 'suspendida'
+                           when 'reactivar' then 'activa' else estado end,
+    vence = case p_accion when 'activar' then base + d when 'extender' then base + d when 'prueba' then current_date + d else vence end,
+    avisos = case when p_accion in ('activar','extender','prueba') then '{}'::jsonb else avisos end,
+    pago_informado = case when p_accion = 'activar' then null else pago_informado end,
+    nota = coalesce(left(p_nota,500), nota), actualizado = now(), actualizado_por = public.mi_email()
+  where comercio_id = p_comercio returning * into l;
+  if l.plan not in ('esencial','profesional','mayorista','total','medida') then raise exception 'plan inválido'; end if;
+  return public.vb_lic_json(l);
+end $$;
+
+-- Contacto del cliente (para los avisos por WhatsApp).
+create or replace function public.vb_licencia_contacto(p_comercio uuid, p_nombre text, p_whatsapp text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare l public.licencias;
+begin
+  if not public.vb_es_staff() then return jsonb_build_object('err','solo Vincular Business'); end if;
+  if exists(select 1 from public.vb_propios where comercio_id = p_comercio) then return jsonb_build_object('err','Sistema propio de Vincular Business'); end if;
+  insert into public.licencias(comercio_id, estado, vence, actualizado_por) values (p_comercio, 'prueba', current_date + 30, public.mi_email())
+    on conflict (comercio_id) do nothing;
+  update public.licencias set contacto_nombre = left(nullif(trim(p_nombre),''),80),
+    contacto_whatsapp = nullif(regexp_replace(coalesce(p_whatsapp,''),'\D','','g'),''), actualizado = now()
+  where comercio_id = p_comercio returning * into l;
+  return public.vb_lic_json(l);
+end $$;
+
+-- Marca un aviso como enviado (d10, d3, d1, vencida) para no repetirlo.
+create or replace function public.vb_licencia_avisado(p_comercio uuid, p_aviso text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public.vb_es_staff() then return jsonb_build_object('err','solo Vincular Business'); end if;
+  if p_aviso not in ('d10','d3','d1','vencida') then return jsonb_build_object('err','aviso inválido'); end if;
+  update public.licencias set avisos = avisos || jsonb_build_object(p_aviso, now()) where comercio_id = p_comercio;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- El cliente avisa que pagó (lo ve el equipo VB en la consola).
+create or replace function public.mi_licencia_pague(p_comercio uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(public.rol_en(p_comercio),'') <> 'admin' then return jsonb_build_object('err','sin acceso'); end if;
+  update public.licencias set pago_informado = now() where comercio_id = p_comercio;
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Lista para la consola (amplía la de 32 con respaldos y dueño).
+create or replace function public.vb_comercios_listar()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.vb_es_staff() then return jsonb_build_object('err','solo Vincular Business'); end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'nombre', c.nombre, 'rubro', c.rubro, 'creado', c.creado,
+      'miembros', (select count(*) from public.miembros m where m.comercio_id = c.id),
+      'registros', (select count(*) from public.registros r where r.comercio_id = c.id),
+      'ultimo_uso', (select max(actualizado) from public.registros r where r.comercio_id = c.id),
+      'respaldo', (select jsonb_build_object('creado', creado, 'tipo', tipo, 'filas', filas) from public.respaldos x
+                    where x.comercio_id = c.id order by creado desc limit 1),
+      'respaldos', (select count(*) from public.respaldos x where x.comercio_id = c.id),
+      'propio', exists(select 1 from public.vb_propios p where p.comercio_id = c.id),
+      'licencia', case when l.comercio_id is null then null else public.vb_lic_json(l) end) order by c.creado)
+    from public.comercios c left join public.licencias l on l.comercio_id = c.id), '[]'::jsonb);
+end $$;
+
+revoke all on function public.vb_respaldos_listar(uuid), public.vb_respaldo_bajar(bigint), public.vb_respaldo_ahora(uuid),
+  public.vb_licencia_accion(uuid,text,int,text,text[],text), public.vb_licencia_contacto(uuid,text,text),
+  public.vb_licencia_avisado(uuid,text), public.mi_licencia_pague(uuid), public.vb_comercios_listar(),
+  public.vb_lic_prueba_nueva() from public, anon;
+revoke all on function public.vb_lic_prueba_nueva() from authenticated;
+grant execute on function public.vb_respaldos_listar(uuid), public.vb_respaldo_bajar(bigint), public.vb_respaldo_ahora(uuid),
+  public.vb_licencia_accion(uuid,text,int,text,text[],text), public.vb_licencia_contacto(uuid,text,text),
+  public.vb_licencia_avisado(uuid,text), public.mi_licencia_pague(uuid), public.vb_comercios_listar() to authenticated;
+
+create or replace function public.mi_licencia(p_comercio uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare l public.licencias;
+begin
+  if public.rol_en(p_comercio) is null and not public.vb_es_staff() then
+    return jsonb_build_object('err','sin acceso'); end if;
+  if exists(select 1 from public.vb_propios where comercio_id = p_comercio) then
+    return jsonb_build_object('propio', true); end if;
+  select * into l from public.licencias where comercio_id = p_comercio;
+  if not found then return null; end if;
+  return public.vb_lic_json(l);
+end $$;
+revoke all on function public.mi_licencia(uuid) from public, anon;
+grant execute on function public.mi_licencia(uuid) to authenticated;
+
+create or replace function public.vb_version()
+returns int language sql stable set search_path = public as $$ select 35 $$;
+revoke all on function public.vb_version() from public, anon;
+grant execute on function public.vb_version() to authenticated;
+
+
+-- ===== 36-agenda-crm.sql =====
+-- =====================================================================
+-- 36-agenda-crm.sql · V27.25 · Sistema Vincular Business
+-- Agenda y «Hoy» de Atención al cliente: colección «ctask» (tareas, llamadas, reuniones, visitas y notas)
+-- en sincronizar(); escritura para administrador, supervisor, mostrador y operador (las mismas listas
+-- que «deal»); vb_version() = 36. Aditivo e idempotente: no borra ni cambia datos. Requiere 01 a 35.
+-- =====================================================================
+do $mig$
+declare d text;
+begin
+  select pg_get_functiondef('public.sincronizar(uuid,text,jsonb)'::regprocedure) into d;
+  if position('''ctask''' in d) = 0 then
+    if position($o$'clog','devt','aviso']$o$ in d) = 0 then raise exception '36: no encontré la lista de sincronizar (¿falta correr 35?)'; end if;
+    d := replace(d, $o$'clog','devt','aviso']$o$, $n$'clog','devt','aviso','ctask']$n$);
+    execute d;
+  end if;
+end
+$mig$;
+
+do $mig$
+declare d text;
+begin
+  select pg_get_functiondef('public.rave_puede_escribir(text,text,text)'::regprocedure) into d;
+  if position('''ctask''' in d) = 0 then
+    -- toda lista que ya permite «deal» permite también «ctask»
+    if position($o$'deal'$o$ in d) = 0 then raise exception '36: no encontré «deal» en rave_puede_escribir (¿falta correr 31?)'; end if;
+    d := replace(d, $o$'deal'$o$, $n$'deal','ctask'$n$);
+    execute d;
+  end if;
+end
+$mig$;
+
+create or replace function public.vb_version()
+returns int language sql stable set search_path = public as $$ select 36 $$;
+revoke all on function public.vb_version() from public, anon;
+grant execute on function public.vb_version() to authenticated;
+
+
+-- ===== 37-prueba-14-dias.sql =====
+-- =====================================================================
+-- 37-prueba-14-dias.sql · V27.25 · Sistema Vincular Business
+-- La prueba gratis de los comercios nuevos pasa de 30 a 14 días (las licencias que ya existen no se tocan).
+-- Aditivo e idempotente. Requiere 35.
+-- =====================================================================
+do $mig$
+declare d text; f text;
+begin
+  foreach f in array array['public.vb_lic_prueba_nueva()','public.vb_licencia_accion(uuid,text,integer,text,text[],text)'] loop
+    select pg_get_functiondef(f::regprocedure) into d;
+    if position('current_date + 30' in d) > 0 then
+      d := replace(d, 'current_date + 30', 'current_date + 14');
+      execute d;
+    end if;
+  end loop;
+end
+$mig$;
+
+
+-- ===== 38-preventistas.sql =====
+-- =====================================================================
+-- 38-preventistas.sql · V27.26 · Sistema Vincular Business
+-- Preventistas y rutas + reposición automática: colecciones «prevr» (preventistas) y «repo» (reglas de
+-- reposición por producto) en sincronizar(); escritura con los mismos permisos que «prod» (productos);
+-- vb_version() = 38. Las órdenes de compra siguen por el circuito de compras del servidor.
+-- Aditivo e idempotente: no borra ni cambia datos. Requiere 01 a 37.
+-- =====================================================================
+do $mig$
+declare d text;
+begin
+  select pg_get_functiondef('public.sincronizar(uuid,text,jsonb)'::regprocedure) into d;
+  if position('''prevr''' in d) = 0 then
+    if position($o$'devt','aviso','ctask']$o$ in d) = 0 then raise exception '38: no encontré la lista de sincronizar (¿falta correr 36?)'; end if;
+    d := replace(d, $o$'devt','aviso','ctask']$o$, $n$'devt','aviso','ctask','prevr','repo']$n$);
+    execute d;
+  end if;
+end
+$mig$;
+
+do $mig$
+declare d text;
+begin
+  select pg_get_functiondef('public.rave_puede_escribir(text,text,text)'::regprocedure) into d;
+  if position('''prevr''' in d) = 0 then
+    -- toda lista que permite «prod» (productos) permite también preventistas y reglas
+    if position($o$'prod',$o$ in d) = 0 then raise exception '38: no encontré «prod» en rave_puede_escribir'; end if;
+    d := replace(d, $o$'prod',$o$, $n$'prod','prevr','repo',$n$);
+    execute d;
+  end if;
+end
+$mig$;
+
+create or replace function public.vb_version()
+returns int language sql stable set search_path = public as $$ select 38 $$;
+revoke all on function public.vb_version() from public, anon;
+grant execute on function public.vb_version() to authenticated;
+
+
+-- ===== 39-push-clientes.sql =====
+-- =====================================================================
+-- 39-push-clientes.sql · V27.27 · Sistema Vincular Business
+-- push_subs_clientes(p_comercio): ids de los clientes del Club que tienen los avisos push activos en al
+-- menos un celular (sólo ids, nunca las direcciones de envío ni llaves). Para que «Suscriptos» muestre
+-- quién ya los activó y a quién conviene invitar. Sólo miembros del comercio. Idempotente.
+-- =====================================================================
+create or replace function public.push_subs_clientes(p_comercio uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.rol_en(p_comercio) is null then raise exception 'sin permiso' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(distinct cliente) from public.push_subs where comercio_id = p_comercio and cliente is not null), '[]'::jsonb);
+end $$;
+revoke all on function public.push_subs_clientes(uuid) from public, anon;
+grant execute on function public.push_subs_clientes(uuid) to authenticated;
+
+
+-- ===== 40-productos-web.sql =====
+-- =====================================================================
+-- 40-productos-web.sql · V27.31 · Sistema Vincular Business
+-- Alta de productos desde internet (función «productos»):
+--  · productos_maestro: fichas PÚBLICAS de producto confirmadas por algún comercio (nombre, marca, presentación,
+--    descripción, categoría de la fuente, unidad). Nunca precio, costo, stock, comercio ni usuario.
+--    Lectura: miembros de algún comercio. Escritura: sólo la función (service_role) por productos_maestro_aportar.
+--    El aporte está APAGADO por defecto en el sistema (Configuración: «compartir fichas»), hasta que el dueño lo acepte.
+--  · productos_web_uso: contador diario por comercio (búsquedas y búsquedas con IA) para los límites y el costo visible.
+-- Idempotente.
+-- =====================================================================
+create table if not exists public.productos_maestro (
+  barcode text primary key check (barcode ~ '^[0-9]{8,14}$'),
+  ficha jsonb not null,
+  fuente text not null default 'comercio',
+  confianza numeric not null default 0.9,
+  confirmaciones int not null default 0,
+  creado timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+alter table public.productos_maestro enable row level security;
+drop policy if exists productos_maestro_leer on public.productos_maestro;
+create policy productos_maestro_leer on public.productos_maestro for select to authenticated
+  using (exists (select 1 from public.miembros m where m.usuario_id = auth.uid()));
+revoke insert, update, delete on public.productos_maestro from anon, authenticated;
+
+create table if not exists public.productos_web_uso (
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  dia date not null default current_date,
+  consultas int not null default 0,
+  con_ia int not null default 0,
+  primary key (comercio_id, dia)
+);
+alter table public.productos_web_uso enable row level security;
+drop policy if exists productos_web_uso_leer on public.productos_web_uso;
+create policy productos_web_uso_leer on public.productos_web_uso for select to authenticated
+  using (public.rol_en(comercio_id) is not null);
+revoke insert, update, delete on public.productos_web_uso from anon, authenticated;
+
+-- suma una búsqueda (o una con IA) y devuelve el uso del día · sólo la función
+create or replace function public.productos_web_contar(p_comercio uuid, p_ia boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare r public.productos_web_uso;
+begin
+  insert into public.productos_web_uso as u (comercio_id, dia, consultas, con_ia)
+  values (p_comercio, current_date, case when p_ia then 0 else 1 end, case when p_ia then 1 else 0 end)
+  on conflict (comercio_id, dia) do update set
+    consultas = u.consultas + case when p_ia then 0 else 1 end,
+    con_ia = u.con_ia + case when p_ia then 1 else 0 end
+  returning * into r;
+  return jsonb_build_object('consultas', r.consultas, 'con_ia', r.con_ia);
+end $$;
+revoke all on function public.productos_web_contar(uuid, boolean) from public, anon, authenticated;
+grant execute on function public.productos_web_contar(uuid, boolean) to service_role;
+
+-- aporta una ficha confirmada: suma una confirmación y reemplaza la ficha sólo con datos públicos · sólo la función
+create or replace function public.productos_maestro_aportar(p_barcode text, p_ficha jsonb)
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare f jsonb;
+begin
+  if p_barcode !~ '^[0-9]{8,14}$' or p_barcode ~ '^2[0-9]{12}$' then raise exception 'código inválido' using errcode = '22023'; end if;
+  f := jsonb_strip_nulls(jsonb_build_object(
+    'nombre', left(p_ficha->>'nombre', 80), 'marca', left(p_ficha->>'marca', 40), 'presentacion', left(p_ficha->>'presentacion', 40),
+    'descripcion', left(p_ficha->>'descripcion', 120), 'categoria_fuente', left(p_ficha->>'categoria_fuente', 120),
+    'unidad', case when p_ficha->>'unidad' in ('u','kg','l') then p_ficha->>'unidad' else 'u' end));
+  if coalesce(f->>'nombre', '') = '' then raise exception 'falta el nombre' using errcode = '22023'; end if;
+  insert into public.productos_maestro as m (barcode, ficha, fuente, confianza, confirmaciones)
+  values (p_barcode, f, 'comercio', 0.9, 1)
+  on conflict (barcode) do update set ficha = excluded.ficha, confirmaciones = m.confirmaciones + 1,
+    confianza = least(0.98, m.confianza + 0.01), actualizado = now();
+end $$;
+revoke all on function public.productos_maestro_aportar(text, jsonb) from public, anon, authenticated;
+grant execute on function public.productos_maestro_aportar(text, jsonb) to service_role;
+
+
+-- ===== 41-fotos-productos.sql =====
 -- =====================================================================
 -- 41-fotos-productos.sql · V27.75 · Sistema Vincular Business
 -- Las fotos de los productos ya no se pierden.
@@ -7412,6 +8018,279 @@ create trigger registros_prod_conserva_foto
   for each row when (new.coleccion = 'prod')
   execute function public.vb_prod_conserva_foto();
 
+
+-- ===== 48-mpago-buscar.sql =====
+-- V27.48 · cada minuto, la función «mpago» trae los cobros recientes de Mercado Pago (transferencias a alias/CVU incluidas).
+-- Si Mercado Pago no está configurado, la función responde 503 sin hacer nada. (Ya aplicada en el proyecto de Almacén RAVE.)
+create or replace function public.mp_tick() returns void language plpgsql security definer set search_path = public
+as $$
+begin
+  begin
+    perform net.http_post(url := 'https://rdvwrrroerxikfqvpgnh.supabase.co/functions/v1/mpago', body := '{"accion":"buscar"}'::jsonb, headers := '{"content-type":"application/json"}'::jsonb, timeout_milliseconds := 8000);
+  exception when others then null;
+  end;
+end $$;
+revoke all on function public.mp_tick() from public, anon, authenticated;
+select cron.unschedule(jobid) from cron.job where jobname = 'vb-mpago';
+select cron.schedule('vb-mpago', '* * * * *', 'select public.mp_tick()');
+
+
+-- ===== 49-asistente.sql =====
+-- =====================================================================
+-- SISTEMA VB · 49 · V27.89 · Asistente inteligente (voz, avisos e IA; atención a clientes por Telegram y WhatsApp)
+-- Correr DESPUÉS de 01..41 (18 y 22 incluidos). Se puede repetir. ADITIVA: no borra ni cambia datos ni funciones existentes.
+-- Tablas SIN acceso directo del navegador: todo pasa por funciones.
+--   asis_config   qué canales contestan a clientes (APAGADOS al instalar), IA y tope diario, y los datos públicos del comercio
+--   asis_numeros  WhatsApp del equipo autorizados → usuario del sistema (el rol sale de `miembros`, nunca del mensaje)
+--   asis_uso      consultas a la IA por día   ·  asis_listos  avisos marcados como resueltos desde Telegram
+-- =====================================================================
+create table if not exists public.asis_config (
+  comercio_id uuid primary key references public.comercios(id) on delete cascade,
+  publico_tg  boolean not null default false,
+  publico_wa  boolean not null default false,
+  ia          boolean not null default true,
+  ia_max_dia  int not null default 60 check (ia_max_dia between 0 and 1000),
+  datos       jsonb not null default '{}'::jsonb,
+  actualizado timestamptz not null default now(),
+  actualizado_por uuid references auth.users(id) on delete set null
+);
+create table if not exists public.asis_numeros (
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  numero      text not null check (numero ~ '^\d{8,16}$'),
+  usuario_id  uuid not null references auth.users(id) on delete cascade,
+  alta        timestamptz not null default now(),
+  primary key (comercio_id, numero)
+);
+create table if not exists public.asis_uso (comercio_id uuid not null, dia date not null, n int not null default 0, primary key (comercio_id, dia));
+create table if not exists public.asis_listos (comercio_id uuid not null, id text not null, hasta timestamptz not null, primary key (comercio_id, id));
+do $$ declare t text; begin
+  foreach t in array array['asis_config','asis_numeros','asis_uso','asis_listos'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon, authenticated', t);
+  end loop;
+end $$;
+
+-- número argentino sin 54 / 549, para comparar siempre igual
+create or replace function public.asis_num(p text) returns text language sql immutable set search_path = public as $$
+  select regexp_replace(regexp_replace(coalesce(p, ''), '\D', '', 'g'), '^549?', '') $$;
+
+create or replace function public.asis_json(p_comercio uuid, p_numeros boolean) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('publico_tg', coalesce(c.publico_tg, false), 'publico_wa', coalesce(c.publico_wa, false), 'ia', coalesce(c.ia, true),
+         'ia_max_dia', coalesce(c.ia_max_dia, 60), 'datos', coalesce(c.datos, '{}'::jsonb))
+      || case when p_numeros then jsonb_build_object('numeros', coalesce((select jsonb_agg(jsonb_build_object('numero', n.numero, 'email', m.email) order by n.alta)
+           from public.asis_numeros n join public.miembros m on m.comercio_id = n.comercio_id and m.usuario_id = n.usuario_id where n.comercio_id = p_comercio), '[]'::jsonb)) else '{}'::jsonb end
+    from (select 1) u left join public.asis_config c on c.comercio_id = p_comercio $$;
+
+-- ------------------------------------------------ del sistema (con la sesión del usuario)
+create or replace function public.asis_guardar(p_comercio uuid, p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare x jsonb; v_u uuid; v_n text; d jsonb := '{}'::jsonb; k text;
+begin
+  if not public.es_admin(p_comercio) then raise exception 'sólo el administrador' using errcode = '42501'; end if;
+  foreach k in array array['nombre','rubro','direccion','horarios','medios','envios','promos','turnos'] loop
+    d := d || jsonb_build_object(k, left(regexp_replace(coalesce(p->'datos'->>k, ''), '[<>{}[:cntrl:]]', ' ', 'g'), 240));
+  end loop;
+  insert into public.asis_config as c (comercio_id, publico_tg, publico_wa, ia, ia_max_dia, datos, actualizado, actualizado_por)
+  values (p_comercio, coalesce((p->>'publico_tg')::boolean, false), coalesce((p->>'publico_wa')::boolean, false), coalesce((p->>'ia')::boolean, true),
+          greatest(0, least(1000, coalesce((p->>'ia_max_dia')::int, 60))), d, now(), auth.uid())
+  on conflict (comercio_id) do update set publico_tg = excluded.publico_tg, publico_wa = excluded.publico_wa, ia = excluded.ia,
+    ia_max_dia = excluded.ia_max_dia, datos = excluded.datos, actualizado = now(), actualizado_por = excluded.actualizado_por;
+  if p ? 'numeros' then
+    delete from public.asis_numeros where comercio_id = p_comercio;
+    for x in select * from jsonb_array_elements(p->'numeros') limit 20 loop
+      v_n := regexp_replace(coalesce(x->>'numero', ''), '\D', '', 'g');
+      select usuario_id into v_u from public.miembros where comercio_id = p_comercio and lower(email) = lower(x->>'email') limit 1;
+      if v_u is null then raise exception 'no hay un usuario del sistema con el correo %', left(x->>'email', 80) using errcode = '22023'; end if;
+      if v_n !~ '^\d{8,16}$' then raise exception 'número inválido: %', left(x->>'numero', 30) using errcode = '22023'; end if;
+      insert into public.asis_numeros (comercio_id, numero, usuario_id) values (p_comercio, v_n, v_u) on conflict (comercio_id, numero) do update set usuario_id = excluded.usuario_id;
+    end loop;
+  end if;
+  return public.asis_json(p_comercio, true);
+end $$;
+
+-- ------------------------------------------------ sólo la nube (service_role)
+create or replace function public.asis_srv_config(p_comercio uuid, p_admin boolean default false) returns jsonb
+language sql stable security definer set search_path = public as $$ select public.asis_json(p_comercio, p_admin) $$;
+
+create or replace function public.asis_srv_ia(p_comercio uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v_on boolean; v_max int; v_n int;
+begin
+  select ia, ia_max_dia into v_on, v_max from public.asis_config where comercio_id = p_comercio;
+  v_on := coalesce(v_on, true); v_max := coalesce(v_max, 60);
+  if not v_on or v_max < 1 then return false; end if;
+  insert into public.asis_uso as u (comercio_id, dia, n) values (p_comercio, (now() at time zone 'America/Argentina/Buenos_Aires')::date, 1)
+  on conflict (comercio_id, dia) do update set n = u.n + 1 where u.n < v_max returning u.n into v_n;
+  return v_n is not null;
+end $$;
+
+-- lo ÚNICO que ve el modo público: productos publicados en el menú, precio y si hay o no hay
+create or replace function public.asis_srv_catalogo(p_comercio uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('n', left(trim(coalesce(datos->>'name', '') || ' ' || coalesce(datos->>'sub', '')), 120),
+           'p', coalesce((datos->>'price')::numeric, 0)::bigint,
+           'd', coalesce(datos->>'noStock', '') = 'true' or jsonb_typeof(datos->'kit') = 'array' or coalesce(nullif(datos->>'stock', ''), '0')::numeric > 0)), '[]'::jsonb)
+    from (select datos from public.registros where comercio_id = p_comercio and coleccion = 'prod' and not borrado and datos->>'menu' = 'true'
+             and coalesce(datos->>'active', 'true') <> 'false' and coalesce(datos->>'archived', 'false') <> 'true' limit 3000) q $$;
+
+create or replace function public.asis_srv_numero(p_comercio uuid, p_numero text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('ok', true, 'rol', m.rol, 'nombre', coalesce(m.nombre, m.email))
+    from public.asis_numeros n join public.miembros m on m.comercio_id = n.comercio_id and m.usuario_id = n.usuario_id
+   where n.comercio_id = p_comercio and public.asis_num(n.numero) = public.asis_num(p_numero) limit 1), jsonb_build_object('ok', false)) $$;
+
+-- ¿hay una persona del equipo atendiendo esa charla? (escribió en las últimas 3 horas) → el asistente no se mete
+create or replace function public.asis_srv_libre(p_comercio uuid, p_conv text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from public.registros where comercio_id = p_comercio and coleccion = 'cmsg' and not borrado and actualizado > now() - interval '4 hours'
+    and datos->>'conv' = p_conv and datos->>'dir' = 'out' and coalesce(datos->>'kind', '') <> 'bot'
+    and coalesce(nullif(datos->>'ts', ''), '0')::numeric > (extract(epoch from now()) - 10800) * 1000) $$;
+
+create or replace function public.asis_srv_listo(p_comercio uuid, p_id text) returns void
+language sql security definer set search_path = public as $$
+  insert into public.asis_listos (comercio_id, id, hasta) values (p_comercio, left(p_id, 12), now() + interval '30 days')
+  on conflict (comercio_id, id) do update set hasta = excluded.hasta $$;
+create or replace function public.asis_srv_listos(p_comercio uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(id), '[]'::jsonb) from public.asis_listos where comercio_id = p_comercio and hasta > now() $$;
+
+revoke all on function public.asis_num(text), public.asis_json(uuid, boolean), public.asis_guardar(uuid, jsonb), public.asis_srv_config(uuid, boolean), public.asis_srv_ia(uuid),
+  public.asis_srv_catalogo(uuid), public.asis_srv_numero(uuid, text), public.asis_srv_libre(uuid, text), public.asis_srv_listo(uuid, text), public.asis_srv_listos(uuid) from public, anon, authenticated;
+grant execute on function public.asis_guardar(uuid, jsonb) to authenticated;
+grant execute on function public.asis_srv_config(uuid, boolean), public.asis_srv_ia(uuid), public.asis_srv_catalogo(uuid), public.asis_srv_numero(uuid, text),
+  public.asis_srv_libre(uuid, text), public.asis_srv_listo(uuid, text), public.asis_srv_listos(uuid) to service_role;
+
+
+-- ===== 50-fichas-usuario.sql =====
+-- SISTEMA VB · 50 · V27.92 · Ficha del usuario (nombre, apellido, correo y celular). Correr después de 01. Se puede repetir. ADITIVA.
+-- La ficha llega CIFRADA desde el navegador con la llave del comercio ({iv, ct}); la base no puede leerla.
+-- Cada persona ve y guarda sólo la suya; el administrador ve todas las de su comercio.
+create table if not exists public.fichas_usuario (
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  usuario_id  uuid not null references auth.users(id) on delete cascade,
+  ficha       jsonb not null check (jsonb_typeof(ficha -> 'iv') = 'string' and jsonb_typeof(ficha -> 'ct') = 'string' and length(ficha::text) < 4000),
+  actualizado timestamptz not null default now(),
+  primary key (comercio_id, usuario_id)
+);
+alter table public.fichas_usuario enable row level security;
+revoke all on public.fichas_usuario from anon, authenticated;
+grant select, insert, update on public.fichas_usuario to authenticated;
+drop policy if exists fichas_leer on public.fichas_usuario;
+create policy fichas_leer on public.fichas_usuario for select to authenticated
+  using ((usuario_id = (select auth.uid()) and public.rol_en(comercio_id) is not null) or public.rol_en(comercio_id) = 'admin');
+drop policy if exists fichas_alta on public.fichas_usuario;
+create policy fichas_alta on public.fichas_usuario for insert to authenticated
+  with check (usuario_id = (select auth.uid()) and public.rol_en(comercio_id) is not null);
+drop policy if exists fichas_cambio on public.fichas_usuario;
+create policy fichas_cambio on public.fichas_usuario for update to authenticated
+  using (usuario_id = (select auth.uid()) and public.rol_en(comercio_id) is not null)
+  with check (usuario_id = (select auth.uid()) and public.rol_en(comercio_id) is not null);
+
+
+-- ===== 51-respaldo-por-partes.sql =====
+-- =====================================================================
+-- 51-respaldo-por-partes.sql · Los respaldos se arman de a tandas
+--  Antes se juntaba todo el comercio en un solo texto (~29 MB, y creciendo) y la base se reinició
+--  dos veces haciéndolo (20/12 y 24/12/2026). Ahora se guardan partes de hasta 1.500 registros.
+--  Las copias anteriores siguen sirviendo. El archivo que se descarga tiene el mismo formato.
+-- Aditivo e idempotente. Requiere 35 y 41b.
+-- =====================================================================
+create table if not exists public.respaldos_partes (
+  respaldo_id bigint not null references public.respaldos(id) on delete cascade,
+  parte       int not null,
+  filas       int not null,
+  sha256      text not null,
+  datos       text not null,
+  primary key (respaldo_id, parte)
+);
+do $$ begin alter table public.respaldos_partes alter column datos set compression lz4; exception when others then null; end $$;
+alter table public.respaldos_partes enable row level security;
+revoke all on public.respaldos_partes from public, anon, authenticated;
+
+create or replace function public.vb_respaldo_hacer(p_comercio uuid, p_tipo text default 'manual')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare rid bigint; h timestamptz; t text; n int; k int := 0; tot int := 0; tam bigint := 0; hs text := '';
+        uc text := ''; ui text := ''; nc text; ni text;
+begin
+  select max(actualizado) into h from public.registros where comercio_id = p_comercio;
+  insert into public.respaldos(comercio_id, tipo, filas, bytes, sha256, hasta, datos)
+  values (p_comercio, p_tipo, 0, 0, '', h, '') returning id into rid;
+  loop
+    with tanda as (
+      select coleccion, id, datos, borrado, actualizado from public.registros
+       where comercio_id = p_comercio and (coleccion, id) > (uc, ui)
+       order by coleccion, id limit 1500)
+    select count(*), string_agg(jsonb_build_object('c',coleccion,'i',id,'d',datos,'b',borrado,'u',actualizado)::text, ',' order by coleccion, id),
+           (array_agg(coleccion order by coleccion desc, id desc))[1], (array_agg(id order by coleccion desc, id desc))[1]
+      into n, t, nc, ni from tanda;
+    exit when n = 0;
+    k := k + 1;
+    insert into public.respaldos_partes(respaldo_id, parte, filas, sha256, datos)
+    values (rid, k, n, encode(extensions.digest(t,'sha256'),'hex'), t);
+    hs := hs || encode(extensions.digest(t,'sha256'),'hex');
+    tot := tot + n; tam := tam + octet_length(t); uc := nc; ui := ni;
+  end loop;
+  -- la huella de la copia es la huella de las huellas de sus partes, en orden
+  update public.respaldos set filas = tot, bytes = tam, sha256 = encode(extensions.digest(hs,'sha256'),'hex') where id = rid;
+  return jsonb_build_object('id', rid, 'filas', tot, 'bytes', tam);
+end $$;
+revoke all on function public.vb_respaldo_hacer(uuid,text) from public, anon, authenticated;
+
+create or replace function public.vb_respaldo_bajar(p_id bigint)
+returns text language plpgsql stable security definer set search_path = public as $$
+declare r record;
+begin
+  select id, comercio_id, creado, datos into r from public.respaldos where id = p_id;
+  if not found then return null; end if;
+  if not public.vb_es_staff() and coalesce(public.rol_en(r.comercio_id),'') <> 'admin' then return null; end if;
+  if r.datos <> '' then return r.datos; end if;   -- copias anteriores, en un solo texto
+  return '{"formato": "vb-respaldo-1", "comercio": ' || to_jsonb(r.comercio_id)::text || ', "creado": ' || to_jsonb(r.creado)::text || ', "registros": ['
+      || coalesce((select string_agg(datos, ',' order by parte) from public.respaldos_partes where respaldo_id = p_id), '') || ']}';
+end $$;
+revoke all on function public.vb_respaldo_bajar(bigint) from public, anon;
+grant execute on function public.vb_respaldo_bajar(bigint) to authenticated;
+
+-- Registros de una copia, vieja o nueva (uso interno)
+create or replace function public.vb_respaldo_filas(p_id bigint)
+returns setof jsonb language sql stable security definer set search_path = public as $$
+  select e from public.respaldos r, jsonb_array_elements(r.datos::jsonb -> 'registros') e where r.id = p_id and r.datos <> ''
+  union all
+  select e from public.respaldos_partes p, jsonb_array_elements(('[' || p.datos || ']')::jsonb) e where p.respaldo_id = p_id
+$$;
+revoke all on function public.vb_respaldo_filas(bigint) from public, anon, authenticated;
+
+create or replace function public.vb_recuperar_fotos(p_respaldo bigint)
+returns integer language plpgsql security definer set search_path = public as $$
+declare v_com uuid; n integer;
+begin
+  select comercio_id into v_com from public.respaldos where id = p_respaldo;
+  if v_com is null then raise exception 'no existe el respaldo %', p_respaldo; end if;
+  with bk as (
+    select e ->> 'i' pid, e -> 'd' -> 'img' img
+    from public.vb_respaldo_filas(p_respaldo) e
+    where e ->> 'c' = 'prod' and length(coalesce(e -> 'd' ->> 'img', '')) > 20
+  ), up as (
+    update public.registros g
+       set datos = g.datos || jsonb_build_object('img', bk.img, 'imgTs', (extract(epoch from clock_timestamp()) * 1000)::bigint),
+           actualizado = clock_timestamp(), dispositivo = 'srv-recupera-fotos'
+      from bk
+     where g.comercio_id = v_com and g.coleccion = 'prod' and g.id = bk.pid
+       and not coalesce(g.borrado, false)
+       and length(coalesce(g.datos ->> 'img', '')) <= 20
+       and coalesce(g.datos ->> 'imgOff', 'false') <> 'true'
+    returning g.id
+  ), lg as (
+    insert into public.fotos_recuperadas (comercio_id, prod_id, respaldo_id)
+    select v_com, id, p_respaldo from up on conflict do nothing returning 1
+  )
+  select count(*) into n from up;
+  return n;
+end $$;
+revoke all on function public.vb_recuperar_fotos(bigint) from public, anon, authenticated;
+
+
+-- ===== 52-sin-prueba-automatica.sql =====
 -- =====================================================================
 -- 52-sin-prueba-automatica.sql · Sistema Vincular Business (25/12/2026)
 -- Ya no hay prueba gratis: un comercio nuevo queda SIN licencia hasta que
@@ -7419,3 +8298,25 @@ create trigger registros_prod_conserva_foto
 -- Idempotente. Deja sin efecto la parte automática de 35 y 37.
 -- =====================================================================
 drop trigger if exists vb_lic_prueba_nueva on public.comercios;
+
+
+-- ===== 53-tiendanube-permiso.sql =====
+-- =====================================================================
+-- 53-tiendanube-permiso.sql · Sistema Vincular Business (25/12/2026)
+-- En 4 funciones de Tienda Nube el control de rol dejaba pasar a quien NO era
+-- del comercio (rol nulo). Ahora sólo pasan administrador y supervisor de ese
+-- comercio. No toca datos. Idempotente. Requiere 13.
+-- =====================================================================
+do $mig$
+declare f text; d text;
+begin
+  foreach f in array array['public.tn_orden_liberar(uuid,bigint,text)','public.tn_orden_registrar(uuid,bigint,text,boolean)','public.tn_ordenes_listar(uuid,text,integer)','public.tn_vincular'] loop
+    if f = 'public.tn_vincular' then select p.oid::regprocedure::text into f from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'tn_vincular'; end if;
+    d := pg_get_functiondef(f::regprocedure);
+    if position('if public.rol_en(p_comercio) not in (' in d) > 0 then
+      execute replace(d, 'if public.rol_en(p_comercio) not in (', 'if coalesce(public.rol_en(p_comercio), '''') not in (');
+    end if;
+  end loop;
+end
+$mig$;
+
