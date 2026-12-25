@@ -3,6 +3,8 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* V28.5 · último número usado por una caja: si un equipo toma un número que ya se usó, los tickets siguen y no arrancan otra vez en 1 */
+const seqDe=(L,pre,loc)=>(L||[]).reduce((a,x)=>{const n=x&&typeof x.n==='string'&&x.n.startsWith(pre)?+x.n.slice(pre.length):0;return n>a?n:a;},+loc||0);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const restrOn=()=>!(typeof S!=='undefined'&&S&&S.cfg&&S.cfg.restricted===false); /* V26.63: venta restringida por edad (alcohol/tabaco) */
 const now=()=>window.__now?window.__now():Date.now();

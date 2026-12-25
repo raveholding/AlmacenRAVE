@@ -388,7 +388,7 @@ async function cloudSignInFlow(email,pass,opts){
  await cloudMetaSave();
  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();
- if(!offline){try{await cloudSync(true);}catch(e){}if(cl.rol==='admin')await ensureClubKey();}
+ if(!offline){try{await cloudSync(true);}catch(e){}cajasViejas();if(cl.rol==='admin')await ensureClubKey();}
  await cloudPersistNow();
  location.hash='#panel/inicio';route();}
 function startTimers(){clearInterval(cl.timer);cl.timer=setInterval(()=>cloudSync(),15000);
@@ -586,7 +586,22 @@ reg('nube','Nube','globe','config',()=>{
 /* V26.47 · números de caja reservados por cada equipo; el administrador libera los de equipos que ya no se usan (19-liberar-caja.sql) */
 function cajasCardHtml(){return`<div class="card" id="cajas-card" style="margin-top:1rem"><h3>Números de caja de los equipos</h3>
  <p class="sm mut">Cada navegador o equipo reserva su número de caja para que los tickets no se repitan. Si un equipo ya no se usa (otra computadora, otro navegador o datos borrados), liberá su número. Liberarlo no borra ventas ni cierres.</p>
+ <p><button class="btn" data-act="nbCajasLimpiar">🧹 Quitar los que no se usan</button></p>
  <div id="nb-cajas" class="sm mut">Cargando…</div></div>`;}
+/* V28.5 · limpieza: queda el último equipo de cada usuario (y éste). Un equipo quitado por error vuelve a tomar un número solo al entrar. */
+const cajasSobran=L=>{const ult={};L.forEach(x=>{const u=x.usuario_id||x.nombre||'';const t=Date.parse(x.visto)||0;if(!ult[u]||t>ult[u].t)ult[u]={t,n:x.nro};});return L.filter(x=>x.dispositivo!==cl.dev&&ult[x.usuario_id||x.nombre||''].n!==x.nro);};
+const cajasLee=()=>sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto,dispositivo,usuario_id&order=nro');
+A.nbCajasLimpiar=async()=>{if(cl.rol!=='admin')return;let L;try{L=await cajasLee()||[];}catch(e){return toast(errTxt(e),1);}
+ const so=new Set(cajasSobran(L).map(x=>x.nro)),rec=x=>Date.now()-(Date.parse(x.visto)||0)<2*864e5;
+ modal('Quitar los números que no se usan',`<p>Queda el último equipo de cada usuario. Los marcados se quitan de la lista.</p>
+  <div class="tw" style="max-height:46vh;overflow:auto"><table data-nosort data-vbt-off class="nocards"><thead><tr><th>Quitar</th><th>Caja</th><th>Equipo de</th><th>Último ingreso</th></tr></thead><tbody>${L.map(x=>{const mio=x.dispositivo===cl.dev;
+   return`<tr><td>${mio?'':`<input type="checkbox" data-lz="${+x.nro}" ${so.has(x.nro)&&!rec(x)?'checked':''} aria-label="Quitar la caja ${+x.nro}" style="width:24px;height:24px">`}</td><td><b>${+x.nro}</b></td><td>${esc(x.nombre||'—')}${mio?' <span class="tag ok">este equipo</span>':so.has(x.nro)&&rec(x)?' <span class="tag warn">entró hace poco</span>':''}</td><td>${x.visto?esc(fmtDT(Date.parse(x.visto))):'—'}</td></tr>`;}).join('')}</tbody></table></div>
+  <p class="sm mut">No se borran ventas, cajas ni cierres. No quites un equipo que esté vendiendo ahora. Si quitás uno de más, toma un número solo la próxima vez que entre.</p>`,
+ {okText:'Quitar los marcados',onOk:async w=>{const N=[...w.querySelectorAll('[data-lz]:checked')].map(i=>+i.dataset.lz);if(!N.length){w._err('Marcá al menos uno.');return false;}
+  const ok=[];try{for(const n of N){if(await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev}))ok.push(n);}}catch(e){w._err(errTxt(e)+(ok.length?' (se quitaron: '+ok.join(', ')+')':''));if(ok.length){audit('CAJA_LIBERADA','números de caja '+ok.join(', '));cajasInit();}return false;}
+  if(ok.length)audit('CAJA_LIBERADA','números de caja '+ok.join(', ')+' (limpieza)');toast(ok.length+(ok.length===1?' número quitado':' números quitados'));cajasInit();}});};
+/* al entrar un administrador se quitan solos los números de equipos sin ingresos hace más de 30 días */
+async function cajasViejas(){if(cl.rol!=='admin')return;try{const ok=[];for(const x of cajasSobran(await cajasLee()||[])){const t=Date.parse(x.visto);if(t&&Date.now()-t>30*864e5&&await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:x.nro,p_disp:cl.dev}))ok.push(x.nro);}if(ok.length)audit('CAJA_LIBERADA','números de caja '+ok.join(', ')+' (más de 30 días sin entrar)');}catch(e){}}
 async function cajasInit(){const box=document.getElementById('nb-cajas');if(!box||!CLOUD.on||cl.rol!=='admin')return;
  let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto,dispositivo&order=nro')||[];}catch(e){box.textContent='No se pudo leer: '+errTxt(e);return;}
  if(!L.length){box.textContent='Sin números reservados.';return;}
