@@ -39,12 +39,12 @@ function vblEtapa(L){
 }
 function vblTexto(L){
  const e=vblEtapa(L);if(!e)return null;const qp='tu plan';const f=vblF(L.vence),d=L.dias;
- if(e.k==='susp')return{t:'El servicio está suspendido',s:'Tus datos están guardados y respaldados. Regularizá el pago y lo reactivamos en el momento.'};
- if(e.k==='vencida')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando y tus datos están respaldados. Elegí tu plan para regularizar.'};
- if(e.k==='gracia')return{t:`Tu plan venció el ${f}`,s:`Tenés unos días de gracia para pagar sin cortes. Avisanos y lo dejamos al día.`};
- if(e.k==='d1')return{t:d<=0?`Último aviso: ${qp} termina hoy`:`Último aviso: ${qp} termina mañana (${f})`,s:'Pagá o renová ahora para seguir vendiendo sin cortes. Tus datos y tu configuración quedan como están.'};
+ if(e.k==='susp')return{t:'Tu plan está dado de baja',s:'El sistema sigue funcionando igual, con todos tus datos. Escribinos y lo reactivamos en el momento.'};
+ if(e.k==='vencida')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando igual, con todos tus datos. Escribinos cuando puedas y lo ponemos al día.'};
+ if(e.k==='gracia')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando igual, con todos tus datos. Cuando puedas, avisanos y lo dejamos al día.'};
+ if(e.k==='d1')return{t:d<=0?`Último aviso: ${qp} termina hoy`:`Último aviso: ${qp} termina mañana (${f})`,s:'Renovalo cuando puedas. Si te atrasás, el sistema sigue funcionando igual, con todos tus datos.'};
  if(e.k==='d3')return{t:`Quedan ${d} días de ${qp}`,s:`Termina el ${f}. Elegí tu plan y seguís igual, con todo lo que ya cargaste.`};
- return{t:`${qp[0].toUpperCase()+qp.slice(1)} termina en ${d} días`,s:`Vence el ${f}. Elegí tu plan para seguir vendiendo más con el Sistema VB, sin cortes.`};
+ return{t:`${qp[0].toUpperCase()+qp.slice(1)} termina en ${d} días`,s:`Vence el ${f}. Podés renovarlo cuando quieras. Si te atrasás, el sistema sigue funcionando igual.`};
 }
 function vblBanner(){
  const L=VBL.lic;if(!vblOn()||cl.rol!=='admin')return'';const e=vblEtapa(L),x=vblTexto(L);if(!e||!x)return'';
@@ -83,10 +83,10 @@ function vblMsgCliente(c){
  const L=c.licencia||{};const e=vblEtapa(L);const n=(L.contacto_nombre||'').split(' ')[0];const hola=n?`Hola ${n}!`:'Hola!';
  const qp='tu plan';const f=vblF(L.vence),com=c.nombre;
  if(!e)return{k:null,t:`${hola} Te escribimos de Vincular Business. ¿Cómo vienen las ventas con el sistema en ${com}? Cualquier cosa que necesites, estamos acá.`};
- if(e.k==='d10')return{k:'d10',t:`${hola} Te escribimos de Vincular Business. ${qp[0].toUpperCase()+qp.slice(1)} del Sistema VB en ${com} termina en ${L.dias} días, el ${f}. Para seguir vendiendo sin cortes, respondé este mensaje y te ayudamos a elegir el plan que más te conviene.`};
+ if(e.k==='d10')return{k:'d10',t:`${hola} Te escribimos de Vincular Business. ${qp[0].toUpperCase()+qp.slice(1)} del Sistema VB en ${com} termina en ${L.dias} días, el ${f}. Respondé este mensaje y te ayudamos a renovarlo o a elegir el plan que más te conviene. Si te atrasás, el sistema sigue funcionando igual.`};
  if(e.k==='d3')return{k:'d3',t:`${hola} Quedan ${L.dias} días de ${qp} en ${com} (termina el ${f}). Respondé este mensaje y te pasamos el link de pago. Todo lo que cargaste queda igual.`};
- if(e.k==='d1')return{k:'d1',t:`${hola} Último aviso: ${L.dias<=0?'hoy':'mañana '+f} termina ${qp} en ${com}. Respondé y te mandamos el link de pago para seguir sin cortes. Ante cualquier duda, estamos acá.`};
- return{k:'vencida',t:`${hola} Tu plan de ${com} venció el ${f}. Tus datos están guardados y respaldados. Respondé este mensaje para regularizar y seguimos.`};
+ if(e.k==='d1')return{k:'d1',t:`${hola} Último aviso: ${L.dias<=0?'hoy':'mañana '+f} termina ${qp} en ${com}. Respondé y te mandamos el link de pago. Si te atrasás, el sistema sigue funcionando igual. Ante cualquier duda, estamos acá.`};
+ return{k:'vencida',t:`${hola} Tu plan de ${com} venció el ${f}. El sistema sigue funcionando igual, con todos tus datos. Respondé este mensaje cuando puedas y lo ponemos al día.`};
 }
 function vblChip(c){
  if(c.propio)return'<span class="chip ok">Sistema propio · sin vencimiento</span>';
@@ -143,7 +143,7 @@ A.vblExt=el=>{const c=vblC(el.dataset.id);if(!c)return;
   try{await vblAccion(c.id,'extender',{p_dias:+w.querySelector('#vbl-d').value});toast('Vencimiento extendido');}catch(e){w._err(e.message||'No se pudo');return false;}}});};
 A.vblBaja=el=>{const c=vblC(el.dataset.id);if(!c)return;
  modal('Dar de baja · '+c.nombre,`<p>Antes de la baja se hace una <b>copia de seguridad completa</b>. No se borra ningún dato.</p>
-  <p class="sm">El cliente ve un aviso de servicio suspendido y puede seguir consultando su sistema. Para volver, usá <b>Reactivar</b> o <b>Dar de alta</b>.</p>
+  <p class="sm">El cliente ve un aviso de plan dado de baja. Su sistema sigue funcionando igual: no se bloquea nada. Para volver, usá <b>Reactivar</b> o <b>Dar de alta</b>.</p>
   <label for="vbl-n">Motivo</label><input id="vbl-n" maxlength="200" placeholder="Ej.: falta de pago desde el 10/11">`,{okText:'Dar de baja',onOk:async w=>{
   try{await vblAccion(c.id,'suspender',{p_nota:w.querySelector('#vbl-n').value.trim()||null});toast('Baja registrada. Copia de seguridad guardada.');}catch(e){w._err(e.message||'No se pudo');return false;}}});};
 A.vblAcc=async el=>{const c=vblC(el.dataset.id);if(!c)return;try{await vblAccion(c.id,el.dataset.a);toast('Listo: '+c.nombre+' reactivado');}catch(e){toast(e.message||'No se pudo',true);}};

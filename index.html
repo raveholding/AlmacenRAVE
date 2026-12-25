@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-25 17:48 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-25 18:09 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -15193,12 +15193,12 @@ function vblEtapa(L){
 }
 function vblTexto(L){
  const e=vblEtapa(L);if(!e)return null;const qp='tu plan';const f=vblF(L.vence),d=L.dias;
- if(e.k==='susp')return{t:'El servicio está suspendido',s:'Tus datos están guardados y respaldados. Regularizá el pago y lo reactivamos en el momento.'};
- if(e.k==='vencida')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando y tus datos están respaldados. Elegí tu plan para regularizar.'};
- if(e.k==='gracia')return{t:`Tu plan venció el ${f}`,s:`Tenés unos días de gracia para pagar sin cortes. Avisanos y lo dejamos al día.`};
- if(e.k==='d1')return{t:d<=0?`Último aviso: ${qp} termina hoy`:`Último aviso: ${qp} termina mañana (${f})`,s:'Pagá o renová ahora para seguir vendiendo sin cortes. Tus datos y tu configuración quedan como están.'};
+ if(e.k==='susp')return{t:'Tu plan está dado de baja',s:'El sistema sigue funcionando igual, con todos tus datos. Escribinos y lo reactivamos en el momento.'};
+ if(e.k==='vencida')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando igual, con todos tus datos. Escribinos cuando puedas y lo ponemos al día.'};
+ if(e.k==='gracia')return{t:`Tu plan venció el ${f}`,s:'El sistema sigue funcionando igual, con todos tus datos. Cuando puedas, avisanos y lo dejamos al día.'};
+ if(e.k==='d1')return{t:d<=0?`Último aviso: ${qp} termina hoy`:`Último aviso: ${qp} termina mañana (${f})`,s:'Renovalo cuando puedas. Si te atrasás, el sistema sigue funcionando igual, con todos tus datos.'};
  if(e.k==='d3')return{t:`Quedan ${d} días de ${qp}`,s:`Termina el ${f}. Elegí tu plan y seguís igual, con todo lo que ya cargaste.`};
- return{t:`${qp[0].toUpperCase()+qp.slice(1)} termina en ${d} días`,s:`Vence el ${f}. Elegí tu plan para seguir vendiendo más con el Sistema VB, sin cortes.`};
+ return{t:`${qp[0].toUpperCase()+qp.slice(1)} termina en ${d} días`,s:`Vence el ${f}. Podés renovarlo cuando quieras. Si te atrasás, el sistema sigue funcionando igual.`};
 }
 function vblBanner(){
  const L=VBL.lic;if(!vblOn()||cl.rol!=='admin')return'';const e=vblEtapa(L),x=vblTexto(L);if(!e||!x)return'';
@@ -15237,10 +15237,10 @@ function vblMsgCliente(c){
  const L=c.licencia||{};const e=vblEtapa(L);const n=(L.contacto_nombre||'').split(' ')[0];const hola=n?`Hola ${n}!`:'Hola!';
  const qp='tu plan';const f=vblF(L.vence),com=c.nombre;
  if(!e)return{k:null,t:`${hola} Te escribimos de Vincular Business. ¿Cómo vienen las ventas con el sistema en ${com}? Cualquier cosa que necesites, estamos acá.`};
- if(e.k==='d10')return{k:'d10',t:`${hola} Te escribimos de Vincular Business. ${qp[0].toUpperCase()+qp.slice(1)} del Sistema VB en ${com} termina en ${L.dias} días, el ${f}. Para seguir vendiendo sin cortes, respondé este mensaje y te ayudamos a elegir el plan que más te conviene.`};
+ if(e.k==='d10')return{k:'d10',t:`${hola} Te escribimos de Vincular Business. ${qp[0].toUpperCase()+qp.slice(1)} del Sistema VB en ${com} termina en ${L.dias} días, el ${f}. Respondé este mensaje y te ayudamos a renovarlo o a elegir el plan que más te conviene. Si te atrasás, el sistema sigue funcionando igual.`};
  if(e.k==='d3')return{k:'d3',t:`${hola} Quedan ${L.dias} días de ${qp} en ${com} (termina el ${f}). Respondé este mensaje y te pasamos el link de pago. Todo lo que cargaste queda igual.`};
- if(e.k==='d1')return{k:'d1',t:`${hola} Último aviso: ${L.dias<=0?'hoy':'mañana '+f} termina ${qp} en ${com}. Respondé y te mandamos el link de pago para seguir sin cortes. Ante cualquier duda, estamos acá.`};
- return{k:'vencida',t:`${hola} Tu plan de ${com} venció el ${f}. Tus datos están guardados y respaldados. Respondé este mensaje para regularizar y seguimos.`};
+ if(e.k==='d1')return{k:'d1',t:`${hola} Último aviso: ${L.dias<=0?'hoy':'mañana '+f} termina ${qp} en ${com}. Respondé y te mandamos el link de pago. Si te atrasás, el sistema sigue funcionando igual. Ante cualquier duda, estamos acá.`};
+ return{k:'vencida',t:`${hola} Tu plan de ${com} venció el ${f}. El sistema sigue funcionando igual, con todos tus datos. Respondé este mensaje cuando puedas y lo ponemos al día.`};
 }
 function vblChip(c){
  if(c.propio)return'<span class="chip ok">Sistema propio · sin vencimiento</span>';
@@ -15297,7 +15297,7 @@ A.vblExt=el=>{const c=vblC(el.dataset.id);if(!c)return;
   try{await vblAccion(c.id,'extender',{p_dias:+w.querySelector('#vbl-d').value});toast('Vencimiento extendido');}catch(e){w._err(e.message||'No se pudo');return false;}}});};
 A.vblBaja=el=>{const c=vblC(el.dataset.id);if(!c)return;
  modal('Dar de baja · '+c.nombre,`<p>Antes de la baja se hace una <b>copia de seguridad completa</b>. No se borra ningún dato.</p>
-  <p class="sm">El cliente ve un aviso de servicio suspendido y puede seguir consultando su sistema. Para volver, usá <b>Reactivar</b> o <b>Dar de alta</b>.</p>
+  <p class="sm">El cliente ve un aviso de plan dado de baja. Su sistema sigue funcionando igual: no se bloquea nada. Para volver, usá <b>Reactivar</b> o <b>Dar de alta</b>.</p>
   <label for="vbl-n">Motivo</label><input id="vbl-n" maxlength="200" placeholder="Ej.: falta de pago desde el 10/11">`,{okText:'Dar de baja',onOk:async w=>{
   try{await vblAccion(c.id,'suspender',{p_nota:w.querySelector('#vbl-n').value.trim()||null});toast('Baja registrada. Copia de seguridad guardada.');}catch(e){w._err(e.message||'No se pudo');return false;}}});};
 A.vblAcc=async el=>{const c=vblC(el.dataset.id);if(!c)return;try{await vblAccion(c.id,el.dataset.a);toast('Listo: '+c.nombre+' reactivado');}catch(e){toast(e.message||'No se pudo',true);}};
@@ -20825,7 +20825,9 @@ const ASIS={tab:'hablar',pub:false,av:[],at:0,ia:null,iaMsg:'',cloud:null,hold:f
 /* demo de Vincular Business (no los sistemas de clientes que usan el mismo molde): se ve en todas; al elegir un plan en la vista previa, aparece sólo en VB Total */
 /* Telegram y WhatsApp: poner en true cuando estén instaladas en la nube las funciones «telegram» y «canales» de V27.89 */
 const ASIS_CANALES=true;
-const ASIS_DEMO=!IS_CLIENT&&(!!window.ASIS_TEST||/demo de Vincular Business/i.test(String((window.RAVE_DEMO||{}).slogan||'')));
+/* «muestra»: sistema de un cliente que todavía lo está evaluando (Membranas Salta, Repuestos T): se ve como en las demos, sin tocar sus datos */
+const ASIS_MUESTRA=!IS_CLIENT&&!!(window.RAVE_DEMO||{}).muestra;
+const ASIS_DEMO=!IS_CLIENT&&(!!window.ASIS_TEST||ASIS_MUESTRA||/demo de Vincular Business/i.test(String((window.RAVE_DEMO||{}).slogan||'')));
 if(typeof GI_MODS!=='undefined')GI_MODS.push({k:'asistia',t:'Asistente inteligente (voz, avisos e IA)',d:'Avisa solo lo urgente y las oportunidades (stock que se termina, vencimientos, lo que no se vende, combos, fechas, caja), responde por voz o escrito y puede atender clientes por Telegram y WhatsApp.'+(ASIS_DEMO?' En tu negocio viene con VB Total.':''),get plan(){return ASIS_DEMO&&!(S&&S.cfg&&S.cfg.planVisto)?'esencial':'total';},scr:'config'});
 const asisOn=()=>{try{return typeof giOn==='function'&&giOn('asistia')&&asCfg().on!==false;}catch(e){return false;}};
 const asisRol=()=>!user?'cliente':user.role==='admin'?'dueno':user.role==='supervisor'?'encargado':'vendedor';
@@ -20838,6 +20840,7 @@ function asisInit(){try{if(typeof giCfg!=='function'||!S||!S.cfg)return;const c=
  if(window.VB_ASIS&&!S.cfg.asisVB){S.cfg.asisVB=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true});}
  if(ASIS_DEMO&&c.asistia&&!S.cfg.asisDemo){S.cfg.asisDemo=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true,tts:false});
   /* datos de ejemplo para que se vea: lo más vendido queda con poco stock y otro producto tiene un lote por vencer */
+  if(ASIS_MUESTRA)return void document.documentElement.classList.toggle('asis-on',asisOn());
   const q={};S.sales.forEach(s=>{if(s.status==='ok'&&s.ts>now()-14*864e5)(s.items||[]).forEach(i=>{q[i.pid]=(q[i.pid]||0)+i.qty;});});
   const L=Object.keys(q).map(prod).filter(p=>p&&p.unit==='u'&&!isKit(p)&&!p.noStock&&p.stock>8&&!p.vars&&!p.variants).sort((a,b)=>q[b.id]-q[a.id]);if(L[0])L[0].stock=Math.max(1,Math.round(q[L[0].id]/10));
   if(L[1]&&typeof lotesL==='function'&&!lotesL().length&&!S.bc&&!SCREENS.gsocios){L[1].lotes=true;lotesL().push({id:'as-ej-lote',pid:L[1].id,cod:'EJ-12',vto:dkey(now()+5*864e5),ini:6,qty:6,cost:L[1].cost,est:'ACTIVO',ts:now()-20*864e5,user:'ejemplo'});}}}catch(e){}
