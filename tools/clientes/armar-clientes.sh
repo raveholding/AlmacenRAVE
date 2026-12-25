@@ -8,13 +8,14 @@
 # Uso: sh tools/clientes/armar-clientes.sh <salida> [membranassalta|repuestost] [carpeta de repos]
 #      deja <salida>/<cliente>/{index.html,sw.js,app*.png,app.webmanifest,club.webmanifest}; con la carpeta de repos copia el armado a <repos>/<cliente>/
 # Post común (cierres de ejemplo y service worker) y módulo de comercio (pie fiscal de ejemplo) con las herramientas de VB-Demo-mostrador.
+# Mientras lo están evaluando se ve el asistente, como en las demos. Cuando compran un plan sin asistente: MUESTRA=0 sh tools/clientes/armar-clientes.sh …
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/cli}"; SOLO="$2"; R="$3"; M="${VBM:-/home/claude/vb-demo-mostrador/tools}"
 export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline
 uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"
   ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" PUBLIC_URL="https://raveholding.github.io/$k/" \
-    DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
+    DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_MUESTRA="${MUESTRA:-1}" DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
     python3 build.py kini "$OUT/$k/index.html" | tail -1 )
   d="$OUT/$k"; T="$(mktemp -d)"
   python3 "$M/vb_post.py" "$d" >/dev/null

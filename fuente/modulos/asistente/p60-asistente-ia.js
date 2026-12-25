@@ -12,7 +12,9 @@ const ASIS={tab:'hablar',pub:false,av:[],at:0,ia:null,iaMsg:'',cloud:null,hold:f
 /* demo de Vincular Business (no los sistemas de clientes que usan el mismo molde): se ve en todas; al elegir un plan en la vista previa, aparece sólo en VB Total */
 /* Telegram y WhatsApp: poner en true cuando estén instaladas en la nube las funciones «telegram» y «canales» de V27.89 */
 const ASIS_CANALES=true;
-const ASIS_DEMO=!IS_CLIENT&&(!!window.ASIS_TEST||/demo de Vincular Business/i.test(String((window.RAVE_DEMO||{}).slogan||'')));
+/* «muestra»: sistema de un cliente que todavía lo está evaluando (Membranas Salta, Repuestos T): se ve como en las demos, sin tocar sus datos */
+const ASIS_MUESTRA=!IS_CLIENT&&!!(window.RAVE_DEMO||{}).muestra;
+const ASIS_DEMO=!IS_CLIENT&&(!!window.ASIS_TEST||ASIS_MUESTRA||/demo de Vincular Business/i.test(String((window.RAVE_DEMO||{}).slogan||'')));
 if(typeof GI_MODS!=='undefined')GI_MODS.push({k:'asistia',t:'Asistente inteligente (voz, avisos e IA)',d:'Avisa solo lo urgente y las oportunidades (stock que se termina, vencimientos, lo que no se vende, combos, fechas, caja), responde por voz o escrito y puede atender clientes por Telegram y WhatsApp.'+(ASIS_DEMO?' En tu negocio viene con VB Total.':''),get plan(){return ASIS_DEMO&&!(S&&S.cfg&&S.cfg.planVisto)?'esencial':'total';},scr:'config'});
 const asisOn=()=>{try{return typeof giOn==='function'&&giOn('asistia')&&asCfg().on!==false;}catch(e){return false;}};
 const asisRol=()=>!user?'cliente':user.role==='admin'?'dueno':user.role==='supervisor'?'encargado':'vendedor';
@@ -25,6 +27,7 @@ function asisInit(){try{if(typeof giCfg!=='function'||!S||!S.cfg)return;const c=
  if(window.VB_ASIS&&!S.cfg.asisVB){S.cfg.asisVB=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true});}
  if(ASIS_DEMO&&c.asistia&&!S.cfg.asisDemo){S.cfg.asisDemo=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true,tts:false});
   /* datos de ejemplo para que se vea: lo más vendido queda con poco stock y otro producto tiene un lote por vencer */
+  if(ASIS_MUESTRA)return void document.documentElement.classList.toggle('asis-on',asisOn());
   const q={};S.sales.forEach(s=>{if(s.status==='ok'&&s.ts>now()-14*864e5)(s.items||[]).forEach(i=>{q[i.pid]=(q[i.pid]||0)+i.qty;});});
   const L=Object.keys(q).map(prod).filter(p=>p&&p.unit==='u'&&!isKit(p)&&!p.noStock&&p.stock>8&&!p.vars&&!p.variants).sort((a,b)=>q[b.id]-q[a.id]);if(L[0])L[0].stock=Math.max(1,Math.round(q[L[0].id]/10));
   if(L[1]&&typeof lotesL==='function'&&!lotesL().length&&!S.bc&&!SCREENS.gsocios){L[1].lotes=true;lotesL().push({id:'as-ej-lote',pid:L[1].id,cod:'EJ-12',vto:dkey(now()+5*864e5),ini:6,qty:6,cost:L[1].cost,est:'ACTIVO',ts:now()-20*864e5,user:'ejemplo'});}}}catch(e){}

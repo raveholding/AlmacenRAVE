@@ -215,5 +215,7 @@ A.disEmpezar=()=>confirmBox('Empezar con mis datos','Se borran los productos, cl
 })();
 /* en el sistema del cliente la etiqueta de arriba no dice «demo»: avisa que hay datos de ejemplo y desaparece al empezar con los datos propios */
 (function(){if(typeof isDisBuild!=='function'||!isDisBuild())return;
-const st=document.createElement('style');st.textContent='#top .demo-b{font-size:0!important}#top .demo-b::after{content:"DATOS DE EJEMPLO";font-size:11px}html.dis-vacio #top .demo-b{display:none!important}';(document.head||document.documentElement).appendChild(st);
+const st=document.createElement('style');st.textContent='#top .demo-b{font-size:0!important}#top .demo-b::after{content:"DATOS DE EJEMPLO";font-size:11px}html.dis-vacio #top .demo-b{display:none!important}'
+ /* paleta del cliente: «Vender» del Resumen y el círculo del usuario van con su color, no en dorado */
+ +'html:not([data-theme=dark]) #qa-grid button.pri{background:color-mix(in srgb,var(--gold) 84%,#000)!important;border-color:transparent!important;color:#fff!important}html:not([data-theme=dark]) #qa-grid button.pri small,html:not([data-theme=dark]) #qa-grid button.pri b{color:#fff!important}#side .bp-av{background:var(--gold)!important;color:#fff!important}';(document.head||document.documentElement).appendChild(st);
 setInterval(()=>{try{document.documentElement.classList.toggle('dis-vacio',!!(S&&S.cfg&&S.cfg.disVacio));}catch(e){}},800);})();
