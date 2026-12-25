@@ -11692,7 +11692,9 @@ function repDesdeMenu(p,ref){const c=repCfg();if(!c.on||!c.menu)return{err:'repa
  const ab=modo==='efectivo'&&+p.abona>0?Math.round(+p.abona*100):0;
  return{o:{orig:'menu',cli:{nombre,tel,dir,loc:String(p.loc||'').slice(0,60),ref:String(p.ref||'').slice(0,120),lat:ll?ll.lat:null,lng:ll?ll.lng:null},zona:zz?zz.id:'',zonaNom:zz?zz.nombre:'',tarifa,items,total,
   cobro:{modo,abona:ab},pin:/^\d{4}$/.test(String(p.pin||''))?String(p.pin):repPin(),tok:/^[A-Za-z0-9_-]{16,40}$/.test(String(ref||p.tok||''))?String(ref||p.tok):repTok(),nota:String(p.nota||'').slice(0,200),cupon:String(p.cupon||'').slice(0,24),vh:/^\d\d:\d\d$/.test(p.vh||'')?p.vh:''}};}
-function repAvisoNuevo(e){toast('🛵 Pedido nuevo del menú: #'+e.n+' · '+e.cli.nombre+' · '+money(e.total));try{if(typeof ptTone==='function'&&ptDev().son)ptTone([[880,0,.18],[1175,.2,.3]],.2);}catch(x){}
+/* V28.2 · sonido propio del aviso de pedido (antes usaba el del portero) */
+let repAC=null;function repTono(notas,vol){if(!repAC)repAC=new(window.AudioContext||window.webkitAudioContext)();const c=repAC;if(c.state==='suspended')c.resume();const t0=c.currentTime+.02;notas.forEach(n=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t0+n[1]);g.gain.exponentialRampToValueAtTime(vol,t0+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+n[1]+n[2]);o.connect(g).connect(c.destination);o.start(t0+n[1]);o.stop(t0+n[1]+n[2]+.05);});}
+function repAvisoNuevo(e){toast('🛵 Pedido nuevo del menú: #'+e.n+' · '+e.cli.nombre+' · '+money(e.total));try{repTono([[880,0,.18],[1175,.2,.3]],.2);}catch(x){}
  if(curScreen==='reparto')setTimeout(rerender,50);}
 /* demo / sin nube: el menú llama directo (mismo equipo) */
 function repLocalOrder(p){const tok=repTok();const r=repDesdeMenu(Object.assign({},p,{tok}),tok);if(r.err)return{ok:false,msg:'No pudimos tomar el pedido: '+r.err+'.'};

@@ -6,6 +6,9 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V28.2 · Sonido propio del pedido nuevo (24/12/2026)
+- El aviso de pedido nuevo del menú usaba el sonido del portero; al sacarlo quedó mudo. Ahora tiene su propio sonido (`repTono`, en `p13-reparto.js`).
+
 ## V28.1 · El portero sale de los sistemas (24/12/2026)
 - «Seguridad y portero» deja de armarse en todos los sistemas y demos: se ofrece como servicio extra, dentro del sistema de seguridad integral. `PORTERO=1` lo vuelve a incluir. En Almacén RAVE estaba apagado.
 - **Nube:** `supabase/51-respaldo-por-partes.sql`: el respaldo diario se guarda por partes (antes juntaba ~29 MB de una vez y la base se reinició el 20/12 y el 24/12). Ya aplicado.
