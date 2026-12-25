@@ -265,6 +265,8 @@ if EX('p64-huella-ficha.js') and 'p47-pin-nube.js' in parts: parts.append('p64-h
 # V27.93 · logo nítido: sólo Almacén RAVE (los demás clientes usan el suyo con KINI_LOGO).
 if EX('p65-logo-rave.js') and V=='cliente' and not KINI and PROFILE not in ('solo','v3') and not os.environ.get('KINI_LOGO'): parts.append('p65-logo-rave.js')
 if EX('p66-barra-superior.js'): parts.append('p66-barra-superior.js')   # V27.95 · barra superior pareja en todos los sistemas
+# V28.3 · control de caja: cierre ciego, tickets sin cobrar, permiso para rebajas, stock por depósito a la vista, conteo del día y pérdidas (p70). CTL=0 lo saca.
+if EX('p70-control.js') and (V=='cliente' or VB2) and os.environ.get('CTL')!='0': parts.append('p70-control.js')
 # V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,
 # después del núcleo. Cada capa usa prefijo propio en sus archivos (gym-*.js, moda-*.js …) porque los nombres deben ser únicos.
 for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]:
