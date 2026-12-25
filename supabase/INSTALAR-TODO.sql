@@ -1,6 +1,9 @@
 -- INSTALAR-TODO.sql · proyecto Supabase NUEVO · Vincular Business
 -- Pegar el CONTENIDO completo en SQL Editor y ejecutar. Incluye 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 48, 49, 50, 51, 52, 53 (no incluye 00, 41b ni 90).
 -- Se genera juntando los archivos numerados, en orden: no editar a mano.
+-- Extensiones que un proyecto nuevo trae apagadas (tareas programadas y llamadas web)
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
 
 
 -- ===== 01-base.sql =====
