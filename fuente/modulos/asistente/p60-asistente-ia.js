@@ -20,7 +20,9 @@ const asisGest=()=>['dueno','encargado'].includes(asisRol());
 const asisC=()=>{const c=asCfg();return c.ia||(c.ia={});};
 const asisNube=()=>!!(IS_CLIENT&&typeof CLOUD!=='undefined'&&CLOUD.on&&typeof cl!=='undefined'&&cl.ready&&cl.comercio);
 /* primera vez: en Almacén RAVE y en las demos arranca prendido; en los demás sistemas lo prende el administrador en Módulos */
-function asisInit(){try{if(typeof giCfg!=='function'||!S||!S.cfg)return;const c=giCfg();if(c.asistia===undefined&&(ASIS_DEMO||IS_CLIENT))c.asistia=1;
+function asisInit(){try{if(typeof giCfg!=='function'||!S||!S.cfg)return;const c=giCfg();if(c.asistia===undefined&&(ASIS_DEMO||IS_CLIENT||window.VB_ASIS))c.asistia=1;
+ /* sistemas con fuente propia (tools/mejoras/inyectar.py --asistente): la primera vez arranca con voz; después manda lo que elija el dueño */
+ if(window.VB_ASIS&&!S.cfg.asisVB){S.cfg.asisVB=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true});}
  if(ASIS_DEMO&&c.asistia&&!S.cfg.asisDemo){S.cfg.asisDemo=1;S.cfg.assistant=Object.assign({},S.cfg.assistant||{},{on:true,voice:true,tts:false});
   /* datos de ejemplo para que se vea: lo más vendido queda con poco stock y otro producto tiene un lote por vencer */
   const q={};S.sales.forEach(s=>{if(s.status==='ok'&&s.ts>now()-14*864e5)(s.items||[]).forEach(i=>{q[i.pid]=(q[i.pid]||0)+i.qty;});});
@@ -43,7 +45,7 @@ const asisVistos=()=>{try{const o=JSON.parse(localStorage.getItem(asisK())||'{}'
 function asisMarcar(clave,ms){const o=asisVistos();o[clave]=now()+ms;try{localStorage.setItem(asisK(),JSON.stringify(o));}catch(e){}}
 function asisDatos(){const pend=[];try{Object.entries(uxBadges()).forEach(([k,x])=>{if(k!=='caja'&&SCREENS[k]&&uxVis(k))pend.push({k,n:x.n,c:x.c,t:x.t});});}catch(e){}
  let deudas=null;try{if(asisGest()&&typeof finCustOpen==='function'){const L=finCustOpen().filter(o=>o.due&&o.due<now());deudas={vencido:L.reduce((a,o)=>a+(+o.amt||0),0),clientes:new Set(L.map(o=>o.cust)).size};}}catch(e){}
- return{ahora:now(),ciudad:(S.tenant.address||'')+' '+(asisC().direccion||''),comida:window.RAVE_DEMO?!SCREENS.gsocios&&!S.bc&&!!(S.rubros||[]).some(r=>/bebida|almac|vino|comida|carne|fiambr|kiosc|cafe|pizza|panader|golosin/i.test(r.name)):true,prods:S.products,ventas:S.sales,lotes:(S.lotes||[]).filter(l=>{const p=prod(l.pid);return p&&p.lotes;}),cierres:S.closures||[],turnos:S.sessions||[],deudas,pend};}
+ return{ahora:now(),ciudad:(S.tenant.address||'')+' '+(asisC().direccion||''),comida:window.RAVE_DEMO||window.VB_ASIS?!SCREENS.gsocios&&!S.bc&&!!(S.rubros||[]).some(r=>/bebida|almac|vino|comida|carne|fiambr|kiosc|cafe|pizza|panader|golosin/i.test(r.name)):true,prods:S.products,ventas:S.sales,lotes:(S.lotes||[]).filter(l=>{const p=prod(l.pid);return p&&p.lotes;}),cierres:S.closures||[],turnos:S.sessions||[],deudas,pend};}
 function asisCalc(force){if(!user||!asisOn())return[];if(!force&&ASIS.at&&now()-ASIS.at<120000&&ASIS.u===user.name)return ASIS.av;
  let L=[];try{L=ASN.paraRol(ASN.avisos(asisDatos()),asisRol());}catch(e){console.error('asistente: avisos',e);}
  const off=asisC().tipos||{};const v=asisVistos();L=L.filter(a=>!v[a.clave]&&off[a.tipo]!==0&&(!a.scr||(SCREENS[a.scr]&&uxVis(a.scr))));
@@ -172,7 +174,7 @@ function asisCard(){const c=asCfg(),i=asisC(),p=asisPub(),t=i.tipos||{},K=(ASIS.
  ${ASIS_CANALES?'':'<p class="sm mut">Telegram y WhatsApp están listos y probados; falta instalarlos en la nube.</p>'}
  ${asisCh('n:ia',K.ia!==false,'Usar IA cuando las reglas no alcanzan')}
  <div class="grid g2"><div><label for="ai-tope">Tope de consultas con IA por día</label><input id="ai-tope" inputmode="numeric" value="${K.ia_max_dia===undefined?60:+K.ia_max_dia}"></div><div><label for="ai-num">WhatsApp autorizados del equipo</label><input id="ai-num" value="${esc((K.numeros||[]).map(x=>x.numero+' '+x.email).join('; '))}" placeholder="5493875551234 correo@delusuario.com; …"><p class="sm mut">Número con 549 y el correo con que entra al sistema. Toma el rol de ese usuario.</p></div></div>
- ${ASIS.ia?'':`<p class="sm warnbox">Para la IA falta cargar una clave en Supabase → Edge Functions → Secrets: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code> o <code>GEMINI_API_KEY</code>. Tiene costo por uso según el proveedor. No se escribe acá.</p>`}`:'<p class="sm mut">Se configura con la nube conectada.</p>'}`:'<p class="sm mut">En tu negocio también atiende por Telegram y WhatsApp, y con IA entiende cualquier frase. En esta demo responde con reglas, sin conexión.</p>'}
+ ${ASIS.ia?'':`<p class="sm warnbox">Para la IA falta cargar una clave en Supabase → Edge Functions → Secrets: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code> o <code>GEMINI_API_KEY</code>. Tiene costo por uso según el proveedor. No se escribe acá.</p>`}`:'<p class="sm mut">Se configura con la nube conectada.</p>'}`:window.VB_ASIS?'':'<p class="sm mut">En tu negocio también atiende por Telegram y WhatsApp, y con IA entiende cualquier frase. En esta demo responde con reglas, sin conexión.</p>'}
  <div class="row"><button class="btn gold" data-act="asisGuardar">Guardar</button><button class="btn" data-act="asisProbar">Probar como cliente</button></div></div>`;}
 A.asisProbar=()=>{AS.open=true;ASIS.tab='hablar';A.asisModo({dataset:{p:'1'}});};
 A.asisGuardar=async()=>{if(!can('config'))return toast('No tenés permiso',1);const c=asCfg(),i=asisC(),q=k=>{const e=document.querySelector('[data-asis="'+k+'"]');return e?e.checked:undefined;};
