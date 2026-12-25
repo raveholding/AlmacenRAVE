@@ -23,9 +23,10 @@ KINI_LOGO="$H/gimnasio.svg" KINI_LOGO_TICKET="$H/gimnasio-ticket.svg" KINI_C1='#
 A="$H/../../fuente/modulos/capas/gimnasio/archivos"; for f in socio.html socio.webmanifest menu.html icon-192.png icon-512.png; do [ -f "$A/$f" ] && cp "$A/$f" "$OUT/gimnasio/$f"; done
 # V28 · visor del Mapa del local para la app del socio (el mismo archivo que usa el sistema)
 cp "$A/../gym-69-mapa-visor.js" "$OUT/gimnasio/mapa-visor.js"
+# V28.2 · el portero ya no va en las demos: se ofrece aparte (PORTERO=1 lo vuelve a generar).
 # Portero digital de la puerta (portero.html + timbre.html): lee los socios de la base del sistema en el mismo sitio.
 # El reconocimiento facial usa la carpeta face/ (modelos, ~8 MB) que ya está publicada en el repositorio VB-Demo-Gim.Club.
-python3 "$A/gym_gen_portero.py" gym "$OUT/gimnasio/index.html" "$OUT/gimnasio/" | tail -1
+[ "$PORTERO" = "1" ] && python3 "$A/gym_gen_portero.py" gym "$OUT/gimnasio/index.html" "$OUT/gimnasio/" | tail -1
 exit 0; fi
 # V27.79 · Ropa y Accesorios, Bazar y Ópticas desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/moda
 # (variantes con talles y 3 ubicaciones de stock, tienda con checkout, TikTok, mayorista por presentación e importe, redes, envíos…)

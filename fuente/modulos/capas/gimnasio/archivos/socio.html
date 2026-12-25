@@ -837,7 +837,7 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var norm=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
 var TIP={maquina:'Máquina',sector:'Sector',cancha:'Cancha',salon:'Salón',locker:'Lockers',acceso:'Acceso',otro:'Lugar'};
 function demoMp(){return{g:[.5,48,32],z:[['z-acc','Acceso y recepción','#e4e4e7'],['z-mus','Musculación','#65a30d'],['z-kb','Sector Kettlebells','#c6f135'],['z-car','Cardio','#22d3ee'],['z-fun','Funcional','#a78bfa']],e:[
- ['el1','acceso','Portero digital','z-acc',0,13,2,6,0,0,'VB-GYM-ACC1','NFC-PRUEBA-ACC1',[],{}],
+ ['el1','acceso','Ingreso','z-acc',0,13,2,6,0,0,'VB-GYM-ACC1','NFC-PRUEBA-ACC1',[],{}],
  ['el2','maquina','Prensa 45°','z-mus',11,2,4,4,0,0,'VB-GYM-M01','NFC-PRUEBA-M01',[['Prensa',3,'12-15','60',45,'https://www.youtube.com/shorts/voXz7k7PXIA','Pies a la altura de la cadera. No bloquees las rodillas arriba.']],{}],
  ['el3','maquina','Sillón de cuádriceps','z-mus',17,2,4,4,0,1,'VB-GYM-M02','',[['Sillón de cuádriceps',3,'12-15','25',45,'','']],{alt:'el2'}],
  ['el4','maquina','Jalón al pecho','z-mus',23,2,4,3,0,0,'VB-GYM-M03','',[['Jalón al pecho',3,'12-15','30',45,'https://www.youtube.com/shorts/IYVK1-DXBBg','Llevá la barra a la parte alta del pecho.']],{}],

@@ -8,7 +8,7 @@ apagan y acceso por el logo son los del núcleo.
 ## Armado
 
 ```sh
-sh tools/demos/build-demos.sh /tmp/gym-out gimnasio      # sólo compilación: index.html + socio.html, portero.html, timbre.html, menu.html…
+sh tools/demos/build-demos.sh /tmp/gym-out gimnasio      # sólo compilación: index.html + socio.html, menu.html…
 sh tools/demos/armar-demos.sh /tmp/vbf                    # todas las demos completas (gimnasio con guía, post común y pie fiscal)
 ```
 Variables: `DEMO_CAPA=gimnasio DEMO_CATALOGO=gimnasio DEMO_CANAL=min DEMO_PLAN=mayorista (VB Crecer) DEMO_ID=vb-demo-gim.club
@@ -20,7 +20,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | Archivo | Qué tiene |
 |---|---|
 | `gym-10-socios.js` | Socios (son clientes del Club), membresías, cobro de la cuota en Vender que extiende el vencimiento, control de acceso (QR, NFC, documento; verde/amarillo/rojo, aforo, gracia, congelada, declaración de salud), clases y reservas con cupo, agenda, rutinas por reglas con videos, máquinas y mantenimiento, Inicio del gimnasio, datos de ejemplo (`gymBase`, `gymExtras`), app del socio por enlace |
-| `gym-11-pro.js` | Panel de negocio (MRR, abandono, ocupación, a quién escribir hoy), motor de reservas con lista de espera y liberación automática, QR dinámico (TOTP), packs y créditos, lockers, canchas y turnos (grilla, precios pico, turnos fijos, bloqueos, reportes, reservas online), categorías y sparring, WOD, automatizaciones asistidas, rubros y módulos, deshacer, portero digital (importa los ingresos de la puerta) |
+| `gym-11-pro.js` | Panel de negocio (MRR, abandono, ocupación, a quién escribir hoy), motor de reservas con lista de espera y liberación automática, QR dinámico (TOTP), packs y créditos, lockers, canchas y turnos (grilla, precios pico, turnos fijos, bloqueos, reportes, reservas online), categorías y sparring, WOD, automatizaciones asistidas, rubros y módulos, deshacer |
 | `gym-12-rx.js` | Rutinas inteligentes: renderizador RXR (contrato JSON), biblioteca por disciplina, motor propio sin internet, sustituir ejercicio, pedido para IA, rutinas en la app del socio |
 | `gym-13-torneos.js` | Torneos pro: inscripciones con cupo y arancel, fixture (liga, eliminación, grupos + playoffs) en canchas libres, posiciones, goleadores, suplentes, transmisión RTMP, página pública `#torneo/<id>` y marcador `#marcador/…` |
 | `gym-14-listo.js` | Marca `__gymReady` |
@@ -31,7 +31,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | `gym-69-mapa-visor.js` | Visor del **Mapa del local**: 2D con grilla y 3D isométrico propio (Canvas, sin librerías ni CDN), arrastrar con imán, pellizcar/zoom, girar la vista, aviso de superposición. El mismo archivo lo usa `socio.html` como `mapa-visor.js` (lo copia `build-demos.sh`) |
 | `gym-70-mapa.js` | **Mapa del local** (pantalla `gmapa`, barra «Canchas y lockers» o «Mapa del local»): plano en `S.gym.mapa.plano` (grid · zonas · elementos, versionado, Exportar/Importar JSON, Versiones), editor 2D (imán 0,5/1 m, girar 45°/90°, tamaño, deshacer/rehacer), ejemplo por rubro rotulado «ejemplo», estado de máquinas leído de Máquinas, QR/NFC con etiquetas A4, permisos, auditoría, casilla en Rubro y módulos, plano compacto en el enlace del socio |
 | `gym-capa.json` | Orígenes extra para `frame-src` (videos de YouTube, Twitch, Kick) |
-| `archivos/` | App del socio (`socio.html`, manifiesto, íconos), `menu.html`, generador del portero (`gym_gen_portero.py` + bases), web del gimnasio y configuración del módulo de comercio (`gym-comercio-cfg.js`) |
+| `archivos/` | App del socio (`socio.html`, manifiesto, íconos), `menu.html`, generador del portero (`gym_gen_portero.py` + bases; desde V28.2 no se usa en las demos: se ofrece aparte, `PORTERO=1`), web del gimnasio y configuración del módulo de comercio (`gym-comercio-cfg.js`) |
 
 ## Inventario: qué es del gimnasio y qué usa del núcleo
 
@@ -42,7 +42,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | Cuotas familiares, hermanos, cuenta familiar | Capa (Academias, gym-20) |
 | Packs y créditos de clases | Capa (gym-11) |
 | Check-in / control de acceso (QR, QR dinámico, NFC, documento, aforo) | Capa (gym-10/11); lector NFC USB y huella con el modo demostración del núcleo (p7d/p7e) |
-| Portero digital de la puerta | `portero.html` + `timbre.html` (archivos), ingresos importados por gym-11 |
+| Portero digital de la puerta | Fuera del sistema desde V28.2: se ofrece como servicio aparte |
 | Clases, reservas con cupo, lista de espera, asistencia | Capa (gym-10/11) |
 | WOD y marcas de atletas | Capa (gym-11, gym-12) |
 | Rutinas, rutinas inteligentes, videos | Capa (gym-10, gym-12) |

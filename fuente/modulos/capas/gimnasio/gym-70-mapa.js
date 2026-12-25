@@ -31,7 +31,7 @@ function seed(){const v=VG(),k=KIND(v),g=G(),p=g.pro||{};
  const tag=(q,n)=>({codigo_qr:q,nfc_id:n||''});
  const ej=(n,s,r,kg,d,t)=>({nombre:n,series:s,reps:r,kg:kg,descanso:d||60,video:'',tecnica:t||''});
  const KB=[ej('Swing ruso',3,'15','16',60,'Cadera atrás y adelante: la fuerza sale de los glúteos, no de los brazos.'),ej('Sentadilla goblet',3,'12','12',60,'Pesa pegada al pecho, codos adentro y espalda neutra.'),ej('Peso muerto a una pierna',3,'10 por lado','12',60,'Cadera nivelada y la pesa cerca de la pierna de apoyo.'),ej('Turkish get-up',3,'3 por lado','8',90,'Mirá la pesa todo el recorrido y brazo bloqueado.')];
- const acc=(x,y,n)=>E({tipo:'acceso',nombre:n||'Portero digital',zona_id:Z('z-acc','Acceso y recepción','#e4e4e7'),vinculo:'portero',x,y,w:2,h:6,tag:tag('VB-GYM-ACC1','NFC-PRUEBA-ACC1')});
+ const acc=(x,y,n)=>E({tipo:'acceso',nombre:n||'Ingreso',zona_id:Z('z-acc','Acceso y recepción','#e4e4e7'),vinculo:'portero',x,y,w:2,h:6,tag:tag('VB-GYM-ACC1','NFC-PRUEBA-ACC1')});
  const mq=(g.mq||[]);
  if(k==='gym'){acc(0,13);E({tipo:'otro',nombre:'Recepción',zona_id:'z-acc',x:3,y:14,w:5,h:2});
   Z('z-mus','Musculación','#65a30d');const mus=mq.filter(q=>!/cardio/i.test(q.zone)&&!/mancuerna/i.test(q.name)).slice(0,6);
@@ -91,7 +91,7 @@ function vincOpts(tipo){const g=G(),p=g.pro||{};
  if(tipo==='maquina')return(g.mq||[]).map(q=>[q.id,q.name+' · '+(q.zone||'')]);
  if(tipo==='cancha')return(p.courts||[]).map(c=>[c.id,c.name+(c.sport?' · '+c.sport:'')]);
  if(tipo==='locker')return[...new Set((p.lockers||[]).map(l=>l.zone))].map(z=>[z,z]);
- if(tipo==='acceso')return[['portero','Portero digital de la puerta'],['recepcion','Recepción']];
+ if(tipo==='acceso')return[['portero','Puerta de ingreso'],['recepcion','Recepción']];
  if(tipo==='salon'){const s=new Set();Object.values((g.acad&&g.acad.gx)||{}).forEach(x=>x.sala&&s.add(x.sala));return[...s].map(n=>[n,n]);}return[];}
 
 /* ---------- pantalla ---------- */
