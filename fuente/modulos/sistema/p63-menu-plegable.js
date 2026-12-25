@@ -16,6 +16,7 @@ css.textContent=`
 html.mp-auto #side{width:68px!important;min-width:68px!important;max-width:68px!important;flex:0 0 auto!important;overflow-x:hidden;scrollbar-width:none!important;scrollbar-gutter:auto!important;transition:min-width .16s ease,max-width .16s ease,margin-right .16s ease;z-index:40}html.mp-auto #side::-webkit-scrollbar{width:0}
 html.mp-auto #side.mp-ab{width:256px!important;min-width:256px!important;max-width:256px!important;margin-right:-188px;box-shadow:12px 0 34px rgba(0,0,0,.35)}
 html.mp-auto #side a,html.mp-auto #side .ux-sec,html.mp-auto #side .brand span{white-space:nowrap}
+html.mp-auto #side.mp-ab,#side .bp-foot{-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
 html.mp-auto #side:not(.mp-ab) .brand{justify-content:center;padding-left:0;padding-right:0}html.mp-auto #side:not(.mp-ab) .brand img{width:52px!important}
 html.mp-auto #side:not(.mp-ab) .brand span,html.mp-auto #side:not(.mp-ab) a>.sp,html.mp-auto #side:not(.mp-ab) a>span:not(.ux-bdw):not(.qs-e):not(.sp),html.mp-auto #side:not(.mp-ab) .ux-kbd,html.mp-auto #side:not(.mp-ab) .bp-nm,html.mp-auto #side:not(.mp-ab) .bp-out,html.mp-auto #side:not(.mp-ab) .bp-dev,html.mp-auto #side:not(.mp-ab) .mp-pin span,html.mp-auto #side:not(.mp-ab)>div.sm{display:none!important}
 html.mp-auto #side:not(.mp-ab) a[data-act=nav]{justify-content:center;gap:0;padding-left:0!important;padding-right:0!important;position:relative}
