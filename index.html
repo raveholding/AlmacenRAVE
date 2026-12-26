@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-25 21:00 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-26 23:20 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -9638,43 +9638,47 @@ function f2DemoSeed(d){if(!Array.isArray(d.finMov)||!d.finMov.length){const t=Da
    dice en voz alta «Transferencia aprobada de $ …», muestra una notificación del navegador y un aviso en pantalla.
    Sólo avisa de lo que Mercado Pago confirma como acreditado (estado «approved»): nunca por un comprobante o captura del cliente. */
 const MPA_KEY='vb.mpa.visto';
-function mpaCfg(){return S.cfg.mpAviso||(S.cfg.mpAviso={on:true,voz:true,noti:true});}
+/* V28.8 · se configura en «Avisos y sonidos» (p72-avisos.js), por equipo */
+function mpaCfg(){return avCfg().mp;}
 function mpaSeen(){try{return JSON.parse(localStorage.getItem(MPA_KEY)||'null');}catch(e){return null;}}
 function mpaSetSeen(a){try{localStorage.setItem(MPA_KEY,JSON.stringify(a.slice(-300)));}catch(e){}}
 const MPA_TR=['account_money','bank_transfer'];
 function mpaTxt(p){const imp=money(p.monto);return (MPA_TR.includes(p.medio)?'Transferencia aprobada de ':'Cobro aprobado de Mercado Pago por ')+imp;}
-function mpaSpeak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/\$\s?/g,'').replace(/\./g,'')+' pesos. Ya se acreditó.');u.lang='es-AR';u.rate=1;
+function mpaSpeak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/\$\s?/g,'').replace(/\./g,'')+' pesos. Ya se acreditó.');u.lang='es-AR';u.rate=1;u.volume=avVol();
  const vs=speechSynthesis.getVoices?speechSynthesis.getVoices():[];const v=vs.find(x=>/^es[-_]AR/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 function mpaNotify(p){const c=mpaCfg(),t=mpaTxt(p);
- if(c.voz)mpaSpeak(t);
- if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('✅ '+t,{body:'Mercado Pago · '+fmtDT(Date.parse(p.fecha))+(p.referencia?' · '+p.referencia:''),tag:'mp-'+p.id,renotify:false});}catch(e){}}
- toast('✅ '+t+' · ya impactó en Mercado Pago');
+ if(avVol()){if(c.son==='voz')mpaSpeak(t);else if(c.son==='tono')avTono([[1047,0,.14],[1319,.15,.14],[1568,.3,.32]],.28*avVol());}
+ if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('✅ '+t,{body:'Mercado Pago · '+fmtDT(Date.parse(p.fecha))+(p.referencia?' · '+p.referencia:''),tag:'mp-'+p.id,renotify:false,silent:true});}catch(e){}}
+ toast('✅ '+t+' · ya impactó en Mercado Pago');if(p.id==='prueba')return;
  try{(S.mpAvisos||(S.mpAvisos=[])).unshift({id:p.id,t:Date.now(),monto:p.monto,medio:p.medio});S.mpAvisos.length=Math.min(S.mpAvisos.length,50);}catch(e){}
  if(typeof audit==='function')audit('MP_COBRO_AVISADO',t+' · op. '+p.id);}
 let mpaBusy=false,mpaLast=0,mpaErr='';
+/* V28.8 · sólo se anuncia lo que entra AHORA. Al ingresar, lo anterior se da por visto (ya lo avisó el turno anterior u otro equipo) y no suena.
+   Si el equipo estuvo sin internet o suspendido, lo que entró mientras tanto va junto en un solo cartel. */
+const MPA_RECIEN=5*60000;let mpaSes=null,mpaOk=0;
 function mpaReady(){return typeof pushCloud==='function'&&!!pushCloud()&&typeof cl!=='undefined'&&!!cl&&!!cl.comercio;}
 async function mpaRead(){return await rpc('mp_pagos_leer',{p_comercio:cl.comercio.id,p_desde:new Date(Date.now()-6*36e5).toISOString()})||[];}
 async function mpaCheck(force){if(mpaBusy||!mpaCfg().on||!mpaReady())return;
  if(!force&&Date.now()-mpaLast<18000)return;mpaBusy=true;mpaLast=Date.now();
  try{const L=await mpaRead();mpaErr='';
-  let seen=mpaSeen();const ok=L.filter(p=>p.estado==='approved');
+  let seen=mpaSeen();const ok=L.filter(p=>p.estado==='approved');const quien=(typeof user!=='undefined'&&user&&user.name)||mpaSes||'';
+  const ingreso=seen===null||mpaSes===null||quien!==mpaSes,corte=Date.now()-mpaOk>MPA_RECIEN;mpaSes=quien;mpaOk=Date.now();
   if(seen===null){mpaSetSeen(ok.map(p=>p.id));return;}   // primera vez en este equipo: no repite lo viejo
-  const nuevos=ok.filter(p=>!seen.includes(p.id)).reverse();
-  nuevos.forEach((p,i)=>setTimeout(()=>mpaNotify(p),i*3500));
-  if(nuevos.length){seen=seen.concat(nuevos.map(p=>p.id));mpaSetSeen(seen);if(typeof f2MPLoad==='function')f2MPLoad();}
+  const nuevos=ok.filter(p=>!seen.includes(p.id)).reverse();if(!nuevos.length)return;
+  mpaSetSeen(seen.concat(nuevos.map(p=>p.id)));if(typeof f2MPLoad==='function')f2MPLoad();
+  const recien=p=>Date.now()-Date.parse(p.fecha)<MPA_RECIEN;
+  let uno=ingreso||corte?nuevos.filter(recien):nuevos,junto=ingreso?[]:nuevos.filter(p=>!uno.includes(p));if(uno.length>3){junto=junto.concat(uno);uno=[];}
+  if(junto.length===1){uno=junto.concat(uno);junto=[];}
+  uno.forEach((p,i)=>setTimeout(()=>mpaNotify(p),i*3500));
+  if(junto.length){const t='Entraron '+junto.length+' cobros de Mercado Pago por '+money(junto.reduce((a,p)=>a+(+p.monto||0),0));toast('✅ '+t+' · el detalle está en Finanzas');if(typeof audit==='function')audit('MP_COBRO_AVISADO',t);}
  }catch(e){mpaErr=String(e.message||e);}finally{mpaBusy=false;}}
 setInterval(()=>mpaCheck(false),20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mpaCheck(true);});
-A.mpaTog=el=>{const c=mpaCfg(),k=el.dataset.k;c[k]=!c[k];save();
- if(k==='noti'&&c.noti&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().then(()=>rerender());
- rerender();};
-A.mpaTest=()=>{const c=mpaCfg();if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();mpaNotify({id:'prueba',monto:1250000,medio:'account_money',fecha:new Date().toISOString()});};
-function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushCloud();const np=typeof Notification==='undefined'?'no disponible en este equipo':Notification.permission==='granted'?'permitidas':Notification.permission==='denied'?'bloqueadas en el navegador':'falta permitir';
- const sw=(k,t)=>`<label class="row" style="gap:.5rem;align-items:center;min-height:44px"><input type="checkbox" data-act="mpaTog" data-k="${k}" ${c[k]?'checked':''}> ${t}</label>`;
+function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushCloud();
  return `<div class="card" id="mpa-card"><h2>🔔 Aviso de transferencias aprobadas (Mercado Pago)</h2>
- <p class="sm" style="margin-top:0">Cuando entra una transferencia a tu alias/CVU de Mercado Pago y queda <b>acreditada</b>, el sistema lo dice en voz alta y muestra una notificación. No hace falta revisar la app de Mercado Pago. Funciona con el sistema abierto (en la compu de caja o en el celular).</p>
- ${sw('on','Avisarme de los cobros aprobados')}${sw('voz','Decirlo en voz alta')}${sw('noti','Notificación en pantalla ('+np+')')}
- <div class="row" style="gap:.5rem;margin-top:.4rem"><button class="btn" data-act="mpaTest">🔊 Probar aviso</button></div>
+ <p class="sm" style="margin-top:0">Cuando entra una transferencia a tu alias/CVU de Mercado Pago y queda <b>acreditada</b>, el sistema te avisa. No hace falta revisar la app de Mercado Pago. Funciona con el sistema abierto (en la compu de caja o en el celular).</p>
+ <p class="sm">${c.on?'<span class="tag ok">Prendido en este equipo</span>':'<span class="tag warn">Apagado en este equipo</span>'}</p>
+ <div class="row" style="gap:.5rem;margin-top:.4rem"><button class="btn" data-act="avAbrir">⚙ Avisos y sonidos</button><button class="btn" data-act="avProbar">🔊 Probar aviso</button></div>
  ${!cloud?'<p class="sm warnbox">Necesita la sincronización en la nube activa.</p>':mpaErr?`<p class="sm warnbox">Todavía no disponible (${esc(mpaErr)}).</p>`:''}
  <details style="margin-top:.5rem"><summary><b>Conectar la cuenta de Mercado Pago (una sola vez)</b></summary><ol class="sm" style="margin:.4rem 0 0;padding-left:1.2rem;display:grid;gap:.4rem">
  <li>Con la cuenta de Mercado Pago del negocio, entrá a <b>mercadopago.com.ar/developers</b> → <b>Tus integraciones</b> → <b>Crear aplicación</b> (producto «Checkout Pro» o «Pagos online»).</li>
@@ -21345,7 +21349,9 @@ html.rp-abierto,html.rp-abierto body{overflow:hidden}
    ===================================================================== */
 (function(){
 const K=()=>'vb_menu:'+(user?String(user.id||user.name||''):'');
-const fijo=()=>{try{return localStorage.getItem(K())==='fijo';}catch(e){return false;}};
+/* V28.7 · en las demos arranca fijo (se ven todas las funciones); en los sistemas de clientes, plegado. En los dos se cambia con el botón del pie. */
+const DE=!IS_CLIENT&&!!window.RAVE_DEMO;
+const fijo=()=>{let v=null;try{v=localStorage.getItem(K());}catch(e){}return v?v==='fijo':DE;};
 const H=document.documentElement,css=document.createElement('style');
 css.textContent=`
 #side .mp-gi{display:none;place-items:center;font-size:1.15rem;line-height:1}#side .mp-pin{all:unset;box-sizing:border-box;cursor:pointer;display:none;align-items:center;gap:.6rem;min-height:40px;padding:.3rem .55rem;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:#e9e4da;font-size:.85rem;font-weight:600;white-space:nowrap}
@@ -21704,6 +21710,55 @@ const st=document.createElement('style');st.id='ctl-css';st.textContent=`.ct-b{d
 .ct-l ul{list-style:none;padding:0;margin:.6rem 0;display:flex;flex-wrap:wrap;gap:.4rem}.ct-l li.ok{opacity:.65}.ct-l button{white-space:normal;text-align:left}`;document.head.appendChild(st);
 window.CTL={cfg,datos,porRevisar,ciego,gest,on,medios,perdidos};
 })();
+
+/* ===== V28.8 · Avisos y sonidos =====
+   Un solo lugar para decidir cómo avisa el sistema: dónde aparece el cartel, cuánto dura, volumen y sonido de cada aviso.
+   Se guarda en ESTE equipo (la caja puede hablar y el celular quedar mudo). Se abre desde Configuración, desde la campana y desde el buscador global. */
+const AV_KEY='vb.avisos|'+DBNAME;let AV=null;
+function avCfg(){if(AV)return AV;let d=null;try{d=JSON.parse(localStorage.getItem(AV_KEY)||'null');}catch(e){}
+ const m=(S&&S.cfg&&S.cfg.mpAviso)||{};const b={pos:'abajo',seg:3,vol:80,mp:{on:m.on!==false,son:m.voz===false?'nada':'voz',noti:m.noti!==false},ped:{son:true}};
+ const r=Object.assign(b,d||{},{mp:Object.assign(b.mp,d&&d.mp),ped:Object.assign(b.ped,d&&d.ped)});if(!S)return r;AV=r;avPos();return AV;}
+function avSave(){try{localStorage.setItem(AV_KEY,JSON.stringify(AV));}catch(e){toast('Este navegador no deja guardar la preferencia: vale hasta cerrar el sistema.',1);}avPos();}
+const avVol=()=>Math.max(0,Math.min(100,+avCfg().vol||0))/100;
+function avPos(){try{const h=document.documentElement,p=AV&&AV.pos;h.classList.toggle('av-arriba',p==='arriba');h.classList.toggle('av-der',p==='derecha');}catch(e){}}
+const avMs=err=>Math.max(err?3200:2000,(+avCfg().seg||3)*1000+200);
+{const _t=toast;toast=function(msg,err){const box=$('#toast'),n=box.children.length;_t.apply(this,arguments);const t=box.children[n];if(t&&avMs(err)!==3200){const c=t.cloneNode(true);t.replaceWith(c);setTimeout(()=>c.remove(),avMs(err));}};}
+/* sonido corto para los cobros y volumen general para los pedidos del menú */
+function avTono(notas,v){if(typeof repTono==='function'&&v>0)try{_avT(notas,v);}catch(e){}}
+let _avT=typeof repTono==='function'?repTono:null;
+if(_avT)repTono=function(notas,vol){if(!avCfg().ped.son||!avVol())return;return _avT(notas,Math.max(.001,vol*avVol()/.8));};
+const avMP=()=>typeof mpaCheck==='function',avPed=()=>typeof repAvisoNuevo==='function';
+function avBody(){const c=avCfg(),np=typeof Notification==='undefined'?'este equipo no las ofrece':Notification.permission==='granted'?'permitidas':Notification.permission==='denied'?'bloqueadas en el navegador: se habilitan desde el candado de la barra de direcciones':'te va a pedir permiso';
+ const sel=(k,t,v,O)=>`<div><label>${t}<select data-av="${k}">${O.map(([x,n])=>`<option value="${x}" ${String(v)===String(x)?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
+ const ch=(k,on,t)=>`<label class="chk"><input type="checkbox" data-av="${k}" ${on?'checked':''}> <span>${t}</span></label>`;
+ const asis=typeof asisOn==='function'&&asisOn()&&can('config');
+ return`<p class="sm mut" style="margin-top:0">Vale sólo para este equipo.</p>
+ <div class="grid g3">${sel('pos','Dónde aparecen',c.pos,[['abajo','Abajo, al centro'],['arriba','Arriba, al centro'],['derecha','Arriba, a la derecha']])}${sel('seg','Cuánto duran',c.seg,[[3,'3 segundos'],[5,'5 segundos'],[8,'8 segundos'],[12,'12 segundos']])}${sel('vol','Volumen',c.vol,[[0,'Sin sonido'],[30,'Bajo'],[80,'Normal'],[100,'Fuerte']])}</div>
+ ${avMP()?`<h4>Cobros de Mercado Pago</h4>${ch('mp.on',c.mp.on,'Avisarme cuando entra un cobro')}${sel('mp.son','Sonido',c.mp.son,[['voz','Decir el importe en voz alta'],['tono','Sonido corto'],['nada','Sin sonido, sólo el cartel']])}${ch('mp.noti',c.mp.noti,'Mostrar también la notificación de Windows o del celular <span class="sm mut">('+np+')</span>')}`:''}
+ ${avPed()?`<h4>Pedidos del menú</h4>${ch('ped.son',c.ped.son,'Sonar cuando entra un pedido nuevo')}`:''}
+ ${asis?`<h4>Asistente</h4>${ch('asis',!!asCfg().hablaSolo,'Decir en voz alta los avisos urgentes <span class="sm mut">(en todos los equipos)</span>')}`:''}
+ <div class="row" style="margin-top:.7rem"><button class="btn" data-act="avProbar">🔊 Probar</button></div>`;}
+function avCard(){return`<div class="card" id="av-card" style="margin-top:1rem"><h3>🔔 Avisos y sonidos</h3>${avBody()}</div>`;}
+A.avAbrir=()=>{if(!user)return;modal('Avisos y sonidos',avBody(),{noCancel:true,okText:'Listo'});};
+A.avProbar=()=>{if(avMP())mpaNotify({id:'prueba',monto:150000,medio:'account_money',fecha:new Date().toISOString()});
+ else{toast('Así se ven los avisos en este equipo');avTono([[880,0,.18],[1175,.2,.3]],.25*avVol());}};
+document.addEventListener('change',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.av;if(!k||!user)return;const c=avCfg();
+ if(k==='asis'){if(!can('config'))return;asCfg().hablaSolo=t.checked;save();return;}
+ const v=t.type==='checkbox'?t.checked:(k==='seg'||k==='vol')?+t.value:t.value,p=k.split('.');if(p[1])c[p[0]][p[1]]=v;else c[k]=v;avSave();
+ if(k==='mp.noti'&&v&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();
+ $$('[data-av="'+k+'"]').forEach(x=>{if(x!==t){if(x.type==='checkbox')x.checked=t.checked;else x.value=t.value;}});});
+/* Configuración: segunda tarjeta, a la vista */
+if(SCREENS.config){const _r=SCREENS.config.render;SCREENS.config.render=function(){const h=_r.apply(this,arguments);if(typeof h!=='string')return h;const i=h.indexOf('<div class="grid g2">');return i>0?h.slice(0,i)+avCard()+h.slice(i):h+avCard();};}
+/* sección propia en Configuración (en computadora las tarjetas van repartidas por sección) */
+try{if(typeof UX_CG==='object'&&UX_CG.config)UX_CG.config.splice(1,0,['Avisos y sonidos',/avisos y sonidos/i,'Dónde salen, volumen y voz','M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0']);}catch(e){}
+/* campana: botón en la bandeja del asistente y en la ventana de avisos */
+const avBtn='<button class="btn sm av-ir" data-act="avAbrir" style="margin:.1rem 0 .5rem">⚙ Avisos y sonidos</button>';
+if(typeof asPaint==='function'){const _p=asPaint;asPaint=function(){const r=_p.apply(this,arguments);try{const d=$('#as-dock');if(d&&!d.hidden&&typeof ASIS!=='undefined'&&ASIS.tab==='avisos'&&!d.querySelector('.av-ir')){const x=d.querySelector('.asis-tabs');x&&x.insertAdjacentHTML('afterend',avBtn);}}catch(e){}return r;};}
+{const _s=showPanel;showPanel=function(){if(A.uxBell&&!A.uxBell._av){const _b=A.uxBell;const f=function(){const n=$$('#modal-root .ov').length,r=_b.apply(this,arguments);const w=$$('#modal-root .ov');if(w.length>n){const b=w[w.length-1].querySelector('.mb');b&&!b.querySelector('.av-ir')&&b.insertAdjacentHTML('afterbegin',avBtn);}return r;};Object.assign(f,_b,{_av:1});A.uxBell=f;}avCfg();return _s.apply(this,arguments);};}
+/* buscador global: «sonido», «alertas», «notificaciones»… */
+if(typeof uxIndex==='function'){const _i=uxIndex;uxIndex=function(){const o=_i.apply(this,arguments);o.unshift({k:'av',id:'av',t:'Avisos y sonidos',s:'Configuración de este equipo',x:'avisos sonidos alertas notificaciones volumen voz',ic:'🔔'});return o;};
+ const _g=uxGo;uxGo=function(r){return r&&r.k==='av'?A.avAbrir():_g.apply(this,arguments);};}
+(function(){const s=document.createElement('style');s.id='av-css';s.textContent=`#toast{width:max-content;max-width:92vw}html.av-arriba #toast,html.av-der #toast{bottom:auto;top:calc(4.6rem + env(safe-area-inset-top))}@media(min-width:760px){html.av-der #toast{left:auto;right:1.2rem;transform:none;align-items:flex-end}}#av-card h4,.mb h4{margin:.9rem 0 .3rem}`;document.head.appendChild(s);})();
 
 </script>
 </body></html>

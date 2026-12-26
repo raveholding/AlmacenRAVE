@@ -6,6 +6,10 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V28.8 · Avisos y sonidos (26/12/2026)
+- **Cobros de Mercado Pago:** al ingresar ya no se repiten los del turno anterior (la lista de «ya avisados» era por equipo y se anunciaban las últimas 6 horas). Sólo se anuncia lo que entra en el momento; lo que entró durante un corte va junto en un solo cartel. `p7f-mpaviso.js`.
+- **Configuración → Avisos y sonidos** (también desde la campana y el buscador): dónde salen, cuánto duran, volumen, y voz, sonido corto o silencio para los cobros. Se guarda por equipo. `modulos/sistema/p72-avisos.js`. Prueba: `pruebas/av1.py`.
+
 ## V28.2 · Sonido propio del pedido nuevo (24/12/2026)
 - El aviso de pedido nuevo del menú usaba el sonido del portero; al sacarlo quedó mudo. Ahora tiene su propio sonido (`repTono`, en `p13-reparto.js`).
 - Gimnasio: sin la tarjeta «Portero digital para la puerta» ni `portero.html` / `timbre.html`. El control de acceso sigue igual.

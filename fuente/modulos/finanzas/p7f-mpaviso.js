@@ -4,43 +4,47 @@
    dice en voz alta «Transferencia aprobada de $ …», muestra una notificación del navegador y un aviso en pantalla.
    Sólo avisa de lo que Mercado Pago confirma como acreditado (estado «approved»): nunca por un comprobante o captura del cliente. */
 const MPA_KEY='vb.mpa.visto';
-function mpaCfg(){return S.cfg.mpAviso||(S.cfg.mpAviso={on:true,voz:true,noti:true});}
+/* V28.8 · se configura en «Avisos y sonidos» (p72-avisos.js), por equipo */
+function mpaCfg(){return avCfg().mp;}
 function mpaSeen(){try{return JSON.parse(localStorage.getItem(MPA_KEY)||'null');}catch(e){return null;}}
 function mpaSetSeen(a){try{localStorage.setItem(MPA_KEY,JSON.stringify(a.slice(-300)));}catch(e){}}
 const MPA_TR=['account_money','bank_transfer'];
 function mpaTxt(p){const imp=money(p.monto);return (MPA_TR.includes(p.medio)?'Transferencia aprobada de ':'Cobro aprobado de Mercado Pago por ')+imp;}
-function mpaSpeak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/\$\s?/g,'').replace(/\./g,'')+' pesos. Ya se acreditó.');u.lang='es-AR';u.rate=1;
+function mpaSpeak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/\$\s?/g,'').replace(/\./g,'')+' pesos. Ya se acreditó.');u.lang='es-AR';u.rate=1;u.volume=avVol();
  const vs=speechSynthesis.getVoices?speechSynthesis.getVoices():[];const v=vs.find(x=>/^es[-_]AR/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 function mpaNotify(p){const c=mpaCfg(),t=mpaTxt(p);
- if(c.voz)mpaSpeak(t);
- if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('✅ '+t,{body:'Mercado Pago · '+fmtDT(Date.parse(p.fecha))+(p.referencia?' · '+p.referencia:''),tag:'mp-'+p.id,renotify:false});}catch(e){}}
- toast('✅ '+t+' · ya impactó en Mercado Pago');
+ if(avVol()){if(c.son==='voz')mpaSpeak(t);else if(c.son==='tono')avTono([[1047,0,.14],[1319,.15,.14],[1568,.3,.32]],.28*avVol());}
+ if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification('✅ '+t,{body:'Mercado Pago · '+fmtDT(Date.parse(p.fecha))+(p.referencia?' · '+p.referencia:''),tag:'mp-'+p.id,renotify:false,silent:true});}catch(e){}}
+ toast('✅ '+t+' · ya impactó en Mercado Pago');if(p.id==='prueba')return;
  try{(S.mpAvisos||(S.mpAvisos=[])).unshift({id:p.id,t:Date.now(),monto:p.monto,medio:p.medio});S.mpAvisos.length=Math.min(S.mpAvisos.length,50);}catch(e){}
  if(typeof audit==='function')audit('MP_COBRO_AVISADO',t+' · op. '+p.id);}
 let mpaBusy=false,mpaLast=0,mpaErr='';
+/* V28.8 · sólo se anuncia lo que entra AHORA. Al ingresar, lo anterior se da por visto (ya lo avisó el turno anterior u otro equipo) y no suena.
+   Si el equipo estuvo sin internet o suspendido, lo que entró mientras tanto va junto en un solo cartel. */
+const MPA_RECIEN=5*60000;let mpaSes=null,mpaOk=0;
 function mpaReady(){return typeof pushCloud==='function'&&!!pushCloud()&&typeof cl!=='undefined'&&!!cl&&!!cl.comercio;}
 async function mpaRead(){return await rpc('mp_pagos_leer',{p_comercio:cl.comercio.id,p_desde:new Date(Date.now()-6*36e5).toISOString()})||[];}
 async function mpaCheck(force){if(mpaBusy||!mpaCfg().on||!mpaReady())return;
  if(!force&&Date.now()-mpaLast<18000)return;mpaBusy=true;mpaLast=Date.now();
  try{const L=await mpaRead();mpaErr='';
-  let seen=mpaSeen();const ok=L.filter(p=>p.estado==='approved');
+  let seen=mpaSeen();const ok=L.filter(p=>p.estado==='approved');const quien=(typeof user!=='undefined'&&user&&user.name)||mpaSes||'';
+  const ingreso=seen===null||mpaSes===null||quien!==mpaSes,corte=Date.now()-mpaOk>MPA_RECIEN;mpaSes=quien;mpaOk=Date.now();
   if(seen===null){mpaSetSeen(ok.map(p=>p.id));return;}   // primera vez en este equipo: no repite lo viejo
-  const nuevos=ok.filter(p=>!seen.includes(p.id)).reverse();
-  nuevos.forEach((p,i)=>setTimeout(()=>mpaNotify(p),i*3500));
-  if(nuevos.length){seen=seen.concat(nuevos.map(p=>p.id));mpaSetSeen(seen);if(typeof f2MPLoad==='function')f2MPLoad();}
+  const nuevos=ok.filter(p=>!seen.includes(p.id)).reverse();if(!nuevos.length)return;
+  mpaSetSeen(seen.concat(nuevos.map(p=>p.id)));if(typeof f2MPLoad==='function')f2MPLoad();
+  const recien=p=>Date.now()-Date.parse(p.fecha)<MPA_RECIEN;
+  let uno=ingreso||corte?nuevos.filter(recien):nuevos,junto=ingreso?[]:nuevos.filter(p=>!uno.includes(p));if(uno.length>3){junto=junto.concat(uno);uno=[];}
+  if(junto.length===1){uno=junto.concat(uno);junto=[];}
+  uno.forEach((p,i)=>setTimeout(()=>mpaNotify(p),i*3500));
+  if(junto.length){const t='Entraron '+junto.length+' cobros de Mercado Pago por '+money(junto.reduce((a,p)=>a+(+p.monto||0),0));toast('✅ '+t+' · el detalle está en Finanzas');if(typeof audit==='function')audit('MP_COBRO_AVISADO',t);}
  }catch(e){mpaErr=String(e.message||e);}finally{mpaBusy=false;}}
 setInterval(()=>mpaCheck(false),20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mpaCheck(true);});
-A.mpaTog=el=>{const c=mpaCfg(),k=el.dataset.k;c[k]=!c[k];save();
- if(k==='noti'&&c.noti&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission().then(()=>rerender());
- rerender();};
-A.mpaTest=()=>{const c=mpaCfg();if(c.noti&&typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();mpaNotify({id:'prueba',monto:1250000,medio:'account_money',fecha:new Date().toISOString()});};
-function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushCloud();const np=typeof Notification==='undefined'?'no disponible en este equipo':Notification.permission==='granted'?'permitidas':Notification.permission==='denied'?'bloqueadas en el navegador':'falta permitir';
- const sw=(k,t)=>`<label class="row" style="gap:.5rem;align-items:center;min-height:44px"><input type="checkbox" data-act="mpaTog" data-k="${k}" ${c[k]?'checked':''}> ${t}</label>`;
+function mpaCard(){const c=mpaCfg(),cloud=typeof pushCloud==='function'&&pushCloud();
  return `<div class="card" id="mpa-card"><h2>🔔 Aviso de transferencias aprobadas (Mercado Pago)</h2>
- <p class="sm" style="margin-top:0">Cuando entra una transferencia a tu alias/CVU de Mercado Pago y queda <b>acreditada</b>, el sistema lo dice en voz alta y muestra una notificación. No hace falta revisar la app de Mercado Pago. Funciona con el sistema abierto (en la compu de caja o en el celular).</p>
- ${sw('on','Avisarme de los cobros aprobados')}${sw('voz','Decirlo en voz alta')}${sw('noti','Notificación en pantalla ('+np+')')}
- <div class="row" style="gap:.5rem;margin-top:.4rem"><button class="btn" data-act="mpaTest">🔊 Probar aviso</button></div>
+ <p class="sm" style="margin-top:0">Cuando entra una transferencia a tu alias/CVU de Mercado Pago y queda <b>acreditada</b>, el sistema te avisa. No hace falta revisar la app de Mercado Pago. Funciona con el sistema abierto (en la compu de caja o en el celular).</p>
+ <p class="sm">${c.on?'<span class="tag ok">Prendido en este equipo</span>':'<span class="tag warn">Apagado en este equipo</span>'}</p>
+ <div class="row" style="gap:.5rem;margin-top:.4rem"><button class="btn" data-act="avAbrir">⚙ Avisos y sonidos</button><button class="btn" data-act="avProbar">🔊 Probar aviso</button></div>
  ${!cloud?'<p class="sm warnbox">Necesita la sincronización en la nube activa.</p>':mpaErr?`<p class="sm warnbox">Todavía no disponible (${esc(mpaErr)}).</p>`:''}
  <details style="margin-top:.5rem"><summary><b>Conectar la cuenta de Mercado Pago (una sola vez)</b></summary><ol class="sm" style="margin:.4rem 0 0;padding-left:1.2rem;display:grid;gap:.4rem">
  <li>Con la cuenta de Mercado Pago del negocio, entrá a <b>mercadopago.com.ar/developers</b> → <b>Tus integraciones</b> → <b>Crear aplicación</b> (producto «Checkout Pro» o «Pagos online»).</li>
