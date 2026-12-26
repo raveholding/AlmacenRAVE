@@ -5,7 +5,7 @@
       menú lateral sobrio, barra superior liviana y pantallas con aire. Configuración como el PDV: secciones a la izquierda y
       un panel con filas «título + explicación | control», con interruptores.
    2) Planes iguales a la web: Base · Crecer · Pro · Total (las claves internas siguen siendo esencial/mayorista/total y se suma pro).
-      Módulos sólo Pro y Total: Launch pad, Centro inteligente, Portero y seguridad (opcional), Estudio de diseño y Cartelera TV,
+      Módulos sólo Pro y Total: Portero y seguridad (opcional), Estudio de diseño y Cartelera TV,
       Notificaciones push y Finanzas (con Contabilidad). En Base y Crecer no aparecen en el menú y se ven en «Módulos» bloqueados.
    3) Funciones opcionales (Configuración → Funciones): cada una se prende o apaga y queda en Auditoría. */
 (function(){
@@ -16,15 +16,15 @@ const g=window;
 try{
  GI_PLANS.esencial={t:'VB Base',d:'Vender, caja y cierres, stock, precios y etiquetas, clientes y Club.'};
  GI_PLANS.mayorista={t:'VB Crecer',d:'Base + venta mayorista, cuenta corriente, personal, Atención al cliente y más módulos.'};
- GI_PLANS.pro={t:'VB Pro',d:'Crecer + Centro inteligente, Estudio de diseño y Cartelera TV, Notificaciones push y Finanzas.'};
+ GI_PLANS.pro={t:'VB Pro',d:'Crecer + Estudio de diseño y Cartelera TV, Finanzas y Contabilidad.'};
  GI_PLANS.total={t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, bots y contabilidad completa, con prioridad en soporte.'};
  if(!GI_PORD.includes('pro'))GI_PORD.splice(GI_PORD.indexOf('total'),0,'pro');
  GI_EXIST.forEach(x=>{if(/^Finanzas|^Contabilidad|^Notificaciones push/.test(x.t))x.plan='pro';});
 }catch(e){}
 const enPlan=p=>{try{return giInPlan(p);}catch(e){return true;}};
 /* V27.86: sin Launch pad en las demos (p5p también lo saca del menú, Resumen y buscador) */
-const PRO=[['centro','Centro inteligente','Mapa del negocio, alertas y sugerencias en una sola pantalla.','✨'],
- ['estudio','Estudio de diseño','Carteles, promos y etiquetas con tus productos y precios, listos para imprimir o compartir.','🎨'],
+/* V28.7: tampoco el Centro inteligente (sólo en Almacén RAVE) */
+const PRO=[['estudio','Estudio de diseño','Carteles, promos y etiquetas con tus productos y precios, listos para imprimir o compartir.','🎨'],
  ['cartelera','Cartelera TV','Tus precios y promos en el televisor del local, con «AGOTADO» en vivo.','📺'],
  ['push','Notificaciones push','Avisos al celular de tus clientes: promos, pedidos listos y novedades del Club.','🔔'],
  ['finanzas','Finanzas','Flujo de fondos, a cobrar, a pagar, bancos y resultado del mes.','💰'],
@@ -68,6 +68,9 @@ function fxCard(){if(!user||user.role!=='admin')return'';const L=fxAll().filter(
 A.vbfFx=el=>{if(!user||user.role!=='admin')return toast('Sólo el administrador cambia las funciones',1);const f=fxAll().find(x=>x[0]===el.dataset.k);if(!f)return;
  let on=false;try{on=!!f[3]();}catch(e){}const r=f[4](!on);if(typeof r==='string'&&r)return toast(r,1);
  audit('FUNCION_'+(on?'APAGADA':'PRENDIDA'),f[1]);save();marcar();toast(f[1]+(on?': apagado':': prendido'));rerender();};
+/* V28.7 · detalle de cobros digitales, recargos por medio de pago y fiado: módulos con interruptor también en «Módulos» */
+function cobroMods(){if(!user||user.role!=='admin')return'';return FX.slice(0,3).map(f=>{let on=false;try{on=!!f[3]();}catch(e){}
+ return`<div class="vbm-row"><button class="vbm-sw ${on?'on':''}" data-act="vbfFx" data-k="${f[0]}" role="switch" aria-checked="${on}" aria-label="${esc(f[1])}"></button><span class="sp"><b>${esc(f[1])}</b><br><span class="sm mut">${esc(f[2])}</span></span></div>`;}).join('');}
 /* fiado apagado: no se ofrece al cobrar ni se puede elegir */
 if(typeof A.fpay==='function'){const o=A.fpay;A.fpay=function(el){if(el&&el.dataset&&el.dataset.m==='fiado'&&!fiadoOn())return toast('El fiado y la cuenta corriente están apagados (Configuración → Funciones).',1);return o.apply(this,arguments);};}
 if(typeof A.cobrar==='function'){const o=A.cobrar;A.cobrar=function(){try{if(!fiadoOn()&&typeof pos==='object'&&pos.method==='fiado')pos.method='efectivo';}catch(e){}return o.apply(this,arguments);};}
@@ -114,6 +117,7 @@ route=function(){const r=_rt.apply(this,arguments);if(!listo&&typeof SCREENS==='
    if(SCREENS.config&&!SCREENS.config._vbf){SCREENS.config._vbf=1;const o=SCREENS.config.render;SCREENS.config.render=function(){let h=o.apply(this,arguments);if(typeof h!=='string')return h;h=planTxt(h);const k='<div class="card vb-add';return h.includes(k)?h.replace(k,fxCard()+k):h+fxCard();};}
    if(SCREENS.modulos&&!SCREENS.modulos._vbf){SCREENS.modulos._vbf=1;const o=SCREENS.modulos.render;SCREENS.modulos.render=function(){let h=o.apply(this,arguments);if(typeof h!=='string')return h;h=planTxt(h);
      h=h.replace(/(<div class="vbm-list">)((?:<div class="vbm-row off-ro">[\s\S]*?<\/span><\/span><\/div>)+)/,(m,a,b)=>'<p class="vbf-fijos"><b>Siempre incluidos:</b> '+[...b.matchAll(/<b>([^<]+)<\/b>/g)].map(x=>x[1]).join(' · ')+'</p>'+a);
+     h=h.replace('<div class="vbm-list">',()=>'<div class="vbm-list">'+cobroMods());
      const i=h.indexOf('<div class="card"');return i>0?h.slice(0,i)+planCard()+h.slice(i):h+planCard();};}
   }catch(e){console.warn('vbf',e&&e.message);}
   try{if(typeof rerender==='function'&&curScreen)rerender();}catch(e){}}

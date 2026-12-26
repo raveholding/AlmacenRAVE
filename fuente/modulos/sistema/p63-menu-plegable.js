@@ -6,7 +6,9 @@
    ===================================================================== */
 (function(){
 const K=()=>'vb_menu:'+(user?String(user.id||user.name||''):'');
-const fijo=()=>{try{return localStorage.getItem(K())==='fijo';}catch(e){return false;}};
+/* V28.7 · en las demos arranca fijo (se ven todas las funciones); en los sistemas de clientes, plegado. En los dos se cambia con el botón del pie. */
+const DE=!IS_CLIENT&&!!window.RAVE_DEMO;
+const fijo=()=>{let v=null;try{v=localStorage.getItem(K());}catch(e){}return v?v==='fijo':DE;};
 const H=document.documentElement,css=document.createElement('style');
 css.textContent=`
 #side .mp-gi{display:none;place-items:center;font-size:1.15rem;line-height:1}#side .mp-pin{all:unset;box-sizing:border-box;cursor:pointer;display:none;align-items:center;gap:.6rem;min-height:40px;padding:.3rem .55rem;border-radius:10px;border:1px solid rgba(255,255,255,.18);color:#e9e4da;font-size:.85rem;font-weight:600;white-space:nowrap}
