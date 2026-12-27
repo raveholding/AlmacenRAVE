@@ -32,7 +32,12 @@ const PRO=[['estudio','Estudio de diseño','Carteles, promos y etiquetas con tus
  ['seguridad','Portero y seguridad','Quién entra y sale, alarmas y avisos al celular del dueño. Opcional: se prende si tu negocio lo necesita.','🛡️']];
 const PROK=PRO.map(x=>x[0]);
 const porteroOn=()=>!!(S&&S.cfg&&S.cfg.mods&&S.cfg.mods.portero);
-const proOk=k=>enPlan('pro')&&(k!=='seguridad'||porteroOn());
+/* V29.6 · DEMO_EXTRAS: módulos Pro que la demo muestra aunque su plan sea menor (se avisa en Módulos) */
+const EXTRA=(D&&Array.isArray(D.extras))?D.extras:[];
+/* dibujo del producto cuando no tiene foto (sólo en las demos, no se guarda nada) */
+const EMO=[[/yerba|\bmate\b/,'🧉'],[/az[uú]car/,'🍬'],[/fideo/,'🍝'],[/arroz/,'🍚'],[/harina/,'🌾'],[/aceite/,'🫒'],[/tomate/,'🍅'],[/caf[eé]/,'☕'],[/leche|yogur/,'🥛'],[/manteca/,'🧈'],[/queso/,'🧀'],[/jam[oó]n|salame|mortadela/,'🥓'],[/pan /,'🍞'],[/^sal |sal fina/,'🧂'],[/huevo/,'🥚'],[/agua|soda/,'💧'],[/cervez/,'🍺'],[/vino|fernet|aperit/,'🍷'],[/gaseosa|cola|energ/,'🥤'],[/jugo/,'🧃'],[/papas/,'🍟'],[/man[ií]/,'🥜'],[/galletit/,'🍪'],[/alfajor|chocolat/,'🍫'],[/caramel|chicle|golosin/,'🍬'],[/shampoo|jab[oó]n/,'🧼'],[/lavandina|detergente|desodorante|limpi/,'🧴'],[/papel|servillet/,'🧻'],[/pasta dental/,'🪥'],[/pila/,'🔋']];
+window.vbEmo=p=>{const n=String(p&&p.name||'').toLowerCase()+' ';const x=EMO.find(e=>e[0].test(n));return x?x[1]:'';};
+const proOk=k=>(enPlan('pro')||EXTRA.includes(k))&&(k!=='seguridad'||porteroOn());
 /* se guarda el «show» propio de cada pantalla antes de que el molde del rubro (lista de pantallas de la demo) lo envuelva:
    los módulos Pro dependen del plan, no del molde */
 const ORIG={};
@@ -80,6 +85,7 @@ function proCard(){const p=enPlan('pro');const wa=t=>'https://wa.me/549387448413
  return`<div id="vbf-pro"><div class="row" style="align-items:center;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid #222225"><h4 class="sp" style="margin:0;font-size:1.05rem">Módulos de los planes Pro y Total</h4><span class="tag ${p?'ok':''}">${p?'incluidos en tu plan':'🔒 desde VB Pro'}</span></div>
  <p class="sm mut">${p?'Están disponibles en este plan. '+(SCREENS.seguridad?'Portero y seguridad es opcional: se prende sólo si tu negocio lo necesita.':'Portero y seguridad se contrata aparte.')+'':'Tu plan es '+esc(GI_PLANS[giPlan()].t)+'. Estos módulos vienen con VB Pro y VB Total. En la demo podés verlos con la vista previa.'}</p>
  <div class="vbf-rows">${PRO.filter(x=>SCREENS[x[0]]).map(([k,t,d,ic])=>{const ok=proOk(k);const opt=k==='seguridad';
+  if(!p&&ok)return`<div class="vbf-row"><span class="vbf-ic" aria-hidden="true">${ic}</span><div class="vbf-rt"><b>${esc(t)}</b> <span class="tag">viene con VB Pro</span><span>${esc(d)} En esta demo está prendido para que lo pruebes.</span></div><button class="btn sm" data-act="nav" data-id="${k}">Abrir</button></div>`;
   return`<div class="vbf-row${p?'':' lock'}"><span class="vbf-ic" aria-hidden="true">${ic}</span><div class="vbf-rt"><b>${esc(t)}</b><span>${esc(d)}</span></div>${p?(opt?sw(porteroOn(),`data-act="vbfPortero" aria-label="Portero y seguridad"`):'')+(ok?`<button class="btn sm" data-act="nav" data-id="${k}">Abrir</button>`:''):`<a class="btn sm" target="_blank" rel="noopener" href="${wa(t)}">Pedir información</a>`}</div>`;}).join('')}</div>
  ${!p&&!IS_CLIENT?'<div class="row" style="margin-top:.9rem"><button class="btn gold" data-act="vbfVerPro">Ver la demo con el plan Pro</button></div>':''}</div>`;}
 /* el texto del modelo de negocio dice el plan del molde: se muestra el plan real */
@@ -112,6 +118,10 @@ route=function(){const r=_rt.apply(this,arguments);if(!listo&&typeof SCREENS==='
   try{gatePro();
    /* el plan de la demo es el de la web (el molde del modelo de negocio lo había pasado a Crecer) */
    if(S&&S.cfg&&!S.cfg.vbfPlan0){S.cfg.vbfPlan0=1;if(D.plan&&GI_PORD.includes(D.plan)&&S.cfg.plan!==D.plan){S.cfg.plan=D.plan;save();}}
+   /* V29.6 · la demo trae una pantalla de televisor armada con sus propios productos: se puede reproducir y cambiarle un precio */
+   const tvEj=()=>{try{if(IS_CLIENT||D.cli||!user||S.cfg.vbfTv0||typeof stNewDesign!=='function'||!S.products.some(p=>p.active&&+p.price>0))return;S.cfg.vbfTv0=1;
+     if(!tvsL().length&&!designsL().length){const a=stNewDesign('tvmenu'),b=stNewDesign('oferta','tv');a.name='Precios del día (ejemplo)';b.name='Oferta de la semana (ejemplo)';tvsL().push({id:stUid(),name:'TV del local (ejemplo)',items:[a.id,b.id],mode:'rot',secs:12});}save();}catch(e){}};
+   ['cartelera','estudio'].forEach(k=>{const s=SCREENS[k];if(!s||s._tvEj)return;s._tvEj=1;const o=s.render;s.render=function(){tvEj();return o.apply(this,arguments);};});
    /* secciones del menú como Almacén RAVE (la demo vieja los pasaba a «Logística e inventario» y «Operación comercial») */
    if(typeof QS_OF==='object'&&typeof UX_SEC_OF==='object'){Object.keys(UX_SEC_OF).forEach(k=>{if(!QS_OF[k])delete UX_SEC_OF[k];});Object.assign(UX_SEC_OF,QS_OF);}
    if(SCREENS.config&&!SCREENS.config._vbf){SCREENS.config._vbf=1;const o=SCREENS.config.render;SCREENS.config.render=function(){let h=o.apply(this,arguments);if(typeof h!=='string')return h;h=planTxt(h);const k='<div class="card vb-add';return h.includes(k)?h.replace(k,fxCard()+k):h+fxCard();};}
