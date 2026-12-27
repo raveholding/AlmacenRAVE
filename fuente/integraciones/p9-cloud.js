@@ -388,7 +388,7 @@ async function cloudSignInFlow(email,pass,opts){
  await cloudMetaSave();
  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();
- if(!offline){try{await cloudSync(true);}catch(e){}cajasViejas();if(cl.rol==='admin')await ensureClubKey();}
+ if(!offline){try{await cloudSync(true);}catch(e){}await cajasViejas();await cajaCompacta();if(cl.rol==='admin')await ensureClubKey();}
  await cloudPersistNow();
  location.hash='#panel/inicio';route();}
 function startTimers(){clearInterval(cl.timer);cl.timer=setInterval(()=>cloudSync(),15000);
@@ -600,8 +600,13 @@ A.nbCajasLimpiar=async()=>{if(cl.rol!=='admin')return;let L;try{L=await cajasLee
  {okText:'Quitar los marcados',onOk:async w=>{const N=[...w.querySelectorAll('[data-lz]:checked')].map(i=>+i.dataset.lz);if(!N.length){w._err('Marcá al menos uno.');return false;}
   const ok=[];try{for(const n of N){if(await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev}))ok.push(n);}}catch(e){w._err(errTxt(e)+(ok.length?' (se quitaron: '+ok.join(', ')+')':''));if(ok.length){audit('CAJA_LIBERADA','números de caja '+ok.join(', '));cajasInit();}return false;}
   if(ok.length)audit('CAJA_LIBERADA','números de caja '+ok.join(', ')+' (limpieza)');toast(ok.length+(ok.length===1?' número quitado':' números quitados'));cajasInit();}});};
-/* al entrar un administrador se quitan solos los números de equipos sin ingresos hace más de 30 días */
-async function cajasViejas(){if(cl.rol!=='admin')return;try{const ok=[];for(const x of cajasSobran(await cajasLee()||[])){const t=Date.parse(x.visto);if(t&&Date.now()-t>30*864e5&&await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:x.nro,p_disp:cl.dev}))ok.push(x.nro);}if(ok.length)audit('CAJA_LIBERADA','números de caja '+ok.join(', ')+' (más de 30 días sin entrar)');}catch(e){}}
+/* V28.9 · al entrar CON LA CAJA CERRADA el equipo pasa al número libre más bajo (1, 2, 3…). Nunca con una caja abierta, sin nube o con cambios sin subir.
+   No le saca el número a nadie (registrar_caja lo rechaza) y los tickets siguen la numeración de ese número (seqDe). */
+async function cajaCompacta(){const cur=+S.tenant.caja||1;if(cur<=1||!cl.online||cl.lastErr||!cl.cursor)return;const ab=S.sessions.filter(s=>!s.closedAt);if(ab.some(s=>s.caja===undefined||+s.caja===cur))return;
+ try{const L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,dispositivo');if(!Array.isArray(L)||!L.some(x=>x.dispositivo===cl.dev&&+x.nro===cur))return;const u=new Set(L.map(x=>+x.nro).concat(ab.map(s=>+s.caja)));let n=1;while(n<cur&&u.has(n))n++;if(n>=cur)return;
+  if(!await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:n,p_disp:cl.dev,p_nombre:cl.nombre}))return;S.tenant.caja=n;audit('CAJA_NUMERO','este equipo pasa de la caja '+cur+' a la '+n+' (número libre)');save();await cloudMetaSave();}catch(e){}}
+/* al entrar un administrador se quitan solos los números de equipos sin ingresos hace más de 7 días (V28.9; antes 30) */
+async function cajasViejas(){if(cl.rol!=='admin')return;try{const ok=[];for(const x of cajasSobran(await cajasLee()||[])){const t=Date.parse(x.visto);if(t&&Date.now()-t>7*864e5&&await rpc('liberar_caja',{p_comercio:cl.comercio.id,p_nro:x.nro,p_disp:cl.dev}))ok.push(x.nro);}if(ok.length)audit('CAJA_LIBERADA','números de caja '+ok.join(', ')+' (más de 7 días sin entrar)');}catch(e){}}
 async function cajasInit(){const box=document.getElementById('nb-cajas');if(!box||!CLOUD.on||cl.rol!=='admin')return;
  let L=[];try{L=await sel('cajas?comercio_id=eq.'+cl.comercio.id+'&select=nro,nombre,visto,dispositivo&order=nro')||[];}catch(e){box.textContent='No se pudo leer: '+errTxt(e);return;}
  if(!L.length){box.textContent='Sin números reservados.';return;}

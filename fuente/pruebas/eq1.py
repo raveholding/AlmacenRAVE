@@ -12,7 +12,7 @@ sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q);threading.Thread(target=sv
 CID='11111111-1111-4111-8111-111111111111';G={'juan@x.com':dict(id='u-juan',pw='ClaveDeJuan1',nombre='Juan',rol='admin'),'guille@x.com':dict(id='u-gui',pw='ClaveDeGuille1',nombre='Guillermo',rol='supervisor')}
 import time
 NM={2:'Guille',3:'Guille',4:'Nico',5:'Nico'};hace=lambda d:time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(time.time()-d*86400))
-VS={k:hace(9) for k in range(1,14)};VS.update({2:hace(1),4:hace(.5),5:hace(1)})
+VS={k:hace(6) for k in range(1,14)};VS.update({2:hace(1),4:hace(.5),5:hace(1)})
 CJ={k:'dviejo%06d'%k for k in range(1,14)}
 db={'llaves':{},'fichas':{},'log':[]};tok={}
 def nube(r):
@@ -70,7 +70,13 @@ with sync_playwright() as p:
         chk(ev("(()=>{S.sales.push({n:'1-37',caja:1},{n:'14-90',caja:14},{n:'11-99',caja:11});const r=[seqDe(S.sales,'1-',S.seq[1]),seqDe(S.sales,'1-',50),seqDe([],'1-')];S.sales.splice(-3);return r.join()})()")=='37,50,0','los tickets siguen la numeración de esa caja')
         ev("A.nbCajasLimpiar()");pg.wait_for_timeout(600);m=ev("[...document.querySelectorAll('[data-lz]:checked')].map(i=>+i.dataset.lz)");chk(m==[3]+list(range(6,14)) and pg.locator('[data-lz="1"]').count()==0,'limpieza: deja el último de cada usuario, este equipo y los de hace poco %s'%m);pg.screenshot(path='/tmp/lz_%d.png'%w)
         chk(ev("(()=>{const x=document.querySelector('#modal-root .tw');return x.scrollWidth<=x.clientWidth+1})()"),'la lista entra en la pantalla');pg.click('#modal-root [data-m=ok]');pg.wait_for_timeout(1500);chk(sorted(CJ)==[1,2,4,5],'quita sólo los marcados %s'%sorted(CJ))
-        CJ.update({20:'dviejo000020',21:'dviejo000021'});VS.update({20:hace(45),21:hace(20)});ev("cajasViejas()");pg.wait_for_timeout(900);chk(sorted(CJ)==[1,2,4,5,21],'más de 30 días sin entrar: se quita solo')
+        CJ.update({20:'dviejo000020',21:'dviejo000021'});VS.update({20:hace(45),21:hace(5)});ev("cajasViejas()");pg.wait_for_timeout(900);chk(sorted(CJ)==[1,2,4,5,21],'más de 7 días sin entrar: se quita solo')
+        # V28.9 · con la caja cerrada pasa al número libre más bajo; con la caja abierta no se toca
+        ev("(async()=>{await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:14,p_disp:cl.dev,p_nombre:'Juan'});S.tenant.caja=14;S.sales.push({id:'zz',n:'3-37',caja:3,ts:1,items:[],total:0,status:'anulada'})})()");pg.wait_for_timeout(300);CJ[1]='dviejo000001';VS[1]=hace(0)
+        ev("cl.lastErr='';S.sessions.push({id:'ab',caja:14,openedBy:'Juan Romero',openedAt:Date.now(),opening:0,closedAt:0});cl.lastErr='';cl.cursor=cl.cursor||'x';cajaCompacta()");pg.wait_for_timeout(500);chk(ev("S.tenant.caja")==14 and CJ.get(14)==dv,'con la caja abierta no cambia el número')
+        ev("showPanel('inicio')");pg.wait_for_timeout(500);chk('Caja de Juan abierta' in pg.locator('#top').evaluate('e=>e.textContent'),'arriba dice de quién es la caja')
+        ev("S.sessions.push({id:'ab3',caja:3,openedBy:'Otro',openedAt:1,opening:0,closedAt:0});S.sessions.find(s=>s.id==='ab').closedAt=Date.now();cl.lastErr='';cl.cursor=cl.cursor||'x';cajaCompacta()");pg.wait_for_timeout(500);chk(ev("S.tenant.caja")==6 and 14 not in CJ,'cerrada: pasa al libre más bajo, sin usar uno con caja abierta → %s'%ev("S.tenant.caja"))
+        ev("S.sessions.find(s=>s.id==='ab3').closedAt=2;cl.lastErr='';cl.cursor=cl.cursor||'x';cajaCompacta()");pg.wait_for_timeout(500);chk(ev("S.tenant.caja")==3 and ev("seqDe(S.sales,'3-',S.seq[3])")==37,'y los tickets siguen desde el último');chk(CJ[1]=='dviejo000001' and CJ[2].startswith('dviejo'),'no le saca el número a nadie')
         cx.close()
     chk(not errs,'sin errores JS %s'%errs[:3]);b.close()
 print(f"{sum(res)} OK / {len(res)-sum(res)} FALLAN de {len(res)}")

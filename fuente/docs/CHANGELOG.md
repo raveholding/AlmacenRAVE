@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V28.9 · La ventana «Transferencias y avisos» también en Almacén RAVE (26/12/2026)
+- Es la misma de todas las demos de Vincular Business, con los cobros reales de Mercado Pago (últimas 24 horas) en lugar de simulados. Se abre con 💸. `modulos/finanzas/p73-transferencias.js`.
+- El aviso de cobro usa el cartel de Vincular Business, arriba a la derecha. «Avisos y sonidos» y la campana llevan a la misma ventana, también en las demos. El volumen del equipo vale para toda voz del sistema.
+- Vender: el lector ya no muestra un cartel con el código en cada producto.
+- Número de caja: arriba dice de quién es la caja. Al entrar con la caja cerrada, el equipo toma el número libre más bajo; con una caja abierta no cambia. Los equipos con más de 7 días sin entrar liberan su número.
+
 ## V28.8 · Avisos y sonidos (26/12/2026)
 - **Cobros de Mercado Pago:** al ingresar ya no se repiten los del turno anterior (la lista de «ya avisados» era por equipo y se anunciaban las últimas 6 horas). Sólo se anuncia lo que entra en el momento; lo que entró durante un corte va junto en un solo cartel. `p7f-mpaviso.js`.
 - **Configuración → Avisos y sonidos** (también desde la campana y el buscador): dónde salen, cuánto duran, volumen, y voz, sonido corto o silencio para los cobros. Se guarda por equipo. `modulos/sistema/p72-avisos.js`. Prueba: `pruebas/av1.py`.

@@ -312,7 +312,7 @@ document.addEventListener('keydown',e=>{if(curScreen!=='vender'||$('#panel').hid
  const t=e.target;const inField=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');
  const n=Date.now();
  if(e.key==='Enter'){if(inField&&t.id==='psearch'){scanBuf='';scanFast=0;return;} /* V26.50: en el buscador el Enter lo procesa el propio buscador (antes el código se sumaba DOS veces) */
-  if(scanBuf.length>=4&&scanFast>=scanBuf.length-2){const code=scanBuf;scanBuf='';scanFast=0;if(addByCode(code)){e.preventDefault();if(inField&&t.id==='psearch'){t.value='';pos.q='';posGrid();}toast('Lector: código '+code);}}scanBuf='';scanFast=0;return;}
+  if(scanBuf.length>=4&&scanFast>=scanBuf.length-2){const code=scanBuf;scanBuf='';scanFast=0;if(addByCode(code)){e.preventDefault();if(inField&&t.id==='psearch'){t.value='';pos.q='';posGrid();}/* V28.9 · sin cartel: el producto ya se ve marcado en el ticket */}}scanBuf='';scanFast=0;return;}
  if(e.key.length===1&&/[0-9A-Za-z]/.test(e.key)){if(n-scanLast>80){scanBuf='';scanFast=0;}else scanFast++;scanBuf+=e.key;scanLast=n;}});
 
 /* ---- teclas F (sólo dentro de Vender y del cobro; el navegador no las pisa) ---- */
