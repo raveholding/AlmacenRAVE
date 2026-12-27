@@ -46,7 +46,7 @@ details.vb-exp>summary::-webkit-details-marker{display:none}
  .vb-ord .vb-wrap>.btn{white-space:normal;text-align:center}
  .vb-ord .vb-wrap>.btn.gold{flex:1 1 100%;width:auto!important;max-width:none!important;min-height:46px;justify-content:center}
  .vb-ord .vb-hrow>h1{flex:1 1 100%;margin-bottom:.1rem}
- .vb-ord .vb-hrow>.vb-main{flex:1 1 100%;min-height:48px;order:9;justify-content:center;font-size:15px}
+ .vb-ord .vb-hrow>.vb-main{flex:1 1 100%;min-height:48px;order:9;justify-content:center;font-size:15px}#view .vb-ord .vb-hrow+.ux-desc,#view .vb-hrow+p.ux-desc{margin-top:.55rem}
  .vb-ord .vb-hrow>select{max-width:none!important;flex:1 1 140px}
  .vb-ord .grid.vb-kpis{grid-template-columns:1fr 1fr!important;gap:.5rem}
  .vb-ord .grid.vb-kpis>.kpi{padding:.7rem .8rem;margin:0;min-width:0}
