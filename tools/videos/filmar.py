@@ -5,9 +5,9 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--allow-file-access-from-files']);p=b.new_page(viewport={'width':1080,'height':1920});p.on('pageerror',lambda e:print('ERR',e))
     p.goto('file:///tmp/vd/stage.html');p.evaluate("window.listo")
     if modo=='ver':
-        for i,t in enumerate((3.4,4.9,6.8,8.6,9.9,12,14.2,16,16.8,19.5)):p.evaluate(f"render('v20',{t})");p.screenshot(path=f'f{i}.jpg',type='jpeg',quality=85)
+        for i,t in enumerate((1.2,2.9,4.5,6.4,7.9,9,11.2,13.2,15.2,16.8,19.6)):p.evaluate(f"render('v20',{t})");p.screenshot(path=f'f{i}.jpg',type='jpeg',quality=85)
     else:
-        for v in('v20','v10'):
+        for v in tuple(sys.argv[2:]):
             N=round(p.evaluate(f"dur('{v}')")*30);o=f'{v}.tmp.mp4'
             f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-preset','veryfast','-movflags','+faststart',o],stdin=subprocess.PIPE)
             for i in range(N):p.evaluate(f"render('{v}',{i/30})");f.stdin.write(p.screenshot(type='jpeg',quality=92))

@@ -133,7 +133,7 @@ function wheelSVG(P){const n=P.length,R=120,cx=130,cy=130;const cols=['#c9a227',
 function gameSpin(sale,via){const P=fidCfg().game.prizes.filter(p=>p.w>0);const pz=gameDraw();const idx=P.indexOf(pz);const rec=gameApply(sale,pz.kind==='none'?null:pz,via);
  const w=modal('🎡 Ruleta del Club',`<div style="text-align:center">${wheelSVG(P)}<div id="wheel-res" aria-live="polite" style="min-height:3rem;margin-top:.6rem"></div></div>`,{okText:'Listo',noCancel:true});
  const deg=360*5+(360-(idx+0.5)*360/P.length);const g=w.querySelector('#wheel-g');const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const show=()=>{const b=w.querySelector('#wheel-res');if(b)b.innerHTML=rec.kind==='none'?'<div class="warnbox">Esta vez no hubo premio. ¡Gracias por participar!</div>':`<div class="okbox"><b>¡Ganó: ${esc(rec.label)}!</b>${rec.code?'<br>Cupón de un solo uso para su próxima compra: <b>'+esc(rec.code)+'</b> (vence en 30 días)':''}</div>`;};
+ const show=()=>{const b=w.querySelector('#wheel-res');if(b)b.innerHTML=rec.kind==='none'?'<div class="warnbox">Esta vez no hubo premio. ¡Gracias por participar!</div>':`<div class="okbox"><div class="sp"><b>¡Ganó: ${esc(rec.label)}!</b>${rec.code?'<br>Cupón de un solo uso para su próxima compra: <b>'+esc(rec.code)+'</b> (vence en 30 días)':''}</div></div>`;};
  if(g&&!red){requestAnimationFrame(()=>{g.style.transform='rotate('+deg+'deg)';});setTimeout(show,3300);}else{if(g)g.style.transform='rotate('+deg+'deg)';show();}}
 A.gamePlay=el=>{const sale=S.sales.find(s=>s.id===el.dataset.id);if(!sale||!gameEligible(sale))return toast('Esta venta ya jugó o no participa.',1);closeAll();
  const G=fidCfg().game;if(G.mode!=='trivia'||!(G.trivia||[]).length)return gameSpin(sale,'ruleta');
