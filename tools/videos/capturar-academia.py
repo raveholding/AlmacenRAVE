@@ -8,7 +8,7 @@ def academia(b,tema='dark',sc=2.25):
     p.evaluate(f"document.documentElement.dataset.theme='{tema}'");return p
 if __name__=='__main__':
     with sync_playwright() as pw:
-        b=pw.chromium.launch(args=['--no-proxy-server','--lang=es-AR'],env={'LANG':'es_AR.UTF-8','LANGUAGE':'es_AR'});p=academia(b)
+        b=pw.chromium.launch(args=['--no-proxy-server','--lang=es-AR'],env={**__import__('os').environ,'LANG':'es_AR.UTF-8','LANGUAGE':'es_AR'});p=academia(b)
         sh=lambda n:(p.wait_for_timeout(600),p.evaluate("document.activeElement&&document.activeElement.blur()"),p.add_style_tag(content='*:focus,*:focus-visible{outline:0!important}'),p.wait_for_timeout(120),p.screenshot(path=f'/tmp/vd/s/ac{n}.jpg',**J))
         p.evaluate("go('ginicio')");sh('01ini')
         Y="(re)=>{const e=[...document.querySelectorAll('#view *')].find(e=>new RegExp(re).test(e.textContent.trim())&&e.children.length===0&&e.offsetParent);if(e)window.scrollBy(0,e.getBoundingClientRect().top-90);return !!e}"
