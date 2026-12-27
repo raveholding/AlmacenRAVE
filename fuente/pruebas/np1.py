@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server'])
     for w in(1366,390):
         cx=b.new_context(viewport={'width':w,'height':860});pg=cx.new_page();pg.set_default_timeout(6000);ev=pg.evaluate;pg.on('pageerror',lambda e:errs.append(str(e)[:250]));pg.on('console',lambda m:m.type=='error' and 'producto:' in m.text and errs.append(m.text[:250]))
-        pg.goto(sys.argv[1]+'#acceso');pg.wait_for_timeout(2500);ev("document.querySelector('button[data-lgu]')?document.querySelector('button[data-lgu]').click():document.querySelector('[data-act=login]').click()");pg.wait_for_timeout(3000)
+        pg.goto(sys.argv[1]+'#acceso');pg.wait_for_timeout(2500);pg.add_style_tag(content='.pr .pr-p[hidden]{display:block!important}');ev("document.querySelector('button[data-lgu]')?document.querySelector('button[data-lgu]').click():document.querySelector('[data-act=login]').click()");pg.wait_for_timeout(3000)
         ev("document.querySelectorAll('#vbr-ov,#modal-root .ov').forEach(x=>x.remove())")
         ev("""(()=>{S.suppliers=[{id:'pv1',razon:'Distribuidora Norte',cuit:'30712345671',iva:'Responsable Inscripto',saldo:0,activo:true},{id:'pv2',razon:'Bebidas del Valle',cuit:'30700000001',iva:'Responsable Inscripto',saldo:0,activo:true}];S.receipts=[];S.pOrders=[];S.supLedger=[];S.repo=[];go('inventario');})()""");pg.wait_for_timeout(500)
         R=ev("S.rubros.find(r=>r.kind==='rubro').id")

@@ -123,7 +123,7 @@ let pvxIdx=null,pvxIdxN=-1;
 const pvxNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function pvxIndex(){const n=S.products.length;if(pvxIdx&&pvxIdxN===n)return pvxIdx;pvxIdx=S.products.filter(p=>p.active!==false&&!p.archived&&p.id!=='p_envio'&&!(typeof isKit==='function'&&isKit(p))).map(p=>({p,k:pvxNorm([p.name,p.sub,p.code,p.barcode,(p.pres||[]).map(x=>x.barcode).join(' '),typeof rubName==='function'?rubName(p.rubro):''].join(' '))}));pvxIdxN=n;return pvxIdx;}
 function pvxBuscar(q,max){const I=pvxIndex();q=pvxNorm(q).trim();if(!q)return[];const code=q.replace(/\s/g,'');
- const ex=I.find(x=>x.p.barcode===code||x.p.code&&pvxNorm(x.p.code)===code||(x.p.pres||[]).some(k=>k.barcode===code));if(ex)return[ex.p];
+ const ex=I.find(x=>x.p.barcode===code||(x.p.codes||[]).some(k=>k&&k.c===code&&!(+k.u>1))||x.p.code&&pvxNorm(x.p.code)===code||(x.p.pres||[]).some(k=>k.barcode===code));if(ex)return[ex.p];
  const T=q.split(/\s+/);const out=[];for(const x of I){if(T.every(t=>x.k.includes(t))){out.push(x.p);if(out.length>=(max||60))break;}}return out;}
 /* frecuentes del cliente (90 días) para abrir el catálogo con lo que suele llevar */
 function pvxFrecuentes(cid,max){const lim=now()-90*864e5;const cnt={};

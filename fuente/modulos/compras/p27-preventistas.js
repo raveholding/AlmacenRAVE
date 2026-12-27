@@ -132,7 +132,7 @@ A.prvRulesOpen=el=>{if(!can('purchases'))return toast('Sin permiso',1);const r=e
   x[f]=prvR3(v);if(f==='min'&&(+x.ideal||0)<x.min){x.ideal=x.min;const i=tr.querySelector('[data-f="ideal"]');if(i)i.value=x.ideal;}x.upd=now();save();
   const p=prod(x.id);const st=+stockOf(p)||0;tr.classList.toggle('prv-low',+x.min>0&&st<=+x.min);tr.cells[5].innerHTML=+x.min>0&&st<=+x.min?'<span class="prv-red">● Pedir</span>':'<span class="prv-ok">● OK</span>';});
  tb.addEventListener('click',e=>{const b=e.target.closest('[data-prvdel]');if(!b)return;S.repo=prvRules().filter(x=>x.id!==b.dataset.prvdel);if(typeof pushDel==='function')try{pushDel('repo',b.dataset.prvdel);}catch(_){}save();b.closest('tr').remove();});
- $('#prv-addb',w).addEventListener('click',()=>{const q=val('prv-q');const p=S.products.find(x=>!x.archived&&(pfull(x)===q||x.name===q||(x.barcode&&x.barcode===q)));if(!p)return toast('No encontré ese producto.',1);
+ $('#prv-addb',w).addEventListener('click',()=>{const q=val('prv-q');const p=S.products.find(x=>!x.archived&&(pfull(x)===q||x.name===q||(x.barcode&&x.barcode===q)||(x.codes||[]).some(k=>k&&k.c===q)));if(!p)return toast('No encontré ese producto.',1);
   if(prvRule(p.id))return toast('Ese producto ya tiene regla.',1);const x={id:p.id,provId:r?r.provId:val('prv-ap'),repId:r?r.id:'',min:0,ideal:0,pack:1,upd:now()};prvRules().push(x);save();
   const em=tb.querySelector('td[colspan]');if(em)em.parentElement.remove();tb.insertAdjacentHTML('afterbegin',row(x));$('#prv-q',w).value='';const i=tb.querySelector('[data-f="min"]');if(i)i.focus();});
  const obs=new MutationObserver(()=>{if(!document.body.contains(w)){obs.disconnect();if(curScreen==='proveedores')cmpRepaint();}});obs.observe($('#modal-root'),{childList:true});};
@@ -166,7 +166,7 @@ A.prvReview=el=>{if(!can('purchases'))return toast('Sin permiso',1);const r=prvR
  const addP=id=>{if(!id)return;if(tb.querySelector(`tr[data-pid="${id}"]`))return toast('Ya está en el pedido.',1);const p=prod(id);if(!p)return;const x=prvRule(id)||{};
   const it={pid:id,name:pfull(p),stock:+stockOf(p)||0,min:+x.min||0,ideal:+x.ideal||0,pack:Math.max(1,+x.pack||1),qty:Math.max(1,+x.pack||1),cost:+p.cost||0};L=L.filter(i=>i.pid!==id).concat([it]);tb.insertAdjacentHTML('beforeend',tr(it));tot();};
  $('#prv-ex',w).addEventListener('change',e=>{const id=e.target.value;e.target.value='';addP(id);});
- $('#prv-ob2',w).addEventListener('click',()=>{const q=val('prv-oq');if(!q)return;const p=S.products.find(x=>!x.archived&&(pfull(x)===q||x.barcode===q))||S.products.find(x=>!x.archived&&norm(pfull(x)).includes(norm(q)));if(!p)return toast('No encontré ese producto.',1);$('#prv-oq',w).value='';addP(p.id);});};
+ $('#prv-ob2',w).addEventListener('click',()=>{const q=val('prv-oq');if(!q)return;const p=S.products.find(x=>!x.archived&&(pfull(x)===q||x.barcode===q||(x.codes||[]).some(k=>k&&k.c===q)))||S.products.find(x=>!x.archived&&norm(pfull(x)).includes(norm(q)));if(!p)return toast('No encontré ese producto.',1);$('#prv-oq',w).value='';addP(p.id);});};
 function prvReadItems(w){return $$('#prv-ob tr[data-pid]',w).map(t=>({pid:t.dataset.pid,qty:prvR3(prvNum(t.querySelector('.prv-q').value)),name:t.querySelector('b').textContent,pack:+t.querySelector('.prv-q').dataset.pack||1,cost:+(prod(t.dataset.pid)||{}).cost||0})).filter(i=>i.qty>0);}
 async function prvSave(r,I,oc,manual){const k=prvToday();const ent=oc&&(r.ocs||[]).find(x=>x.oc===oc.id);
  if(oc&&oc.estado==='Borrador'){const res=await CMP.ocSave({id:oc.id,proveedor_id:r.provId,estado:'Borrador',observaciones:oc.obs||('Pedido · preventista '+r.name),items:I.map(i=>({producto_id:i.pid,cantidad:i.qty,precio_costo:Math.round(i.cost)/100}))});if(!ent){r.ocs=(r.ocs||[]).concat([{oc:res.id,k,auto:0,ts:now(),sent:0}]);save();}return res;}
@@ -197,7 +197,7 @@ function prvImpEval(){const I=prvImp;const g=(r,k)=>I.map[k]!==undefined?String(
  const optUpd=I.upd!==false;const defRub=I.rub||((S.rubros||[]).find(x=>x.kind==='rubro')||{}).id||'';
  I.rows.forEach((row,ix)=>{const x={n:ix+1,err:[],warn:[]};const name=g(row,'producto');const bc=g(row,'codigo');x.name=name;
   if(!name&&!bc){x.err.push('falta el producto');}
-  const p=S.products.find(q=>!q.archived&&((bc&&q.barcode===bc)||(name&&norm(q.name)===norm(name))||(name&&norm(pfull(q))===norm(name))));x.p=p||null;
+  const p=S.products.find(q=>!q.archived&&((bc&&(q.barcode===bc||(q.codes||[]).some(k=>k&&k.c===bc)))||(name&&norm(q.name)===norm(name))||(name&&norm(pfull(q))===norm(name))));x.p=p||null;
   const key=bc||norm(name);if(key&&seen.has(key))x.err.push('repetido en el archivo');seen.add(key);
   const pn=g(row,'proveedor'),cuit=g(row,'cuit').replace(/\D/g,'');let s=pn?provs.find(q=>(cuit&&q.cuit===cuit)||prvNorm(q.razon)===prvNorm(pn)):null;
   if(!pn)x.err.push('falta el proveedor');else if(!s){if(cuit&&typeof arcaCuitOk==='function'&&arcaCuitOk(cuit)){newProv[prvNorm(pn)]=newProv[prvNorm(pn)]||{razon:pn,cuit};x.provNew=prvNorm(pn);}else x.err.push('proveedor nuevo sin CUIT válido: cargalo primero o sumá la columna CUIT');}

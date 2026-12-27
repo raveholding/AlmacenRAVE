@@ -6,6 +6,13 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.8 · Cargar productos más rápido, varios códigos por producto y mejores ventanas (27/12/2026) — sólo Almacén RAVE
+- `modulos/inventario/p78-producto-rapido.js`: «Nuevo/Editar producto» en pestañas (Datos y precio · Compra · Códigos · Menú y opciones), foto al costado y «Guardar y cargar otro». Mismos campos e id; si algo falla se abre la ventana anterior.
+- Foto automática por código (Open Food/Beauty/Products Facts, desde el navegador; sólo viaja el código) y foto de Google que se pega sola al volver. Sólo se guarda con «Guardar».
+- Varios códigos (`p.codes=[{c,u}]`): los leen Vender, Inventario, Consultar precio, compras, preventistas, calle e importación. Al cambiar el principal se conserva el anterior. «Unir con otro producto» (administrador).
+- `modulos/sistema/p79-ventanas.js`: título y botones fijos, dos columnas en computadora.
+- Demos: apagado; se prende con `PRD=1`. Pruebas: `pr1.py` (63), `vt1.py` (106 ventanas).
+
 ## V29.7 · Control: editar, borrar, deshacer y empezar de cero (27/12/2026)
 - Almacén RAVE: los tickets sin cobrar y corregidos cuentan desde el 28/12/2026 00:00 (antes eran pruebas).
 - Tickets sin cobrar, sólo el administrador: **Editar** (nota), **Borrar** (con motivo; no cuenta), **Deshacer** y **Empezar de cero** (`S.cfg.ctl.desde`, también se deshace). Todo queda en la Auditoría (`ent:'ctltk'`).

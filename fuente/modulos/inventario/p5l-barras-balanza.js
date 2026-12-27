@@ -35,7 +35,7 @@ window.vbEan={ean13Check,ean13Valid,genInternalEAN13,genScaleEAN13,scaleExportTe
 /* ---------- balanza: ¿la usa este negocio? ---------- */
 function balOn(){try{if(S.cfg.vbBal===true)return true;if(S.cfg.vbBal===false)return false;return (S.products||[]).some(p=>!p.archived&&p.unit==='kg')||!!(S.cfg.scaleLabels&&S.cfg.scaleLabels.length)||!!S.cfg.scaleProto;}catch(e){return false;}}
 window.vbBalOn=balOn;
-const allCodes=()=>{const s=new Set();(S.products||[]).forEach(p=>{if(p.barcode)s.add(String(p.barcode));(p.pres||[]).forEach(k=>k&&k.barcode&&s.add(String(k.barcode)));});return s;};
+const allCodes=()=>{const s=new Set();(S.products||[]).forEach(p=>{if(p.barcode)s.add(String(p.barcode));(p.codes||[]).forEach(k=>k&&k.c&&s.add(String(k.c)));(p.pres||[]).forEach(k=>k&&k.barcode&&s.add(String(k.barcode)));});return s;};
 function nextInternal(){const used=allCodes();let n=Math.max(1,+S.cfg.ean290||1);let c=genInternalEAN13(n);while(used.has(c)){n++;c=genInternalEAN13(n);}return{n,c};}
 function pluTaken(plu,selfId){const k=String(+plu);return (S.products||[]).find(x=>x.plu&&!x.archived&&String(+x.plu)===k&&x.id!==selfId)||null;}
 function pluSuggest(selfId){const used=new Set((S.products||[]).filter(x=>x.plu&&x.id!==selfId).map(x=>+x.plu));const mx=Math.max(0,...used);for(let i=1;i<=mx+1;i++)if(!used.has(i))return i;return mx+1;}
@@ -78,7 +78,7 @@ function prodModal(dlg){const b=dlg.querySelector('#pm-b');if(!b||b.dataset.bb)r
  const pName=(dlg.querySelector('#pm-n')||{}).value||'';const self=editing?(S.products||[]).find(x=>x.name===pName&&(!b.value||x.barcode===b.value))||(S.products||[]).find(x=>x.name===pName):null;
  b.placeholder='Escaneá o escribí el código…';b.autocomplete='off';
  const g=document.createElement('div');g.className='bb-grp';b.parentNode.insertBefore(g,b);g.appendChild(b);
- const gb=document.createElement('button');gb.type='button';gb.textContent='🪄 Generar código';gb.title='Crea un código EAN-13 interno (prefijo 290) que no se repite';g.appendChild(gb);
+ const gb=document.createElement('button');gb.type='button';gb.textContent='⚡ Generar código';gb.title='Crea un código EAN-13 interno (prefijo 290) que no se repite';g.appendChild(gb);
  const host=b.closest('.grid')||g;const pv=document.createElement('div');pv.className='bb-prev';pv.hidden=true;pv.setAttribute('aria-live','polite');host.insertAdjacentElement('afterend',pv);
  const cf=document.createElement('div');cf.className='bb-conf';cf.hidden=true;cf.innerHTML='<span>¿Reemplazar el código cargado?</span><button type="button" class="btn sm gold" data-bb="si">Sí, generar</button><button type="button" class="btn sm" data-bb="no">Cancelar</button>';pv.insertAdjacentElement('beforebegin',cf);
  const paint=()=>{const c=b.value.trim();if(!c){pv.hidden=true;pv.innerHTML='';return;}

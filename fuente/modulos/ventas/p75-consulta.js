@@ -4,6 +4,7 @@
    Si el cliente lo lleva: «Agregar al ticket». El lector puede leer un producto atrás de otro. */
 let pcP=null,pcU={id:'',t:0};
 function pcBusca(c){c=String(c||'').trim();if(!c)return{L:[]};let p=S.products.find(x=>x.active&&!x.archived&&x.barcode&&x.barcode===c);if(p)return{p};
+ p=S.products.find(x=>x.active&&!x.archived&&(x.codes||[]).some(k=>k&&k.c===c));if(p)return{p};
  if(typeof wsPres==='function')for(const x of S.products){if(!x.active||x.archived)continue;const k=wsPres(x).find(y=>y.barcode&&y.barcode===c);if(k)return{p:x,k};}
  const E=typeof scaleLabelParse==='function'?scaleLabelParse(c,typeof scaleLabelsCfg==='function'?scaleLabelsCfg():null,S.cfg.scaleMode||'peso'):null;
  if(E&&!E.err){p=S.products.find(x=>x.active&&x.plu&&String(+x.plu)===E.plu);if(p)return{p,eti:E};}

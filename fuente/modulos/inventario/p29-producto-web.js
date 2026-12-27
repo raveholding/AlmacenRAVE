@@ -58,7 +58,7 @@ PW_SEED.push({barcode:pwEanFix('779999100030'),nombre:'Pack gaseosa cola 6 × 2,
 /* ---------- búsqueda ---------- */
 let pwCtl=null;
 async function pwBuscar(q,signal){const c=pwCode(q);if(c.tipo==='interno'||c.tipo==='invalido')return{ok:false,error:c.nota,etapa:'validacion'};
- if(c.tipo==='ean'){const own=S.products.find(p=>p.barcode===c.code||(c.bulto&&p.barcode===c.bulto));if(own)return{ok:false,existe:own.id,error:'Ese código ya está cargado: '+own.name+(own.archived?' (archivado)':'')+'.',etapa:'duplicado'};
+ if(c.tipo==='ean'){const own=S.products.find(p=>p.barcode===c.code||(c.bulto&&p.barcode===c.bulto)||(!p.archived&&(p.codes||[]).some(k=>k&&(k.c===c.code||k.c===c.bulto))));if(own)return{ok:false,existe:own.id,error:'Ese código ya está cargado: '+own.name+(own.archived?' (archivado)':'')+'.',etapa:'duplicado'};
   const k=pwCacheGet(c.code);if(k)return{ok:true,fuente:'cache',confianza:k.confianza||.8,borrador:k,nota:c.nota};}
  if(PW_DEMO){await new Promise(r=>setTimeout(r,350));if(signal&&signal.aborted)throw new Error('cancelado');
   let f=null;if(c.tipo==='ean')f=PW_SEED.find(x=>x.barcode===c.code);else{const qq=pwN(c.q);const L=PW_SEED.map(x=>({x,s:typeof uxScore==='function'?uxScore(qq,x.nombre+' '+x.categoria_fuente):(pwN(x.nombre).includes(qq)?50:0)})).filter(y=>y.s>0).sort((a,b)=>b.s-a.s);f=L.length?L[0].x:null;}

@@ -143,7 +143,7 @@ function impEval(){const I=imp,F=IMP[I.ent].fields,out=[];const seen=new Set();l
    const un=norm(g('unit'));const unit=['kg'].includes(un)?'kg':(['l','lt','lts','litro','litros'].includes(un)?'l':'u');const mn=['si','sí','1','true','x'].includes(norm(g('menu')));
    const bc=g('barcode');res.d={name,rubro:rubroObj?rubroObj.id:'',price:pr,cost:cs,stock:stv,unit,barcode:bc,menu:mn};
    const key=bc||norm(name);if(seen.has(key))res.errors.push('duplicado dentro del archivo');seen.add(key);
-   const ex=S.products.find(p=>(bc&&p.barcode===bc)||norm(p.name)===norm(name));if(ex){res.ex=ex;res.st=I.dup==='update'?'actualizar':'omitir';}}
+   const ex=S.products.find(p=>(bc&&(p.barcode===bc||(!p.archived&&(p.codes||[]).some(k=>k&&k.c===bc))))||norm(p.name)===norm(name));if(ex){res.ex=ex;res.st=I.dup==='update'?'actualizar':'omitir';}}
   else if(IMP[I.ent].eval)IMP[I.ent].eval(I,g,res,seen); /* V27.83 · entidades que traen su propia validación (clientes con provincia/localidad) */
   else{const name=g('name');const rt=cents(g('rate'));if(!name)res.errors.push('falta nombre');if(isNaN(rt)||rt<0)res.errors.push('valor hora inválido');const pu=S.puestos.find(p=>norm(p.name)===norm(g('puesto')));const pin=/^\d{4}$/.test(g('pin'))?g('pin'):String(1000+Math.floor(Math.random()*9000));
    res.d={name,rate:rt,puestoId:pu?pu.id:(S.puestos[0]||{}).id,pin};const key=norm(name);if(seen.has(key))res.errors.push('duplicado dentro del archivo');seen.add(key);const ex=S.employees.find(e=>norm(e.name)===key);if(ex){res.ex=ex;res.st=I.dup==='update'?'actualizar':'omitir';}}
