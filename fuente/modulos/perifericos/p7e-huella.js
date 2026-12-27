@@ -86,7 +86,7 @@ function simDB(){try{return JSON.parse(localStorage.getItem(LSS)||'{}')||{};}cat
 function simSave(o){try{localStorage.setItem(LSS,JSON.stringify(o));}catch(e){}}
 
 /* ---------- ventana de lectura ---------- */
-function dlg(titulo,cuerpo,botones){const root=document.getElementById('hr-kiosk')||document.getElementById('modal-root');const w=document.createElement('div');w.className='ov';w.id='hu-dlg';w.style.zIndex='120';
+function dlg(titulo,cuerpo,botones){const root=document.getElementById('hr-kiosk')||document.getElementById('g-kiosk')||document.getElementById('modal-root');const w=document.createElement('div');w.className='ov';w.id='hu-dlg';w.style.zIndex='120';
  w.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="'+E(titulo)+'"><h3>'+E(titulo)+'</h3><div class="mb">'+cuerpo+'</div><div class="mf">'+(botones||'')+'</div></div>';
  root.appendChild(w);const cerrar=()=>{w.remove();};return{el:w,cerrar,q:s=>w.querySelector(s)};}
 function cartelSim(){return '<div class="hu-sim" style="border:1px dashed var(--bd,#999);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.86rem"><b>SIMULACIÓN</b> · Esta demo no tiene lector conectado ni usa huellas reales: los botones reemplazan al dedo. Con un ZKTeco ZK9500 y el agente instalado se lee la huella de verdad.</div>';}
@@ -170,6 +170,7 @@ function campoHtml(k,o){if(!o||!o.id)return '';const x=o.huella,ok=puede(k);
   (x?'<span class="tag ok">Registrada</span> <span class="sm mut">'+E(x.dedo||'')+' · '+E(fechaHora(x.ts))+(x.sim?' · demostración':'')+'</span>':'<span class="sm mut">Sin huella registrada.</span>')+
   (ok?'<div class="row" style="margin-top:.35rem"><button class="btn sm" type="button" data-act="huEnrolar" data-k="'+k+'" data-id="'+E(o.id)+'">'+(x?'Volver a registrar':'Registrar huella')+'</button>'+
    (x?'<button class="btn sm ghost" type="button" data-act="huQuitar" data-k="'+k+'" data-id="'+E(o.id)+'">Quitar</button>':'')+'</div>':'')+'</div>';}
+H.campo=campoHtml;
 function pintarCampos(k,id){$$('[data-huf]').forEach(el=>{const a=el.dataset.huf.split('|');if(k&&(a[0]!==k||a[1]!==id))return;const o=owt(a[0],a[1]);if(o)el.outerHTML=campoHtml(a[0],o);});}
 A.huEnrolar=el=>H.enrolar(el.dataset.k,el.dataset.id);
 A.huQuitar=el=>H.quitar(el.dataset.k,el.dataset.id);

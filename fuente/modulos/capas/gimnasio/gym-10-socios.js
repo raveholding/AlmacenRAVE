@@ -5,7 +5,7 @@
    Capa de rubro sobre la base genérica de un solo dueño (raveV2): los socios/alumnos SON clientes del Club, la cuota se cobra en
    Vender (caja, comprobante, ARCA y reportes de siempre) y al cobrarse extiende la membresía. Pantallas agrupadas en pestañas:
    Gimnasio › Acceso · Socios · Membresías · Clases · Rutinas · Máquinas  (nc: Entrenamiento › Alumnos · Agenda · Programas · Planes · Asistencia · Equipamiento).
-   Reglas Sistema VB: nada se simula como cobro real; la huella queda pendiente de dispositivo y revisión legal (dato biométrico);
+   Reglas Sistema VB: nada se simula como cobro real; el ingreso con huella usa el lector ZKTeco (p7e-huella), con consentimiento y revisión legal;
    WhatsApp asistido (wa.me, lo envía una persona); auditoría encadenada en cada acción que toca dinero o permisos. */
 /* Fuente única: la capa se activa en la demo armada con DEMO_CATALOGO=gimnasio (perfil kini + RAVE_DEMO). El perfil «nc» (entrenador personal) queda para su propio sistema. */
 function GYM_PROF(){const D=typeof window!=='undefined'&&window.RAVE_DEMO;if(D&&D.catalogo==='gimnasio')return 'gym';return (typeof window!=='undefined'&&window.RAVE_BUILD&&window.RAVE_BUILD.profile==='nc')?'nc':'';}
@@ -23,7 +23,7 @@ const GINJ={rodilla:'Rodilla',lumbar:'Zona lumbar',hombro:'Hombro'};
 const GGOALS={fuerza:'Ganar fuerza',hipertrofia:'Ganar masa muscular',grasa:'Bajar grasa',salud:'Salud y bienestar',rendimiento:'Rendimiento deportivo'};
 const GLEVELS={principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'};
 const GMEAS=[['peso','Peso','kg'],['grasa','Grasa corporal','%'],['cintura','Cintura','cm'],['cadera','Cadera','cm'],['pecho','Pecho','cm'],['brazo','Brazo','cm'],['pierna','Pierna','cm']];
-const GMETH={qr:'QR',nfc:'NFC',dni:'Documento',manual:'Manual',sesion:'Sesión',clase:'Clase',salida:'Salida'};
+const GMETH={qr:'QR',nfc:'NFC',dni:'Documento',huella:'Huella',manual:'Manual',sesion:'Sesión',clase:'Clase',salida:'Salida'};
 const gYt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' técnica correcta');
 /* V27.4 · los videos se ven dentro del sistema (reproductor embebido), nunca se sale a otra página */
 const gYtId=u=>{const m=String(u||'').match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);return m?m[1]:'';};
@@ -218,7 +218,7 @@ function gProcess(c,meth){const m=gm(c.id),t=gT(),pl=gPlanOf(m),g=+G().cfg.grace
  if(meth==='manual'||res==='denied')audit(res==='denied'?'GYM_ACCESO_DENEGADO':'GYM_INGRESO_MANUAL',gName(c)+(why?' · '+why:''));
  save();return{cust:c.id,res,why,warns,notes,meth,at:now()};}
 function gGate(r,full){if(!r)return`<div class="g-idle"><b>Esperando lectura</b><span>Mostrá el QR de la app, acercá la tarjeta NFC al lector o ingresá el documento.</span></div>`;
- if(r.nf)return`<div class="g-gate mute"><div class="g-gt">NO RECONOCIDO</div><div class="g-gn">Sin coincidencias</div><p>No hay ningún ${GW().s} con «${esc(r.q)}». Probá con otro método o buscá por nombre en ${GW().SS}.</p></div>`;
+ if(r.nf)return`<div class="g-gate mute"><div class="g-gt">NO RECONOCIDO</div><div class="g-gn">Sin coincidencias</div><p>${r.hu?'Esa huella no está registrada.':`No hay ningún ${GW().s} con «${esc(r.q)}».`} Probá con otro método o buscá por nombre en ${GW().SS}.</p></div>`;
  const c=gCust(r.cust);if(!c)return'';const m=gm(c.id),pl=gPlanOf(m);const cls=r.res==='denied'?'bad':r.res;
  const lines=(r.res==='denied'?[r.why]:r.warns).concat(r.notes);
  return`<div class="g-gate ${cls}"><div class="g-gt">${r.res==='ok'?'ACCESO AUTORIZADO':r.res==='warn'?'ACCESO CON AVISO':'ACCESO DENEGADO'}</div><div class="g-gn">${esc(gName(c))}</div><div class="sm">${esc(pl?pl.name:'')} · ${GMETH[r.meth]||r.meth} · ${hm(r.at)}${pl&&pl.weekly?' · semana '+gWeekCount(c.id)+' de '+pl.weekly:''}</div>${lines.length?'<ul>'+lines.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':''}</div>`+
@@ -231,6 +231,11 @@ function gInsideHTML(){const L=gInside(),cap=+G().cfg.capacity||0;
 function gAccRefresh(){const set=(s,h)=>{const e=$(s);if(e)e.innerHTML=h;};set('#g-res',gGate(gAcc.res,true));set('#g-kres',gGate(gAcc.res,false));set('#g-feed',gFeed(10));set('#g-in',gInsideHTML());const i=$('#g-q')||$('#g-kq');if(i){i.value='';i.focus();}}
 function gShow(r){gAcc.res=r;gAccRefresh();clearTimeout(gAcc.t);gAcc.t=setTimeout(()=>{gAcc.res=null;gAccRefresh();},8000);}
 function gRead(v){const r=gResolve(gAcc.meth,v);if(r)gShow(gProcess(r.c,r.meth));else gShow({nf:true,q:v});}
+/* ingreso del socio con el lector de huellas (módulo p7e-huella): valida la cuota igual que QR, NFC o documento */
+function gHuOk(){try{return !!(window.VBHuella&&typeof huOn==='function'&&huOn()&&VBHuella.modo());}catch(e){return false;}}
+function gHuBtn(big){if(!gHuOk())return'';return`<button class="btn ${big?'gold':''}" data-act="gHuella"${big?' style="min-height:64px;font-size:1.15rem;width:100%"':''}>☝ ${big?'Entrar con huella':'Leer huella'}</button>${VBHuella.modo()==='sim'?' <span class="tag warn">simulación</span>':''}`;}
+A.gHuella=()=>{if(!gHuOk())return toast('El lector de huellas no está listo.',1);VBHuella.identificar({tipos:['cust']}).then(r=>{
+  if(!r||r.fuera||!gm(r.o.id))return gShow({nf:true,hu:true,q:'esa huella'});gShow(gProcess(r.o,'huella'));},e=>toast(e.message,1));};
 A.gMeth=el=>{gAcc.meth=el.dataset.m;rerender();};
 A.gExit=el=>{const c=gCust(el.dataset.id);if(!c)return;G().acc.push({id:uid(),cust:c.id,ts:now(),method:'salida',res:'ok',why:'',type:'out'});save();gAccRefresh();toast('Salida registrada: '+gName(c));};
 A.gSim=el=>{const k=el.dataset.k,t=gT(),g=+G().cfg.grace||0,al=+G().cfg.alertDays||5;const A0=gActives().filter(c=>!gFrozen(gm(c.id))&&!gm(c.id).nuevo);
@@ -239,7 +244,7 @@ A.gSim=el=>{const k=el.dataset.k,t=gT(),g=+G().cfg.grace||0,al=+G().cfg.alertDay
  gRead(meth==='dni'?c.dni:meth==='nfc'?(gm(c.id).nfc||gCode(c)):gCode(c));};
 A.gKiosk=()=>{const k=document.createElement('div');k.id='g-kiosk';k.className='g-kiosk';k.setAttribute('role','dialog');k.setAttribute('aria-label','Tótem de acceso');
  k.innerHTML=`<div class="g-kin"><div class="row"><img src="${LOGO_MENU}" alt="" style="height:52px;border-radius:8px"><b class="sp" style="font:700 1.6rem Georgia,serif">${esc(S.tenant.name)}</b><span class="g-clock" id="g-clock">${hm(now())}</span></div>
- <label for="g-kq" style="font-size:1.1rem">Pasá tu QR o tu tarjeta, o ingresá tu documento</label><div class="row"><input id="g-kq" autocomplete="off" style="min-height:64px;font-size:1.4rem;flex:1"><button class="btn gold" data-act="gKgo" style="min-height:64px">Entrar</button></div>
+ <label for="g-kq" style="font-size:1.1rem">Pasá tu QR o tu tarjeta, o ingresá tu documento</label><div class="row"><input id="g-kq" autocomplete="off" style="min-height:64px;font-size:1.4rem;flex:1"><button class="btn gold" data-act="gKgo" style="min-height:64px">Entrar</button></div>${gHuOk()?`<div>${gHuBtn(true)}</div>`:''}
  <div id="g-kres">${gGate(null)}</div><div class="row"><button class="btn sm" data-act="gSim" data-k="ok">Simular al día (demostración)</button><button class="btn sm" data-act="gSim" data-k="bad">Simular vencida (demostración)</button><span class="sp"></span><button class="btn sm" data-act="gKclose">Salir del tótem</button></div>${vbFooter(true)}</div>`;
  document.body.appendChild(k);const i=$('#g-kq');i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.gKgo();}});
  gAcc.ck=setInterval(()=>{const c=$('#g-clock');if(c)c.textContent=hm(now());else clearInterval(gAcc.ck);},15000);};
@@ -250,7 +255,7 @@ reg('gacceso',isNC()?'Asistencia':'Control de acceso','lock','gym',()=>{const M=
  return`<div class="row"><h1 class="sp">${isNC()?'Asistencia':'Control de acceso'}</h1><span class="tag ok">${L.filter(a=>a.res!=='denied').length} ingresos hoy</span><span class="tag bad">${L.filter(a=>a.res==='denied').length} rechazos</span>${isNC()?'':'<button class="btn gold" data-act="gKiosk">Modo tótem</button>'}</div>
  <div class="grid g2" style="align-items:start"><div class="card"><h3>Lector</h3><div class="row" role="group" aria-label="Método de lectura">${M.map(([k,l])=>`<button class="btn sm ${gAcc.meth===k?'on':''}" data-act="gMeth" data-m="${k}" aria-pressed="${gAcc.meth===k}">${l}</button>`).join('')}</div>
  <label for="g-q">${gAcc.meth==='dni'?'Número de documento':'Código leído o documento'}</label><div class="row"><input id="g-q" autocomplete="off" inputmode="${gAcc.meth==='dni'?'numeric':'text'}" placeholder="${gAcc.meth==='dni'?'Ej: 33123456':(isNC()?'MI-00012':'SG-00012')+' · NFC-0FA1 · documento'}" style="flex:1"><button class="btn gold" data-act="gGo">Validar</button></div>
- <p class="sm mut">El lector USB de QR o NFC escribe el código y confirma con Enter. Con la cerradura o el molinete conectados, se abre sólo si el acceso es válido. <span class="tag warn">Huella: pendiente de dispositivo y revisión legal</span> (dato biométrico: no se simula).</p>
+ <p class="sm mut">El lector USB de QR o NFC escribe el código y confirma con Enter. Con la cerradura o el molinete conectados, se abre sólo si el acceso es válido. ${gHuOk()?'':'La huella se activa en Configuración → Lector de huellas.'}</p>${gHuOk()?`<div class="row" style="margin:.4rem 0">${gHuBtn(false)}</div>`:''}
  <h3 style="margin-top:1rem">Probar sin lector <span class="tag sim">demostración</span></h3><div class="row"><button class="btn sm" data-act="gSim" data-k="ok">Al día</button><button class="btn sm" data-act="gSim" data-k="warn">Por vencer</button><button class="btn sm" data-act="gSim" data-k="grace">En gracia</button><button class="btn sm" data-act="gSim" data-k="bad">Vencida</button><button class="btn sm" data-act="gSim" data-k="frozen">Congelada</button></div></div>
  <div class="card"><h3>Resultado</h3><div id="g-res">${gGate(gAcc.res,true)}</div></div></div>
  <div class="grid g2" style="align-items:start;margin-top:1rem"><div class="card" id="g-in">${gInsideHTML()}</div><div class="card"><h3>Últimos movimientos</h3><div id="g-feed">${gFeed(10)}</div></div></div>`;},
@@ -332,7 +337,7 @@ function gFichaOpen(cid){$$('#modal-root .ov').forEach(o=>o.remove());const c=gC
  if(gFt==='res'){body=`<div class="grid g2" style="align-items:center"><div><div class="row"><b style="font:700 1.2rem Georgia,serif">${esc(pl?pl.name:'Sin '+GW().m)}</b>${gTag(st)}</div>
   <p class="sm">Paga hasta <b>${dmy(m.due)}</b> · ${gMonthAtt(c.id)} asistencia(s) este mes · racha de ${gStreak(c.id)} semana(s)${m.mode==='virtual'?' · modalidad virtual':''}</p>
   <p class="sm">Objetivo: ${esc(GGOALS[m.goal]||'—')} · Nivel: ${esc(GLEVELS[m.level]||'—')}${tr?' · Profesor: '+esc(tr.name):''}</p>
-  <p class="sm">Documento ${esc(c.dni||'—')} · WhatsApp ${esc(c.wa||'—')}${m.nfc?' · NFC '+esc(m.nfc):''}</p>
+  <p class="sm">Documento ${esc(c.dni||'—')} · WhatsApp ${esc(c.wa||'—')}${m.nfc?' · NFC '+esc(m.nfc):''}</p>${gHuOk()&&VBHuella.campo?VBHuella.campo('cust',c):''}
   ${m.health||(m.inj||[]).length?`<p class="sm"><b>Salud:</b> ${esc(m.health||'')}${(m.inj||[]).length?' · cuidar '+m.inj.map(i=>GINJ[i].toLowerCase()).join(', '):''}</p>`:''}${m.decl?'':'<p><span class="tag warn">Falta la declaración de salud</span></p>'}
   ${gFrozen(m)?`<p class="sm"><span class="tag">Congelada del ${dmy(m.freeze.from)} al ${dmy(m.freeze.until)}</span> ${esc(m.freeze.reason||'')}. El vencimiento ya se corrió esos días.</p>`:''}</div>
   <div style="text-align:center"><div style="width:150px;height:150px;margin:0 auto;background:#fff;border-radius:10px;padding:6px">${QR.svg(gCode(c),4,1)}</div><b style="letter-spacing:.1em">${gCode(c)}</b><div class="sm mut">Credencial de acceso</div></div></div>
