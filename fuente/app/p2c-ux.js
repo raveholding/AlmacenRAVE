@@ -20,7 +20,7 @@ function uxCompact(){if(!user)return false;const r=String(user.role||'');if(r===
 let uxLast={};
 function uxBadges(){const b={};const t=now();
  try{const n=(S.pya||[]).filter(o=>o.status==='recibido').length;if(n)b.pedidos={n,c:'red',pulse:1,t:n+' pedido(s) PedidosYa sin aceptar'};}catch(e){}
- try{if(can('edit_products')||can('sell')){const L=S.products.filter(p=>p.active&&!p.archived&&!p.noStock&&stockOf(p)<=5);const neg=L.filter(p=>stockOf(p)<0).length;if(L.length)b.inventario={n:L.length,c:neg?'red':'amber',t:L.length+' artículo(s) con stock bajo'+(neg?' ('+neg+' en negativo)':'')};}}catch(e){}
+ try{if(can('edit_products')||can('sell')){const L=S.products.filter(p=>p.active&&!p.archived&&!p.noStock&&stockOf(p)<=stockMin(p));const neg=L.filter(p=>stockOf(p)<0).length;if(L.length)b.inventario={n:L.length,c:neg?'red':'amber',t:L.length+' artículo(s) con stock bajo'+(neg?' ('+neg+' en negativo)':'')};}}catch(e){}
  try{if(typeof convs==='function'&&typeof crmCfg==='function'&&crmCfg().on){const n=convs().filter(c=>c.state!=='cerrado'&&c.state!=='resuelta'&&c.unread).length;if(n)b.crm={n,c:'red',pulse:1,t:n+' conversación(es) sin responder'};}}catch(e){}
  try{const old=(S.sessions||[]).filter(s=>!s.closedAt&&!s.closed&&s.openedAt&&dkey(s.openedAt)<dkey(t)).length;if(old)b.caja={n:old,c:'amber',t:'Caja abierta de un día anterior'};}catch(e){}
  try{if(typeof quotes==='function'){const n=quotes().filter(q=>qtState(q)==='vigente'&&q.exp-t<2*864e5).length;if(n)b.presup={n,c:'amber',t:n+' presupuesto(s) por vencer'};}}catch(e){}
@@ -119,7 +119,7 @@ function uxToday(){const t0=new Date(now());t0.setHours(0,0,0,0);const d0=t0.get
  const hoy=sum(d0,d0+864e5),ayer=sum(dy,d0),pct=ayer>0?Math.round((hoy-ayer)/ayer*1000)/10:null;
  const pya=(S.pya||[]).filter(o=>o.status!=='entregado').length;const qv=(typeof quotes==='function'?quotes():[]).filter(q=>qtState(q)==='vigente').length;
  const pend=S.sales.filter(s=>ok(s)&&s.fiado&&s.pstate&&s.pstate!=='pagada').length;
- const low=S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=5).length;
+ const low=S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=stockMin(p)).length;
  const days=[...Array(7)].map((_,i)=>d0-(6-i)*864e5);const wk=days.map(d=>sum(d,d+864e5)),prev=days.map(d=>sum(d-7*864e5,d-6*864e5));
  const last=S.sales.filter(ok).slice().sort((a,b)=>b.ts-a.ts).slice(0,7);
  const sup=(S.suppliers||[]).filter(x=>(+x.saldo||0)>0).sort((a,b)=>b.saldo-a.saldo).slice(0,5);

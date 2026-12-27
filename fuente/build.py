@@ -288,6 +288,8 @@ if 'p7f-mpaviso.js' in parts and EX('p73-transferencias.js'): parts.append('p73-
 if EX('p74-fotos.js') and V=='cliente': parts.append('p74-fotos.js')
 # V29.1 · Vender → «Consultar precio» sin pasar por el ticket
 if EX('p75-consulta.js') and (V=='cliente' or VB2): parts.append('p75-consulta.js')
+# V29.2 · producto vinculado con compras. Primero Almacén RAVE; en las demos cuando el dueño lo apruebe (NPC=1)
+if EX('p76-producto-compra.js') and (V=='cliente' or os.environ.get('NPC')=='1') and 'p27-preventistas.js' in parts and 'p4d-compras-ui.js' in parts: parts.append('p76-producto-compra.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
@@ -321,6 +323,10 @@ def pwa_files(d):
         return im
     for n in (180,192,512):icon(n).save(os.path.join(d,'app-%d.png'%n),optimize=True)
     icon(512,True).save(os.path.join(d,'app-512m.png'),optimize=True)
+    # V29.2 · Almacén RAVE: ícono propio aprobado por el dueño (tools/icono-rave.py)
+    if V=='cliente' and not KINI and not DEMO and os.path.exists('assets/pwa/app-512.png'):
+        import shutil
+        for n in('180','192','512','512m'):shutil.copy('assets/pwa/app-%s.png'%n,os.path.join(d,'app-%s.png'%n))
     ic=[{'src':'app-192.png','sizes':'192x192','type':'image/png'},{'src':'app-512.png','sizes':'512x512','type':'image/png'},{'src':'app-512m.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]
     base={'lang':'es-AR','dir':'ltr','display':'standalone','display_override':['standalone','minimal-ui'],'background_color':'#242220','theme_color':'#242220','scope':'./','icons':ic}
     m1=dict(base,id='./?app=sistema',name=APPN[0]+' · Sistema',short_name=APPN[1],description='Sistema de gestión: ventas, caja, stock, clientes, reparto y seguridad.',start_url='./#acceso',orientation='any',categories=['business','productivity'],

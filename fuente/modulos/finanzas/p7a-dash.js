@@ -18,7 +18,7 @@ reg('inicio','Resumen','home','dashboard',()=>{const D=dbData();const cv=can('vi
  const byRub={};D.rows.forEach(r=>byRub[r.it.rubro]=(byRub[r.it.rubro]||0)+lineTotal(r.it));const totR=Object.values(byRub).reduce((a,b)=>a+b,0);
  const byProd={};D.rows.forEach(r=>{const e=byProd[r.it.name]||(byProd[r.it.name]={q:0,t:0});e.q+=r.it.qty;e.t+=lineTotal(r.it);});
  const top=Object.entries(byProd).sort((a,b)=>b[1].t-a[1].t).slice(0,8);
- const low=S.products.filter(p=>p.active&&!isKit(p)&&p.stock<=5).sort((a,b)=>a.stock-b.stock).slice(0,8);
+ const low=S.products.filter(p=>p.active&&!isKit(p)&&p.stock<=stockMin(p)).sort((a,b)=>a.stock-b.stock).slice(0,8);
  const sess=openSess();const oldOpen=sess&&dkey(sess.openedAt)!==today;const pend=S.sales.filter(s=>s.status==='pendiente');
  const soc=S.customers.filter(c=>c.status!=='baja'&&(!ownerMode()||(c.consent&&c.consent.club)));const newSoc=soc.filter(c=>dkey(c.ts)>=D.a&&dkey(c.ts)<=D.b).length;
  const stamps=S.loyalty.ledger.filter(e=>e.kind==='stamp'&&dkey(e.ts)>=D.a&&dkey(e.ts)<=D.b).length;const redeem=S.loyalty.ledger.filter(e=>e.kind==='redeem'&&dkey(e.ts)>=D.a&&dkey(e.ts)<=D.b).length;

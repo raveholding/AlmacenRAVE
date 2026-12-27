@@ -49,7 +49,7 @@ function arcaApply(sale,key,r){const o=Object.assign({},r);['ok','ya','observaci
  save();}
 
 /* ---------- simulador (SÓLO demo, sin nube) ---------- */
-function arcaSim(sale,nc){const total=sale.total;const iva=Math.round(total-total/1.21),neto=total-iva;
+function arcaSim(sale,nc){const total=sale.total;const cI=(sale.items||[]).some(i=>i.iva!=null),bI=cI?sale.items.reduce((a,i)=>a+lineTotal(i),0):0,iva=cI&&bI>0?Math.round(sale.items.reduce((a,i)=>{const b=lineTotal(i)*total/bI;return a+b-b/(1+(i.iva==null?21:+i.iva)/100);},0)):Math.round(total-total/1.21),neto=total-iva;
  const f=dkey(now());const v=dkey(now()+10*86400000);
  S.arcaSimSeq=(S.arcaSimSeq||0)+1;
  const o={id:'sim-'+sale.id+(nc?'-nc':''),estado:'aprobado',tipo:nc?8:6,letra:'B',pto:1,nro:S.arcaSimSeq,cae:'7'+String(Math.floor(Math.random()*1e13)).padStart(13,'0'),vto:v,fecha:f,total,neto,iva,

@@ -6,6 +6,14 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.2 · Producto vinculado con compras (26/12/2026)
+- **Nuevo / Editar producto** por secciones: proveedor habitual (se puede crear ahí), código del proveedor, cómo se compra (caja x 6…), IVA, % guardado y stock mínimo. Obligatorios: nombre, rubro y precio, como siempre.
+- **Remito**: por unidad o por bulto, costos con o sin IVA, busca también por código del proveedor, vencimiento por renglón si el producto lleva lotes, «Crear producto nuevo» sin salir y borrador si no hay internet.
+- **Revisar precios** después del ingreso, con semáforo y precio sugerido que mantiene el recargo actual. Ningún precio cambia sin aprobar.
+- **IVA por producto** en la factura de ARCA (21, 10,5, 27 o 0 %). Sin dato usa el general: lo ya cargado factura igual.
+- «Stock bajo» usa el mínimo de cada producto; sin mínimo, 5. Ícono nuevo de la app instalada.
+- El costo se guarda siempre con IVA. Sin cambios en la base. Sólo Almacén RAVE; en las demos se activa con NPC=1.
+
 ## V29.1 · Consultar precio (26/12/2026)
 - Vender → **🔎 Consultar precio** (Alt + P): con el lector, la cámara o el nombre se ve el precio grande sin cargarlo en el ticket. No cuenta como producto quitado; queda en Auditoría como consulta. `modulos/ventas/p75-consulta.js`. Prueba: `pruebas/pc1.py`.
 

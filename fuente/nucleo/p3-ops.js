@@ -167,11 +167,13 @@ let invSel=new Set();
 const canDelItems=()=>!!user&&user.role==='admin'; /* V26 4.16: sólo el rol Administrador; no es un permiso delegable */
 const RUB_COLORS=['#c9963e','#7b2d3b','#6b6a5a','#2f6f8f','#3d7a4f','#8a6fb0','#b5543a','#2b7a78','#a0527c','#5d6d3f'];
 const safeColor=c=>/^#[0-9a-fA-F]{6}$/.test(String(c||''))?c:'#8a6fb0';
-const prodStatus=p=>{const v=stockOf(p);return v<0?'neg':(v===0?'zero':(v<=5?'low':'ok'));};
+/* V29.2 · stock bajo = el mínimo del producto (reglas de reposición); sin mínimo cargado, 5 como siempre */
+let minC={t:0,r:null,m:null};const stockMin=p=>{const R=S.repo;if(!R||!R.length)return 5;if(minC.r!==R||minC.n!==R.length||Date.now()-minC.t>1500){minC={t:Date.now(),r:R,n:R.length,m:new Map(R.map(x=>[x.id,+x.min||0]))};}const v=minC.m.get(p.id);return v>0?v:5;};
+const prodStatus=p=>{const v=stockOf(p);return v<0?'neg':(v===0?'zero':(v<=stockMin(p)?'low':'ok'));};
 reg('inventario','Inventario','box','edit_products',()=>{
  const R=S.rubros.filter(r=>r.kind==='rubro');const Q=invQueryParse(invF.q);
  {const a=parseNum(invF.pmin),b=parseNum(invF.pmax);if(a>=0)Q.min=Q.min==null?a:Math.max(Q.min,a);if(b>=0)Q.max=Q.max==null?b:Math.min(Q.max,b);}
- const base=S.products.filter(p=>(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=5));
+ const base=S.products.filter(p=>(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=stockMin(p)));
  const L=invSortL(base.filter(p=>!invF.rub||p.rubro===invF.rub));const cv=can('view_cost');
  const cnt=id=>base.filter(p=>p.rubro===id).length;
  const tabs=`<div class="rtabs" role="tablist" aria-label="${RWs(1)}"><button type="button" role="tab" class="rtab ${invF.rub?'':'on'}" data-act="irub" data-id="" aria-selected="${!invF.rub}">Todos <b>${base.length}</b></button>${R.map(r=>`<button type="button" role="tab" class="rtab ${invF.rub===r.id?'on':''}" data-act="irub" data-id="${r.id}" aria-selected="${invF.rub===r.id}" style="--rc:${safeColor(r.color)}"><i class="rdot" style="background:${safeColor(r.color)}"></i>${esc(r.name)} <b>${cnt(r.id)}</b></button>`).join('')}<button type="button" class="rtab add" data-act="rubEdit" data-id="">+ ${RW(1)}</button></div>`;
@@ -240,7 +242,7 @@ A.pedit=el=>{const p=S.products.find(x=>x.id===el.dataset.id)||null;const cv=can
   if(p&&p.stock!==d.stock)d.hist=true;
   d.msec=MP.msec;if(typeof pwRead==='function')Object.assign(d,pwRead(w,p)); /* V27.31: marca, origen de la foto y alta desde internet */
  if(MP.img!==undefined){d.img=MP.img;d.imgOff=MP.imgOff;d.imgTs=Date.now();/* V27.75: fecha de la foto (una copia vieja no la pisa) */audit('FOTO_PRODUCTO',name+' · '+(MP.img?'foto nueva':'foto quitada'));}
-  if(p){if(p.price!==pr||p.cost!==cost)audit('PRECIO_PRODUCTO',p.name+': precio '+money(p.price)+' → '+money(pr)+(p.cost!==cost?' · costo '+money(p.cost)+' → '+money(cost):''));Object.assign(p,d);audit('EDITAR_PRODUCTO',name);}
+  if(p){if(p.price!==pr)d.prAt=now();if(p.price!==pr||p.cost!==cost)audit('PRECIO_PRODUCTO',p.name+': precio '+money(p.price)+' → '+money(pr)+(p.cost!==cost?' · costo '+money(p.cost)+' → '+money(cost):''));Object.assign(p,d);audit('EDITAR_PRODUCTO',name);}
   else{S.products.push(Object.assign({id:uid()},d));audit('ALTA_PRODUCTO',name+' · '+rubName(rubro));}save();rerender();toast('Producto guardado');if(after)setTimeout(()=>after(S.products[S.products.length-1]),0);}});
  {const db=$('#pm-del',w);if(db)db.addEventListener('click',()=>{if(!canDelItems())return;w.remove();delFlow([p.id],'del');});} /* V26.48: eliminar desde el editor (mismo borrado protegido 4.16) */
  const upd=()=>{const ul=$('#pm-ul',w);if(ul)ul.textContent=unitLbl(val('pm-u'));if(!cv)return;const c=cents(val('pm-c')),pc=parseNum(val('pm-p')),sg=sugPrice(c,val('pm-t'),pc);const s=$('#pm-s',w);

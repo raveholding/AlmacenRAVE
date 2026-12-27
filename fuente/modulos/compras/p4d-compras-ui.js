@@ -269,7 +269,7 @@ A.cmpRemitoGo=()=>{if(!crS||crS.busy)return;if(!can('purchases'))return toast('S
   const nro=String(c.nro||'').trim();if(!nro)throw new CmpErr('Cargá el número del comprobante.');
   const items=cmpBuildItems(c.rows,'precio_costo');tot=cmpTotals('rc');
   payload={idempotency_key:c.key,proveedor_id:prov.id,orden_compra_id:c.oc||undefined,tipo_comprobante:c.tipo,nro_comprobante:nro,fecha_recepcion:c.fecha||undefined,condicion_pago:c.cond,observaciones:c.obs||undefined,items};
-  const dec=parseNum(c.decl);if(String(c.decl||'').trim()){if(isNaN(dec))throw new CmpErr('El total del comprobante no es un número válido.');if(Math.abs(dec*100-tot)>0.9)throw new CmpErr('El total del comprobante ('+money(Math.round(dec*100))+') no coincide con la suma de los renglones ('+money(tot)+'). Revisá cantidades y costos.');payload.total_declarado=dec;}
+  const dec=parseNum(c.decl);if(String(c.decl||'').trim()){if(isNaN(dec))throw new CmpErr('El total del comprobante no es un número válido.');if(Math.abs(dec*100-tot)>0.9+(typeof crTol==='function'?crTol():0))throw new CmpErr('El total del comprobante ('+money(Math.round(dec*100))+') no coincide con la suma de los renglones ('+money(tot)+'). Revisá cantidades y costos.');if(Math.abs(dec*100-tot)<=0.9)payload.total_declarado=dec;}
   if(c.cond==='contado'){if(ownerMode())c.rubro=ownerRubro();if(!c.rubro)throw new CmpErr('Elegí el rubro del egreso: es obligatorio en todo movimiento de dinero.');
    payload.medio_pago=c.medio;payload.rubro_id=c.rubro;
    if(c.medio==='efectivo'){let s=openSess();if(cmpCanPick()){const tid=c.turno||val('cr-turno');const t=cmpOpenTurnos().find(x=>x.id===tid);if(t)s=t;}if(!s)throw new CmpErr('Para pagar en efectivo tiene que haber una caja abierta (Caja → Abrir caja), o elegí otro medio de pago.');payload.turno_id=s.id;c.turnoName=cmpTurnoName(s);}}
@@ -282,8 +282,8 @@ A.cmpRemitoGo=()=>{if(!crS||crS.busy)return;if(!can('purchases'))return toast('S
   c.oc?`La orden de compra pasa a <b>Recibida</b>.`:'No está vinculado a una orden de compra.'];
  modal('Confirmar ingreso de mercadería',`<div class="cmp"><p><b>${esc(c.tipo)} ${esc(payload.nro_comprobante)}</b> · ${esc(prov.razon)} · total <b>${esc(money(tot))}</b></p><ul>${impacto.map(x=>`<li>${x}</li>`).join('')}</ul><p class="sm mut">Se guarda todo junto o no se guarda nada.</p></div>`,
   {okText:'Confirmar ingreso',onOk:async w=>{if(c.busy)return false;c.busy=true;
-   try{const r=await CMP.recibir(payload);c.res=r;c.key=cmpKey();c.busy=false;toast(r.repetido?'Ese comprobante ya estaba registrado':'Mercadería ingresada');cmpS.loadedAt=now();cmpRepaint();return true;}
-   catch(e){c.busy=false;w._err(e.message);return false;}}});};
+   try{c.rts=c.rts||now();const r=await CMP.recibir(payload);if(typeof crListo==='function')crListo(c,r,payload);c.res=r;c.key=cmpKey();c.busy=false;toast(r.repetido?'Ese comprobante ya estaba registrado':'Mercadería ingresada');cmpS.loadedAt=now();cmpRepaint();return true;}
+   catch(e){c.busy=false;w._err(e.message+(typeof crFallo==='function'?crFallo(c,e):''));return false;}}});};
 
 /* V26.14: el dueño / administrador elige de qué caja sale el efectivo (cualquier caja ABIERTA, de cualquier equipo).
    Una caja cerrada no se toca (su cierre está sellado): se avisa que primero se traspase el dinero a una abierta o se abra. */

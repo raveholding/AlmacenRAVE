@@ -50,6 +50,8 @@ function payCheck(pays,total,cust,recv){
  if(recv>0){if(!ef)return{err:'Indicaste efectivo recibido pero no hay una línea de efectivo.'};if(recv<ef.a)return{err:'El efectivo recibido ('+money(recv)+') es menor al importe en efectivo ('+money(ef.a)+').'};vuelto=recv-ef.a;}
  return{ok:1,vuelto,fiadoAmt:fi?fi.a:0,cash:ef?ef.a:0};}
 
+/* V29.2 · IVA del producto (sólo si se le cargó uno): la función «arca» del servidor ya discrimina por renglón (items[].iva); sin dato usa la alícuota general */
+const ivaIt=pid=>{const p=prod(pid);return p&&p.iva!=null&&[0,10.5,21,27].includes(+p.iva)?{iva:+p.iva}:{};};
 function commitSale(method,arca,channel,lines,opts){
  opts=opts||{};
  const sess=openSess();if(!sess)return{err:'No hay caja abierta.'};lines=lines||pos.lines;if(!lines.length)return{err:'La operación está vacía.'};
@@ -83,7 +85,7 @@ function commitSale(method,arca,channel,lines,opts){
  const c=S.tenant.caja;S.seq[c]=seqDe(S.sales,c+'-',S.seq[c])+1;const digital=method==='qr'||method==='modo';
  pays.forEach(p=>{p.fee=(digital||p.m==='fiado')?0:Math.round(p.a*((S.cfg.fee[p.m]||0))/100);});
  const fiadoAmt=pc.fiadoAmt;
- const sale={id:opts.saleId||uid(),n:c+'-'+S.seq[c],ts:now(),user:user?user.name:'sistema',caja:c,sessId:sess.id,items:lines.map((l,i)=>({pid:l.pid,name:l.name,rubro:l.rubro,qty:l.qty,price:l.price,cost:isKit(prod(l.pid))?kitCost(prod(l.pid)):l.cost,list:l.list,disc:alloc[i]||0,...(l.porG?{porG:l.porG,g:Math.round(l.qty*l.porG)}:{}),...(isKit(prod(l.pid))?{kit:kitSnap(l.pid)}:{}),...(W&&l.rule?{lr:l.rule,ll:l.lst||'',lb:l.base||0}:{}),...(l.src?{src:l.src}:{})})),total,method,
+ const sale={id:opts.saleId||uid(),n:c+'-'+S.seq[c],ts:now(),user:user?user.name:'sistema',caja:c,sessId:sess.id,items:lines.map((l,i)=>({pid:l.pid,name:l.name,rubro:l.rubro,qty:l.qty,price:l.price,cost:isKit(prod(l.pid))?kitCost(prod(l.pid)):l.cost,list:l.list,disc:alloc[i]||0,...ivaIt(l.pid),...(l.porG?{porG:l.porG,g:Math.round(l.qty*l.porG)}:{}),...(isKit(prod(l.pid))?{kit:kitSnap(l.pid)}:{}),...(W&&l.rule?{lr:l.rule,ll:l.lst||'',lb:l.base||0}:{}),...(l.src?{src:l.src}:{})})),total,method,
   doc:arca?'factura_pendiente_cae':'ticket_interno',status:digital?'pendiente':'ok',fee:0,channel:channel||'local',cust:cust?cust.id:'',custName:cust?cust.name+' '+cust.last:'',cliTipo:opts.cliTipo||'',
   coupon:ben.kind==='coupon'?ben.code:'',benefit:ben.disc?{kind:ben.kind,label:ben.label,disc:ben.disc}:null,recv:opts.recv||0,fiado:fiadoAmt>0,
   pays,fiadoAmt,paid:total-fiadoAmt,balance:fiadoAmt,vuelto:pc.vuelto,pstate:fiadoAmt<=0?'pagada':(fiadoAmt>=total?'pendiente':'parcial')};

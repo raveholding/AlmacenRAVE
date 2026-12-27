@@ -219,7 +219,7 @@ function crmStats(days){const t0=now()-(days||30)*864e5;const L=convs().map(crmF
   const d=dkey(c.ts);byDay[d]=(byDay[d]||0)+1;});
  return{n:L.length,open:L.filter(crmOpen).length,frt:avg(frt),aht:avg(aht),csat,csatN:cs.length,nps,npsN:np.length,conv:withC.length?Math.round(convN/withC.length*100):null,convN,convAmt,withC:withC.length,byCh,byAg,byDay,leads:L.filter(c=>c.tags.includes('lead')).length};}
 function crmAlerts(){const out=[];const t=now();
- try{S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=5).sort((a,b)=>stockOf(a)-stockOf(b)).slice(0,5).forEach(p=>out.push({lv:stockOf(p)<=0?'crit':'warn',t:(stockOf(p)<=0?'Sin stock: ':'Stock bajo: ')+p.name+' ('+stockOf(p)+')',go:'inventario'}));}catch(e){}
+ try{S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=stockMin(p)).sort((a,b)=>stockOf(a)-stockOf(b)).slice(0,5).forEach(p=>out.push({lv:stockOf(p)<=0?'crit':'warn',t:(stockOf(p)<=0?'Sin stock: ':'Stock bajo: ')+p.name+' ('+stockOf(p)+')',go:'inventario'}));}catch(e){}
  try{const D=typeof wsOpenDocs==='function';S.customers.filter(c=>c.status!=='baja'&&debtOf(c.id)>0).map(c=>{let over=false;if(D){over=wsOpenDocs(c.id).some(d=>d.due&&d.due<t);}return{c,over};}).sort((a,b)=>(b.over-a.over)||(debtOf(b.c.id)-debtOf(a.c.id))).slice(0,5)
   .forEach(x=>out.push({lv:x.over?'crit':'warn',t:(x.over?'Pago vencido: ':'Deuda: ')+custFull(x.c)+' · '+money(debtOf(x.c.id)),act:'deuda',id:x.c.id}));}catch(e){}
  try{(typeof quotes==='function'?quotes():[]).filter(q=>qtState(q)==='vigente'&&q.exp-t<2*864e5).slice(0,4).forEach(q=>out.push({lv:'warn',t:'Presupuesto '+q.n+' vence '+dmy(dkey(q.exp))+(q.custName?' · '+q.custName:''),go:'presup'}));}catch(e){}
