@@ -18,6 +18,11 @@ const on=()=>!!(S&&S.cfg)&&(!conGI||(ini(),giOn('control')));
 const cfg=()=>Object.assign({ciego:true,ven:'enc',lim:20,obl:false,av:3},(S.cfg&&S.cfg.ctl)||{});
 /* dueño: siempre ve todo. Encargado: quien puede cerrar la caja */
 const gest=()=>!!user&&(user.role==='admin'||(cfg().ven!=='dueno'&&can('close_cash')));
+/* V29.6 · «Control de caja» es un permiso propio. Mientras el administrador no toque los permisos, lo ve quien ya lo veía (cierra la caja). */
+PERMS.control='Control de caja: tickets sin cobrar, rebajas y resumen por empleado';
+const rolVe=r=>r==='admin'||(cfg().pm?(S.roles[r]||[]).includes('control'):cfg().ven!=='dueno'&&(S.roles[r]||[]).includes('close_cash'));
+const veCtl=()=>!!user&&rolVe(user.role);
+const separar=()=>{if(cfg().pm)return;Object.keys(S.roles).forEach(r=>{const L=S.roles[r];if(!Array.isArray(L))return;const v=rolVe(r),t=L.includes('control');if(v&&!t)L.push('control');if(!v&&t)S.roles[r]=L.filter(x=>x!=='control');});S.cfg.ctl=Object.assign({},S.cfg.ctl||{},{pm:1});};
 const ciego=()=>on()&&!!user&&cfg().ciego&&!gest()&&can('cash_mov');
 const deps=()=>TF(()=>conGI&&giOn('depots')&&typeof dpList==='function'&&dpList().length>1)||false;
 const n3=q=>typeof numAR==='function'?numAR(q,3):String(q);
@@ -172,14 +177,14 @@ function ajuHTML(){const C=cfg(),k=(id,c,t,s)=>`<label class="chk"><input type="
  <label for="ca-a">Avisar cuando alguien deje sin cobrar en el día (tickets)</label><input id="ca-a" inputmode="numeric" value="${C.av}"><button class="btn gold" style="margin-top:1rem" data-act="ctlGuardar">Guardar</button></div>`;}
 reg('control','Control de caja','shield','close_cash',()=>{const R=porRevisar().length,T=[['res','Tickets'],['cie','Cierres'+(R?' ('+R+')':'')]];if(can('view_cost'))T.push(['per','Pérdidas del mes']);if(isAdm())T.push(['aju','Ajustes']);if(!T.some(x=>x[0]===V.tab))V.tab='res';
  return`<h1>Control de caja</h1><div class="ux-tabs" role="tablist">${T.map(([k,t])=>`<a role="tab" tabindex="0" data-act="ctlT" data-t="${k}" aria-selected="${k===V.tab}" class="${k===V.tab?'on':''}">${t}</a>`).join('')}</div><div style="margin-top:1rem">${{res:resHTML,cie:cieHTML,per:perHTML,aju:ajuHTML}[V.tab]()}</div>`;},null,'Operación');
-SCREENS.control.show=()=>on()&&gest();
+SCREENS.control.show=()=>on()&&veCtl();Object.defineProperty(SCREENS.control,'perm',{configurable:true,enumerable:true,get:()=>S&&S.cfg&&cfg().pm?'control':'close_cash'});
 A.ctlT=el=>{V.tab=el.dataset.t;rerender();};A.ctlD=el=>{V.d=el.dataset.d;rerender();};A.ctlM=el=>{V.m=+el.dataset.m;rerender();};
-A.ctlGuardar=()=>{if(!isAdm())return;const l=parseNum(val('ca-l')),a=parseNum(val('ca-a'));if(!(l>=0&&l<=99))return toast('La rebaja va de 0 a 99 %.',1);if(!(a>=1&&a<=99))return toast('El aviso va de 1 a 99 tickets.',1);S.cfg.ctl={ciego:$('#ca-c').checked,ven:val('ca-v'),lim:Math.round(l),obl:$('#ca-o').checked,av:Math.round(a)};audit('CONTROL_CONFIG','cierre ciego '+(S.cfg.ctl.ciego?'sí':'no')+' · rebaja '+S.cfg.ctl.lim+' %');save();toast('Guardado');rerender();};
+A.ctlGuardar=()=>{if(!isAdm())return;const l=parseNum(val('ca-l')),a=parseNum(val('ca-a'));if(!(l>=0&&l<=99))return toast('La rebaja va de 0 a 99 %.',1);if(!(a>=1&&a<=99))return toast('El aviso va de 1 a 99 tickets.',1);S.cfg.ctl={...(cfg().pm?{pm:1}:{}),ciego:$('#ca-c').checked,ven:val('ca-v'),lim:Math.round(l),obl:$('#ca-o').checked,av:Math.round(a)};audit('CONTROL_CONFIG','cierre ciego '+(S.cfg.ctl.ciego?'sí':'no')+' · rebaja '+S.cfg.ctl.lim+' %');save();toast('Guardado');rerender();};
 if(typeof NAV!=='undefined'){let i=NAV.findIndex(x=>x[0]==='cierres');if(i<0)i=NAV.length-1;NAV.splice(i+1,0,['contar',NAV[i][1]],['control',NAV[i][1]]);}
 try{UX_SEC_OF.contar=UX_SEC_OF.control=UX_SEC_OF.caja||'Operación comercial';}catch(e){}try{QS_OF.contar=QS_OF.control=QS_OF.caja;}catch(e){}try{QS_EMO.contar='🧮';QS_EMO.control='🔎';}catch(e){}
 (window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('contar','control');
 /* avisos: menú, campana y asistente */
-if(typeof uxBadges==='function'){const _b=uxBadges;uxBadges=function(){const b=_b.apply(this,arguments);TF(()=>{if(!on()||!gest())return;const P=porRevisar().length,U=datos(ini0(1)).U.filter(u=>u.s>=cfg().av),tx=[];if(P)tx.push(P+(P===1?' caja entregada para revisar':' cajas entregadas para revisar'));U.forEach(u=>tx.push(u.n+' dejó '+u.s+' tickets sin cobrar hoy'));if(tx.length)b.control={n:P+U.length,c:'red',t:tx.join(' · ')};});return b;};}
+if(typeof uxBadges==='function'){const _b=uxBadges;uxBadges=function(){const b=_b.apply(this,arguments);TF(()=>{if(!on()||!(gest()||veCtl()))return;const P=gest()?porRevisar().length:0,U=!veCtl()?[]:datos(ini0(1)).U.filter(u=>u.s>=cfg().av),tx=[];if(P)tx.push(P+(P===1?' caja entregada para revisar':' cajas entregadas para revisar'));U.forEach(u=>tx.push(u.n+' dejó '+u.s+' tickets sin cobrar hoy'));if(tx.length)b.control={n:P+U.length,c:'red',t:tx.join(' · ')};});return b;};}
 let listo=0;
 {const _s=showPanel;showPanel=function(){const r=_s.apply(this,arguments);TF(()=>{if(!user||!on())return;if(!listo){listo=1;perdidos(true);}if(curScreen!=='arqueo')rev='';hora();
   if(curScreen==='caja'){tapa();if(gest()&&porRevisar().length){const v=$('#view');if(v&&!v.querySelector('.ct-rev')){const d=document.createElement('div');d.innerHTML=revHTML();const h=v.querySelector('h1');const f=h&&h.closest('.row')||h;if(f&&f.parentNode)f.after(d);else v.prepend(d);}}}
@@ -188,5 +193,5 @@ let listo=0;
 const st=document.createElement('style');st.id='ctl-css';st.textContent=`.ct-b{display:grid;grid-template-columns:auto 6.5rem 1fr;gap:.45rem .8rem;align-items:center}.ct-b label{margin:0;font-weight:700;white-space:nowrap}.ct-b input{margin:0;text-align:center;font-size:1.05rem}.ct-b span{text-align:right;font-variant-numeric:tabular-nums}.ct-t{font-size:1.05rem;margin:1rem 0 0;display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;flex-wrap:wrap}.ct-t b{font-size:1.6rem;font-variant-numeric:tabular-nums}.ct-rev{margin:0 0 1rem;border-left:4px solid var(--gold,#ff841a)}.ct-rev td.r,.ct-ch~.card td.r{white-space:nowrap}.ct-ch{gap:.4rem;margin:0 0 1rem;flex-wrap:wrap}
 .ct-d{all:unset;box-sizing:border-box;display:block;margin:.25rem 0 0 auto;font-size:.78rem;line-height:1.35;opacity:.85;cursor:pointer;text-decoration:underline dotted;text-align:right;max-width:15rem}.ct-d:focus-visible{outline:3px solid var(--gold,#ff841a)}.ct-dp{font-size:.74rem!important;opacity:.85;white-space:normal}
 .ct-l ul{list-style:none;padding:0;margin:.6rem 0;display:flex;flex-wrap:wrap;gap:.4rem}.ct-l li.ok{opacity:.65}.ct-l button{white-space:normal;text-align:left}`;document.head.appendChild(st);
-window.CTL={cfg,datos,porRevisar,ciego,gest,on,medios,perdidos};
+window.CTL={rolVe,separar,cfg,datos,porRevisar,ciego,gest,on,medios,perdidos};
 })();

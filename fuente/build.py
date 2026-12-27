@@ -289,6 +289,7 @@ if EX('p74-fotos.js') and V=='cliente': parts.append('p74-fotos.js')
 # V29.1 · Vender → «Consultar precio» sin pasar por el ticket
 if EX('p75-consulta.js') and (V=='cliente' or VB2): parts.append('p75-consulta.js')
 # V29.2 · producto vinculado con compras. Aprobado por el dueño el 27/12: también en las demos (NPC=0 lo apaga)
+if EX('p77-permisos.js') and (V=='cliente' or os.environ.get('PRM')=='1'): parts.append('p77-permisos.js')  # V29.6 · primero Almacén RAVE
 if EX('p76-producto-compra.js') and os.environ.get('NPC')!='0' and 'p27-preventistas.js' in parts and 'p4d-compras-ui.js' in parts: parts.append('p76-producto-compra.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')

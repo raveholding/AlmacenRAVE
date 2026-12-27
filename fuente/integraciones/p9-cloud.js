@@ -217,6 +217,8 @@ async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
  const h=cyrb(canon(d));
  if(idx<0){const n=Object.assign({},d);if(col.strip&&col.strip.includes('uses'))n.uses=[];if(col.strip&&col.strip.includes('notes'))n.notes=[];if(c==='prod')n.stock=r3(srvStock+outSum(id));arr.push(n);cl.fp[key]=h;if(c==='prod')cl.base[id]=r3(srvStock+outSum(id));return;}
  const loc=arr[idx];const lh=cyrb(canon(stripOf(col,loc)));
+ /* V29.6: si la foto de este equipo nunca llegó a la nube (corte o rechazo), no se pierde al bajar: se conserva y se vuelve a subir */
+ if(c==='prod'&&fotoHay(loc)&&!loc.imgOff&&!fotoHay(d)&&!d.imgOff&&!(+d.imgTs>+(loc.imgTs||0))){d.img=loc.img;d.imgTs=+loc.imgTs||Date.now();}
  if(c==='prod')fotoMerge(loc,d); /* V27.75: la foto del servidor no se pierde aunque este equipo tenga cambios sin subir */
  if(c==='prod'){const base=cl.base[id]===undefined?(+loc.stock||0):cl.base[id];const unq=r3((+loc.stock||0)-base);loc.stock=r3(srvStock+outSum(id)+unq);cl.base[id]=r3(srvStock+outSum(id));}
  if(cl.fp[key]!==undefined&&lh!==cl.fp[key])return; // cambio local sin subir: gana el local
@@ -226,6 +228,7 @@ async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
  for(const k of Object.keys(loc))delete loc[k];Object.assign(loc,d,keep);if(c==='prod')loc.stock=stock;cl.fp[key]=(keep.arca||keep.arcaNC)?cyrb(canon(stripOf(col,loc))):h;}
 /* V27.75 · fotos de productos: gana la foto más nueva (imgTs); si el servidor tiene foto y este equipo no tiene ninguna
    ni la quitó a propósito, se toma la del servidor. Así un equipo con una copia vieja ya no borra las fotos al subir. */
+const fotoHay=x=>!!(x&&x.img&&String(x.img).length>20);
 function fotoMerge(loc,d){const ts=x=>+(x&&x.imgTs||0),has=x=>!!(x&&x.img&&String(x.img).length>20);
  if(ts(d)>ts(loc)||(has(d)&&!has(loc)&&!loc.imgOff&&!ts(loc))){loc.img=d.img;if(d.imgOff!==undefined)loc.imgOff=d.imgOff;else delete loc.imgOff;if(d.imgTs)loc.imgTs=d.imgTs;}}
 function fixUses(){for(const cp of S.coupons){if(!cp.uses)continue;cp.uses=cp.uses.filter(u=>{const s=S.sales.find(x=>x.id===u.sale);return!s||s.status==='ok'||s.status==='pendiente';});}}

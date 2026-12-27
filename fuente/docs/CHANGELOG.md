@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.6 · Permisos por rol y fotos que no llegaban a la nube (27/12/2026)
+- **Usuarios y permisos** rediseñada (Almacén RAVE; en demos con PRM=1): rol a la izquierda, permisos por grupo con nombre claro, explicación, buscador y cantidad. «Comparar todos los roles» conserva la tabla.
+- **Control de caja** es un permiso propio (`control`). Hasta que el administrador toque un permiso lo ve quien ya lo veía; al primer cambio se separa de «Arqueo y cierre» sin quitarle nada a nadie (`S.cfg.ctl.pm`).
+- **Fotos:** si la foto de un equipo no llegó a la nube, al bajar el producto ya no se pierde: se conserva y se vuelve a subir. Quitarla a propósito sigue funcionando.
+
 ## V29.5 · Demos y clientes: compras, IVA e ícono propio (27/12/2026)
 - Producto vinculado con compras, remito por bulto, revisión de precios, IVA por producto y borrador: en todas las demos y clientes de la fuente única (NPC=0 lo apaga). También el reparto más claro del arqueo.
 - Estándar de Vincular Business: cada sistema instala su app con **su** logo, su color y su nombre (antes «VB» en todos). Se generan con `tools/iconos-pwa.py`; logo en imagen: `python3 tools/iconos-pwa.py foto <archivo> <cliente> <#fondo> [tamaño]`.
