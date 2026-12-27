@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.9 · Producto: Mayorista, Opciones y Menú digital con pestaña propia (27/12/2026) — sólo Almacén RAVE
+- Seis pestañas: Datos y precio · Mayorista · Compra · Códigos · Opciones · Menú digital. Ya no hay bloques plegados; mismos campos e id.
+- Mayorista: una fila por presentación y contador en la pestaña. Un error al guardar abre la pestaña donde está (también vencimientos).
+- La presentación que ya figura en el nombre no se repite entre paréntesis. El código de una presentación no puede repetir un código extra.
+- Pruebas: `pr1.py` (77).
+
 ## V29.8 · Cargar productos más rápido, varios códigos por producto y mejores ventanas (27/12/2026) — sólo Almacén RAVE
 - `modulos/inventario/p78-producto-rapido.js`: «Nuevo/Editar producto» en pestañas (Datos y precio · Compra · Códigos · Menú y opciones), foto al costado y «Guardar y cargar otro». Mismos campos e id; si algo falla se abre la ventana anterior.
 - Foto automática por código (Open Food/Beauty/Products Facts, desde el navegador; sólo viaja el código) y foto de Google que se pega sola al volver. Sólo se guarda con «Guardar».

@@ -213,7 +213,7 @@ function wsProdBind(w,cv){if(!$('#wp-box',w))return;const conf=wsConf();
  refresh();}
 /* lee y valida las presentaciones del formulario del producto (null si el bloque no está en pantalla) */
 function wsProdRead(p,pr,bc,cost){if(!wsOn()||!can('price_lists')||!$('#wp-box'))return null;const conf=wsConf();const isU=val('pm-u')==='u';
- const bcs=new Set(S.products.filter(x=>!p||x.id!==p.id).flatMap(x=>[x.barcode].concat(wsPres(x).map(k=>k.barcode))).filter(Boolean));if(bc)bcs.add(bc);
+ const bcs=new Set(S.products.filter(x=>!p||x.id!==p.id).flatMap(x=>[x.barcode].concat(wsPres(x).map(k=>k.barcode),x.archived?[]:(x.codes||[]).map(k=>k&&k.c))).filter(Boolean));if(bc)bcs.add(bc);
  const pres=[],warns=[];
  for(const lv of conf.levels){const q=val('wp-q-'+lv.id).trim(),t=val('wp-t-'+lv.id).trim(),u=val('wp-u-'+lv.id).trim(),b=val('wp-b-'+lv.id).trim();
   if(!q&&!t&&!u&&!b)continue;const n=lv.name;
