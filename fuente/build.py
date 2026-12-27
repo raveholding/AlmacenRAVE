@@ -288,8 +288,8 @@ if 'p7f-mpaviso.js' in parts and EX('p73-transferencias.js'): parts.append('p73-
 if EX('p74-fotos.js') and V=='cliente': parts.append('p74-fotos.js')
 # V29.1 · Vender → «Consultar precio» sin pasar por el ticket
 if EX('p75-consulta.js') and (V=='cliente' or VB2): parts.append('p75-consulta.js')
-# V29.2 · producto vinculado con compras. Primero Almacén RAVE; en las demos cuando el dueño lo apruebe (NPC=1)
-if EX('p76-producto-compra.js') and (V=='cliente' or os.environ.get('NPC')=='1') and 'p27-preventistas.js' in parts and 'p4d-compras-ui.js' in parts: parts.append('p76-producto-compra.js')
+# V29.2 · producto vinculado con compras. Aprobado por el dueño el 27/12: también en las demos (NPC=0 lo apaga)
+if EX('p76-producto-compra.js') and os.environ.get('NPC')!='0' and 'p27-preventistas.js' in parts and 'p4d-compras-ui.js' in parts: parts.append('p76-producto-compra.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
@@ -307,6 +307,9 @@ if DEMO:
 if PROFILE in('solo','v3'): html=solo_brand(html,PROFILE=='v3')
 # V26.69 · app instalable (PWA): manifiesto del sistema, manifiesto del Club, service worker e íconos junto al HTML
 APPN={'demo-vb':(DEMO['nombre'] if DEMO else '','VB','Club VB'),'cliente':('AlmacenRAVE','RAVE','Club RAVE'),'kini':('Kini Distribuidora','Kini','Club Kini'),'v3':('Sistema VB Empresas','VB','Club VB'),'solo':('Sistema VB','VB','Club VB')}.get('cliente' if V=='cliente' else ('demo-vb' if DEMO else PROFILE),('Sistema RAVE','RAVE','Club RAVE'))
+# V29.5 · debajo del ícono, en el teléfono, va el nombre del comercio (antes «VB» en todos)
+if DEMO and DEMO.get('nombre'):
+    _n=DEMO['nombre'].replace(' Demo','').strip();_n=_n if len(_n)<=16 else re.sub(r' (y|de|e)$','',_n[:17].rsplit(' ',1)[0]);APPN=(APPN[0],_n,APPN[2])
 html=html.replace('<meta name="theme-color" content="#242220">','<meta name="theme-color" content="#242220">\n<link rel="manifest" id="pwa-man" href="app.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="%s">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'%APPN[1],1)
 html=html.replace("base-uri 'none'","manifest-src 'self'; worker-src 'self'; base-uri 'none'",1)
 def pwa_files(d):
@@ -323,6 +326,11 @@ def pwa_files(d):
         return im
     for n in (180,192,512):icon(n).save(os.path.join(d,'app-%d.png'%n),optimize=True)
     icon(512,True).save(os.path.join(d,'app-512m.png'),optimize=True)
+    # V29.5 · demos y clientes: ícono con su propio logo y color (tools/iconos-pwa.py), según el logo con que se compilan
+    pk=os.path.join('..','tools','iconos','pwa',os.path.splitext(os.path.basename(os.environ.get('KINI_LOGO') or ''))[0] or '-')
+    if DEMO and os.path.exists(os.path.join(pk,'app-512.png')):
+        import shutil
+        for n in('180','192','512','512m'):shutil.copy(os.path.join(pk,'app-%s.png'%n),os.path.join(d,'app-%s.png'%n))
     # V29.2 · Almacén RAVE: ícono propio aprobado por el dueño (tools/icono-rave.py)
     if V=='cliente' and not KINI and not DEMO and os.path.exists('assets/pwa/app-512.png'):
         import shutil

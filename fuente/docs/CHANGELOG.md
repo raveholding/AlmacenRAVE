@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.5 · Demos y clientes: compras, IVA e ícono propio (27/12/2026)
+- Producto vinculado con compras, remito por bulto, revisión de precios, IVA por producto y borrador: en todas las demos y clientes de la fuente única (NPC=0 lo apaga). También el reparto más claro del arqueo.
+- Estándar de Vincular Business: cada sistema instala su app con **su** logo, su color y su nombre (antes «VB» en todos). Se generan con `tools/iconos-pwa.py`; logo en imagen: `python3 tools/iconos-pwa.py foto <archivo> <cliente> <#fondo> [tamaño]`.
+- Prueba para todas: `pruebas/np3.py`.
+
 ## V29.4 · Control: empieza de cero (27/12/2026)
 - Almacén RAVE: los tickets sin cobrar y corregidos anteriores al 27/12/2026 00:01 no cuentan en Control ni en sus avisos (eran consultas de precio, antes de «Consultar precio»). Siguen en la Auditoría.
 
