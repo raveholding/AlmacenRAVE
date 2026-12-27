@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-27 02:44 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-27 02:58 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -1846,7 +1846,7 @@ function buildReport(a,dayKey,who,inp){if(a.owner&&typeof buildReportOwner==='fu
   a.reparte.forEach(r=>{if(a.sueldo)P('  Sueldo '+(r.owner||r.name)+' : - '+money(r.sueldo));});
   if(a.gastos)a.reparte.forEach(r=>P('  Gastos '+(r.owner||r.name)+' : - '+money(r.gastos)+(r===a.reparte[0]&&a.gAuto&&a.gManual?' (caja '+money(a.gAuto)+' + otros '+money(a.gManual)+', a medias)':'')));
   {const tt=a.reparte.reduce((s,r)=>s+r.tax,0),ff=a.reparte.reduce((s,r)=>s+r.falta,0);P('  Impuestos del día : '+money(tt)+' · se separan para cada uno: '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.taxOwn||0)).join(' · '),ff>0?'w':'');
-   if(ff>0)P('  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
+   const gv=a.reparte.reduce((s,r)=>s+r.profit,0),sg=a.sueldo+a.gastos;if(ff>0)P(sg>gv?'  ⚠ El empleado y los gastos ('+money(sg)+') son más que la ganancia ('+money(gv)+'): revisá lo cargado':'  ⚠ La ganancia no alcanza para los impuestos: faltan '+money(ff),'w');}
   P('');P('GANANCIA (todo a medias) :','h');
   P('  Ganancia de ventas : '+a.reparte.map(r=>(r.owner||r.name)+' '+money(r.profit)).join(' + ')+' = '+money(a.reparte.reduce((s,r)=>s+r.profit,0)));
   P('  GANANCIA TOTAL (ventas − sueldo − gastos − impuestos) : '+money(a.netSum),a.netSum<0?'w':'h');a.reparte.forEach(r=>P('  A '+(r.owner||r.name).toUpperCase()+' LE CORRESPONDE (la mitad) : '+money(r.final),r.final<0?'w':'h'));
@@ -2126,7 +2126,7 @@ reg('arqueo','Arqueo / cierre','list','close_cash',()=>{const s=arqSess();if(!s)
  <label for="aq-g">Otros gastos del día ($)</label><input id="aq-g" data-aq="gastos" inputmode="decimal" placeholder="0" value="${esc(d.gastos||'')}" autocomplete="off">
  <p class="sm mut">El sueldo (la merienda ya está incluida en las horas) y los gastos se reparten a medias entre: <b>${rp.map(r=>esc(r.owner)).join(' y ')||'(nadie: marcá rubros que reparten en Configuración)'}</b>. Los egresos de caja con rubro "Gastos generales" se suman solos a los gastos.</p>
  <h3 style="margin-top:1rem">2 · Impuestos del día (editable)</h3><div class="grid g2">${rp.map(r=>`<div><label for="aq-t-${r.id}">${esc(r.owner)} (${esc(r.name)}) $</label><input id="aq-t-${r.id}" data-aq="tax" data-rid="${r.id}" inputmode="decimal" placeholder="${esc(pesosStr(S.cfg.tax[r.id]||0)||'0')}" value="${esc((d.taxes&&d.taxes[r.id])||'')}" autocomplete="off"></div>`).join('')}</div>
- <p class="sm mut">Todo a medias: se suman las ganancias de ventas, se restan el sueldo, los gastos y los impuestos del día (editables, por defecto $30.000 cada uno; el total se divide a medias) y la ganancia que queda se divide en partes iguales. Si no alcanza, se marca en rojo.</p>
+ <p class="sm mut">De la ganancia de ${rp.map(r=>esc(r.owner)).join(' y ')||'todos'} se paga el empleado (y los gastos, si hay), se separan los impuestos de cada uno (por defecto $30.000) y lo que sobra se divide en partes iguales.</p>
  <h3 style="margin-top:1rem">3 · Efectivo</h3>${declHtml}
  <label class="chk"><input type="checkbox" data-aq="payFromCash" id="aq-pc" ${(d.payFromCash!==undefined?d.payFromCash:S.cfg.payFromCash)?'checked':''}> El sueldo y los gastos manuales se pagaron de la caja</label>
  <label class="chk"><input type="checkbox" data-aq="detailAll" ${d.detailAll?'checked':''}> Incluir detalle de productos de todos los rubros</label>
@@ -2141,7 +2141,10 @@ function arqFich(){const s=arqSess();if(!s)return;const d=arqDraft(s);const el=$
 A.arqUseFich=()=>{const s=arqSess();const d=arqDraft(s);const h=hoursOn(d.empId,dkey(now()));d.hours=h.h?numAR(h.h,2):'';audit('ARQUEO_HORAS_FICHAJE',empName(d.empId)+' '+d.hours+' hs');save();rerender();};
 function arqCtx(){const s=arqSess();if(!s)return null;const inp=arqInputs(s);if(s.union)inp.declared=arqDeclSum(s,arqDraft(s));const a=s.union?unionCalc(s,inp):arqueoCalc(s,inp);const L=buildReport(a,dkey(now()),user.name,inp);return{s,inp,a,L};}
 function arqPreview(){const c=arqCtx();if(!c)return;const p=$('#arq-prev');if(p)p.innerHTML=reportHTML(c.L);const tb=$('#arq-tabs');if(tb)tb.innerHTML=arqTablesHTML(c.a);const w=$('#arq-warn');if(w){let h='';if(c.a.pend.n)h+=`<div class="warnbox">Hay ${c.a.pend.n} cobro(s) digital(es) pendiente(s) que NO están en el total.</div>`;if(c.a.detMissing)h+=`<div class="warnbox">${c.a.detMissing} cobro(s) digital(es) sin el detalle del comprobante: completalos en «Cobros a conciliar» (Caja).</div>`;
- const f=c.a.reparte.filter(r=>r.falta>0);if(f.length)h+=`<div class="errbox">Impuesto no cubierto: ${f.map(r=>esc(r.owner)+' faltan '+money(r.falta)).join(' · ')}</div>`;w.innerHTML=h;}}
+ const f=c.a.reparte.filter(r=>r.falta>0);if(f.length){const gv=c.a.reparte.reduce((s,r)=>s+r.profit,0),sg=c.a.sueldo+c.a.gastos;
+  /* V29.3 · si lo que se come la ganancia es un gasto o el sueldo, se dice cuál (no es que falte para impuestos) */
+  const cu=[c.a.sueldo?'empleado '+money(c.a.sueldo):'',c.a.gManual?'«Otros gastos del día» '+money(c.a.gManual):'',c.a.gAuto?'gastos generales de la caja '+money(c.a.gAuto):''].filter(Boolean).join(' · ');
+  h+=sg>gv?`<div class="errbox"><b>Revisá lo cargado en el punto 1:</b> ${esc(cu)}. Es más que la ganancia del día (${money(gv)}), por eso no queda para impuestos.</div>`:`<div class="errbox">Impuesto no cubierto: ${f.map(r=>esc(r.owner)+' faltan '+money(r.falta)).join(' · ')}</div>`;}w.innerHTML=h;}}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.aq||curScreen!=='arqueo')return;const s=arqSess();if(!s)return;const d=arqDraft(s);const k=t.dataset.aq;
  if(k==='tax'){d.taxes[t.dataset.rid]=t.value;}else if(k==='decl'){(d.decl=d.decl||{})[t.dataset.sid]=t.value;}else if(k==='payer'){d.payer=t.value;}else if(t.type==='checkbox'){d[k]=t.checked;}else if(k==='empId'){return;}else d[k]=t.value;save();arqPreview();});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='aq-pay'&&curScreen==='arqueo'){const s=arqSess();if(s){arqDraft(s).payer=t.value;save();arqPreview();}return;}if(t.id==='aq-emp'&&curScreen==='arqueo'){const s=arqSess();const d=arqDraft(s);d.empId=t.value;d.rate='';const h=hoursOn(d.empId,dkey(now()));d.hours=h.h>0?numAR(h.h,2):'';save();rerender();}});
@@ -19425,15 +19428,14 @@ function waFrom(d,m){const nm=(S.tenant&&(S.tenant.name||S.tenant.legal))||'Mi n
  if(num(d.fondo))P('🏦 Fondo de apertura y traspasos (no son de ningún rubro): '+money(d.fondo));
  const RP=d.reparte||[];
  if(RP.length){const nmR=r=>r.owner||r.name;nb();P('🧾 *Liquidación*');
-  const su=RP.reduce((t,r)=>t+num(r.sueldo),0);if(su)P('   '+(d.empName?d.empName:'Empleado')+(num(d.hours)?' '+numAR(d.hours)+' hs × '+money(d.rate):'')+' = '+money(su)+' · '+RP.map(r=>'sueldo '+nmR(r)+' −'+money(num(r.sueldo))).join(' · '));
-  const ga=RP.reduce((t,r)=>t+num(r.gastos),0);if(ga)P('   Gastos '+money(ga)+(num(d.gAuto)&&num(d.gManual)?' (caja '+money(d.gAuto)+' + otros '+money(d.gManual)+')':'')+' · '+RP.map(r=>nmR(r)+' −'+money(num(r.gastos))).join(' · '));
+  const gv=RP.reduce((t,r)=>t+num(r.profit),0);P('   Ganancia de ventas: '+RP.map(r=>nmR(r)+' '+money(num(r.profit))).join(' + ')+' = *'+money(gv)+'*');
+  const su=RP.reduce((t,r)=>t+num(r.sueldo),0);if(su)P('   − '+(d.empName?d.empName:'Empleado')+(num(d.hours)?' '+numAR(d.hours)+' hs × '+money(d.rate):'')+' = '+money(su)+' · '+RP.map(r=>'sueldo '+nmR(r)+' −'+money(num(r.sueldo))).join(' · '));
+  const ga=RP.reduce((t,r)=>t+num(r.gastos),0);if(ga)P('   − Gastos '+money(ga)+(num(d.gAuto)&&num(d.gManual)?' (caja '+money(d.gAuto)+' + otros '+money(d.gManual)+')':num(d.gManual)?' (cargados en «Otros gastos del día»)':'')+' · '+RP.map(r=>nmR(r)+' −'+money(num(r.gastos))).join(' · '));
   const tt=RP.reduce((t,r)=>t+num(r.tax),0),ff=RP.reduce((t,r)=>t+num(r.falta),0);
-  P('   Impuestos del día '+money(tt)+' · se separan para cada uno: '+RP.map(r=>nmR(r)+' '+money(num(r.sep!==undefined?r.sep:r.taxOwn))).join(' · '));
-  if(ff>0)P('   ⚠️ La ganancia no alcanza para los impuestos: faltan '+money(ff));
-  const gv=RP.reduce((t,r)=>t+num(r.profit),0);const ns=d.netSum!==undefined?num(d.netSum):RP.reduce((t,r)=>t+num(r.final),0);
-  nb();P('📈 *Ganancia (todo a medias)*');
-  P('   De ventas: '+RP.map(r=>nmR(r)+' '+money(num(r.profit))).join(' + ')+' = '+money(gv));
-  P('   *Ganancia total:* '+money(ns)+' _(ventas − sueldo − gastos − impuestos)_');
+  P('   − Impuestos del día '+money(tt)+' · se separan para cada uno: '+RP.map(r=>nmR(r)+' '+money(num(r.taxOwn!==undefined?r.taxOwn:r.tax))).join(' · '));
+  if(ff>0)P('   ⚠️ '+(su+ga>gv?'El empleado y los gastos ('+money(su+ga)+') son más que la ganancia ('+money(gv)+'): revisá lo cargado':'La ganancia no alcanza para los impuestos: faltan '+money(ff)));
+  const ns=d.netSum!==undefined?num(d.netSum):RP.reduce((t,r)=>t+num(r.final),0);
+  nb();P('📈 *Lo que sobra (ganancia a medias):* '+money(ns));
   P('🤝 *Le corresponde (la mitad):* '+RP.map(r=>nmR(r)+' *'+money(num(r.final))+'*').join(' · '));
   if(RP.some(r=>num(r.sep)))P('💼 *Se lleva cada uno (su mitad + sus impuestos):* '+RP.map(r=>nmR(r)+' *'+money(num(r.lleva!==undefined?r.lleva:r.final))+'*').join(' · '));
   const OT=d.otros||[];if(OT.length)P('   '+OT.map(r=>r.name+(own(r)?' ('+r.owner+')':'')+' '+money(num(r.net!==undefined?r.net:r.profit))).join(' · '));}

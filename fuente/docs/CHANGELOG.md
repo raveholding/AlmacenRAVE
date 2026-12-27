@@ -6,6 +6,10 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.3 · Arqueo: reparto más claro (27/12/2026)
+- La liquidación sigue el orden: ganancia de Nico y Juan − empleado − gastos (si hay) − impuestos de cada uno = lo que sobra, la mitad para cada uno. Las cuentas no cambiaron.
+- Si el sueldo o los gastos cargados son más que la ganancia, el aviso rojo dice cuál es el importe a revisar, en vez de decir que faltan impuestos.
+
 ## V29.2 · Producto vinculado con compras (26/12/2026)
 - **Nuevo / Editar producto** por secciones: proveedor habitual (se puede crear ahí), código del proveedor, cómo se compra (caja x 6…), IVA, % guardado y stock mínimo. Obligatorios: nombre, rubro y precio, como siempre.
 - **Remito**: por unidad o por bulto, costos con o sin IVA, busca también por código del proveedor, vencimiento por renglón si el producto lleva lotes, «Crear producto nuevo» sin salir y borrador si no hay internet.
