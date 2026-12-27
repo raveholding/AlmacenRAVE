@@ -111,8 +111,11 @@ async function gxCheck(kind,v){if(!isEnabled()){audit('OFFHOURS_DENIED',GXW[2]+'
  if(!r.c){audit('MEMBER_UNKNOWN',via+' · '+String(v).slice(0,14));return kind==='dni'&&VIEW==='keypad'?failOne(r.err,'MEMBER_UNKNOWN'):(sfx.bad(),gxShow('bad','No te encontramos',r.err,null))}
  const c=r.c,nm=(c.name||'')+(c.last?' '+c.last:'');
  if(r.err){audit('ACCESS_DENIED',via+' · '+nm+' · '+(r.deny||r.err),nm,false);gxOut({cust:c.id,ts:now(),method:kind==='dni'?'dni':'qr',res:'denied',why:r.deny||r.err,src:'portero'});sfx.bad();return gxShow('bad','No pudimos validar tu QR',r.err,c)}
- const s2=gxState(c);if(s2.k==='bad'){audit('ACCESS_DENIED',via+' · '+nm+' · '+s2.t,nm);gxOut({cust:c.id,ts:now(),method:kind==='dni'?'dni':'qr',res:'denied',why:s2.t,src:'portero'});sfx.bad();say('Hola '+(c.name||'')+'. '+s2.t+'. Consultá en recepción.');return gxShow('bad',s2.t,s2.why,c)}
- FAIL={n:0,until:0};LS.set(__K__+'fail',FAIL);gxOut({cust:c.id,ts:now(),method:kind==='dni'?'dni':'qr',res:s2.k==='warn'?'warn':'ok',why:s2.k==='warn'?s2.t:'',src:'portero'});
+ gxPasa(c,kind==='dni'?'dni':'qr',via);}
+/* única puerta de entrada de un socio: valida la cuota y recién ahí abre. La usan QR, DNI, huella y rostro. */
+function gxPasa(c,met,via){const nm=(c.name||'')+(c.last?' '+c.last:'');
+ const s2=gxState(c);if(s2.k==='bad'){audit('ACCESS_DENIED',via+' · '+nm+' · '+s2.t,nm);gxOut({cust:c.id,ts:now(),method:met,res:'denied',why:s2.t,src:'portero'});sfx.bad();say('Hola '+(c.name||'')+'. '+s2.t+'. Consultá en recepción.');return gxShow('bad',s2.t,s2.why,c)}
+ FAIL={n:0,until:0};LS.set(__K__+'fail',FAIL);gxOut({cust:c.id,ts:now(),method:met,res:s2.k==='warn'?'warn':'ok',why:s2.k==='warn'?s2.t:'',src:'portero'});
  if(s2.k==='warn')toast(s2.t+' · '+s2.why,5000);openDoor(c.name||nm,GXW[2]+' · '+via);}
 function gxShow(k,t,why,c){ov(`<div class="box"><div style="font-size:54px;line-height:1">${k==='bad'?'⛔':'⚠️'}</div><h2>${esc(t)}</h2><p>${c?'<b>'+esc(c.name||'')+'</b><br>':''}${esc(why)}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn y" data-act="gxbellAdm">Llamar a ${esc(gxAdmArea().name)}</button><button class="btn" data-act="gxclose">Cerrar</button></div></div>`);say(t);clearTimeout(gxShow.t);gxShow.t=setTimeout(()=>{if(VIEW!=='admin'){ov(null);go('home')}},12000)}
 function gxAdmArea(){return AREAS.find(a=>/admin|cuota|pago|plan/i.test(a.name))||AREAS[0]}
@@ -125,9 +128,22 @@ s = rep(s, "const A={", """const A={
  gxsoc(){startKeypad({mode:'socio',guard:true,title:'Ingresá tu DNI',sub:'O mostrá el QR de tu app en el lector',max:8,min:6,auto:false})},
  gxclose(){ov(null);go('home')},
  gxbellAdm(){ov(null);ringArea(gxAdmArea().id)},""")
+# ---------- huella y rostro del socio (sólo gimnasio; apagado de fábrica, lo prende el dueño) ----------
+if not NC:
+    BIO = open(os.path.join(here, 'gym-portero-bio.js'), encoding='utf-8').read().replace('__K__', json.dumps(KEY))
+    s = rep(s, "/* ====================== PIN / pases ====================== */", BIO + "\n/* ====================== PIN / pases ====================== */")
+    s = rep(s, "const A={", """const A={
+ gxhuella(){gxHuella()},gxrostro(){gxRostro()},gxhcancel(){GXH.cancel=true;ov(null);go('home')},""")
+    s = rep(s, "  if(KP.mode==='socio'){return gxCheck('dni',code)}", "  if(KP.mode==='socio'){return gxCheck('dni',code)}\n  if(KP.mode==='rostro'){return gxRostroDni(code)}")
+    s = rep(s, """     <button class="tile" data-act="bell" ${dis}>${ic('bell')}<span><b>Tocar timbre</b><small>Primera vez""", """     ${gxTiles(dis)}<button class="tile" data-act="bell" ${dis}>${ic('bell')}<span><b>Tocar timbre</b><small>Primera vez""")
+    s = rep(s, "['voz','Asistente de voz','mic']", "['gxbio','Socios: huella y rostro','finger'],['voz','Asistente de voz','mic']")
+    s = rep(s, "if(TAB==='bio')checkFace();", "if(TAB==='bio')checkFace();if(TAB==='gxbio')gxBioPinta();")
+    s = rep(s, "const ADM={", "const ADM={...GXADM,")
+    s = rep(s, "const AT={", "const AT={gxbio(){return gxBioTab()},")
 # el nombre que pone el dueño en el panel manda sobre el del sistema
 s = s.replace("fr.onload=()=>{S.logo=fr.result;", "fr.onload=()=>{S.logo=fr.result;LS.set(%s+'brandset',1);" % json.dumps(KEY))
 s = rep(s, "  await ensureDefaults();", "  await ensureDefaults();\n  try{await gxLoad()}catch(_){}")
+if not NC: s = rep(s, "  try{await gxLoad()}catch(_){}", "  try{await gxLoad();await gxRosCarga()}catch(_){}")
 open(os.path.join(out, 'portero.html'), 'w', encoding='utf-8').write(s)
 
 t = T.replace("|| 'la asociación'", "|| %s" % json.dumps(BRAND).replace('"', "'"))

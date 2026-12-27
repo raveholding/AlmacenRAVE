@@ -2873,31 +2873,34 @@ async function faceEnroll(u){
     if(FACE.run!==run)return;
     stopFace();
     if(out.length<5){ov(null);return toast('No se pudo capturar el rostro. Probá con más luz.',3500)}
+    if(u.alGuardar){ov(null);return await u.alGuardar(out)}
     u.face={d:out,ts:now()};save();audit('BIO_ENROLL','Rostro registrado · '+u.name,u.name);ov(null);admBody();toast('Rostro registrado');
   }catch(e){stopFace();ov(null);toast('Rostro: '+(e.message||e.name),4500)}
 }
+let FQ=null; // {cands,thr,margen,listo,atras}: ingreso de socios; null = personal
 async function faceRecognize(){
-  const run=++FACE.run,B=S.bio.face;
+  const run=++FACE.run,B=S.bio.face,Q=FQ,THR=Q?Math.min(Q.thr,B.thr):B.thr,LIVE=Q?true:B.live;
   try{
     const f=await faceLoad();if(FACE.run!==run)return;
     const v=$('#fvid');await camStart(v);if(FACE.run!==run)return;
-    const cands=bioUsers().filter(hasFace),t0=now(),TL=(B.tl||15)*1000,det=blinkDet();
-    let streak=0,last=null,blinked=!B.live,seen=0,matched=false;
-    fset(B.live?'Mirá a la cámara y parpadeá una vez':'Mirá a la cámara');
+    const cands=Q?Q.cands:bioUsers().filter(hasFace),t0=now(),TL=(B.tl||15)*1000,det=blinkDet();
+    let streak=0,last=null,blinked=!LIVE,seen=0,matched=false;
+    fset(LIVE?'Mirá a la cámara y parpadeá una vez':'Mirá a la cámara');
     while(FACE.run===run&&VIEW==='face'&&now()-t0<TL){
       const d=await f.detectSingleFace(v,fOpts()).withFaceLandmarks(true).withFaceDescriptor();
       if(FACE.run!==run)return;
       if(!d){streak=0;last=null;await sleep(100);continue}
       seen++;
-      if(B.live&&!blinked&&det(eyeAR(d.landmarks)))blinked=true;
-      let best=null;for(const u of cands){const m=Math.min(...u.face.d.map(x=>fdist(x,d.descriptor)));if(!best||m<best.m)best={u,m}}FACE.m=best?best.m:null;
-      if(best&&best.m<B.thr){if(last===best.u.id)streak++;else{last=best.u.id;streak=1}}else{streak=0;last=null}
+      if(LIVE&&!blinked&&det(eyeAR(d.landmarks)))blinked=true;
+      let best=null,seg=9;for(const u of cands){const m=Math.min(...u.face.d.map(x=>fdist(x,d.descriptor)));if(!best||m<best.m){if(best)seg=best.m;best={u,m}}else if(m<seg)seg=m}FACE.m=best?best.m:null;
+      if(Q&&best&&seg-best.m<Q.margen)best=null; // dos personas parecidas: no se decide por ninguna
+      if(best&&best.m<THR){if(last===best.u.id)streak++;else{last=best.u.id;streak=1}}else{streak=0;last=null}
       if(streak>=3)matched=true;
-      if(streak>=3&&blinked){stopFace();return finishBio(best.u,'Rostro')}
-      fset(streak>=3?'Parpadeá para confirmar':best&&best.m<B.thr?'Verificando…':'Mirá a la cámara');
+      if(streak>=3&&blinked){stopFace();return Q?Q.listo(best.u):finishBio(best.u,'Rostro')}
+      fset(streak>=3?'Parpadeá para confirmar':best&&best.m<THR?'Verificando…':'Mirá a la cámara');
       await sleep(60);
     }
-    if(FACE.run===run){stopFace();bioFail(matched&&!blinked?'No se detectó parpadeo (posible foto)':seen>3?'Rostro no reconocido':'No se detectó ningún rostro','BIO_FAIL');if(VIEW==='face')go('staff')}
+    if(FACE.run===run){stopFace();bioFail(matched&&!blinked?'No se detectó parpadeo (posible foto)':seen>3?'Rostro no reconocido':'No se detectó ningún rostro','BIO_FAIL');if(VIEW==='face')go(Q?'home':'staff')}
   }catch(e){stopFace();fset('Error: '+(e.message||e.name));toast('Rostro: '+(e.message||e.name),4500)}
 }
 
@@ -2968,7 +2971,7 @@ const R={
    el.innerHTML=`<div class="panel"><div class="ph"><div><h2>Emergencia</h2><p>Si hay riesgo, pedí ayuda ahora. Tenés 3 segundos para cancelar si fue un error.</p></div><button class="back" data-act="home">${ic('back')} Volver</button></div>
      <button class="btn bad" style="min-height:120px;font-size:28px;border-radius:24px" data-act="sos911">${ic('phone')} Llamar al ${esc(S.emNum||'911')}</button>
      <button class="btn" style="min-height:76px;font-size:19px" data-act="sosfam" ${S.trustNum?'':'disabled'}>${ic('users')} ${S.trustNum?'Llamar a '+esc(S.trustName||'contacto de confianza'):'Contacto de confianza (sin configurar)'}</button>
-     <div class="msg">Se registra el evento en el Log de Auditoría. Este portero no usa cámaras.</div></div>`;
+     <div class="msg">Se registra el evento en el Log de Auditoría. ${camaraOn()?'La cámara se enciende sólo al ingresar con el rostro y no guarda fotos.':'Este portero no usa cámaras.'}</div></div>`;
  },
  staff(el){
    const pkRdy=S.bio.pk.on&&bioUsers().some(hasPk),faRdy=S.bio.face.on&&bioUsers().some(hasFace);
@@ -2978,7 +2981,7 @@ const R={
     ${(S.bio.pk.on||S.bio.face.on)?'':'<p class="mut">El ingreso biométrico no está activado.</p>'}</div>`;
  },
  face(el){
-   el.innerHTML=`<div class="panel"><div class="ph"><div><h2>Reconocimiento facial</h2><p id="fstat">Cargando…</p></div><button class="back" data-act="staff">${ic('back')} Volver</button></div>
+   el.innerHTML=`<div class="panel"><div class="ph"><div><h2>Reconocimiento facial</h2><p id="fstat">Cargando…</p></div><button class="back" data-act="${FQ?'home':'staff'}">${ic('back')} Volver</button></div>
     <video id="fvid" playsinline muted autoplay style="width:100%;border-radius:20px;transform:scaleX(-1);background:#000;max-height:52vh"></video>
     <p class="mut" style="margin:0">La imagen se procesa en este dispositivo y no se guarda.</p></div>`;
    faceRecognize();
@@ -2986,6 +2989,7 @@ const R={
  admin(el){renderAdmin(el)}
 };
 
+const camaraOn=()=>(S.bio.face.on&&USERS.some(hasFace))||!!(window.gxCam&&window.gxCam());
 /* ====================== estructura DOM ====================== */
 function build(){
   if(!$('#v_keypad'))$('#main').innerHTML=`
@@ -3000,7 +3004,7 @@ function build(){
   <section class="view" id="v_admin"></section>`;
   const nfcOK='NDEFReader' in window;
   const en=isEnabled(),dis=en?'':'disabled',pinDis=(en||S.offStaff)?'':'disabled';
-  const staffOn=S.bio.pk.on||S.bio.face.on,camOn=S.bio.face.on&&USERS.some(hasFace);
+  const staffOn=S.bio.pk.on||S.bio.face.on,camOn=camaraOn();
   const staffTile=staffOn?`<button class="tile" data-act="staff" ${pinDis} style="grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:76px">${ic('finger')}<span><b>Personal autorizado</b><small>Huella o rostro, previamente registrados</small></span></button>`:'';
   $('#v_home').innerHTML=`
    <div class="hero">
@@ -3008,7 +3012,7 @@ function build(){
        <h1>${heroTitle()}</h1><p>${esc(S.tagline)}</p></div>
      <div>
        ${en?'':`<div class="offb">${ic('clock')}<span><b>Portero fuera de servicio</b><small>Habilitado: ${esc(hoursTxt())}.${S.offStaff?' El personal puede ingresar con su PIN.':''} La emergencia siempre está disponible.</small></span></div>`}
-       <div class="pill">${ic('shield')} ${camOn?'Cámara solo para personal registrado · no se guardan fotos':'Sin cámaras · tu privacidad primero'}</div>
+       <div class="pill">${ic('shield')} ${camOn?'Cámara solo para personas registradas · no se guardan fotos':'Sin cámaras · tu privacidad primero'}</div>
        <div class="infos">
          <div class="info">${ic('clock')}<span><b>${esc(hoursTxt())}</b></span></div>
          <div class="info">${ic('pin')}<span><b>${esc(S.addr)}</b></span></div>
@@ -3174,7 +3178,7 @@ function handleVoice(raw,fromText){
   audit('VOICE_CMD',raw);
   const reply=(m,fn)=>{say(m);if(box)box.textContent='“'+raw+'” → '+m;if(fn)setTimeout(()=>{stopRec();ov(null);fn()},m?1200:0)};
   if(/(911|emergencia|auxilio|socorro|policia|ayuda urgente)/.test(t))return reply('Activando emergencia.',()=>{go('sos');sosCountdown('911')});
-  if(/camara/.test(t))return reply('Este portero no usa cámaras. Tu privacidad está resguardada.');
+  if(/camara/.test(t))return reply(camaraOn()?'La cámara se enciende sólo cuando alguien elige ingresar con el rostro. No se guardan fotos.':'Este portero no usa cámaras. Tu privacidad está resguardada.');
   if(/(abrir|abri|abre|entrar|ingresar).*(puerta|portón|porton)|^abrir$|puerta/.test(t))return reply('Ingresá tu PIN en el teclado.',()=>startKeypad({}));
   if(/(pase|invitacion|visita con)/.test(t))return reply('Ingresá el código de tu pase.',()=>go('pass'));
   if(/(horario|atienden|abierto|a que hora)/.test(t))return reply('Horario del portero: '+hoursTxt().replace(/ · /g,', ')+'.');
@@ -3190,7 +3194,7 @@ const A={
  home(){stopBell();go('home')},
  staff(){go('staff')},
  staffpk(){staffPk()},
- staffface(){go('face')},
+ staffface(){FQ=null;go('face')},
  fcancel(){stopFace();ov(null)},
  fs(){desk('fullscreen');try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}},
  dmin(){desk('minimize')},dclose(){desk('close')},

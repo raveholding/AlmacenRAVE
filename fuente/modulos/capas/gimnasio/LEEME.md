@@ -43,6 +43,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | Packs y créditos de clases | Capa (gym-11) |
 | Check-in / control de acceso (QR, QR dinámico, NFC, documento, aforo) | Capa (gym-10/11); lector NFC USB y huella con el modo demostración del núcleo (p7d/p7e) |
 | Portero digital de la puerta | Fuera del sistema desde V28.2: se ofrece como servicio aparte |
+| Portero: huella y rostro del socio | `archivos/gym-portero-bio.js`, apagado de fábrica. La puerta abre sólo por `gxPasa()` (valida la cuota). Prueba: `fuente/pruebas/portgym1.py` |
 | Clases, reservas con cupo, lista de espera, asistencia | Capa (gym-10/11) |
 | WOD y marcas de atletas | Capa (gym-11, gym-12) |
 | Rutinas, rutinas inteligentes, videos | Capa (gym-10, gym-12) |

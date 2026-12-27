@@ -23,7 +23,7 @@ const GINJ={rodilla:'Rodilla',lumbar:'Zona lumbar',hombro:'Hombro'};
 const GGOALS={fuerza:'Ganar fuerza',hipertrofia:'Ganar masa muscular',grasa:'Bajar grasa',salud:'Salud y bienestar',rendimiento:'Rendimiento deportivo'};
 const GLEVELS={principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'};
 const GMEAS=[['peso','Peso','kg'],['grasa','Grasa corporal','%'],['cintura','Cintura','cm'],['cadera','Cadera','cm'],['pecho','Pecho','cm'],['brazo','Brazo','cm'],['pierna','Pierna','cm']];
-const GMETH={qr:'QR',nfc:'NFC',dni:'Documento',huella:'Huella',manual:'Manual',sesion:'Sesión',clase:'Clase',salida:'Salida'};
+const GMETH={qr:'QR',nfc:'NFC',dni:'Documento',huella:'Huella',rostro:'Rostro',manual:'Manual',sesion:'Sesión',clase:'Clase',salida:'Salida'};
 const gYt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' técnica correcta');
 /* V27.4 · los videos se ven dentro del sistema (reproductor embebido), nunca se sale a otra página */
 const gYtId=u=>{const m=String(u||'').match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);return m?m[1]:'';};

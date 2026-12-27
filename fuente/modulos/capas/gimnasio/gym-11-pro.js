@@ -516,10 +516,11 @@ const _ini=SCREENS.ginicio&&SCREENS.ginicio.render;if(_ini)SCREENS.ginicio.rende
 ['gdash','glockers','gcred','gcanchas','gtorneos','gcontacto','gwod'].forEach(k=>{const s=SCREENS[k];if(!s)return;const r=s.render;s.render=function(){if(!on(k))return`<div class="card"><h2>Módulo apagado</h2><p>Prendelo en Configuración › ${GW().g} › Rubro y módulos.</p></div>`;return r.apply(this,arguments);};});
 /* ---------- Portero digital: importa los ingresos de la puerta a Control de acceso ---------- */
 const PTK=()=>'gym-portero-out:'+((window.RAVE_BUILD&&window.RAVE_BUILD.db)||'');
-function portIn(){let L=[];try{L=JSON.parse(localStorage.getItem(PTK())||'[]');}catch(e){return 0;}if(!L.length)return 0;let n=0;const seen=new Set(G().acc.filter(a=>a.src==='portero').map(a=>a.cust+'|'+a.ts));
- L.forEach(e=>{if(!e||!e.cust||seen.has(e.cust+'|'+e.ts)||!gCust(e.cust))return;G().acc.push({id:uid(),cust:e.cust,ts:e.ts,method:e.method==='dni'?'dni':'qr',res:e.res,why:e.why||'',type:'in',src:'portero'});n++;
+/* por propiedad: en las demos getItem/setItem llevan prefijo y el portero escribe la clave sin prefijo */
+function portIn(){let L=[];try{L=JSON.parse(window.localStorage[PTK()]||'[]');}catch(e){return 0;}if(!L.length)return 0;let n=0;const seen=new Set(G().acc.filter(a=>a.src==='portero').map(a=>a.cust+'|'+a.ts));
+ L.forEach(e=>{if(!e||!e.cust||seen.has(e.cust+'|'+e.ts)||!gCust(e.cust))return;G().acc.push({id:uid(),cust:e.cust,ts:e.ts,method:['dni','huella','rostro'].includes(e.method)?e.method:'qr',res:e.res,why:e.why||'',type:'in',src:'portero'});n++;
   if(e.res!=='denied'){const t=dkey(e.ts);if(!G().att.some(a=>a.cust===e.cust&&a.date===t))G().att.push({id:uid(),cust:e.cust,date:t,ts:e.ts,src:'portero'});}});
- try{localStorage.removeItem(PTK());}catch(e){}if(n){quiet=true;try{audit('GYM_PORTERO',n+' ingreso(s) desde el portero digital');save();}finally{quiet=false;}}return n;}
+ try{delete window.localStorage[PTK()];}catch(e){}if(n){quiet=true;try{audit('GYM_PORTERO',n+' ingreso(s) desde el portero digital');save();}finally{quiet=false;}}return n;}
 window.addEventListener('storage',e=>{if(e.key===PTK()&&portIn()&&/gacceso|gdash|ginicio/.test(curScreen))rerender();});
 setInterval(()=>{try{if(portIn()&&/gacceso|gdash|ginicio/.test(curScreen))rerender();}catch(e){}},15000);
 window.gProBoot=()=>{try{['reparto','copiloto'].forEach(k=>{if(SCREENS[k])SCREENS[k].show=()=>false;});P();applyNav();seed();sweep();portIn();}catch(e){}try{window.gRubroApply&&gRubroApply(false);}catch(e){console.warn(e);}};
