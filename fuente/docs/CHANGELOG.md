@@ -6,6 +6,9 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.4 · Control: empieza de cero (27/12/2026)
+- Almacén RAVE: los tickets sin cobrar y corregidos anteriores al 27/12/2026 00:01 no cuentan en Control ni en sus avisos (eran consultas de precio, antes de «Consultar precio»). Siguen en la Auditoría.
+
 ## V29.3 · Arqueo: reparto más claro (27/12/2026)
 - La liquidación sigue el orden: ganancia de Nico y Juan − empleado − gastos (si hay) − impuestos de cada uno = lo que sobra, la mitad para cada uno. Las cuentas no cambiaron.
 - Si el sueldo o los gastos cargados son más que la ganancia, el aviso rojo dice cuál es el importe a revisar, en vez de decir que faltan impuestos.

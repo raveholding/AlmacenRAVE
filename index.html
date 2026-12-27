@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-27 02:58 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-27 03:05 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -21679,10 +21679,13 @@ if(typeof ivScope==='function'){
 const V={tab:'res',d:'7',m:0};
 const SIN=['TICKET_BORRADO','BORRAR_OPERACION','TICKET_PERDIDO','TICKET_ESPERA_DESCARTADO'],QUI=['TICKET_QUITADO','TICKET_MENOS'];
 const COMO={BORRAR_OPERACION:'borró el ticket',TICKET_PERDIDO:'se cerró el sistema',TICKET_ESPERA_DESCARTADO:'descartó un ticket en pausa',TICKET_QUITADO:'quitó los productos',TICKET_MENOS:'bajó cantidades'};
+/* V29.4 · Almacén RAVE (pedido del dueño): los tickets anteriores al 27/12/2026 00:01 no cuentan; eran consultas de precio cargadas en el ticket,
+   antes de que existiera «Consultar precio». No se borra nada: siguen en la Auditoría */
+const TK0=typeof DBNAME!=='undefined'&&DBNAME==='rave-almacenrave-v1'?Date.UTC(2026,11,27,3,1,0):0;
 function datos(desde,hasta){const E=allAudit(),T={},U={},t1=hasta||Infinity;const us=n=>U[n]||(U[n]={n,ven:0,q:0,qv:0,s:0,sv:0,c:0,r:0,rv:0,a:0});
  const vivo=new Set((S.holds||[]).map(h=>h.tk).filter(Boolean));if(pos.ctk&&pos.lines.length)vivo.add(pos.ctk);const pago=new Set();E.forEach(e=>{if(e.eid&&(e.action==='VENTA'||e.action==='PRESUPUESTO'))pago.add(e.eid);});
  E.forEach(e=>{if(e.ts<desde||e.ts>=t1)return;const a=e.action,v=+e.nw||0;if(a==='CAJON_ABIERTO')us(e.user).c++;else if(a==='ANULAR_VENTA')us(e.user).a++;else if(a==='REBAJA_SIN_PERMISO'||a==='REBAJA_AUTORIZADA'){const u=us(e.user);u.r++;u.rv+=v;}
-  else if(e.ent==='ticket'&&(SIN.includes(a)||QUI.includes(a))){const k=T[e.eid]||(T[e.eid]={id:e.eid,u:(a==='TICKET_PERDIDO'&&e.reason)||e.user,ts:e.ts,q:[],v:0,p:{},b:null,fin:'',caja:(/caja (\S+)$/.exec(e.detail)||[])[1]||''});k.ts=Math.max(k.ts,e.ts);const it=e.old||'';
+  else if(e.ent==='ticket'&&e.ts>=TK0&&(SIN.includes(a)||QUI.includes(a))){const k=T[e.eid]||(T[e.eid]={id:e.eid,u:(a==='TICKET_PERDIDO'&&e.reason)||e.user,ts:e.ts,q:[],v:0,p:{},b:null,fin:'',caja:(/caja (\S+)$/.exec(e.detail)||[])[1]||''});k.ts=Math.max(k.ts,e.ts);const it=e.old||'';
    if(SIN.includes(a)){k.fin=a;k.b=[it,v];}else{k.fin=k.fin||a;const n=it.slice(it.indexOf('× ')+2),x=k.p[n];if(!x||v>x[1])k.p[n]=[it,v];}}});
  /* el mismo producto no se cuenta dos veces: si seguía en el ticket cuando se borró, vale lo del final */
  Object.values(T).forEach(k=>{const P=Object.entries(k.p).filter(([n])=>!(k.b&&k.b[0].includes(n))).map(x=>x[1]);if(k.b)P.unshift(k.b);k.q=P.map(x=>x[0]);k.v=P.reduce((x,y)=>x+y[1],0);});

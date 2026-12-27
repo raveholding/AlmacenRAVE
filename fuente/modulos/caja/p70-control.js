@@ -141,10 +141,13 @@ if(typeof ivScope==='function'){
 const V={tab:'res',d:'7',m:0};
 const SIN=['TICKET_BORRADO','BORRAR_OPERACION','TICKET_PERDIDO','TICKET_ESPERA_DESCARTADO'],QUI=['TICKET_QUITADO','TICKET_MENOS'];
 const COMO={BORRAR_OPERACION:'borró el ticket',TICKET_PERDIDO:'se cerró el sistema',TICKET_ESPERA_DESCARTADO:'descartó un ticket en pausa',TICKET_QUITADO:'quitó los productos',TICKET_MENOS:'bajó cantidades'};
+/* V29.4 · Almacén RAVE (pedido del dueño): los tickets anteriores al 27/12/2026 00:01 no cuentan; eran consultas de precio cargadas en el ticket,
+   antes de que existiera «Consultar precio». No se borra nada: siguen en la Auditoría */
+const TK0=typeof DBNAME!=='undefined'&&DBNAME==='rave-almacenrave-v1'?Date.UTC(2026,11,27,3,1,0):0;
 function datos(desde,hasta){const E=allAudit(),T={},U={},t1=hasta||Infinity;const us=n=>U[n]||(U[n]={n,ven:0,q:0,qv:0,s:0,sv:0,c:0,r:0,rv:0,a:0});
  const vivo=new Set((S.holds||[]).map(h=>h.tk).filter(Boolean));if(pos.ctk&&pos.lines.length)vivo.add(pos.ctk);const pago=new Set();E.forEach(e=>{if(e.eid&&(e.action==='VENTA'||e.action==='PRESUPUESTO'))pago.add(e.eid);});
  E.forEach(e=>{if(e.ts<desde||e.ts>=t1)return;const a=e.action,v=+e.nw||0;if(a==='CAJON_ABIERTO')us(e.user).c++;else if(a==='ANULAR_VENTA')us(e.user).a++;else if(a==='REBAJA_SIN_PERMISO'||a==='REBAJA_AUTORIZADA'){const u=us(e.user);u.r++;u.rv+=v;}
-  else if(e.ent==='ticket'&&(SIN.includes(a)||QUI.includes(a))){const k=T[e.eid]||(T[e.eid]={id:e.eid,u:(a==='TICKET_PERDIDO'&&e.reason)||e.user,ts:e.ts,q:[],v:0,p:{},b:null,fin:'',caja:(/caja (\S+)$/.exec(e.detail)||[])[1]||''});k.ts=Math.max(k.ts,e.ts);const it=e.old||'';
+  else if(e.ent==='ticket'&&e.ts>=TK0&&(SIN.includes(a)||QUI.includes(a))){const k=T[e.eid]||(T[e.eid]={id:e.eid,u:(a==='TICKET_PERDIDO'&&e.reason)||e.user,ts:e.ts,q:[],v:0,p:{},b:null,fin:'',caja:(/caja (\S+)$/.exec(e.detail)||[])[1]||''});k.ts=Math.max(k.ts,e.ts);const it=e.old||'';
    if(SIN.includes(a)){k.fin=a;k.b=[it,v];}else{k.fin=k.fin||a;const n=it.slice(it.indexOf('× ')+2),x=k.p[n];if(!x||v>x[1])k.p[n]=[it,v];}}});
  /* el mismo producto no se cuenta dos veces: si seguía en el ticket cuando se borró, vale lo del final */
  Object.values(T).forEach(k=>{const P=Object.entries(k.p).filter(([n])=>!(k.b&&k.b[0].includes(n))).map(x=>x[1]);if(k.b)P.unshift(k.b);k.q=P.map(x=>x[0]);k.v=P.reduce((x,y)=>x+y[1],0);});
