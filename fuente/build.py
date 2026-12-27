@@ -284,6 +284,8 @@ for _c in [c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.str
 if EX('p72-avisos.js') and (V=='cliente' or VB2 or 'p7f-mpaviso.js' in parts): parts.append('p72-avisos.js')
 # V28.9 · la ventana «💸 Transferencias y avisos» de Vincular Business con los cobros reales (las demos ya la traen en vb_comercio.js)
 if 'p7f-mpaviso.js' in parts and EX('p73-transferencias.js'): parts.append('p73-transferencias.js')
+# V29.0 · Productos → «Recuperar fotos» (sólo con nube)
+if EX('p74-fotos.js') and V=='cliente': parts.append('p74-fotos.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'

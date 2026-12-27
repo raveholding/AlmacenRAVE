@@ -6,6 +6,10 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.0 · Productos: filas parejas y «Recuperar fotos» (26/12/2026)
+- La celda del nombre quedaba más baja que el resto de la fila en computadora. `p5j-ux-pro.js`.
+- **📷 Recuperar fotos** (Productos, con nube): baja las fotos que falten en el equipo, sube las que sólo están en él y lista las que ya no están en ningún lado. No pisa fotos ni toca otros datos. `modulos/inventario/p74-fotos.js`. Prueba: `pruebas/ft1.py`.
+
 ## V28.9 · La ventana «Transferencias y avisos» también en Almacén RAVE (26/12/2026)
 - Es la misma de todas las demos de Vincular Business, con los cobros reales de Mercado Pago (últimas 24 horas) en lugar de simulados. Se abre con 💸. `modulos/finanzas/p73-transferencias.js`.
 - El aviso de cobro usa el cartel de Vincular Business, arriba a la derecha. «Avisos y sonidos» y la campana llevan a la misma ventana, también en las demos. El volumen del equipo vale para toda voz del sistema.

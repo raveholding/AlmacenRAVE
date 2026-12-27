@@ -64,7 +64,8 @@ const CSS=`
 /* ---- inventario: miniatura y barra de stock ---- */
 .ux-th{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--line,#ddd);background:color-mix(in srgb,var(--rc,#999) 14%,var(--card,#fff));overflow:hidden;font-weight:700;color:var(--rc,#777);font-size:.95rem;margin-right:.6rem;vertical-align:middle}
 .ux-th img{width:100%;height:100%;object-fit:cover}
-@media(min-width:761px){td.rb.ux-has-th{display:flex;align-items:center;min-width:230px}}
+/* V29.0 · la celda sigue siendo celda (con «flex» quedaba más baja que la fila y la línea se cortaba) */
+@media(min-width:761px){td.rb.ux-has-th{min-width:230px}td.rb.ux-has-th>.ux-tx{display:inline-block;vertical-align:middle;max-width:calc(100% - 3.6rem)}}
 td.rb.ux-has-th>.ux-tx{min-width:0}
 .ux-sbar{display:flex;gap:2px;margin-top:4px;justify-content:flex-end}
 .ux-sbar i{width:6px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--line,#ddd) 80%,transparent)}
