@@ -49,7 +49,7 @@ window.render=(v,T)=>{let t=T,e,n=0;for(e of V[v]){if(t<CORTE[v][e]||e==='fin')b
  const en=n===1?eo(t/.5):1;$('ph').style.transform=`translateY(${L(900,0,en)}px)`;
  const s=S.sh(q);for(const f in IM)IM[f].style.opacity=0;const[z,x,y]=cam(S.cam,q);IM[s].style.opacity=1;IM[s].style.transform=`translate(${x}px,${y}px) scale(${z})`;
  /* entrada de cada pantalla: sube suave */
- const k=n===1?1:eo(t/.35);if(k<1)IM[s].style.transform=`translate(${x+L(884,0,k)}px,${y}px) scale(${z})`;
+ const k=n===1?1:eo(t/.35);if(k<1){IM[s].style.transform=`translate(${x+L(884,0,k)}px,${y}px) scale(${z})`;const P=E[V[v][n-1]],ps=P.sh(P.d),pc=cam(P.cam,P.d);if(ps!==s){IM[ps].style.opacity=1;IM[ps].style.transform=`translate(${pc[1]-L(0,884,k)}px,${pc[2]}px) scale(${pc[0]})`}}
  if(S.sin){const k=eo((t-.15)/.3);$('sin').style.opacity=k;$('sin').style.transform=`rotate(4deg) scale(${L(1.5,1,k)})`}
 };
 </script>
