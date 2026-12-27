@@ -36,7 +36,7 @@ function aplicar(){
  /* grupos del rubro que quedaron sin pantallas */
  Object.keys(UX_GROUPS).forEach(g=>{if(!(UX_GROUPS[g].items||[]).length)delete UX_GROUPS[g];});}
 /* «Vender» del Resumen con el color del rubro (salía dorado) */
-try{const c=document.createElement('style');c.textContent='html:not([data-theme=dark]) #qa-grid button.pri{background:color-mix(in srgb,var(--gold) 80%,#000)!important;border-color:transparent!important;color:#fff!important}html:not([data-theme=dark]) #qa-grid button.pri small,html:not([data-theme=dark]) #qa-grid button.pri b{color:#fff!important}';(document.head||document.documentElement).appendChild(c);}catch(e){}
+try{const c=document.createElement('style');c.textContent='#side a[data-ux].on:not(.ux-pos-btn) .sp{color:#fff!important}html:not([data-theme=dark]) #qa-grid button.pri{background:color-mix(in srgb,var(--gold) 80%,#000)!important;border-color:transparent!important;color:#fff!important}html:not([data-theme=dark]) #qa-grid button.pri small,html:not([data-theme=dark]) #qa-grid button.pri b{color:#fff!important}';(document.head||document.documentElement).appendChild(c);}catch(e){}
 const ap=()=>{try{aplicar();}catch(e){console.warn('demoMenu',e&&e.message);}};
 ap();const _rt=route;route=function(){ap();return _rt.apply(this,arguments);};
 /* las capas de rubro vuelven a fijar sus secciones al cambiar de rubro */
