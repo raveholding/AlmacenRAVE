@@ -6,6 +6,9 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.1 · Consultar precio (26/12/2026)
+- Vender → **🔎 Consultar precio** (Alt + P): con el lector, la cámara o el nombre se ve el precio grande sin cargarlo en el ticket. No cuenta como producto quitado; queda en Auditoría como consulta. `modulos/ventas/p75-consulta.js`. Prueba: `pruebas/pc1.py`.
+
 ## V29.0 · Productos: filas parejas y «Recuperar fotos» (26/12/2026)
 - La celda del nombre quedaba más baja que el resto de la fila en computadora. `p5j-ux-pro.js`.
 - **📷 Recuperar fotos** (Productos, con nube): baja las fotos que falten en el equipo, sube las que sólo están en él y lista las que ya no están en ningún lado. No pisa fotos ni toca otros datos. `modulos/inventario/p74-fotos.js`. Prueba: `pruebas/ft1.py`.
