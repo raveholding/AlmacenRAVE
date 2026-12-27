@@ -6,6 +6,10 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.7 · Control: editar, borrar, deshacer y empezar de cero (27/12/2026)
+- Almacén RAVE: los tickets sin cobrar y corregidos cuentan desde el 28/12/2026 00:00 (antes eran pruebas).
+- Tickets sin cobrar, sólo el administrador: **Editar** (nota), **Borrar** (con motivo; no cuenta), **Deshacer** y **Empezar de cero** (`S.cfg.ctl.desde`, también se deshace). Todo queda en la Auditoría (`ent:'ctltk'`).
+
 ## V29.6 · Permisos por rol y fotos que no llegaban a la nube (27/12/2026)
 - **Usuarios y permisos** rediseñada (Almacén RAVE; en demos con PRM=1): rol a la izquierda, permisos por grupo con nombre claro, explicación, buscador y cantidad. «Comparar todos los roles» conserva la tabla.
 - **Control de caja** es un permiso propio (`control`). Hasta que el administrador toque un permiso lo ve quien ya lo veía; al primer cambio se separa de «Arqueo y cierre» sin quitarle nada a nadie (`S.cfg.ctl.pm`).
