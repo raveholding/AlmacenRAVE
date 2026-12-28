@@ -16,8 +16,8 @@ g.G['taller2']=dict(rubro='talleres mecánicos, lubricentros y gomerías',pasos=
   'En <b>Órdenes de trabajo</b> abrí una orden, cargá el presupuesto, aprobalo y llevala a «Listo»; cobrala en <b>Vender</b>.',
   'En Turnos del taller tocá <b>Turnos por WhatsApp</b> y escribí como si fueras el cliente: queda agendado en un box libre.',
   'En <b>Lubricentro</b> hacé un service rápido (aceite por litro y filtros): queda el próximo service por km y fecha.'],cfg='#panel/config',acc='#acceso')
-g.G['servtec']=dict(rubro='servicio técnico (celulares, computación, audio y consolas)',pasos=[
-  'Elegí tu rubro: celulares, computación, audio y TV o multiservicio.',
+g.G['servtec']=dict(rubro='servicio técnico (celulares, computación, audio, TV y electrodomésticos)',pasos=[
+  'Elegí tu rubro: celulares, computación, audio y TV, electrodomésticos o multiservicio.',
   'Para entrar: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'En <b>Órdenes de trabajo</b> tocá «Nueva orden»: recepción con accesorios, clave y comprobante con N.º de orden.',
   'Presupuestá, mandalo por WhatsApp y aprobalo desde la web (seguimiento con el N.º de orden). Al entregar se cobra en <b>Vender</b> y queda la garantía.'],cfg='#panel/config',acc='#acceso')

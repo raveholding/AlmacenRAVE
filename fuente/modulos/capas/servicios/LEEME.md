@@ -2,7 +2,7 @@
 
 Una sola capa para los negocios que trabajan con **órdenes de trabajo** sobre un bien del cliente. Con `DEMO_CATALOGO=taller` arma la demo
 **Taller** (vb-demo-taller: taller mecánico, lubricentro, taller + lubricentro y gomería); con `DEMO_CATALOGO=servtec` la demo
-**Servicio técnico** (vb-demo-serviciotecnico: celulares y tablets, computación, audio/TV/consolas, multiservicio).
+**Servicio técnico** (vb-demo-serviciotecnico: celulares y tablets, computación, audio/TV/consolas, electrodomésticos, multiservicio).
 Todo lo general es del **núcleo de Almacén RAVE**: barra lateral #242220, barra superior, tipografía, tablas con Filtrar/Columnas/Fecha y paginado,
 Vender con teclas F (fraccionado, cantidad, lector), caja, clientes y Club, compras y proveedores, stock, RR. HH., tareas, menú público, legales,
 respaldo e impresión de tickets. **Sin notificaciones push** y **sin Centro Inteligente**.

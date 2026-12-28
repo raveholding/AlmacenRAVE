@@ -92,7 +92,7 @@ KINI_LOGO="$H/taller.svg" KINI_LOGO_TICKET="$H/taller-ticket.svg" KINI_C1='#2422
 exit 0; fi
 if [ "$2" = "serviciotecnico" ]; then mk serviciotecnico
 KINI_LOGO="$H/serviciotecnico.svg" KINI_LOGO_TICKET="$H/serviciotecnico-ticket.svg" KINI_C1='#242220' KINI_C2='#7c3aed' KINI_C3='#6d28d9' DEMO_ID=vb-demo-serviciotecnico PUBLIC_URL=https://raveholding.github.io/vb-demo-serviciotecnico/ \
- DEMO_NOMBRE="Servicio Técnico Demo" DEMO_SLOGAN="Celulares, computadoras, audio, TV y consolas · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=servtec DEMO_RUBRO=servtec DEMO_FIJO=1 DEMO_CAPA=servicios \
+ DEMO_NOMBRE="Servicio Técnico Demo" DEMO_SLOGAN="Celulares, computadoras, audio, TV y electrodomésticos · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=servtec DEMO_RUBRO=servtec DEMO_FIJO=1 DEMO_CAPA=servicios \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/serviciotecnico/index.html" | tail -1
 exit 0; fi
 # V27.83 · Estacionamiento, Camping y Corralón desde la fuente única: núcleo + capa común «rubro» (integración y web) + capa del rubro.

@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.on('console',lambda m:errs.append(m.text[:200]) if m.type=='error' and 'Failed to load resource' not in m.text and 'fonts.g' not in m.text else None)
     pg.goto(URL);pg.wait_for_timeout(2500)
     its=ev("[...document.querySelectorAll('#vbr-ov .vbr-it b')].map(b=>b.innerText)")
-    chk(len(its)==4 and 'Celulares y tablets' in its and 'Computación' in its,'al abrir pide el rubro (%s)'%its)
+    chk(len(its)==5 and 'Electrodomésticos' in its and 'Celulares y tablets' in its and 'Computación' in its,'al abrir pide el rubro (%s)'%its)
     pg.locator('#vbr-ov .vbr-it[data-k=cel]').click();pg.wait_for_timeout(1500)
     if ev("!!document.getElementById('vbg-ov')&&!document.getElementById('vbg-ov').hidden"):pg.locator('#vbg-ov [data-v=ok]').click();pg.wait_for_timeout(300)
     ev("window.open=()=>{window.__open=(window.__open||0)+1;return null};openExternal=u=>{window.__ext=(window.__ext||[]).concat([u]);}")
@@ -105,10 +105,10 @@ with sync_playwright() as p:
         na=ev("""(N=>{const out=[];document.querySelectorAll('#side a.on,#side a.on *,.btn.gold,.ux-pos-btn,#view button,#view a,.ux-tabs a.on,#top *').forEach(e=>{const cs=getComputedStyle(e);
            [cs.backgroundColor,cs.color,cs.borderTopColor].forEach(c=>{if(c===N)out.push(e.tagName);});});return {n:out.length,css:[...document.querySelectorAll('style')].filter(s=>/#ff841a/i.test(s.textContent)).length}})""",NARANJA)
         chk(na['n']==0 and na['css']==0,'tema %s: acento violeta y ningún naranja #FF841A %s'%(th,na if na['n'] or na['css'] else ''))
-    for kk,ar in (('pc','Computación'),('audio','Audio, TV y consolas'),('todo',None)):
+    for kk,ar in (('pc','Computación'),('audio','Audio, TV y consolas'),('hog','Electrodomésticos'),('todo',None)):
         ev("vbRubroElegir()");pg.wait_for_timeout(200);pg.locator('#vbr-ov .vbr-it[data-k=%s]'%kk).click();pg.wait_for_timeout(600)
         a2=ev("[...new Set(SRV_API.ctx().svcs.map(s=>s.area))]")
-        chk(ev("S.cfg.srvSub")==kk and (a2==[ar] if ar else len(a2)==3),'rubro %s: servicios del rubro (%s)'%(kk,a2))
+        chk(ev("S.cfg.srvSub")==kk and (a2==[ar] if ar else len(a2)==4),'rubro %s: servicios del rubro (%s)'%(kk,a2))
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(500)
     over=[]
     for k in SCR+['inicio','vender','caja','clientes']:

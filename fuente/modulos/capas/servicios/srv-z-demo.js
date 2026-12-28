@@ -33,7 +33,7 @@ const get=()=>{try{return localStorage.getItem(K)||'';}catch(e){return '';}},put
 const IT=T?[['mec','🔧','Taller mecánico','Órdenes por patente, presupuestos, turnos por box, repuestos y garantías'],['lub','🛢️','Lubricentro','Cambio de aceite y filtros con km, aceite por litro, combos y próximo service'],
   ['mix','🚗','Taller + lubricentro','Todo junto: mecánica, electricidad, lubricentro y gomería'],['gom','🛞','Gomería','Parches, cubiertas, alineación y balanceo con turnos']]
  :[['cel','📱','Celulares y tablets','Pantallas, baterías y pines de carga con checklist de accesorios'],['pc','💻','Computación','Notebooks, PC e impresoras: diagnóstico, SSD y limpieza'],
-  ['audio','🔊','Audio, TV y consolas','Parlantes, Smart TV, consolas y joysticks'],['todo','🛠️','Multiservicio','Todos los equipos juntos']];
+  ['audio','🔊','Audio, TV y consolas','Parlantes, Smart TV, consolas y joysticks'],['hog','🧺','Electrodomésticos','Lavarropas, heladeras, microondas y aires acondicionados'],['todo','🛠️','Multiservicio','Todos los equipos juntos']];
 const listo=()=>typeof S!=='undefined'&&S&&S.srv&&S.cfg;
 function aplicar(v){put(v);const run=()=>{S.cfg.srvSub=v;audit('RUBRO_DEMO',X.SUB[v].t);save();secciones();try{if(typeof pubReload==='function')pubReload();}catch(e){}try{rerender();}catch(e){}};
  if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
