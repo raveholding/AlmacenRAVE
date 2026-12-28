@@ -13,7 +13,7 @@ const OPT=R.key==='optica';
 /* ---------- pantallas del rubro dentro del molde de la demo ---------- */
 const MOD_SCR={mo_talles:['probador'],mo_taller:['taller'],mo_envios:['ur_envios','ur_andreani','ur_correo'],mo_redes:['ur_igfb','ur_gshop','ur_gpt','ur_tiktok','ur_pin','ur_wa','ur_mktp'],
  mo_mkt:['ur_mkt','ur_ruleta'],mo_chk:['ur_chk']};
-window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(['probador','moda','omni','taller','bimoda','cli360','diseno','ur_ventas','ur_stats','ur_pagos','ur_envios','ur_andreani','ur_correo',
+window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(['prendas','probador','moda','omni','taller','bimoda','cli360','diseno','ur_ventas','ur_stats','ur_pagos','ur_envios','ur_andreani','ur_correo',
  'ur_ruleta','ur_apps','ur_mkt','ur_chat','ur_igfb','ur_gshop','ur_gpt','ur_tiktok','ur_pin','ur_wa','ur_mktp','ur_fotos','ur_chk',
  'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','reparto','copiloto','legal','integ','impex','presup','mermas','menuadmin']);
 /* sin ropa no hay probador ni talleres de confección */
@@ -62,8 +62,10 @@ try{
   mvar:'🎨',moda:'🎨',ur_fotos:'🎨',taller:'🧵',cli360:'⭐',matc:'💬',ur_chat:'💬',mmkt:'📣',ur_mkt:'📣',ur_ruleta:'🎡',mweb:'🌐',ur_chk:'🌐',diseno:'🌐',mred:'📱',ur_igfb:'📱',ur_wa:'📱',ur_tiktok:'📱',
   ur_gshop:'📱',ur_gpt:'📱',ur_pin:'📱',ur_mktp:'📱',mapp:'🔌',ur_apps:'🔌'});
 }catch(e){console.warn('modaBarra',e&&e.message);}
+if(window.PRENDAS_BARRA)window.PRENDAS_BARRA();
 /* «¿Qué querés hacer?» del Resumen: suma Pedidos online y la Tienda online */
 if(typeof qaItems==='function'){const o=qaItems;qaItems=function(){const L=o.apply(this,arguments);try{const V=k=>typeof qaVis==='function'?qaVis(k):scrOk(k);const add=[];
+ if(R.ropa&&V('prendas'))add.push(['prendas','🏷️','Cargar y etiquetar','Código y etiqueta en segundos']);
  if(V('omni'))add.push(['omni','📮','Pedidos online','Preparar y enviar']);if(V('menuadmin'))add.push(['menuadmin','🌐',R.tienda||'Tienda online','Productos, fotos y diseño']);
  if(R.ropa&&V('probador'))add.push(['probador','👗','Probador y talles','Buscador de talle y looks']);
  const i=L.findIndex(x=>x[0]==='clientes');L.splice(i<0?L.length:i,0,...add);}catch(e){}return L;};}

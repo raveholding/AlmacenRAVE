@@ -37,6 +37,7 @@ function balOn(){try{if(S.cfg.vbBal===true)return true;if(S.cfg.vbBal===false)re
 window.vbBalOn=balOn;
 const allCodes=()=>{const s=new Set();(S.products||[]).forEach(p=>{if(p.barcode)s.add(String(p.barcode));(p.codes||[]).forEach(k=>k&&k.c&&s.add(String(k.c)));(p.pres||[]).forEach(k=>k&&k.barcode&&s.add(String(k.barcode)));});return s;};
 function nextInternal(){const used=allCodes();let n=Math.max(1,+S.cfg.ean290||1);let c=genInternalEAN13(n);while(used.has(c)){n++;c=genInternalEAN13(n);}return{n,c};}
+window.vbEan.siguiente=nextInternal;/* V29.26: el próximo código interno libre */
 function pluTaken(plu,selfId){const k=String(+plu);return (S.products||[]).find(x=>x.plu&&!x.archived&&String(+x.plu)===k&&x.id!==selfId)||null;}
 function pluSuggest(selfId){const used=new Set((S.products||[]).filter(x=>x.plu&&x.id!==selfId).map(x=>+x.plu));const mx=Math.max(0,...used);for(let i=1;i<=mx+1;i++)if(!used.has(i))return i;return mx+1;}
 function scaleFmt(){const L=typeof scaleLabelsCfg==='function'?scaleLabelsCfg():[{prefix:'20',pluLen:5,mode:'peso'}];const f=L.find(x=>x.mode==='peso')||{prefix:'20',pluLen:5};return{prefix:String(f.prefix),pluLen:+f.pluLen||5};}

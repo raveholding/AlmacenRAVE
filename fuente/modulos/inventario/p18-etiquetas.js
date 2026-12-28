@@ -187,7 +187,7 @@ const lbFilterNow=()=>({rubro:val('lb-fr'),sup:val('lb-fs'),why:val('lb-fw'),fro
 function lbColaHTML(){const L=lbPending(lbF);const rubs=S.rubros.filter(r=>r.kind==='rubro');const sups=(S.suppliers||[]).filter(s=>s.activo!==false);const c=lbCfg();
  if(!lbTplSel||!c.tpls.some(t=>t.id===lbTplSel))lbTplSel=c.def;const t=lbTpl(lbTplSel);const sel=L.filter(r=>lbSel.has(r.pid));
  const total=sel.reduce((a,r)=>a+lbCopies(r,lbMode,lbMan[r.pid]),0);const iso=x=>x?new Date(x).toISOString().slice(0,10):'';
- return`<div class="card"><div class="f">
+ return`${lbSinCodHTML()}<div class="card"><div class="f">
  <div><label for="lb-fr">Rubro</label><select id="lb-fr"><option value="">Todos</option>${rubs.map(r=>`<option value="${r.id}" ${lbF.rubro===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
  <div><label for="lb-fs">Proveedor</label><select id="lb-fs"><option value="">Todos</option>${sups.map(s=>`<option value="${s.id}" ${lbF.sup===s.id?'selected':''}>${esc(s.name||s.razon||'')}</option>`).join('')}</select></div>
  <div><label for="lb-fw">Motivo</label><select id="lb-fw"><option value="">Todos</option>${Object.entries(LB_WHY).map(([k,v])=>`<option value="${k}" ${lbF.why===k?'selected':''}>${v}</option>`).join('')}</select></div>
@@ -211,6 +211,10 @@ function lbColaAfter(){const re=()=>{lbF=lbFilterNow();rerender();};['lb-fr','lb
  $$('.lb-ck').forEach(c=>c.addEventListener('change',()=>{c.checked?lbSel.add(c.dataset.pid):lbSel.delete(c.dataset.pid);rerender();}));
  $$('.lb-cp').forEach(c=>c.addEventListener('change',()=>{lbMan[c.dataset.pid]=Math.max(0,Math.min(500,+c.value||0));rerender();}));
  const ad=$('#lb-add');if(ad)ad.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.lbAdd();}});}
+/* V29.26 · artículos sin código: se les pone uno interno (EAN-13 290) a todos juntos y las etiquetas quedan en la cola */
+const lbSinCod=()=>S.products.filter(p=>!p.archived&&p.active!==false&&!String(p.barcode||'').trim()&&!(p.codes||[]).length&&!p.plu&&p.unit!=='kg'&&!(typeof isKit==='function'&&isKit(p))&&!p.srvMO);
+function lbSinCodHTML(){if(!window.vbEan||!vbEan.siguiente)return'';const n=lbSinCod().length;return n?`<div class="card" id="lb-sc"><div class="row" style="gap:.6rem;flex-wrap:wrap"><div class="sp"><b>${n} artículo${n===1?'':'s'} sin código de barras</b><p class="sm mut" style="margin:.2rem 0 0">Les creo un código propio y dejo las etiquetas listas para imprimir.</p></div><button class="btn gold" data-act="lbCodTodos">Ponerles código</button></div></div>`:'';}
+A.lbCodTodos=()=>{if(!can('edit_products'))return;const L=lbSinCod();if(!L.length)return;confirmBox('Poner códigos',`Creo un código propio para <b>${L.length}</b> artículo(s). No cambio los que ya tienen.`,()=>{const ids=[];lbSinCod().forEach(p=>{const r=vbEan.siguiente();p.barcode=r.c;S.cfg.ean290=r.n+1;ids.push(p.id);});audit('CODIGOS_GENERADOS',ids.length+' artículo(s)');lbAddManual(ids);ids.forEach(i=>lbSel.add(i));save();rerender();toast('Listo: '+ids.length+' códigos creados');},'Crear códigos');};
 const lbJobs=()=>lbPending(lbF).filter(r=>lbSel.has(r.pid)).map(r=>({pid:r.pid,copies:lbCopies(r,lbMode,lbMan[r.pid])}));
 A.lbSelAll=()=>{const L=lbPending(lbF);if(L.length&&L.every(r=>lbSel.has(r.pid)))lbSel.clear();else L.forEach(r=>lbSel.add(r.pid));rerender();};
 A.lbAdd=()=>{const q=val('lb-add').trim();if(!q)return;const p=giFind(q)[0];if(!p)return toast('No encontré ese artículo.',1);lbAddManual([p.id]);lbSel.add(p.id);rerender();toast('Agregado: '+p.name);};
