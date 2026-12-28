@@ -24,14 +24,16 @@ const DS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'],MS
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* texto ya pasado por num() → 'AAAA-MM-DD' o '' */
 function fecha(t,base){const b=new Date(base),d=new Date(b.getFullYear(),b.getMonth(),b.getDate(),12);let m;const mas=n=>{d.setDate(d.getDate()+n);return key(d);};
+ /* «el viernes de la semana que viene» → el de la próxima semana, no el de ésta */
+ if(/\b(?:semana (?:que viene|proxima|siguiente)|proxima semana)\b/.test(t)&&(m=t.match(new RegExp('\\b('+DS.join('|')+')\\b'))))return mas(((8-(d.getDay()||7))+((DS.indexOf(m[1])+6)%7)));
  if((m=t.match(/\b(?:en|dentro de) (\d+|una?) (dia|semana|mes)(?:e?s)?\b/))){const n=/^una?$/.test(m[1])?1:+m[1];if(m[2]==='mes'){d.setMonth(d.getMonth()+n);return key(d);}return mas(n*(m[2]==='semana'?7:1));}
- if(/\bpasado manana\b/.test(t))return mas(2);if(/(^|[^a] )\bmanana\b/.test(t.replace(/\b(?:de|por|a) la manana\b/g,'')))return mas(1);if(/\bhoy\b/.test(t))return key(d);
+ if(/\bpasado manana\b/.test(t))return mas(2);if(/\bmanana\b/.test(t.replace(/\b(?:de|por|a) la manana\b|\bhasta manana\b/g,'')))return mas(1);if(/\bhoy\b/.test(t))return key(d);
  if((m=t.match(new RegExp('\\b(\\d{1,2}) de ('+MS.join('|')+')\\b')))){const y=new Date(b.getFullYear(),MS.indexOf(m[2]),+m[1],12);if(y<d)y.setFullYear(y.getFullYear()+1);return key(y);}
  if((m=t.match(new RegExp('\\b('+DS.join('|')+')\\b')))){let n=(DS.indexOf(m[1])-d.getDay()+7)%7||7;return mas(n);}
  if((m=t.match(/\b(?:el|dia) (\d{1,2})\b(?! ?(?:y|:|de))/))&&+m[1]>=1&&+m[1]<=31){const y=new Date(b.getFullYear(),b.getMonth(),+m[1],12);if(y<d)y.setMonth(y.getMonth()+1);return key(y);}
  return '';}
 /* «a las 4 y cuarto», «16 30», «5 menos cuarto» → minutos; antes de abrir se entiende de la tarde */
-function hora(t,abre){const m=t.match(/\ba las? (\d{1,2})(?: ?(?::|y) ?(\d{1,2}|media|cuarto)| (\d{2})\b| menos (cuarto|\d{1,2}))?/)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(!m)return null;let h=+m[1],x=m[2]||m[3]||'',q=x==='media'?30:x==='cuarto'?15:+x||0;if(m[4])q=-(m[4]==='cuarto'?15:+m[4]);let r=h*60+q;if(h>23||q>59)return null;if((/de la (tarde|noche)/.test(t)||(!/de la manana/.test(t)&&r<abre))&&h<12)r+=720;return r;}
+function hora(t,abre){t=t.replace(/\b(a|para) la una\b/g,'$1 la 1').replace(/\b(?:para|tipo|sobre|como|eso de|cerca de)(?: a)? (las? \d)/g,'a $1').replace(/\bp ?\.? ?,? ?m\b/g,'de la tarde').replace(/\ba ?\.? ?,? ?m\b/g,'de la manana');const m=t.match(/\ba las? (\d{1,2})(?: ?(?::|y) ?(\d{1,2}|media|cuarto)|[ .](\d{2})\b| menos (cuarto|\d{1,2}))?/)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(!m)return null;let h=+m[1],x=m[2]||m[3]||'',q=x==='media'?30:x==='cuarto'?15:+x||0;if(m[4])q=-(m[4]==='cuarto'?15:+m[4]);let r=h*60+q;if(h>23||q>59)return null;if((/de la (tarde|noche)/.test(t)||(!/de la manana/.test(t)&&r<abre))&&h<12)r+=720;return r;}
 return{fold,num,fecha,hora};})();
 /* ===== TWN · turnos por mensaje, NÚCLEO COMPARTIDO (V29.13) =====
    El mismo código corre en el sistema (p83) y en el servidor (supabase/functions/canales). Por reglas, sin IA y sin costo. Funciones puras:
