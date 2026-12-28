@@ -10,7 +10,7 @@ errs=[];res=[]
 def chk(c,m):
     print(('OK   ' if c else 'FALLA ')+m);res.append(bool(c))
 os.makedirs('/tmp/serv',exist_ok=True)
-MD=['mddash','mdsala','mdhce','mdplan','mdcob','mdliq']
+MD=['mddash','mdsala','mdvoz','mdhce','mdplan','mdcob','mdliq']
 SCR=MD+['bchoy','bcagenda','bcdia','bccrm','bcins','bcrank','bcstock','bcmkt']
 NARANJA='rgb(255, 132, 26)'
 with sync_playwright() as p:

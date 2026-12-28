@@ -7,14 +7,14 @@
    3) Acento del rubro (azul petróleo por defecto) sin el naranja del núcleo (lo resuelve sal-z con var(--sal-acc)). Sin push. */
 (function(){
 if(typeof isMedBuild!=='function'||!isMedBuild()||!window.BCR)return;
-const SEC='Agenda y turnos',MD=['mddash','mdsala','mdhce','mdplan','mdcob','mdliq'];
+const SEC='Agenda y turnos',MD=['mddash','mdsala','mdvoz','mdhce','mdplan','mdcob','mdliq'];
 window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).filter(k=>k!=='bcficha'&&k!=='bcgift').concat(MD);
 /* acento clínico desde el primer pintado (sal-b lo cambia según el rubro elegido) */
 try{const P=BCR.RP&&BCR.R[(BCR.RK&&BCR.RK())||'medico'];document.documentElement.style.setProperty('--gold',(P&&P.acc)||'#0e7490');}catch(e){document.documentElement.style.setProperty('--gold','#0e7490');}
 /* barra lateral: lo clínico en «Agenda y turnos»; coberturas y liquidación también en el buscador de secciones */
 function secciones(){try{MD.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=k==='mdcob'||k==='mdliq'?'Ventas y caja':SEC;});
  if(typeof NAV==='object')NAV.forEach(x=>{if(MD.includes(x[0]))x[1]=SEC;});
- if(typeof QS_EMO==='object')Object.assign(QS_EMO,{mddash:'📊',mdsala:'🪑',mdhce:'📋',mdplan:'🧾',mdcob:'🏥',mdliq:'💵',bchoy:'🩺'});}catch(e){}}
+ if(typeof QS_EMO==='object')Object.assign(QS_EMO,{mddash:'📊',mdsala:'🪑',mdvoz:'🎙',mdhce:'📋',mdplan:'🧾',mdcob:'🏥',mdliq:'💵',bchoy:'🩺'});}catch(e){}}
 secciones();setTimeout(secciones,0);
 
 /* admisión: un paciente nuevo (turno pedido por la web o por teléfono) queda dado de alta al llegar a la sala, con su historia clínica */

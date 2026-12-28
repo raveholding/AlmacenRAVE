@@ -40,3 +40,6 @@ cobertura, alergia, evolución, odontograma y plan → receta → cobro del copa
 - Módulos sin repetidos por `window.VB_CAPA_JUNTAR` (lo lee p71): Sala de espera + Consultorios hoy; Planes de tratamiento + Presupuestos.
 - Sin propinas, sin descuentos del Club sobre el copago; cobertura al 100 % cierra el turno sin cobro y queda para presentar. IPS y PAMI en el nomenclador de ejemplo.
 - Recetas y órdenes: rotuladas como copia; la válida se emite en una plataforma registrada (ReNaPDiS).
+
+## V29.12 · Manos libres (`med-b-voz.js`)
+El profesional habla mientras atiende y se arma un borrador: odontograma, evolución, signos, presupuesto (con precio propio), recetas/órdenes (copia), próximo turno. Nada entra en la historia clínica sin tocar «Firmar y guardar». Pantalla aparte para el paciente, sin datos clínicos. Reglas locales, sin costo; el audio lo transcribe el navegador (Chrome/Edge, con internet). `VOZ` (números, fechas, horas) no conoce el rubro: reutilizable. Prueba: `fuente/pruebas/voz1.py`.
