@@ -7,7 +7,7 @@
 /* VOZ está en asistente/p81-habla.js (compartido por todos los rubros) */
 
 (function(){if(!window.MDV)return;const{hc,cover,ST,odoHTML,plTot,TEETH,nm,custOf,td,svIdx,ensureMed,RK,RP,dmyX,waTo,cN,imp,inom}=window.MDV;
-const V=window.MDVOZ={on:false,cust:'',dr:{},log:[],tv:'odo',zoom:1,say:true,rec:null,mudo:false,oyo:'',pide:null};
+const V=window.MDVOZ={on:false,cust:'',dr:{},log:[],tv:'odo',zoom:1,say:!/Android|iPhone|iPad/i.test(navigator.userAgent),rec:null,mudo:false,oyo:'',pide:null};
 const nuevo=()=>({ev:[],motivo:'',dx:'',sv:{},odo:{},items:[],desc:0,cuotas:1,docs:[],alerg:[],med:[],turno:null,prof:''});
 const dr=()=>V.dr[V.cust]||(V.dr[V.cust]=nuevo());
 const hayAlgo=d=>!!(d&&(d.ev.length||d.motivo||d.dx||Object.keys(d.sv).length||Object.keys(d.odo).length||d.items.length||d.docs.length||d.alerg.length||d.med.length||d.turno));
@@ -168,20 +168,35 @@ function deshacer(){const i=V.log.findIndex(l=>l.snap&&!l.des&&l.cust===V.cust);
 /* ---------- escuchar ---------- */
 function decir(m){if(!V.say||!window.speechSynthesis||typeof asisDecir!=='function')return;try{V.mudo=true;asisDecir(m,true);const f=()=>{if(speechSynthesis.speaking||speechSynthesis.pending)return setTimeout(f,150);setTimeout(()=>{V.mudo=false;},250);};setTimeout(f,200);setTimeout(()=>{V.mudo=false;},15000);}catch(e){V.mudo=false;}}
 V.oir=raw=>{const r=frase(raw);if(!r)return null;V.oyo='';if(curScreen==='mdvoz')rerender();if(r.msg&&!r.mudo)decir(r.msg);return r;};/* mudo: ventas y stock no se dicen en voz alta delante del paciente */
-V.parar=()=>{V.on=false;clearTimeout(V.bt);{const x=V.buf;V.buf='';if(x&&curScreen==='mdvoz'&&user&&V.cust)setTimeout(()=>V.oir(x),0);}try{V.rec&&V.rec.stop();}catch(e){}V.rec=null;clearTimeout(V.tm);};
+V.parar=()=>{V.on=false;clearTimeout(V.bt);clearTimeout(V.wd);{const x=(V.buf+' '+(V.it||'')).trim();V.buf='';V.it='';if(x&&curScreen==='mdvoz'&&user&&V.cust)setTimeout(()=>V.oir(x),0);}try{V.rec&&V.rec.stop();}catch(e){}V.rec=null;clearTimeout(V.tm);};
 const vida=()=>{clearTimeout(V.tm);V.tm=setTimeout(()=>{if(V.on){V.parar();if(curScreen==='mdvoz')rerender();toast('Dejé de escuchar: pasaron 5 minutos sin que hables.');}},3e5);};
 V.buf='';V.esp=1100;
-function espera(){clearTimeout(V.bt);V.bt=setTimeout(()=>{const x=V.buf;V.buf='';if(x)V.oir(x);},V.esp);}
+function espera(){clearTimeout(V.bt);V.bt=setTimeout(soltar,V.it&&!V.buf?V.esp+500:V.esp);}
+/* lo provisorio también vale: en iPhone (y a veces en Android) la frase nunca llega como definitiva */
+function soltar(){clearTimeout(V.bt);if(V.it){const x=V.it;V.it='';junta(x);clearTimeout(V.bt);V.usado=x;}const x=V.buf;V.buf='';V.ch='';if(x)V.oir(x);}
 function junta(x){x=String(x||'').trim();if(!x)return;const a=VOZ.fold(V.buf),b=VOZ.fold(x);if(a&&b.startsWith(a))V.buf=x;else if(a&&a.endsWith(b)){}else if(V.ch&&b.startsWith(VOZ.fold(V.ch))&&a.endsWith(VOZ.fold(V.ch)))V.buf=V.buf.slice(0,V.buf.length-V.ch.length)+x;else V.buf=(V.buf+' '+x).trim();V.ch=x;espera();}
-function escuchar(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Este navegador no reconoce voz. Usá Chrome o Edge, o escribí la frase.',1);
- const r=V.rec=new SR();r.lang='es-AR';r.continuous=!/Android/i.test(navigator.userAgent);r.interimResults=true;r.onresult=ev=>{if(V.mudo)return;let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){vida();junta(x[0].transcript);}else it+=x[0].transcript;}if(it)espera();const o=$('#mv-oyo');if(o&&(it||V.buf))o.textContent=((V.buf||'')+' '+it).trim();};
- r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){V.parar();toast('El micrófono está bloqueado. Permitilo en el candado de la barra del navegador.',1);rerender();}else if(ev.error==='network'){V.parar();toast('Para dictar hace falta internet. Podés escribir la frase.',1);rerender();}};
- r.onend=()=>{if(V.rec!==r)return;if(V.on&&curScreen==='mdvoz'&&user)setTimeout(()=>{try{if(V.on&&V.rec===r)r.start();}catch(e){}},300);else{V.on=false;V.rec=null;}};
- try{r.start();V.on=true;vida();}catch(e){V.on=false;}}
+function escuchar(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return fallo('sin-voz');
+ V.on=true;V.av='';V.mal=0;V.it='';V.buf='';V.usado='';vida();arrancar(SR);}
+const est=t=>{const o=$('#mv-oyo');if(o)o.textContent=t;};
+async function fallo(err){V.parar();V.av='Revisando el micrófono…';rerender();const x=typeof vozDiag==='function'?await vozDiag(err):'No se pudo usar el micrófono.';V.av=x;V.cod=err;if(curScreen==='mdvoz')rerender();}
+function arrancar(SR){if(!V.on)return;const r=V.rec=new SR(),t0=Date.now();let oyo=false,err='';r.lang=V.lang||'es-AR';const q=typeof VOZ_UA==='function'?VOZ_UA():{};r.continuous=!q.and;r.interimResults=true;r.maxAlternatives=1;
+ clearTimeout(V.wd);V.wd=setTimeout(()=>{if(V.rec===r&&V.on&&!oyo&&!r._ab){err='sin-inicio';try{r.abort();}catch(e){}fallo('sin-inicio');}},7000);
+ r.onstart=r.onaudiostart=()=>{r._ab=1;if(!V.it&&!V.buf)est('Te escucho…');};r.onspeechstart=()=>{if(!V.it&&!V.buf)est('Te estoy oyendo…');};
+ r.onresult=ev=>{r._ab=1;oyo=true;V.mal=0;if(V.mudo)return;let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i],tx=String(x[0].transcript||'').trim();if(x.isFinal){if(V.usado&&VOZ.fold(tx).startsWith(VOZ.fold(V.usado).slice(0,-1))){const rs=tx.slice(V.usado.length).trim();V.usado='';if(rs)junta(rs);}else junta(tx);V.it='';}else it+=' '+tx;}
+  it=it.trim();if(it&&V.usado&&VOZ.fold(it).startsWith(VOZ.fold(V.usado)))it=it.slice(V.usado.length).trim();V.it=it;if(it||V.buf){vida();espera();est(((V.buf||'')+' '+it).trim());}};
+ r.onerror=ev=>{err=ev.error||'error';if(err==='language-not-supported'&&!V.lang)V.lang='es-ES';};
+ r.onend=()=>{clearTimeout(V.wd);if(V.rec!==r)return;if(V.it){const x=V.it;V.it='';junta(x);}V.usado='';if(!V.on)return;if(curScreen!=='mdvoz'||!user){V.on=false;V.rec=null;return;}
+  if(/not-allowed|service-not-allowed|audio-capture|network|sin-inicio/.test(err))return fallo(err);
+  if(!oyo&&err!=='no-speech'&&Date.now()-t0<1500){if(++V.mal>=4)return fallo(err||'corte');}else V.mal=0;
+  setTimeout(()=>{if(V.on&&V.rec===r)arrancar(SR);},V.mal?600:200);};
+ try{r.start();}catch(e){fallo('inicio');}}
 if(typeof assistInterpret==='function'&&typeof asisReg==='function'){const _ai=assistInterpret;assistInterpret=function(raw){V._raw=raw;return _ai.apply(this,arguments);};
  asisReg({id:'consultorio.voz',desc:'Ficha, odontograma, radiografía, presupuesto y turnos del paciente',example:'caries oclusal en el 16',perm:'bc_agenda',match:t=>!V._g&&/\b(odontograma|radiografia|panoramica|caries|pieza|muela|diente|extraccion|implante|corona|endodoncia|sobreturno|temporizador|ficha de|historia clinica|proximo paciente|siguiente paciente|motivo de consulta|diagnostico|evolucion|receta|presion \d|mandale el presupuesto)\b/.test(t)?{}:null,
   run:()=>{const raw=V._raw;ensureMed();if(!V.cust||!custOf(V.cust)){const z=G().turnos.filter(t=>t.day===td()&&t.cust&&['llego','llam','atend'].includes(t.st)).sort((a,b)=>(b.st==='atend')-(a.st==='atend')||a.t-b.t)[0];if(z)elegir(z.cust);}const r=frase(raw);go('mdvoz');return{state:r&&r.ok?'ejecutado':'rechazado',msg:r?r.msg:'No lo entendí.'};}});}
-A.mvMic=()=>{if(V.on)V.parar();else{if(!V.cust&&!V.aviso)V.aviso=1;escuchar();}rerender();};
+A.mvMic=()=>{if(V.on)V.parar();else escuchar();rerender();};
+/* dictado del teclado del teléfono: siempre anda. Se manda solo cuando dejás de hablar */
+A.mvTec=()=>{V.parar();V.tec=true;V.av='';rerender();const i=$('#mv-tx');if(i){i.placeholder='Tocá el 🎤 del teclado y hablá';i.focus();}toast('Tocá el micrófono del teclado y hablá. Se envía solo.');};
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='mv-tx'||!V.tec)return;clearTimeout(V.tt);V.tt=setTimeout(()=>{const i=$('#mv-tx');if(!i||i.value.trim().length<2)return;A.mvEsc();setTimeout(()=>{const n=$('#mv-tx');if(n)n.focus({preventScroll:true});},60);},2200);});
 A.mvSay=()=>{V.say=!V.say;if(!V.say)try{speechSynthesis.cancel();}catch(e){}V.mudo=false;rerender();};
 A.mvEj=el=>V.oir(el.dataset.t);A.mvUndo=()=>{if(!deshacer())return toast('No hay nada para deshacer.');rerender();};
 A.mvEsc=()=>{const x=val('mv-tx').trim();if(!x)return;const el=$('#mv-tx');if(el)el.value='';V.oir(x);setTimeout(()=>{const i=$('#mv-tx');if(i&&innerWidth>700)i.focus();},30);};
@@ -238,7 +253,7 @@ reg('mdvoz','Asistente del consultorio','voz','bc_agenda',()=>{ensureMed();const
  const bloque=(t,b)=>`<div class="card mv-b"><h3>${t}</h3>${b}</div>`;const T=d?totD(d):null;
  return `<div class="row" style="flex-wrap:wrap;gap:.4rem;align-items:center"><h1 class="sp">Asistente del consultorio</h1><button class="btn sm" data-act="mvSay" aria-pressed="${V.say}">${V.say?'🔊 Responde en voz alta':'🔇 Responde en silencio'}</button><button class="btn sm" data-act="mvTV">📺 Pantalla del paciente</button></div>
  <p class="sm mut">Hablale mientras atendés: completa la ficha, el odontograma, el presupuesto y el turno, y maneja la radiografía. También contesta ventas, stock y avisos. Nada queda en la historia clínica hasta que toques «Firmar y guardar».</p>
- <div class="card mv-top"><div class="mv-mic"><button class="mv-btn${V.on?' on':''}" data-act="mvMic" aria-pressed="${V.on}" ${SR?'':'disabled'}><span aria-hidden="true">🎙</span><b>${V.on?'Escuchando · tocá para pausar':'Empezar a escuchar'}</b></button><p id="mv-oyo" class="mv-oyo" aria-live="polite">${V.on?'Te escucho…':SR?'':'Este navegador no reconoce voz: escribí la frase, o usá Chrome o Edge.'}</p></div>
+ <div class="card mv-top"><div class="mv-mic"><button class="mv-btn${V.on?' on':''}" data-act="mvMic" aria-pressed="${V.on}"><span aria-hidden="true">🎙</span><b>${V.on?'Escuchando · tocá para pausar':'Empezar a escuchar'}</b></button><p id="mv-oyo" class="mv-oyo" aria-live="polite">${V.on?'Abriendo el micrófono…':''}</p>${V.av?`<div class="warnbox" style="display:block;margin-top:.5rem"><b>No pude usar el micrófono.</b><br>${esc(V.av)}${V.cod?`<br><small>Detalle: ${esc(V.cod)}</small>`:''}</div>`:''}<button type="button" class="btn" data-act="mvTec" style="width:100%;margin-top:.5rem">⌨️ Dictar con el micrófono del teclado</button></div>
   <div class="mv-cc"><label for="mv-c">Paciente</label><select id="mv-c"><option value="">— elegir —</option>${mia.length?`<optgroup label="En el consultorio ahora">${mia.map(t=>`<option value="${t.cust}"${t.cust===V.cust?' selected':''}>${esc(t.name)} · ${bcHM(t.t)}</option>`).join('')}</optgroup>`:''}<optgroup label="Todos">${C.filter(z=>!mia.some(t=>t.cust===z.id)).map(z=>`<option value="${z.id}"${z.id===V.cust?' selected':''}>${esc(nm(z))}</option>`).join('')}</optgroup></select>
   ${h&&(h.alerg.length||h.riesgo.length)?`<p class="sm" style="margin:.4rem 0 0">${h.alerg.map(a=>`<span class="tag bad">Alergia: ${esc(a)}</span>`).join(' ')} ${h.riesgo.map(a=>`<span class="tag warn">${esc(a)}</span>`).join(' ')}</p>`:''}
   <div class="row" style="gap:.4rem;margin-top:.5rem"><input id="mv-tx" class="sp" autocomplete="off" placeholder="O escribí la frase…" aria-label="Escribir la frase"><button class="btn" data-act="mvEsc">Enviar</button></div></div></div>

@@ -78,6 +78,17 @@ let asisVz=null;function asisVoz(){if(asisVz)return asisVz;try{const V=speechSyn
 function asisDecir(t,force){try{if(!window.speechSynthesis||(!force&&!asCfg().tts))return;speechSynthesis.cancel();const h=ASN.hablado(t);(h.match(/[^.!?]+[.!?]*/g)||[h]).slice(0,14).forEach(x=>{if(!x.trim())return;const u=new SpeechSynthesisUtterance(x.trim());u.lang='es-AR';const v=asisVoz();if(v)u.voice=v;u.rate=1.03;speechSynthesis.speak(u);});}catch(e){}}
 {const _s=asSay;asSay=function(t){return asisOn()?asisDecir(String(t).replace(/\s*·\s*costo [^·\n]*?(?=\.?(?:\n|$)|\s·)/gi,'')):_s(t);};/* el costo se ve en pantalla, pero no se dice en voz alta delante de un cliente */}
 {const _m=A.asMic;A.asMic=function(){if(!asisOn())return _m.apply(this,arguments);if(AS.listening){try{asRec&&asRec.stop();}catch(e){}return;}asisOir(false);};}
+/* V29.18 · por qué no anda el micrófono, en palabras: distingue permiso, servicio de voz del teléfono, app equivocada y micrófono ocupado */
+const VOZ_UA=()=>{const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/i.test(u);return{ios,and,cel:ios||and,app:/; wv\)|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|GSA\//.test(u),sam:/SamsungBrowser/.test(u),ff:/Firefox|FxiOS/.test(u),crios:/CriOS/.test(u),inst:!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))};};
+async function vozDiag(err){const q=VOZ_UA();let mic='';if(q.app)return'Estás dentro de otra aplicación (WhatsApp, Instagram o el buscador) y ahí no funciona la voz. Abrí el enlace en '+(q.ios?'Safari':'Chrome')+'.';
+ if(err==='network')return'El servicio de voz no respondió. Revisá internet y probá de nuevo.';
+ if(err!=='audio-capture')try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());mic='ok';}}catch(e){mic=e&&e.name||'error';}
+ if(err==='audio-capture'||/NotReadable|NotFound|Abort/.test(mic))return'Otra aplicación está usando el micrófono, o no hay uno conectado. Cerrá llamadas y grabadores y probá de nuevo.';
+ if(mic&&mic!=='ok')return'El micrófono está bloqueado para esta página. '+(q.ios?'En el iPhone: Ajustes → Apps → '+(q.crios?'Chrome':'Safari')+' → Micrófono → Permitir.':'Tocá el ícono a la izquierda de la dirección → Permisos → Micrófono → Permitir.')+' Después recargá la página.';
+ if(q.sam||q.ff)return'Este navegador no tiene reconocimiento de voz. Abrí la página en Chrome.';
+ if(q.ios)return'El permiso está bien, pero el iPhone no dio la voz. Activá Ajustes → General → Teclado → Activar dictado, y abrí la página en Safari'+(q.inst?', no desde el ícono de la pantalla de inicio':'')+'.';
+ if(q.and)return'El permiso del navegador está bien, pero falta el del servicio de voz del teléfono. Andá a Ajustes → Aplicaciones → Google → Permisos → Micrófono → Permitir.';
+ return'El permiso está bien, pero este navegador no dio la voz. Usá Chrome o Edge.';}
 function asisOir(hold){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!asCfg().voice)return toast(SR?'La voz está apagada: se prende en Configuración → Asistente.':'Este navegador no reconoce voz. Usá Chrome o Edge.',1);
  try{speechSynthesis.cancel();}catch(e){}
  try{const r=asRec=new SR();r.lang='es-AR';r.interimResults=true;r.continuous=!!hold;r.maxAlternatives=1;let fin='',conf=1,err='';
@@ -85,7 +96,7 @@ function asisOir(hold){const SR=window.SpeechRecognition||window.webkitSpeechRec
   r.onerror=ev=>{err=ev.error||'error';};
   r.onend=()=>{AS.listening=false;ASIS.hold=false;const i=$('#as-i');const t=(fin.trim()||(i&&i.value)||'').trim();if(i)i.value='';
    if(t&&conf>=.4&&t.length>1)return asRun(t,'voice');
-   const m=err==='not-allowed'||err==='service-not-allowed'?'El micrófono está bloqueado. Permitilo en el candado de la barra del navegador.':err==='network'?'Para hablar hace falta internet. Podés escribir.':'No te escuché bien. ¿Me lo repetís?';asPush('a',m,'');if(!err||err==='no-speech')asSay(m);asPaint();};
+   const m=err==='not-allowed'||err==='service-not-allowed'?'El micrófono está bloqueado. Permitilo en el candado de la barra del navegador.':err==='network'?'Para hablar hace falta internet. Podés escribir.':'No te escuché bien. ¿Me lo repetís?';if(err&&err!=='no-speech'&&err!=='aborted'){vozDiag(err).then(x=>{asPush('a',x,'');asPaint();});return;}asPush('a',m,'');if(!err||err==='no-speech')asSay(m);asPaint();};
   AS.open=true;ASIS.tab='hablar';AS.listening=true;ASIS.hold=!!hold;asPaint();r.start();}catch(e){AS.listening=false;asPush('a','El micrófono no está disponible. Usá texto.','');asPaint();}}
 document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyV'&&user&&asisOn()&&!$('#panel').hidden){e.preventDefault();if(!e.repeat&&!AS.listening)asisOir(true);}},true);
 document.addEventListener('keyup',e=>{if(ASIS.hold&&(e.code==='KeyV'||e.key==='Alt')){e.preventDefault();ASIS.hold=false;setTimeout(()=>{try{asRec&&asRec.stop();}catch(x){}},250);}},true);
