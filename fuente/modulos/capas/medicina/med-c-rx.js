@@ -25,20 +25,32 @@ function piezas(im){const W=700,H=Math.round(W*im.height/im.width),cv=document.c
  const out={},pon=(E,N,sup)=>{for(const[j,s]of[[0,-1],[1,1]])E[j].forEach(([a,b],i)=>{const pz=s<0?N[7-i]:N[8+i],y=yc((a+b)/2),al=(i>4?.2:i===2?.27:.235)*H;out[pz]=[a/W,(sup?y-al:y+2)/H,(b-a)/W,al/H].map(v=>Math.round(v*1e4)/1e4);});};
  const A1=arcada(perfil(-.085,-.02),WU);pon(A1.E,UP,true);pon(arcada(perfil(.02,.085),WL,A1).E,LO,false);return out;}
 /* una panorámica es apaisada; en una periapical hay que decir qué piezas se ven */
-async function detectar(a){const im=await carga(a.u);a.w=im.width;a.h=im.height;if(im.width/im.height<1.45)return false;a.pz=piezas(im);a.pzr=0;return true;}
+async function detectar(a){const im=await carga(src(a.u));a.w=im.width;a.h=im.height;if(im.width/im.height<1.45)return false;a.pz=piezas(im);a.pzr=0;return true;}
 /* «se ven 35, 36 y 37»: reparte la imagen en partes iguales */
-async function repartir(a,L){if(!a.w){const im=await carga(a.u);a.w=im.width;a.h=im.height;}const o=L.slice().sort((x,y)=>{const p=n=>(UP.includes(+n)?UP:LO).indexOf(+n);return p(x)-p(y);});a.pz={};o.forEach((p,i)=>a.pz[p]=[.04+i*.92/o.length,.08,.92/o.length,.84]);a.pzr=1;}
+async function repartir(a,L){if(!a.w){const im=await carga(src(a.u));a.w=im.width;a.h=im.height;}const o=L.slice().sort((x,y)=>{const p=n=>(UP.includes(+n)?UP:LO).indexOf(+n);return p(x)-p(y);});a.pz={};o.forEach((p,i)=>a.pz[p]=[.04+i*.92/o.length,.08,.92/o.length,.84]);a.pzr=1;}
 
 const COL={c:'#ef4444',r:'#3b82f6',i:'#f59e0b',h:'#22c55e'};
 const colDe=o=>!o?'':o.t==='aus'?'#94a3b8':o.t==='ext'?'#ef4444':COL[['c','i','h','r'].find(k=>Object.values(o.f||{}).includes(k))]||'';
 /* v: {z,fx,fy,num,sel,aj} */
 function html(a,odo,v){const w=1000,h=Math.round(1000*(a.h||600)/(a.w||1000)),z=v.z||1,cl=(c)=>Math.max(0,Math.min(1-1/z,c-.5/z)),fs=Math.round(24/Math.pow(z,.55)),lw=2.4/Math.pow(z,.6);
- const P=Object.keys(a.pz||{}).map(p=>{const[x,y,aw,ah]=a.pz[p],c=colDe((odo||{})[p]),s=v.sel===p,up=+p<30,X=x*w,Y=y*h,A=aw*w,B=ah*h,ft=Math.round(Math.max(10,Math.min(fs,A*.62)));if(!v.num&&!c&&!s&&!v.aj)return'';const aus=((odo||{})[p]||{}).t==='aus'||((odo||{})[p]||{}).t==='ext';
-  return`<g data-rxp="${p}"><rect x="${X+1}" y="${Y}" width="${Math.max(4,A-2)}" height="${B}" rx="${A*.28}" fill="${s?'rgba(250,204,21,.16)':c?c+'2e':'transparent'}" stroke="${s?'#facc15':c||(v.num||v.aj?'rgba(255,255,255,.38)':'none')}" stroke-width="${s||c?lw*1.5:lw*.6}"/>${aus?`<path d="M${X+3} ${Y+3}L${X+A-3} ${Y+B-3}M${X+A-3} ${Y+3}L${X+3} ${Y+B-3}" stroke="${c}" stroke-width="${lw*1.4}"/>`:''}${v.num||s||c?`<text x="${X+A/2}" y="${up?Y-ft*.35:Y+B+ft}" font-size="${ft}" text-anchor="middle" font-weight="700" fill="${s?'#facc15':c||'#fff'}" stroke="#000" stroke-width="${ft*.16}" paint-order="stroke">${p[0]}.${p[1]}</text>`:''}</g>`;}).join('');
- return`<div class="rx" data-k="${esc(a.d+a.n+String(a.u).length)}" style="aspect-ratio:${w}/${h}"><div class="rxz" style="transform:scale(${z}) translate(${(-cl(v.fx==null?.5:v.fx)*100).toFixed(2)}%,${(-cl(v.fy==null?.5:v.fy)*100).toFixed(2)}%)"><img src="${a.u}" alt="${esc(a.n)}"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${P}</svg></div>${z>1?`<span class="rxt">× ${z.toFixed(1).replace('.',',')}</span>`:''}</div>`;}
-const CSS='.rx{position:relative;overflow:hidden;background:#000;border-radius:12px;width:100%}.rxz{position:absolute;inset:0;transform-origin:0 0;transition:transform .6s ease}.rxz img,.rxz svg{position:absolute;inset:0;width:100%;height:100%;display:block}.rxt{position:absolute;right:12px;top:10px;background:rgba(15,23,42,.8);color:#fff;border-radius:99px;padding:.2em .7em;font-weight:700}';
+ const P=Object.keys(a.pz||{}).map(p=>{const[x,y,aw,ah]=a.pz[p],c=colDe((odo||{})[p]),s=v.sel===p,zo=!/^\d\d$/.test(p),up=+p<30,X=x*w,Y=y*h,A=aw*w,B=ah*h,ft=Math.round(Math.max(10,zo?fs*1.1:Math.min(fs,A*.62)));if(!v.num&&!c&&!s&&!v.aj)return'';const aus=((odo||{})[p]||{}).t==='aus'||((odo||{})[p]||{}).t==='ext';
+  return`<g data-rxp="${p}"><rect x="${X+1}" y="${Y}" width="${Math.max(4,A-2)}" height="${B}" rx="${zo?14:A*.28}" fill="${s?'rgba(250,204,21,.16)':c?c+'2e':'transparent'}" stroke="${s?'#facc15':c||(v.num||v.aj?'rgba(255,255,255,.38)':'none')}" stroke-width="${s||c?lw*1.5:lw*.6}"/>${aus?`<path d="M${X+3} ${Y+3}L${X+A-3} ${Y+B-3}M${X+A-3} ${Y+3}L${X+3} ${Y+B-3}" stroke="${c}" stroke-width="${lw*1.4}"/>`:''}${v.num||s||c?`<text x="${X+A/2}" y="${zo?Y+ft*1.15:up?Y-ft*.35:Y+B+ft}" font-size="${ft}" text-anchor="middle" font-weight="700" fill="${s?'#facc15':c||'#fff'}" stroke="#000" stroke-width="${ft*.16}" paint-order="stroke">${/^\d\d$/.test(p)?p[0]+'.'+p[1]:esc(p[0].toUpperCase()+p.slice(1))}</text>`:''}</g>`;}).join('');
+ return`<div class="rx" data-k="${esc(a.d+a.n+String(a.u).length)}" style="aspect-ratio:${w}/${h};--rx:${(w/h).toFixed(3)}"><div class="rxz" style="transform:scale(${z}) translate(${(-cl(v.fx==null?.5:v.fx)*100).toFixed(2)}%,${(-cl(v.fy==null?.5:v.fy)*100).toFixed(2)}%)"><img src="${src(a.u)}" alt="${esc(a.n)}"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${P}</svg></div>${z>1?`<span class="rxt">× ${z.toFixed(1).replace('.',',')}</span>`:''}</div>`;}
+const CSS='.rx{position:relative;overflow:hidden;background:#000;border-radius:12px;width:100%;max-width:calc(68vh*var(--rx,1.9));margin:0 auto}.rxz{position:absolute;inset:0;transform-origin:0 0;transition:transform .6s ease}.rxz img,.rxz svg{position:absolute;inset:0;width:100%;height:100%;display:block}.rxt{position:absolute;right:12px;top:10px;background:rgba(15,23,42,.8);color:#fff;border-radius:99px;padding:.2em .7em;font-weight:700}';
 /* demo: panorámica real de dominio público (Wikimedia Commons, «PAN TEETH», autor Timpo, que cedió su propia imagen) */
-const ejemplo=()=>({d:MDV.td(),n:'Panorámica (imagen de ejemplo)',u:MD_RX_EJ});
+/* los adjuntos de ejemplo guardan una clave corta (ej:pan) y no la imagen: 90 pacientes con 77 KB cada uno no entran en el navegador */
+const EJS={
+ per:{n:'Periapical 35-37 (ejemplo)',w:640,h:765,pz:{"35": [0.036, 0.2, 0.171, 0.731], "36": [0.207, 0.154, 0.374, 0.622], "37": [0.58, 0.06, 0.384, 0.622]}},
+ pan:{n:'Panorámica (imagen de ejemplo)',w:1255,h:626},
+ tor:{n:'Rx de tórax frente (ejemplo)',w:863,h:988,pz:{'pulmón derecho':[.09,.12,.34,.67],'pulmón izquierdo':[.57,.12,.34,.7],'corazón':[.35,.5,.41,.33],'columna':[.43,.01,.14,.97],'diafragma':[.09,.78,.82,.13]}},
+ hom:{n:'Rx de hombro derecho (ejemplo)',w:654,h:988,pz:{'acromion':[.36,.02,.48,.14],'espacio subacromial':[.34,.13,.36,.08],'cabeza del húmero':[.26,.19,.43,.22],'glenoides':[.65,.17,.11,.23],'escápula':[.72,.08,.27,.26],'húmero':[.27,.4,.27,.58]}}};
+const DE={odonto:['per','pan'],medico:['hom','tor'],clinica:['hom','tor'],kinesio:['hom']};
+const src=u=>{const k=/^ej:(\w+)$/.exec(u||'');return k?(k[1]==='pan'?MD_RX_EJ:MD_RX_MAS[k[1]]||''):u;};
+const ejemplo=(k,d)=>Object.assign(JSON.parse(JSON.stringify(EJS[k||'pan'])),{d:d||MDV.td(),u:'ej:'+(k||'pan')});
+/* demo: todos los pacientes con sus imágenes, también en una demo que ya estaba abierta. Nunca en el sistema de un cliente. */
+function sembrar(cid,rk){if(IS_CLIENT||rk==='psico')return false;const h=hc(cid);let ca=false;h.adj.forEach(a=>{if(a.u===MD_RX_EJ){a.u='ej:pan';ca=true;}});
+ const L=(DE[rk]||[]).filter(k=>!h.adj.some(a=>a.u==='ej:'+k));if(!L.length||h.adj.some(a=>!/^ej:/.test(a.u))||h.ejr===rk)return ca;
+ const t0=MDV.td();h.adj=L.map((k,i)=>ejemplo(k,addDays(t0,-(L.length-1-i)*120-14))).concat(h.adj);h.ejr=rk;return true;}
 {const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);}
-window.MDRX={ejemplo,detectar,repartir,html,CSS,carga,colDe,UP,LO,piezas};
+window.MDRX={ejemplo,src,sembrar,detectar,repartir,html,CSS,carga,colDe,UP,LO,piezas};
 })();
