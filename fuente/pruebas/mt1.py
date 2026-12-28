@@ -1,4 +1,4 @@
-# V29.16 · motivo obligatorio y detalle de tickets sin cobrar. Uso: python3 pruebas/mt1.py <carpeta> (demo con MTV=1)
+# V29.17 · motivo obligatorio y detalle de tickets sin cobrar. Uso: python3 pruebas/mt1.py <carpeta> (demo con MTV=1)
 import sys
 from playwright.sync_api import sync_playwright
 sys.argv=[sys.argv[0]]+sys.argv[1:];R=sys.argv[1];mal=[];n=0

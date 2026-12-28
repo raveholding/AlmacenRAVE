@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.17 · Control de caja: motivo obligatorio y detalle del ticket (28/12/2026) — sólo Almacén RAVE
+- `modulos/caja/p84-motivo-ticket.js`: borrar la operación o quitar el único producto pide motivo. Si se descartó una pausa o se cerró el sistema, se le pregunta a quien atendía y no se puede saltear. Acción nueva en Auditoría: `TICKET_MOTIVO`.
+- «Ver detalle»: hora con segundos, paso a paso, motivo y ventas de esa persona 15 minutos antes y después. Lista nueva «Corregidos y cobrados».
+- Demos: apagado; se prende con `MTV=1`. Prueba: `mt1.py` (36).
+
 ## V29.9 · Producto: Mayorista, Opciones y Menú digital con pestaña propia (27/12/2026) — sólo Almacén RAVE
 - Seis pestañas: Datos y precio · Mayorista · Compra · Códigos · Opciones · Menú digital. Ya no hay bloques plegados; mismos campos e id.
 - Mayorista: una fila por presentación y contador en la pestaña. Un error al guardar abre la pestaña donde está (también vencimientos).

@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-27 23:50 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-28 13:52 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -2314,13 +2314,13 @@ function posCart(){const c=$('#pcart');if(!c)return;const sess=openSess();if(typ
  const fb=$('#fbar');if(fb)fb.innerHTML=fbarHTML();
  c.innerHTML=(sess?'':`<div class="warnbox">No hay caja abierta. <a href="#panel/caja">Abrí la caja</a> para vender.${typeof cajaSigoBtn==='function'?cajaSigoBtn():''}</div>`)+
  (pos.lines.length?pos.lines.map((l,i)=>[l,i]).reverse().map(([l,i])=>`<div class="cline${i===pos.sel?' sel':''}"><div class="row"><b class="sp">${esc(l.name)}</b><span class="tag">${esc(rubName(l.rubro))}</span><button class="btn sm red" data-act="prm" data-i="${i}" aria-label="Quitar">✕</button></div>
-  <div class="f"><div><label>Cant.${l.porG?' (×'+l.porG+' Gr. = '+numAR(Math.round(l.qty*l.porG),3)+' Gr.)':l.unit!=='u'?' ('+unitLbl(l.unit)+')':''}</label><input inputmode="decimal" data-line="${i}" data-fld="qty" value="${esc(String(l.qty).replace('.',','))}"></div><div><label>Precio $</label><input inputmode="decimal" data-line="${i}" data-fld="price" value="${esc(pesosStr(l.price))}"></div><div><label>Importe $</label><input inputmode="decimal" data-line="${i}" data-fld="amt" value="${esc(pesosStr(lineTotal(l)))}"></div></div>${typeof posSaveBtn==='function'?posSaveBtn(l,i):''}${(()=>{const q=prod(l.pid);if(q&&isKit(q)){const short=kitComps(q).filter(x=>{const n=kitNeed(pos.lines)[x.pid]||0;return n>x.p.stock+1e-9;});return`<div class="sm mut" style="margin-top:.2rem">Combo: descuenta ${esc(kitTxt(q))}</div>`+(short.length?`<div class="tag bad" style="margin-top:.3rem">Sin stock: ${short.map(x=>esc(pfull(x.p))).join(', ')} quedará en negativo</div>`:'');}return q&&qtyIn(l.pid)>q.stock+1e-9?`<div class="tag bad" style="margin-top:.3rem">Sin stock: quedará en negativo (${stockTxt({stock:q.stock-qtyIn(l.pid),unit:q.unit})})</div>`:'';})()}${typeof wsLineInfo==='function'?wsLineInfo(l,i):''}${l.price!==l.list?`<div class="sm warn tag warn" style="margin-top:.3rem">Precio de lista ${money(l.list)} · modificado</div>`:''}${(l.unit!=='u'&&scaleReady())?`<button class="btn sm" data-act="pesar" data-i="${i}">⚖ Pesar</button>`:''}</div>`).join(''):'<p class="mut">Tocá un producto o pasá el lector de código de barras.</p>')+
+  <div class="f"><div><label>Cant.${l.porG?' (×'+l.porG+' Gr. = '+numAR(Math.round(l.qty*l.porG),3)+' Gr.)':l.unit!=='u'?' ('+unitLbl(l.unit)+')':''}</label><input inputmode="decimal" data-line="${i}" data-fld="qty" value="${esc(String(l.qty).replace('.',','))}"></div><div><label>Precio $</label><input inputmode="decimal" data-line="${i}" data-fld="price" value="${esc(pesosStr(l.price))}"></div><div><label>Importe $</label><input inputmode="decimal" data-line="${i}" data-fld="amt" value="${esc(pesosStr(lineTotal(l)))}"></div></div>${typeof posSaveBtn==='function'?posSaveBtn(l,i):''}${(()=>{const q=prod(l.pid);if(q&&isKit(q)){const short=kitComps(q).filter(x=>{const n=kitNeed(pos.lines)[x.pid]||0;return n>x.p.stock+1e-9;});return`<div class="sm mut" style="margin-top:.2rem">Combo: descuenta ${esc(kitTxt(q))}</div>`+(short.length?`<div class="tag bad" style="margin-top:.3rem">Sin stock: ${short.map(x=>esc(pfull(x.p))).join(', ')} quedará en negativo</div>`:'');}return q&&!q.noStock&&qtyIn(l.pid)>q.stock+1e-9?`<div class="tag bad" style="margin-top:.3rem">Sin stock: quedará en negativo (${stockTxt({stock:q.stock-qtyIn(l.pid),unit:q.unit})})</div>`:'';})()}${typeof wsLineInfo==='function'?wsLineInfo(l,i):''}${l.price!==l.list?`<div class="sm warn tag warn" style="margin-top:.3rem">Precio de lista ${money(l.list)} · modificado</div>`:''}${(l.unit!=='u'&&scaleReady())?`<button class="btn sm" data-act="pesar" data-i="${i}">⚖ Pesar</button>`:''}</div>`).join(''):'<p class="mut">Tocá un producto o pasá el lector de código de barras.</p>')+
  `${typeof wsCartBar==='function'?wsCartBar():''}<div class="row" style="margin:.7rem 0"><span class="sp mut">Total</span><span class="total">${money(posTotal())}</span></div>${typeof paCartHTML==='function'?paCartHTML():''}
  <p class="sm ${pos.arca?'':'mut'}">${pos.arca?'Documento: Factura electrónica (el CAE se pide a ARCA al cobrar)':'Documento: Ticket interno — DOCUMENTO NO VÁLIDO COMO FACTURA'}</p>
  <p class="sm mut">Medio elegido: <b>${esc(MET[pos.method]||pos.method)}</b></p>
  <button class="btn gold" style="width:100%;min-height:56px;font-size:1.1rem" data-act="cobrar" ${pos.lines.length?'':'disabled'}>Cobrar (F12)</button>${typeof qtCartBtn==='function'?qtCartBtn():''}${typeof repCartBtn==='function'?repCartBtn():''}
  <div class="row" style="margin-top:.6rem"><button class="btn sm sp" data-act="mov" data-type="ingreso">Ingreso de efectivo</button><button class="btn sm sp" data-act="mov" data-type="egreso">Egreso de efectivo</button>${typeof csSupported==='function'&&csSupported()?'<button class="btn sm sp" data-act="csOpen" title="Abre la vista del carrito para el segundo monitor">Pantalla del cliente</button>':''}</div>`;if(typeof csPush==='function')csPush();}
-A.padd=el=>{const p=prod(el.dataset.id);if(!p)return;const cur=qtyIn(p.id);const step=1;if(!canOver(p)&&cur+step>stockOf(p)){toast('Sin stock suficiente de '+p.name+' (este producto exige stock)',1);return;}if(cur+step>stockOf(p))toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
+A.padd=el=>{const p=prod(el.dataset.id);if(!p)return;const cur=qtyIn(p.id);const step=1;if(!canOver(p)&&cur+step>stockOf(p)){toast('Sin stock suficiente de '+p.name+' (este producto exige stock)',1);return;}if(!p.noStock&&cur+step>stockOf(p))toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
  const L=pos.lines.find(l=>l.pid===p.id);if(L){L.qty+=step;pos.sel=pos.lines.indexOf(L);}else{pos.lines.push({pid:p.id,name:pfull(p),rubro:p.rubro,qty:1,price:p.price,cost:p.cost,unit:p.unit,list:p.price});pos.sel=pos.lines.length-1;}posCart();posFocusSearch();};
 A.prm=el=>{pos.lines.splice(+el.dataset.i,1);pos.sel=pos.lines.length-1;posCart();posFocusSearch();};
 A.prub=el=>{pos.rub=el.dataset.id;$$('[data-act="prub"]').forEach(b=>b.classList.toggle('on',b.dataset.id===pos.rub));posGrid();};
@@ -2778,7 +2778,7 @@ function frPorG(p){if(!p||p.unit!=='u'||(typeof isKit==='function'&&isKit(p)))re
 function frUnits(p){if(frPorG(p))return{chico:'Gr.',grande:'Kg.',big:'gramos',q:[[50,'50 Gr.'],[100,'100 Gr.'],[150,'150 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.']]};return p.unit==='l'?{chico:'Ml.',grande:'Lt.',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'Gr.',grande:'Kg.',big:'kilos',q:[[100,'100 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.'],[750,'¾ Kg.'],[1000,'1 Kg.']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+(frPorG(p)?'porciones':unitLbl(p.unit))+')',1);return false;}
- if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
+ if(!p.noStock&&cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
  const pg=frPorG(p);pos.lines.push(Object.assign({pid:p.id,name:pfull(p),rubro:p.rubro,qty,price:p.price,cost:p.cost,unit:p.unit,list:p.price,src:src||'fraccionado'},pg?{porG:pg,g:Math.round(qty*pg)}:{}));pos.sel=pos.lines.length-1;posCart();
  try{const id=p.id;$$('[data-act="padd"][data-id="'+id+'"]').forEach(x=>{x.classList.remove('p3-hit');void x.offsetWidth;x.classList.add('p3-hit');setTimeout(()=>x.classList.remove('p3-hit'),450);});}catch(e){}
  if(typeof posFocusSearch==='function')posFocusSearch();return true;}
@@ -21692,22 +21692,22 @@ const TK0=typeof DBNAME!=='undefined'&&DBNAME==='rave-almacenrave-v1'?Date.UTC(2
 /* V29.7 · el dueño puede empezar de cero, borrar un ticket de la lista (y deshacerlo) o anotar qué pasó. Va en la Auditoría: ahí no se borra nada y se ve en todos los equipos */
 const desde0=()=>Math.max(TK0,+cfg().desde||0);
 const marcas=()=>{const M={};allAudit().forEach(e=>{if(e.ent!=='ctltk')return;const m=M[e.eid]||(M[e.eid]={tb:0,tn:0});if(e.action==='CONTROL_TICKET_NOTA'){if(e.ts>=m.tn){m.tn=e.ts;m.nota=e.reason||'';}}else if(e.ts>=m.tb){m.tb=e.ts;m.fuera=e.action==='CONTROL_TICKET_BORRADO';m.por=e.reason||'';m.quien=e.user;}});return M;};
-function datos(desde,hasta){const E=allAudit(),MK=marcas(),t00=desde0(),T={},U={},t1=hasta||Infinity;const us=n=>U[n]||(U[n]={n,ven:0,q:0,qv:0,s:0,sv:0,c:0,r:0,rv:0,a:0});
- const vivo=new Set((S.holds||[]).map(h=>h.tk).filter(Boolean));if(pos.ctk&&pos.lines.length)vivo.add(pos.ctk);const pago=new Set();E.forEach(e=>{if(e.eid&&(e.action==='VENTA'||e.action==='PRESUPUESTO'))pago.add(e.eid);});
+function datos(desde,hasta){const E=allAudit(),MK=marcas(),MO={},t00=desde0(),T={},U={},t1=hasta||Infinity;const us=n=>U[n]||(U[n]={n,ven:0,q:0,qv:0,s:0,sv:0,c:0,r:0,rv:0,a:0});
+ const vivo=new Set((S.holds||[]).map(h=>h.tk).filter(Boolean));if(pos.ctk&&pos.lines.length)vivo.add(pos.ctk);const pago=new Set();E.forEach(e=>{if(e.eid&&(e.action==='VENTA'||e.action==='PRESUPUESTO'))pago.add(e.eid);else if(e.action==='TICKET_MOTIVO'&&e.eid)MO[e.eid]=e.reason||'';});
  E.forEach(e=>{if(e.ts<desde||e.ts>=t1)return;const a=e.action,v=+e.nw||0;if(a==='CAJON_ABIERTO')us(e.user).c++;else if(a==='ANULAR_VENTA')us(e.user).a++;else if(a==='REBAJA_SIN_PERMISO'||a==='REBAJA_AUTORIZADA'){const u=us(e.user);u.r++;u.rv+=v;}
   else if(e.ent==='ticket'&&e.ts>=t00&&(SIN.includes(a)||QUI.includes(a))){const k=T[e.eid]||(T[e.eid]={id:e.eid,u:(a==='TICKET_PERDIDO'&&e.reason)||e.user,ts:e.ts,q:[],v:0,p:{},b:null,fin:'',caja:(/caja (\S+)$/.exec(e.detail)||[])[1]||''});k.ts=Math.max(k.ts,e.ts);const it=e.old||'';
    if(SIN.includes(a)){k.fin=a;k.b=[it,v];}else{k.fin=k.fin||a;const n=it.slice(it.indexOf('× ')+2),x=k.p[n];if(!x||v>x[1])k.p[n]=[it,v];}}});
  /* el mismo producto no se cuenta dos veces: si seguía en el ticket cuando se borró, vale lo del final */
  Object.values(T).forEach(k=>{const P=Object.entries(k.p).filter(([n])=>!(k.b&&k.b[0].includes(n))).map(x=>x[1]);if(k.b)P.unshift(k.b);k.q=P.map(x=>x[0]);k.v=P.reduce((x,y)=>x+y[1],0);});
  S.sales.forEach(s=>{if(s.ts>=desde&&s.ts<t1&&s.status!=='anulada'&&s.user)us(s.user).ven++;});
- const sin=[],fuera=[];Object.values(T).forEach(k=>{const mk=MK[k.id]||{};k.nota=mk.nota||'';if(mk.fuera&&!pago.has(k.id)&&!vivo.has(k.id)){k.por=mk.por;k.quien=mk.quien;fuera.push(k);return;}const u=us(k.u);if(pago.has(k.id)||vivo.has(k.id)){u.q++;u.qv+=k.v;}else{u.s++;u.sv+=k.v;sin.push(k);}});
- return{U:Object.values(U).filter(u=>u.ven||u.q||u.s||u.c||u.r||u.a).sort((a,b)=>b.sv-a.sv||b.s-a.s),sin:sin.sort((a,b)=>b.ts-a.ts),fuera:fuera.sort((a,b)=>b.ts-a.ts)};}
+ const sin=[],fuera=[],cor=[];Object.values(T).forEach(k=>{const mk=MK[k.id]||{};k.nota=mk.nota||'';k.mot=MO[k.id]||'';if(mk.fuera&&!pago.has(k.id)&&!vivo.has(k.id)){k.por=mk.por;k.quien=mk.quien;fuera.push(k);return;}const u=us(k.u);if(pago.has(k.id)||vivo.has(k.id)){u.q++;u.qv+=k.v;if(pago.has(k.id))cor.push(k);}else{u.s++;u.sv+=k.v;sin.push(k);}});
+ return{U:Object.values(U).filter(u=>u.ven||u.q||u.s||u.c||u.r||u.a).sort((a,b)=>b.sv-a.sv||b.s-a.s),sin:sin.sort((a,b)=>b.ts-a.ts),cor:cor.sort((a,b)=>b.ts-a.ts),fuera:fuera.sort((a,b)=>b.ts-a.ts)};}
 const ini0=d=>{const x=new Date();x.setHours(0,0,0,0);return x.getTime()-(d-1)*864e5;};
 function resHTML(){const D=datos(ini0(+V.d)),t=k=>D.U.reduce((a,u)=>a+u[k],0);const K=(b,s,m)=>`<div class="card kpi"><b class="${m?'neg':''}">${b}</b><span>${s}</span></div>`;
  return`<div class="row ct-ch" role="group" aria-label="Período">${[['1','Hoy'],['7','7 días'],['30','30 días']].map(([k,n])=>`<button class="btn sm ${V.d===k?'gold':''}" data-act="ctlD" data-d="${k}" aria-pressed="${V.d===k}">${n}</button>`).join('')}${isAdm()?`<span class="sp"></span>${cfg().desde&&cfg().desde>TK0?'<button class="btn sm" data-act="ctlCeroNo">↩️ Deshacer el reinicio</button>':''}<button class="btn sm" data-act="ctlCero">🔄 Empezar de cero</button>`:''}</div>${desde0()>ini0(+V.d)?`<p class="sm mut" style="margin:-.4rem 0 .8rem">Los tickets sin cobrar y corregidos cuentan desde el ${esc(fmtDT(desde0()))}.</p>`:''}
  <div class="grid g4">${K(t('s'),'Tickets sin cobrar · '+money(t('sv')),t('s'))}${K(t('q'),'Corregidos y cobrados')}${K(t('c'),'Cajón abierto sin venta')}${K(t('r'),'Rebajas grandes · '+money(t('rv')))}</div>
  <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Por empleado</h3>${D.U.length?`<div class="tw"><table><thead><tr><th>Empleado</th><th class="r">Ventas</th><th class="r">Sin cobrar</th><th class="r">Importe</th><th class="r">Corregidos</th><th class="r">Cajón</th><th class="r">Rebajas</th><th class="r">Anuladas</th></tr></thead><tbody>${D.U.map(u=>`<tr><td><b>${esc(u.n)}</b></td><td class="r">${u.ven}</td><td class="r">${u.s?`<b class="neg">${u.s}</b>`:0}</td><td class="r">${money(u.sv)}</td><td class="r">${u.q}</td><td class="r">${u.c}</td><td class="r">${u.r}</td><td class="r">${u.a}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Sin movimientos en este período.</p>'}<p class="sm mut">Un ticket sin cobrar no prueba nada por sí solo: el cliente puede haberse arrepentido. Mirá si se repite siempre con la misma persona.</p></div>
- <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Tickets sin cobrar</h3>${D.sin.length?`<div class="tw"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Productos</th><th>Qué pasó</th><th class="r">Importe</th>${isAdm()?'<th></th>':''}</tr></thead><tbody>${D.sin.slice(0,60).map(k=>`<tr><td>${esc(fmtDT(k.ts))}</td><td>${esc(k.u)}${k.caja?' <span class="sm mut">caja '+esc(k.caja)+'</span>':''}</td><td>${esc(k.q.filter(Boolean).join(', '))}</td><td>${COMO[k.fin]||''}${k.nota?`<br><span class="sm mut">📝 ${esc(k.nota)}</span>`:''}</td><td class="r">${money(k.v)}</td>${isAdm()?`<td class="r ct-ac"><button class="btn sm" data-act="ctlNota" data-id="${esc(k.id)}" data-n="${esc(k.nota)}">✏️ Editar</button> <button class="btn sm" data-act="ctlBorra" data-id="${esc(k.id)}" data-v="${k.v}" data-u="${esc(k.u)}">🗑️ Borrar</button></td>`:''}</tr>`).join('')}</tbody></table></div>${D.sin.length>60?`<p class="sm mut">Se muestran los últimos 60 de ${D.sin.length}.</p>`:''}`:'<p class="okbox">No hay tickets sin cobrar.</p>'}</div>${isAdm()&&D.fuera.length?`<details class="card" style="margin-top:1rem"><summary><b>Borrados de la lista (${D.fuera.length})</b></summary><div class="tw" style="margin-top:.7rem"><table data-nosort data-vbt-off class="nocards"><tbody>${D.fuera.slice(0,60).map(k=>`<tr><td>${esc(fmtDT(k.ts))}<br><span class="sm mut">${esc(k.u)} · ${money(k.v)}</span></td><td>${esc(k.q.filter(Boolean).join(', '))}<br><span class="sm mut">${esc(k.por||'Sin motivo')} · borró ${esc(k.quien||'')}</span></td><td class="r"><button class="btn sm" data-act="ctlVuelve" data-id="${esc(k.id)}">↩️ Deshacer</button></td></tr>`).join('')}</tbody></table></div><p class="sm mut">No cuentan en el resumen. En la Auditoría siguen todos.</p></details>`:''}`;}
+ <div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Tickets sin cobrar</h3>${D.sin.length?`<div class="tw"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Productos</th><th>Qué pasó</th>${window.CTL_X?'<th>Motivo</th>':''}<th class="r">Importe</th>${isAdm()||window.CTL_X?'<th></th>':''}</tr></thead><tbody>${D.sin.slice(0,60).map(k=>`<tr><td>${esc(fmtDT(k.ts))}</td><td>${esc(k.u)}${k.caja?' <span class="sm mut">caja '+esc(k.caja)+'</span>':''}</td><td>${esc(k.q.filter(Boolean).join(', '))}</td><td>${COMO[k.fin]||''}${k.nota?`<br><span class="sm mut">📝 ${esc(k.nota)}</span>`:''}</td>${window.CTL_X?`<td>${CTL_X.mot(k)}</td>`:''}<td class="r">${money(k.v)}</td>${isAdm()?`<td class="r ct-ac">${window.CTL_X?CTL_X.ver(k)+' ':''}<button class="btn sm" data-act="ctlNota" data-id="${esc(k.id)}" data-n="${esc(k.nota)}">✏️ Editar</button> <button class="btn sm" data-act="ctlBorra" data-id="${esc(k.id)}" data-v="${k.v}" data-u="${esc(k.u)}">🗑️ Borrar</button></td>`:window.CTL_X?`<td class="r ct-ac">${CTL_X.ver(k)}</td>`:''}</tr>`).join('')}</tbody></table></div>${D.sin.length>60?`<p class="sm mut">Se muestran los últimos 60 de ${D.sin.length}.</p>`:''}`:'<p class="okbox">No hay tickets sin cobrar.</p>'}</div>${window.CTL_X?CTL_X.cor(D):''}${isAdm()&&D.fuera.length?`<details class="card" style="margin-top:1rem"><summary><b>Borrados de la lista (${D.fuera.length})</b></summary><div class="tw" style="margin-top:.7rem"><table data-nosort data-vbt-off class="nocards"><tbody>${D.fuera.slice(0,60).map(k=>`<tr><td>${esc(fmtDT(k.ts))}<br><span class="sm mut">${esc(k.u)} · ${money(k.v)}</span></td><td>${esc(k.q.filter(Boolean).join(', '))}<br><span class="sm mut">${esc(k.por||'Sin motivo')} · borró ${esc(k.quien||'')}</span></td><td class="r"><button class="btn sm" data-act="ctlVuelve" data-id="${esc(k.id)}">↩️ Deshacer</button></td></tr>`).join('')}</tbody></table></div><p class="sm mut">No cuentan en el resumen. En la Auditoría siguen todos.</p></details>`:''}`;}
 const mkT=(ac,id,det,por)=>{audit(ac,det,{ent:'ctltk',eid:id,old:'',nw:'',reason:String(por||'').replace(/[<>]/g,'').trim().slice(0,160)});save();rerender();};
 const MOT=['Era una prueba','Consulta de precio','El cliente se arrepintió','Se cobró en otro ticket'];
 A.ctlBorra=el=>{if(!isAdm())return;const{id,v,u}=el.dataset;modal('Borrar de la lista',`<p>Ticket de ${esc(u||'')} por <b>${money(+v||0)}</b>. Deja de contar en el resumen. Lo podés deshacer cuando quieras.</p><label for="ct-mo2">Motivo</label><select id="ct-mo2">${MOT.map(m=>`<option>${m}</option>`).join('')}<option value="">Otro</option></select>`,{okText:'Borrar',onOk:()=>{mkT('CONTROL_TICKET_BORRADO',id,'Ticket sin cobrar de '+(u||'')+' · '+money(+v||0)+' · fuera del control',val('ct-mo2')||'Otro');toast('Borrado de la lista. Para volver atrás: «Borrados de la lista».');}});};
@@ -21743,8 +21743,382 @@ let listo=0;
 const st=document.createElement('style');st.id='ctl-css';st.textContent=`.ct-b{display:grid;grid-template-columns:auto 6.5rem 1fr;gap:.45rem .8rem;align-items:center}.ct-b label{margin:0;font-weight:700;white-space:nowrap}.ct-b input{margin:0;text-align:center;font-size:1.05rem}.ct-b span{text-align:right;font-variant-numeric:tabular-nums}.ct-t{font-size:1.05rem;margin:1rem 0 0;display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;flex-wrap:wrap}.ct-t b{font-size:1.6rem;font-variant-numeric:tabular-nums}.ct-rev{margin:0 0 1rem;border-left:4px solid var(--gold,#ff841a)}.ct-rev td.r,.ct-ch~.card td.r{white-space:nowrap}.ct-ch{gap:.4rem;margin:0 0 1rem;flex-wrap:wrap}
 .ct-d{all:unset;box-sizing:border-box;display:block;margin:.25rem 0 0 auto;font-size:.78rem;line-height:1.35;opacity:.85;cursor:pointer;text-decoration:underline dotted;text-align:right;max-width:15rem}.ct-d:focus-visible{outline:3px solid var(--gold,#ff841a)}.ct-dp{font-size:.74rem!important;opacity:.85;white-space:normal}
 .ct-ac{white-space:nowrap}.ct-l ul{list-style:none;padding:0;margin:.6rem 0;display:flex;flex-wrap:wrap;gap:.4rem}.ct-l li.ok{opacity:.65}.ct-l button{white-space:normal;text-align:left}`;document.head.appendChild(st);
-window.CTL={rolVe,separar,cfg,datos,porRevisar,ciego,gest,on,medios,perdidos};
+window.CTL={tid,rolVe,separar,cfg,datos,porRevisar,ciego,gest,on,medios,perdidos};
 })();
+
+/* ===== V29.17 · Tickets sin cobrar: motivo obligatorio y detalle completo =====
+   - Borrar la operación o quitar el último producto pide el motivo antes. Si se cerró el sistema o se descartó una pausa, se le pide a
+     quien atendía apenas el ticket queda sin cobrar (o al volver a entrar) y no se puede saltear.
+   - «Ver detalle»: hora de cada paso con segundos, quién, productos, importes, motivo y las ventas de esa persona alrededor de esa hora.
+   El motivo va en la Auditoría (TICKET_MOTIVO): encadenado, sincronizado y sin borrar nada. */
+(function(){
+if(typeof A==='undefined'||!window.CTL||!CTL.tid||window.CTL_X)return;
+const M=['El cliente se arrepintió','No le alcanzó la plata','Me equivoqué al marcar','Era una consulta de precio','Se cobró en otro ticket','Era una prueba'];
+const limpio=s=>String(s||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,160);
+const hms=t=>new Intl.DateTimeFormat('es-AR',{timeZone:(S.cfg&&S.cfg.tz)||'America/Argentina/Salta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(t));
+const elige=`<fieldset class="mt-f"><legend>Motivo (obligatorio)</legend>${M.concat('Otro').map((m,i)=>`<label class="mt-o"><input type="radio" name="mt" value="${i<M.length?esc(m):'*'}"> <span>${esc(m)}</span></label>`).join('')}</fieldset><div id="mt-x" hidden><label for="mt-t">Contá qué pasó</label><input id="mt-t" maxlength="160" autocomplete="off"></div>`;
+function pide(tit,cuerpo,ok,cb,op){const w=modal(tit,cuerpo+elige,Object.assign({okText:ok,onOk:w=>{const r=w.querySelector('[name=mt]:checked');if(!r)return w._err('Elegí un motivo: es obligatorio.'),false;const v=r.value==='*'?limpio(w.querySelector('#mt-t').value):r.value;if(v.length<4)return w._err('Escribí qué pasó (4 letras o más).'),w.querySelector('#mt-t').focus(),false;return cb(v);}},op||{}));w.classList.add('mt-w');
+ w.addEventListener('change',e=>{if(e.target.name!=='mt')return;w._err('');const o=e.target.value==='*';w.querySelector('#mt-x').hidden=!o;if(o)w.querySelector('#mt-t').focus();});return w;}
+const anota=(id,v,it)=>audit('TICKET_MOTIVO',v+(it?' · '+it:''),{ent:'ticket',eid:id,old:it||'',reason:v});
+const items=L=>L.map(x=>numAR(x.qty,3)+' × '+x.name).join(', ');
+const ul=L=>`<ul class="mt-l">${L.map(x=>`<li><span>${esc(numAR(x.qty,3)+' × '+x.name)}</span><b>${money(Math.round(x.qty*x.price))}</b></li>`).join('')}</ul>`;
+/* borrar todo */
+{const _c=A.pclear;A.pclear=function(){if(!CTL.on()||!user)return _c.apply(this,arguments);if(!pos.lines.length)return;
+ pide('Borrar la operación',`<p>Se descartan todos los productos sin cobrar. Queda registrado.</p>${ul(pos.lines)}`,'Borrar sin cobrar',v=>{if(!pos.lines.length)return;const id=CTL.tid(),it=items(pos.lines);audit('BORRAR_OPERACION',pos.lines.length+' líneas · '+money(posTotal()));anota(id,v,it);pos.lines=[];pos.sel=-1;pos.cust='';pos.chanSet=null;pos.coupon='';posCart();});};}
+/* quitar el último producto deja el ticket sin cobrar: también pide motivo */
+{const _p=A.prm;A.prm=function(el){const L=pos.lines[+el.dataset.i];if(!CTL.on()||!user||!L||pos.lines.length>1)return _p.apply(this,arguments);const yo=this;
+ pide('Quitar el único producto',`<p>El ticket queda vacío y sin cobrar. Queda registrado.</p>${ul([L])}`,'Quitar',v=>{const i=pos.lines.indexOf(L);if(i<0)return;const id=CTL.tid(),it=items([L]);_p.call(yo,{dataset:{i:String(i)}});anota(id,v,it);});};}
+/* lo que quedó sin cobrar por otro camino: se pregunta a quien atendía */
+let pre=0;
+function falta(){try{if(!user||!CTL.on()||pos.lines.length||document.querySelector('#modal-root .ov')||Date.now()-pre<1500)return;pre=Date.now();const k=CTL.datos(Date.now()-3*864e5).sin.filter(x=>x.u===user.name&&!x.mot&&!x.nota).pop();if(!k)return;
+ const w=pide('Quedó un ticket sin cobrar',`<p>El <b>${esc(fmtDT(k.ts))}</b>, atendiendo vos, no se cobró esto por <b>${money(k.v)}</b>:</p><p>${esc(k.q.filter(Boolean).join(', '))}</p>`,'Guardar motivo',v=>{anota(k.id,v,k.q.filter(Boolean).join(', '));toast('Gracias, quedó anotado');if(curScreen==='control')setTimeout(rerender,0);},{noCancel:true});w.dataset.falta=k.id;}catch(e){console.error('motivo',e);}}
+setInterval(falta,15000);{const _s=showPanel;showPanel=function(){const r=_s.apply(this,arguments);setTimeout(falta,1200);return r;};}
+{const _a=audit;audit=function(ac){const r=_a.apply(this,arguments);if(ac==='TICKET_ESPERA_DESCARTADO')setTimeout(()=>{pre=0;falta();},250);return r;};}
+/* detalle */
+const T={TICKET_QUITADO:'Quitó del ticket',TICKET_MENOS:'Bajó la cantidad',BORRAR_OPERACION:'Borró todo el ticket',TICKET_BORRADO:'Borró todo el ticket',TICKET_PERDIDO:'Se cerró el sistema con productos cargados',TICKET_ESPERA_DESCARTADO:'Descartó el ticket en pausa',TICKET_MOTIVO:'Motivo',VENTA:'Se cobró',PRESUPUESTO:'Se guardó como presupuesto',REBAJA_AUTORIZADA:'Rebaja autorizada',REBAJA_SIN_PERMISO:'Rebaja sin permiso',CONTROL_TICKET_NOTA:'Nota del dueño',CONTROL_TICKET_BORRADO:'El dueño lo sacó de la lista',CONTROL_TICKET_DEVUELTO:'El dueño lo devolvió a la lista'};
+const nomb=s=>String(s||'').replace(/^[\d.,]+ × /,'');
+A.ctlVer=el=>{const id=el.dataset.id,D=CTL.datos(0),k=D.sin.concat(D.cor,D.fuera).find(x=>x.id===id);if(!k||!SCREENS.control.show())return;const E=allAudit().filter(e=>e.eid===id&&(e.ent==='ticket'||e.ent==='ctltk')).sort((a,b)=>a.ts-b.ts),N=k.q.flatMap(x=>String(x||'').split(/, (?=[\d.,]+ × )/)).map(nomb).filter(Boolean),cob=D.cor.includes(k)&&E.some(e=>e.action==='VENTA');
+ const V=S.sales.filter(s=>s.user===k.u&&s.status!=='anulada'&&Math.abs(s.ts-k.ts)<=15*6e4).sort((a,b)=>a.ts-b.ts),mis=s=>(s.items||[]).some(i=>N.includes(i.name)),F=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;const eq=!cob&&V.find(s=>s.ts>=k.ts-6e4&&mis(s));
+ modal(cob?'Ticket corregido y cobrado':'Ticket sin cobrar',`<dl class="mt-d">${F('Cuándo',esc(fmtDT(k.ts).slice(0,8))+' a las '+hms(k.ts))}${F('Quién',esc(k.u)+(k.caja?' · caja '+esc(k.caja):''))}${F(cob?'Importe quitado':'Importe',money(k.v))}${F('Qué pasó',esc(T[k.fin]||''))}${F('Motivo',k.mot?esc(k.mot):cob?'No hace falta: se cobró':'<span class="tag bad">Todavía sin motivo</span>')}${k.nota?F('Nota del dueño',esc(k.nota)):''}</dl>
+ <h4>${cob?'Lo que se quitó':'Productos'}</h4><p>${esc(k.q.filter(Boolean).join(', '))||'Sin detalle'}</p><h4>Paso a paso</h4><ol class="mt-t">${E.map(e=>`<li><time>${hms(e.ts)}</time><div><b>${esc(T[e.action]||e.action)}</b>${e.user&&e.user!==k.u?' <span class="mut">('+esc(e.user)+')</span>':''}<br><span>${esc(e.ent==='ctltk'||e.action==='TICKET_MOTIVO'?(e.reason||''):e.action==='VENTA'||e.action==='PRESUPUESTO'||/^REBAJA/.test(e.action)?e.detail:e.old||e.detail)}${e.ent==='ticket'&&+e.nw>0&&!/^REBAJA/.test(e.action)?' · '+money(+e.nw):''}</span></div></li>`).join('')}</ol>
+ <h4>Ventas de ${esc(k.u)} cerca de esa hora</h4>${eq?`<p class="okbox">A las ${hms(eq.ts)} cobró una venta con el mismo producto: puede ser el mismo cliente.</p>`:''}${V.length?`<ol class="mt-t">${V.map(s=>`<li><time>${hms(s.ts)}</time><div><b>${money(s.total)}</b> <span class="mut">venta ${esc(s.n)}</span>${mis(s)?' <span class="tag ok">mismo producto</span>':''}<br><span>${esc(items(s.items||[]))}</span></div></li>`).join('')}</ol>`:'<p class="mut">No cobró ninguna venta 15 minutos antes ni después.</p>'}`,{ok:false,cancelText:'Cerrar',wide:true});};
+const ver=k=>`<button class="btn sm" data-act="ctlVer" data-id="${esc(k.id)}">🔎 Ver detalle</button>`;
+window.CTL_X={ver,mot:k=>k.mot?esc(k.mot):'<span class="tag bad">Sin motivo</span>',cor:D=>D.cor.length?`<div class="card" style="margin-top:1rem"><h3 style="margin-top:0">Corregidos y cobrados</h3><p class="sm mut">Se quitó algo del ticket y después se cobró el resto.</p><div class="tw"><table><thead><tr><th>Cuándo</th><th>Quién</th><th>Lo que se quitó</th><th class="r">Importe</th><th></th></tr></thead><tbody>${D.cor.slice(0,60).map(k=>`<tr><td>${esc(fmtDT(k.ts))}</td><td>${esc(k.u)}</td><td>${esc(k.q.filter(Boolean).join(', '))}</td><td class="r">${money(k.v)}</td><td class="r ct-ac">${ver(k)}</td></tr>`).join('')}</tbody></table></div>${D.cor.length>60?`<p class="sm mut">Se muestran los últimos 60 de ${D.cor.length}.</p>`:''}</div>`:'',falta:()=>{pre=0;falta();}};
+const s=document.createElement('style');s.textContent=`.mt-f{border:0;padding:0;margin:1rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;min-width:0}.mt-f legend{font-weight:700;padding:0;margin-bottom:.5rem}.mt-o{display:flex!important;align-items:center;gap:.6rem;margin:0!important;border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;min-height:48px;cursor:pointer;font-weight:600}.mt-o input{flex:none;margin:0;width:1.15rem;height:1.15rem;min-height:0}.mt-o:has(:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}.mt-l{list-style:none;margin:0;padding:0;max-height:9.5rem;overflow:auto}.mt-l li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--line)}.mt-l b{white-space:nowrap}
+.mt-d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem 1rem;margin:0}.mt-d dt{color:var(--mut);font-size:.82rem}.mt-d dd{margin:.1rem 0 0;font-weight:700}.mt-t{list-style:none;margin:.3rem 0 0;padding:0}.mt-t li{display:grid;grid-template-columns:5.2rem 1fr;gap:.6rem;padding:.5rem 0;border-top:1px solid var(--line)}.mt-t time{font-variant-numeric:tabular-nums;font-weight:700}.mt-t div{min-width:0;overflow-wrap:anywhere}
+.mt-w[data-falta] .dlg>h3 button,.mt-w[data-falta] .dlg>button{display:none!important}.ct-ac .btn{margin:.15rem 0}@media(max-width:600px){.mt-f{grid-template-columns:1fr}.mt-o{min-height:44px;padding:.4rem .7rem}.mt-d{grid-template-columns:1fr 1fr}}`;document.head.appendChild(s);
+})();
+
+/* ===== VOZ (V29.13) · texto hablado o escrito → números, fechas, horas e importes. No conoce el rubro.
+   Lo usan «Manos libres» (capa medicina) y «Turnos por WhatsApp» (p82), y también corre en el servidor
+   (supabase/functions/canales/turnos-nucleo.js, que se genera con tools/turnos-sync.sh). Funciones puras. ===== */
+const VOZ=(function(){
+const fold=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const U={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29},
+ D={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90},C={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+/* «treinta y seis» → 36 · «ciento veinte mil» → 120000 · «35 mil» → 35000 · «35.000» → 35000. «un», «una» sueltos quedan como palabra */
+function num(t){let s=fold(t).replace(/\$/g,' ').replace(/\b(\d{1,3})((?:\.\d{3})+)\b/g,(m,a,b)=>a+b.replace(/\./g,'')).replace(/(\d),(\d)/g,'$1.$2').replace(/[¿?¡!;:"«»()]/g,' ').replace(/[,.](?=\s|$)/g,' , ');
+ const T=s.split(/\s+/).filter(Boolean),out=[];let i=0;
+ while(i<T.length){let tot=0,cur=0,ok=false,j=i,last='';
+  for(;j<T.length;j++){const w=T[j];if(w in C&&!(last&&last!=='mil'&&last!=='M')){cur+=C[w];last='C';ok=true;}
+   else if(w in D&&!['D','U','N'].includes(last)){cur+=D[w];last='D';ok=true;}
+   else if(w==='y'&&last==='D'&&U[T[j+1]]>0&&U[T[j+1]]<10){cur+=U[T[++j]];last='U';}
+   else if(w in U&&!['D','U','N'].includes(last)){if(U[w]===1&&w!=='veintiun'&&!ok&&!/^(mil|millon)/.test(T[j+1]||''))break;cur+=U[w];last='U';ok=true;}
+   else if(/^\d+(\.\d+)?$/.test(w)&&!ok){cur=+w;last='N';ok=true;}
+   else if(w==='mil'&&last!=='mil'){tot+=(cur||1)*1000;cur=0;last='mil';ok=true;}
+   else if(/^mill(on|ones)$/.test(w)&&ok){tot+=(cur||1)*1e6;cur=0;last='M';}
+   else break;}
+  if(ok&&j>i){out.push(String(Math.round((tot+cur)*100)/100));i=j;}else out.push(T[i++]);}
+ return out.join(' ');}
+const DS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* texto ya pasado por num() → 'AAAA-MM-DD' o '' */
+function fecha(t,base){const b=new Date(base),d=new Date(b.getFullYear(),b.getMonth(),b.getDate(),12);let m;const mas=n=>{d.setDate(d.getDate()+n);return key(d);};
+ if((m=t.match(/\b(?:en|dentro de) (\d+|una?) (dia|semana|mes)(?:e?s)?\b/))){const n=/^una?$/.test(m[1])?1:+m[1];if(m[2]==='mes'){d.setMonth(d.getMonth()+n);return key(d);}return mas(n*(m[2]==='semana'?7:1));}
+ if(/\bpasado manana\b/.test(t))return mas(2);if(/(^|[^a] )\bmanana\b/.test(t.replace(/\b(?:de|por|a) la manana\b/g,'')))return mas(1);if(/\bhoy\b/.test(t))return key(d);
+ if((m=t.match(new RegExp('\\b(\\d{1,2}) de ('+MS.join('|')+')\\b')))){const y=new Date(b.getFullYear(),MS.indexOf(m[2]),+m[1],12);if(y<d)y.setFullYear(y.getFullYear()+1);return key(y);}
+ if((m=t.match(new RegExp('\\b('+DS.join('|')+')\\b')))){let n=(DS.indexOf(m[1])-d.getDay()+7)%7||7;return mas(n);}
+ if((m=t.match(/\b(?:el|dia) (\d{1,2})\b(?! ?(?:y|:|de))/))&&+m[1]>=1&&+m[1]<=31){const y=new Date(b.getFullYear(),b.getMonth(),+m[1],12);if(y<d)y.setMonth(y.getMonth()+1);return key(y);}
+ return '';}
+/* «a las 4 y cuarto», «16 30», «5 menos cuarto» → minutos; antes de abrir se entiende de la tarde */
+function hora(t,abre){const m=t.match(/\ba las? (\d{1,2})(?: ?(?::|y) ?(\d{1,2}|media|cuarto)| (\d{2})\b| menos (cuarto|\d{1,2}))?/)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(!m)return null;let h=+m[1],x=m[2]||m[3]||'',q=x==='media'?30:x==='cuarto'?15:+x||0;if(m[4])q=-(m[4]==='cuarto'?15:+m[4]);let r=h*60+q;if(h>23||q>59)return null;if((/de la (tarde|noche)/.test(t)||(!/de la manana/.test(t)&&r<abre))&&h<12)r+=720;return r;}
+return{fold,num,fecha,hora};})();
+
+/* ===== TWN · turnos por mensaje, NÚCLEO COMPARTIDO (V29.13) =====
+   El mismo código corre en el sistema (p83) y en el servidor (supabase/functions/canales). Por reglas, sin IA y sin costo. Funciones puras:
+   paso(foto, sesion, texto, quien) → {ok, msg, ses, acc, persona}
+     ok=false  el mensaje no es de turnos: que siga el asistente o una persona.
+     acc       {k:'alta'|'cambio'|'baja'|'conf', id, tid, …}: quien llama la aplica en la agenda real ANTES de mandar msg; si el lugar se ocupó, usa falla().
+   foto = lo que se puede ofrecer (sin nombres ni teléfonos): servicios, profesionales, horario, lugares ocupados.
+   Hora de Argentina siempre (UTC−3), corra donde corra. */
+const TWN=(function(){
+const fold=s=>VOZ.fold(s).replace(/[^a-z0-9ñ:.,$+/ -]/g,' ').replace(/\s+/g,' ').trim();
+const DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const p2=n=>String(n).padStart(2,'0'),hm=t=>p2(Math.floor(t/60))+':'+p2(t%60);
+const reloj=ms=>{const s=new Date(ms-108e5).toISOString();return{day:s.slice(0,10),min:+s.slice(11,13)*60+ +s.slice(14,16)};};
+const med=d=>new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),12);
+const dow=d=>med(d).getDay();
+const mas=(d,n)=>{const x=med(d);x.setDate(x.getDate()+n);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());};
+const dif=(a,b)=>Math.round((med(b)-med(a))/864e5);
+const dl=(d,w)=>{const n=dif(w.day,d);return(n===0?'hoy ':n===1?'mañana ':'')+DS[dow(d)]+' '+(+d.slice(8))+'/'+(+d.slice(5,7));};
+const plata=c=>'$ '+String(Math.round(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+/* huella corta del teléfono (con el comercio como sal): para reconocer los turnos propios sin publicar el número */
+function clave(tel,sal){const d=String(tel||'').replace(/\D/g,'').slice(-10);if(d.length<8)return'';let a=0xdeadbeef,b=0x41c6ce57;const s=(sal||'')+'|'+d;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);}
+/* suma a la foto lo que se tomó después de publicarla. tomas: [{id,k,tid,rec,day,t,dur,svc,c,cl}] en orden */
+function fundir(f,T){f=JSON.parse(JSON.stringify(f||{}));f.ocu=f.ocu||[];f.tur=f.tur||[];const he=new Set(f.hechas||[]);
+ (T||[]).forEach(x=>{if(he.has(x.id))return;const v=f.tur.find(t=>t.id===x.tid);
+  if(x.k==='conf'){if(v)v.st='conf';return;}
+  if(x.k!=='alta'||v){f.ocu=f.ocu.filter(o=>o[4]!==x.tid);if(v){const c=(f.clases||[]).find(c=>c.id===v.rec);if(c)c.n--;f.tur=f.tur.filter(t=>t!==v);}}
+  if(x.k!=='baja'){const cl=(f.clases||[]).find(c=>c.id===x.rec);if(cl)cl.n++;else f.ocu.push([x.rec,x.day,x.t,x.dur,x.tid]);f.tur.push({id:x.tid,k:x.cl||'',c:x.c||'',day:x.day,t:x.t,dur:x.dur,svc:x.svc,rec:x.rec,st:x.k==='alta'?f.conf||'conf':'conf'});}});return f;}
+
+/* ---------- lugares libres ---------- */
+/* feriados nacionales de fecha fija; los móviles y el cierre propio se cargan en «días cerrados» */
+const FER=['01-01','03-24','04-02','05-01','05-25','06-20','07-09','12-08','12-25'];
+const svcDe=(f,id)=>(f.svcs||[]).find(s=>s.id===id)||null,recDe=(f,id)=>(f.rec||[]).find(r=>r.id===id)||null;
+function libres(f,q,day,w){const ant=f.ant==null?60:f.ant,mi=day===w.day?w.min+ant:day===mas(w.day,1)?w.min+ant-1440:0;if(day<w.day||dif(w.day,day)>(f.dias||14)||(f.cerr||[]).includes(day)||(f.fer&&FER.includes(day.slice(5))))return[];
+ if(f.clases)return f.clases.filter(c=>c.svc===q.svc&&c.day===day&&c.t>=mi&&c.n<c.cap).sort((a,b)=>a.t-b.t).map(c=>({day,t:c.t,rec:c.id}));
+ const s=svcDe(f,q.svc),dur=s?s.d:30,H=(f.hor||{})[dow(day)]||[],R=(f.rec||[]).filter(r=>(!q.rec||r.id===q.rec)&&(!q.suc||!r.suc||r.suc===q.suc)),out=[],O=(f.ocu||[]).filter(o=>o[1]===day&&o[4]!==q.no);
+ const carga=r=>O.filter(o=>o[0]===r.id).length;
+ H.forEach(([a,b])=>{for(let t=a;t+dur<=b;t+=f.paso||15){if(t<mi)continue;const L=R.filter(r=>O.filter(o=>o[0]===r.id&&t<o[2]+o[3]+(f.buf||0)&&o[2]<t+dur+(f.buf||0)).length<(r.cap||1));if(L.length)out.push({day,t,rec:L.sort((x,y)=>carga(x)-carga(y))[0].id});}});return out;}
+const otro=(L,v)=>v?L.filter(x=>x.day!==v.day||x.t!==v.t||x.rec!==v.rec):L;
+const enFr=(L,fr)=>fr==='m'?L.filter(x=>x.t<780):fr==='t'?L.filter(x=>x.t>=780&&x.t<1200):fr==='n'?L.filter(x=>x.t>=1140):L;
+const media=(L,n)=>{const E=L.filter(x=>x.t%30===0);return E.length>=n?E:L;};
+const reparte=(L,n)=>{if(L.length<=n)return L;L=media(L,n);const o=[];for(let i=0;i<n;i++)o.push(L[Math.round(i*(L.length-1)/(n-1))]);return o;};
+/* '' si ese día se atiende; si no, por qué */
+function cerrado(f,d,t){if(f.clases)return'';if((f.cerr||[]).includes(d)||(f.fer&&FER.includes(d.slice(5))))return'dia';const H=(f.hor||{})[dow(d)]||[];if(!H.length)return'dia';return t!=null&&!H.some(([a,b])=>t>=a&&t<b)?'hora':'';}
+/* 6 opciones: del día pedido, o repartidas en los próximos 3 días con lugar */
+function ofrece(f,q,w){if(q.day){const L=enFr(otro(libres(f,q,q.day,w),q.igual),q.fr);if(L.length){if(q.t!=null)return L.slice().sort((a,b)=>Math.abs(a.t-q.t)-Math.abs(b.t-q.t)).slice(0,5).sort((a,b)=>a.t-b.t);return reparte(L,6);}}
+ const o=[];let n=0,d=q.day&&q.day>=w.day?q.day:w.day;for(let i=0;i<=(f.dias||14)&&n<3;i++){const L=enFr(otro(libres(f,q,mas(d,i),w),q.igual),q.fr);if(L.length){n++;o.push(...reparte(q.t!=null?media(L,2).slice().sort((a,b)=>Math.abs(a.t-q.t)-Math.abs(b.t-q.t)).slice(0,2).sort((a,b)=>a.t-b.t):L,2));}}return o;}
+
+/* ---------- entender ---------- */
+const VAC=new Set('para con por una uno del las los que quiero quisiera turno hacer hacerme sacar the mi me de la el en y o a al un es servicio consulta'.split(' '));
+const pal=s=>fold(s).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2&&!VAC.has(w));
+const raiz=w=>w.length>4?w.replace(/(es|s|ar|arme|o|a|e)$/,''):w;
+/* servicios que calzan con lo escrito; vacío si ninguno */
+function buscaSvc(f,t){const T=pal(t).map(raiz);const cons=/\bconsulta\b/.test(t);let P=(f.svcs||[]).map(s=>{const N=[...new Set(pal(s.n).map(raiz))],K=(s.k||[]).map(fold);let h=N.filter(n=>T.some(x=>x===n||(n.length>3&&x.length>3&&(x.startsWith(n)||n.startsWith(x))))).length;if(K.some(k=>k&&(' '+t+' ').includes(' '+k+' ')))h+=2;if(cons&&/consulta/.test(fold(s.n)))h+=1;return{s,h,m:N.length-h};}).filter(x=>x.h>0);
+ if(!P.length)return[];const h=Math.max(...P.map(x=>x.h));P=P.filter(x=>x.h===h);const m=Math.min(...P.map(x=>x.m));if(m<=0)P=P.filter(x=>x.m===m);return P.map(x=>x.s);}
+function buscaRec(f,t){const T=new Set(t.split(/[^a-z0-9ñ]+/));return(f.rec||[]).filter(r=>r.ver!==false&&pal(r.n).filter(w=>w.length>2&&!/^(dra?|lic|klg[oa]|ejemplo)$/.test(w)).some(w=>T.has(w)));}
+const buscaSuc=(f,t)=>(f.sucs||[]).filter(s=>pal(s.n).some(w=>!/^(sucursal|local|sede)$/.test(w)&&(' '+t+' ').includes(' '+w+' ')));
+function hora(t,f,suelta){const ab=Math.min(1439,...Object.values(f.hor||{}).flat().map(x=>x[0]),...(f.clases||[]).map(c=>c.t));let h=VOZ.hora(t,ab);if(h!=null)return h;let m=t.match(/\b(\d{1,2})(?:[:.](\d{2}))? ?(?:hs?|horas)\b/)||t.match(/\b(\d{1,2})[:.](\d{2})\b/)||t.match(/\b(?:tipo|las|sobre las|cerca de las) (\d{1,2})()\b/)||t.match(/\b(\d{1,2})() de la (?:tarde|noche|manana)\b/)||(suelta&&t.match(/(?:^|\s)(\d{1,2})()$/));if(!m)return null;let r=+m[1]*60+(+m[2]||0);if(+m[1]>23||(+m[2]||0)>59)return null;if(+m[1]<12&&(/de la (tarde|noche)/.test(t)||(!/de la manana/.test(t)&&r<ab)))r+=720;return r;}
+const franja=t=>/\b(?:a|por|de) la manana\b|\btemprano\b|\bmediodia\b/.test(t)?'m':/\btarde\b/.test(t)?'t':/\bnoche\b/.test(t)?'n':'';
+function fecha(t,w){let m=t.match(/\b(\d{1,2})[/-](\d{1,2})\b/);if(m&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12){let y=+w.day.slice(0,4);let k=y+'-'+p2(m[2])+'-'+p2(m[1]);if(k<w.day)k=(y+1)+k.slice(4);return k;}return VOZ.fecha(t,med(w.day).getTime());}
+const SI=/^(si|sii+|sip|dale|ok|oka|okey|listo|perfecto|confirmo|confirmar|confirmado|de una|bueno|genial|correcto|esta bien|va|1|👍)\b/,NO=/^(no|nop|mejor no|2|cancelar?|deja|dejalo)\b/;
+const PERSONA=/\b(persona|humano|alguien|recepcion|secretaria|encargad[oa]|asesor|operador|llamen|llamame)\b/;
+const URG=/dolor (?:muy )?(?:fuerte|intenso|insoportable|de pecho|en el pecho)|no (?:puedo|puede) respirar|falta (?:de|el) aire|sangr[ao]|hemorragia|desmay|convuls|emergencia|infarto|\bacv\b|perdio el conocimiento/;
+const PIDE=/\b(turnos?|citas?|reserv\w*|agend\w*|anot(?:ame|arme|ar))\b|\b(?:hay|tenes|tienen|tendran|tendrias) (?:algun )?(?:lugar|horarios?|disponib\w*|cupos?)\b|\bme (?:pueden|podes|podrian) atender\b/;
+const VER=/\b(?:cuando|a que hora|que dia)\b.*\b(?:tengo|era|es|tenia)\b.*\bturno\b|\b(?:mi|mis) turnos?\b|\btengo turno\b/;
+const BAJA=/\b(cancel\w*|anul\w*|no (?:puedo|voy a poder|voy a|podre) (?:ir|asistir|llegar)|no voy|dar de baja|suspend\w*)\b/;
+const CAMB=/\b(cambi\w*|reprogram\w*|mover|pasar(?:lo|me)?|posterg\w*|adelant\w*|correr)\b/;
+
+/* ---------- conversación ---------- */
+const nu=ms=>({ts:ms,st:'',modo:'',svc:'',suc:'',rec:'',day:'',t:null,fr:'',nom:'',ext:'',op:null,err:0,hum:0,ref:''});
+function paso(f,ses,texto,q){q=q||{};const ms=q.ahora||Date.now(),w=reloj(ms),raw=String(texto||'').replace(/\s+/g,' ').trim().slice(0,400);
+ let s=ses&&ms-ses.ts<72e5?JSON.parse(JSON.stringify(ses)):nu(ms);if(ses&&ses.hum&&ms-ses.hum<144e5)s.hum=ses.hum;s.ts=ms;
+ const no=()=>({ok:false,ses:s}),di=(msg,x)=>Object.assign({ok:true,msg,ses:s},x||{});
+ if(!f||!f.on||!raw)return no();
+ const t=fold(raw),n=VOZ.num(raw).replace(/ , ?$/,'').trim(),vivo=!!s.st;
+ const sinF=z=>z.replace(/\b\d{1,2}[/-]\d{1,2}\b/g,' '),hx=su=>{const h=hora(sinF(n),f,su);return h!=null?h:hora(sinF(t),f,false);};
+ const mios=(f.tur||[]).filter(x=>((q.conv&&x.c===q.conv)||(q.verif&&q.k&&x.k===q.k))&&(x.day>w.day||(x.day===w.day&&x.t>w.min))).sort((a,b)=>(a.day+hm(a.t)).localeCompare(b.day+hm(b.t)));
+ const persona=m=>{const h=nu(ms);h.hum=ms;s=h;return di(m||'Te paso con una persona del equipo. En un momento te responden por acá. 🙌',{persona:true});};
+ if(f.salud&&URG.test(t)&&(vivo||!s.hum))return persona('Si es una emergencia llamá al 911 o andá ahora a la guardia más cercana; no esperes un turno por acá.\n\nYa le aviso al equipo para que te conteste.');
+ if(s.hum)return no();
+ const nomSvc=id=>(svcDe(f,id)||{n:'Turno'}).n,nomRec=id=>{const r=recDe(f,id);return r&&r.ver!==false?r.n:'';};
+ const tl=x=>dl(x.day,w)+' a las '+hm(x.t)+' · '+nomSvc(x.svc)+(nomRec(x.rec)?' con '+nomRec(x.rec):'');
+ const lista=(L,tx)=>L.map((x,i)=>(i+1)+'. '+tx(x)).join('\n');
+ const pregunta=(st,msg,op)=>{s.st=st;s.op=op||null;s.err=0;return di(msg);};
+ const elegido=()=>{const m=/^(?:la |el |opcion |numero |nro )?(\d{1,2})(?: ?[.)])?$/.exec(n);return s.op&&m&&s.op[+m[1]-1]!==undefined?s.op[+m[1]-1]:undefined;};
+ const nid=()=>'tw'+clave('99999999'+String(ms).slice(-8),(q.conv||'')+(q.mid||'')+raw);
+
+ /* junta lo que venga en la frase: «corte con Lucas el jueves a las 5» */
+ function junta(suelta){let hubo=false;
+  const S=(f.svcs||[]).length===1?[f.svcs[0]]:buscaSvc(f,t);if(!s.svc||(S.length===1&&s.st==='svc')){if(S.length===1){if(s.svc!==S[0].id&&(f.svcs||[]).length>1)hubo=true;s.svc=S[0].id;s.dudo=null;}else if(S.length>1&&S.length<(f.svcs||[]).length){s.dudo=S.map(x=>x.id);hubo=true;}}
+  if((f.sucs||[]).length>1){const U=buscaSuc(f,t);if(U.length===1){s.suc=U[0].id;hubo=true;const r=recDe(f,s.rec);if(r&&r.suc&&r.suc!==s.suc)s.rec='';}}
+  const R=buscaRec(f,t);if(R.length===1){s.rec=R[0].id;if(R[0].suc)s.suc=R[0].suc;hubo=true;}else if(/\b(cualquiera|me da igual|indistinto|el que sea|quien sea)\b/.test(t)){s.rec='';hubo=true;}
+  const d=fecha(n,w);if(d){s.day=d;s.t=null;hubo=true;}const h=hx(suelta);if(h!=null){s.t=h;hubo=true;}
+  const r=franja(t);if(r){s.fr=r;if(h==null)s.t=null;hubo=true;}else if(h!=null||d)s.fr='';
+  return hubo;}
+ const resumen=()=>{const v=svcDe(f,s.svc),su=(f.sucs||[]).find(x=>x.id===s.suc);return'📅 '+dl(s.day,w)+' a las '+hm(s.t)+'\n• '+nomSvc(s.svc)+(v&&v.p?' ('+plata(v.p)+(f.pnota?' '+f.pnota:'')+')':'')+(nomRec(s.sl)?'\n• Con '+nomRec(s.sl):'')+(su&&f.sucs.length>1?'\n• '+su.n+(su.dir?', '+su.dir:''):f.dir?'\n• '+f.dir:'')+(s.nom?'\n• A nombre de '+s.nom:'')+(s.ext?'\n• '+s.ext:'');};
+ function pideHora(pre){const v0=s.modo==='cambio'?mios.find(x=>x.id===s.ref):null;const Q={svc:s.svc,rec:s.rec,suc:s.suc,day:s.day,t:s.t,fr:s.fr,no:v0?s.ref:'',igual:v0},L=ofrece(f,Q,w);if(!L.length)return s.rec?(s.rec='',pideHora('No encontré lugar con esa persona. Con el resto del equipo tengo:\n')):persona('No me quedan lugares en los próximos '+(f.dias||14)+' días. Le aviso al equipo para que te busque uno.');
+  const un=L.every(x=>x.day===L[0].day);if(!pre&&s.day&&L[0].day!==s.day)pre=(cerrado(f,s.day)?dl(s.day,w).replace(/^./,c=>c.toUpperCase())+' no atendemos. ':'Para '+dl(s.day,w)+' no me queda lugar'+(s.fr?' en ese horario':'')+'. ');
+  return pregunta('hora',(pre||'')+(un?'Horarios libres para '+dl(L[0].day,w)+':\n':'Tengo estos lugares:\n')+lista(L,x=>(un?'':dl(x.day,w)+' · ')+hm(x.t)+(!s.rec&&nomRec(x.rec)?' con '+nomRec(x.rec):''))+'\n\nRespondé con el número, o decime otro día y hora.',L);}
+ function sigue(){
+  if(!s.svc){const V=s.dudo?(f.svcs||[]).filter(x=>s.dudo.includes(x.id)):(f.svcs||[]);s.dudo=null;return pregunta('svc',(s.modo==='alta'&&!vivo?'¡Hola'+(q.nombre&&q.cli?' '+q.nombre.split(' ')[0]:'')+'! Te ayudo con el turno. ':'')+'¿Para qué '+(f.clases?'clase':'servicio')+'?\n'+lista(V.slice(0,12),x=>x.n+(x.p?' · '+plata(x.p):''))+'\n\nRespondé con el número o escribilo.',V.slice(0,12).map(x=>x.id));}
+  if((f.sucs||[]).length>1&&!s.suc&&!s.rec)return pregunta('suc','¿En qué sucursal?\n'+lista(f.sucs,x=>x.n+(x.dir?' · '+x.dir:'')),f.sucs.map(x=>x.id));
+  if(!s.day||s.t==null||!s.sl){
+   if(s.day&&s.day<w.day){s.day='';s.t=null;}
+   if(s.day&&dif(w.day,s.day)>(f.dias||14)){const m='Por acá doy turnos hasta '+dl(mas(w.day,f.dias||14),w)+'. ';s.day='';s.t=null;return pideHora(m);}
+   if(!s.day&&s.t!=null){const o=ofrece(f,{svc:s.svc,rec:s.rec,suc:s.suc,t:s.t,no:s.modo==='cambio'?s.ref:''},w).find(x=>x.t===s.t);if(o)return pideHora();}
+   if(s.day&&s.t!=null){const L=libres(f,{svc:s.svc,rec:s.rec,suc:s.suc,no:s.modo==='cambio'?s.ref:''},s.day,w),x=L.find(y=>y.t===s.t);if(x)s.sl=x.rec;else{const D=dl(s.day,w).replace(/^./,c=>c.toUpperCase()),z=cerrado(f,s.day,s.t);if(z)return pideHora(D+(z==='hora'?' a las '+hm(s.t):'')+' no atendemos. ');return pideHora(D+' a las '+hm(s.t)+(s.rec&&nomRec(s.rec)?' con '+nomRec(s.rec):'')+' no está libre. ');}}
+   else return pideHora();}
+  if(s.sl&&!s.suc){const r=recDe(f,s.sl);if(r&&r.suc)s.suc=r.suc;}
+  if(s.modo==='cambio'){const v=mios.find(x=>x.id===s.ref);return pregunta('ok','¿Cambio tu turno?\nAntes: '+(v?tl(v):'')+'\nAhora: '+dl(s.day,w)+' a las '+hm(s.t)+(nomRec(s.sl)?' con '+nomRec(s.sl):'')+'\n\n1. Sí, cambialo\n2. No');}
+  if(!s.nom&&q.cli&&q.nombre)s.nom=q.nombre;
+  if(!s.nom)return pregunta('nom','¿A nombre de quién lo anoto? (nombre y apellido)');
+  if(!q.tel&&!s.tel)return pregunta('tel','¿Qué número de WhatsApp te sirve para avisarte? (con código de área)');
+  if(f.pide&&!s.ext)return pregunta('ext',f.pide.txt);
+  return pregunta('ok','Te anoto así:\n'+resumen()+'\n\n1. Confirmar\n2. Cambiar algo');}
+ const cual=(modo,L,tx)=>{s.modo=modo;return pregunta('cual',tx+'\n'+lista(L,tl)+'\n\nRespondé con el número.',L.map(x=>x.id));};
+ function tomaRef(id){const v=mios.find(x=>x.id===id);if(!v)return persona();s.ref=id;const falta=dif(w.day,v.day)*1440+v.t-w.min;
+  if((s.modo==='cambio'||s.modo==='baja')&&falta<(f.canc==null?120:f.canc))return persona('Tu turno es '+tl(v)+' y falta muy poco para cambiarlo por acá. Ya le aviso al equipo para que te responda.');
+  if(s.modo==='baja')return pregunta('okb','¿Cancelo este turno?\n'+tl(v)+'\n\n1. Sí, cancelalo\n2. No, lo mantengo');
+  s.svc=v.svc;const r=recDe(f,v.rec);s.rec=r&&r.ver!==false?v.rec:'';s.suc=r&&r.suc||'';s.day='';s.t=null;s.sl='';const nd=fecha(n,w),nh=hx();if(nd)s.day=nd;if(nh!=null)s.t=nh;return sigue();}
+ const fin=(acc,msg)=>{const h=nu(ms);const a=Object.assign({id:nid(),c:q.conv||'',cl:q.k||''},acc);s=h;return di(msg,{acc:a});};
+
+ /* intención nueva (también en medio de otra) */
+ const baja=BAJA.test(t)&&(/turno|cita|reserva|clase/.test(t)||mios.length>0)&&!(vivo&&s.modo==='alta'&&!/turno|cita|reserva/.test(t)),camb=CAMB.test(t)&&(/turno|cita|reserva|clase/.test(t)||(!vivo&&mios.length>0))&&!(vivo&&s.st!=='cual');
+ if(vivo&&PERSONA.test(t)&&s.st!=='nom')return persona();
+ if(!vivo||baja||camb){
+  if((baja||camb)&&!(vivo&&s.st==='okb')){const modo=baja&&!camb?'baja':'cambio';s=Object.assign(nu(ms),{modo});if(!mios.length)return PIDE.test(t)||/turno|reserva/.test(t)?persona('No encuentro un turno próximo hecho desde este número. Te paso con una persona para que lo busque.'):no();return mios.length===1?tomaRef(mios[0].id):cual(modo,mios.slice(0,6),modo==='baja'?'¿Cuál cancelo?':'¿Cuál querés cambiar?');}
+  if(!vivo&&VER.test(t)&&!/\b(sacar|quiero|necesito|pedir)\b/.test(t)){s=nu(ms);if(!mios.length)return di('No tengo un turno próximo hecho desde este número. Si querés uno, escribí «turno».');return di((mios.length>1?'Tus próximos turnos:\n':'Tu próximo turno:\n')+mios.slice(0,6).map(x=>'• '+tl(x)).join('\n')+'\n\nPara modificarlo escribí «cambiar turno» o «cancelar turno».');}
+  if(!vivo&&mios.length&&/^(si,? )?(confirmo|confirmado|confirmar|voy|ahi estare|ahi estoy|si voy)\b/.test(t)){const v=mios[0];return fin({k:'conf',tid:v.id},'¡Gracias! Quedó confirmado: '+tl(v)+'. Te esperamos.');}
+  const S=buscaSvc(f,t),conF=fecha(n,w)||hx()!=null;
+  if(!PIDE.test(t)&&!((f.svcs||[]).length>1&&S.length&&conF))return no();
+  if(f.soc&&!(q.verif&&q.k&&f.soc.includes(q.k)))return persona('Las reservas por acá son para socios y no encuentro este número en la lista. Te paso con una persona del equipo.');
+  if(mios.length>=(f.max||2))return di('Ya tenés '+mios.length+' turnos reservados:\n'+mios.map(x=>'• '+tl(x)).join('\n')+'\n\nPara modificarlos escribí «cambiar turno» o «cancelar turno».');
+  s=Object.assign(nu(ms),{modo:'alta'});junta();return sigue();}
+
+ /* en conversación */
+ if(/^(salir|chau|nada|deja|dejalo|olvidate|no quiero(?: turno)?|cancelar?|menu)$/.test(t)&&s.st!=='ok'&&s.st!=='okb'){s=nu(ms);return di('Listo, no anoté nada. Cuando quieras un turno escribí «turno».');}
+ if(/\b(cuanto (?:sale|cuesta|es|cobran)|precio|valor)\b/.test(t)){const V=buscaSvc(f,t).length?buscaSvc(f,t):s.svc?[svcDe(f,s.svc)]:(f.svcs||[]);const L=V.filter(x=>x&&x.p).slice(0,10);if(L.length)return di(L.map(x=>'• '+x.n+': '+plata(x.p)).join('\n')+(f.pnota?'\n('+f.pnota+')':'')+'\n\n'+(s.st==='hora'?'¿Qué día y horario te queda bien?':s.st==='ok'?'¿Lo confirmo? Respondé 1.':'Seguimos con tu turno cuando quieras.'));}
+ if(/\b(donde (?:queda|estan|es)|direccion|ubicacion)\b/.test(t)){const D=(f.sucs||[]).filter(x=>x.dir).map(x=>'• '+x.n+': '+x.dir).join('\n')||f.dir;if(D)return di(D+'\n\nSeguimos con tu turno cuando quieras.');}
+ const no2=m=>{s.err=(s.err||0)+1;return s.err>=3?persona('No te estoy entendiendo bien. Te paso con una persona del equipo.'):di(m);};
+ const e=elegido();
+ if(s.st==='svc'){if(e!==undefined)s.svc=e;else if(!junta()||(!s.svc&&!s.dudo))return no2('No reconocí el servicio. Respondé con el número de la lista, o «persona» para hablar con alguien.');return sigue();}
+ if(s.st==='suc'){if(e!==undefined)s.suc=e;else{const a=s.suc,b=s.rec;junta();if(a===s.suc&&b===s.rec)return no2('Respondé con el número de la sucursal.');}return sigue();}
+ if(s.st==='hora'){if(e!==undefined){s.day=e.day;s.t=e.t;s.sl=e.rec;return sigue();}s.sl='';const d0=s.day;if(!junta(!!s.day))return no2(/\botro|mas\b/.test(t)?'Decime qué día y a qué hora te queda bien. Por ejemplo: «jueves a las 17».':'No entendí el horario. Respondé con el número, o escribí por ejemplo «jueves a las 17».');if(!s.day&&d0)s.day=d0;if(s.t!=null&&!s.day&&s.op&&s.op.every(x=>x.day===s.op[0].day))s.day=s.op[0].day;return sigue();}
+ if(s.st==='nom'){if(hx()!=null||/^(el )?(lunes|martes|miercoles|jueves|viernes|sabado|manana|hoy|pasado)\b/.test(t)){const d=s.day;s.sl='';if(junta()){if(!s.day)s.day=d;return sigue();}}const N=raw.replace(/^(a nombre de|soy|me llamo|mi nombre es|es|para)\s+/i,'').replace(/[^\p{L}' .-]/gu,'').trim().slice(0,50);if(N.length<3||PIDE.test(fold(N)))return no2('Necesito el nombre y apellido para anotarlo.');s.nom=N.split(' ').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');return sigue();}
+ if(s.st==='tel'){const d=raw.replace(/\D/g,'');if(d.length<10||d.length>13)return no2('Necesito el número completo con código de área. Por ejemplo: 387 555 1234.');s.tel=d;return sigue();}
+ if(s.st==='ext'){if(f.pide.rx&&!new RegExp(f.pide.rx,'i').test(raw))return no2(f.pide.err||f.pide.txt);s.ext=raw.replace(/[<>{}]/g,'').slice(0,80);return sigue();}
+ if(s.st==='ok'){
+  if(SI.test(t)&&!fecha(n,w)&&hx()==null){const b={day:s.day,t:s.t,rec:s.sl,svc:s.svc,suc:s.suc,dur:(svcDe(f,s.svc)||{d:30}).d};
+   if(s.modo==='cambio')return fin(Object.assign({k:'cambio',tid:s.ref,ses:s},b),'✅ Listo, cambié tu turno: '+dl(s.day,w)+' a las '+hm(s.t)+(nomRec(s.sl)?' con '+nomRec(s.sl):'')+'. ¡Te esperamos!');
+   const a=Object.assign({k:'alta',nom:s.nom,ext:s.ext,tel:q.tel?'':s.tel||'',ses:s},b);const msg=(f.conf==='pend'?'✅ Anotado. Te confirmamos por acá en cuanto lo revise el equipo:\n':'✅ ¡Turno confirmado!\n')+resumen()+'\n\nPara modificarlo escribí «cambiar turno» o «cancelar turno».';const r=fin(a,msg);r.acc.tid=r.acc.id;return r;}
+  const d0=s.day,sl0=s.sl;s.sl='';if(junta()){if(s.day!==d0&&s.t==null){}return sigue();}s.sl=sl0;
+  if(NO.test(t)){if(s.modo==='cambio'){s=nu(ms);return di('Listo, tu turno queda como estaba.');}s.st='hora';s.sl='';s.day='';s.t=null;s.fr='';s.op=null;return di('¿Qué cambiamos? Decime otro día y hora, otro servicio, o «salir» para no reservar.');}
+  return no2('Respondé 1 para confirmar o 2 para cambiar algo.');}
+ if(s.st==='cual'){if(e===undefined)return no2('Respondé con el número del turno.');return tomaRef(e);}
+ if(s.st==='okb'){if(SI.test(t)||baja){const v=mios.find(x=>x.id===s.ref);return fin({k:'baja',tid:s.ref},'Listo, cancelé tu turno: '+(v?tl(v):'')+'. Cuando quieras otro escribí «turno».');}if(NO.test(t)){s=nu(ms);return di('Perfecto, tu turno sigue en pie.');}return no2('Respondé 1 para cancelarlo o 2 para mantenerlo.');}
+ return no();}
+/* el lugar se ocupó entre que lo ofreció y lo confirmó: vuelve a ofrecer con la agenda al día */
+function falla(f,acc,q){if(!acc.ses)return{ok:true,msg:'No pude hacer el cambio. Te paso con una persona del equipo.',ses:null,persona:true};const s=Object.assign({},acc.ses,{st:'hora',sl:'',op:null,t:null});const r=paso(f,s,acc.day.slice(8)+'/'+acc.day.slice(5,7),q);r.msg='Justo se ocupó ese horario. '+r.msg;r.acc=null;return r;}
+return{paso,falla,fundir,libres,clave,reloj,hm,dl};})();
+
+/* ===== V29.13 · TURNOS POR WHATSAPP · el cliente saca, cambia y cancela su turno solo =====
+   Conversación: TWN (p82, compartida con el servidor). Acá está lo del sistema:
+   · FOTO  lo que se puede ofrecer, leído de la agenda real de cada rubro: profesionales (barbería, estética, salud, medicina), boxes del
+     taller, clases del gimnasio, o la agenda de Atención al cliente en el resto. Va sin nombres ni teléfonos.
+   · APLICAR  crea, mueve o cancela el turno en esa misma agenda. No hay una agenda aparte.
+   · Pestaña «Turnos» en Atención al cliente: encender, ajustes, probar y ver los últimos.
+   Clientes: APAGADO hasta que el administrador lo encienda. Demos: encendido. */
+const TW_DEF={ant:60,dias:14,max:2,canc:120,conf:'conf',fer:true,cerr:'',svcs:'Turno, 30'};
+const twC=()=>Object.assign({},TW_DEF,(S.cfg&&S.cfg.tw)||{});
+const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
+const twSal=()=>{try{return typeof cl!=='undefined'&&cl.comercio&&cl.comercio.id||S.tenant.name;}catch(e){return'vb';}};
+const twK=tel=>TWN.clave(tel,twSal());
+const twHoy=()=>TWN.reloj(now()).day;
+const twTel=x=>String(x||'').replace(/\D/g,'').slice(-10);
+const twCli=tel=>{const d=twTel(tel);return d.length<8?null:(S.customers||[]).find(c=>c.status!=='baja'&&twTel(c.wa)===d)||null;};
+const twLim=n=>String(n||'').replace(/ \(ejemplo\)/g,'').trim();
+
+/* minutos de limpieza o espera entre turnos: se miden preguntándole a la agenda (cada rubro tiene los suyos) */
+function twBuf(){try{const e=bcBarbs()[0],d=addDays(twHoy(),400+(bcDow(addDays(twHoy(),400))===0?1:0)),t={id:'_b',barb:e.id,day:d,t:840,dur:30,svcs:[],st:'conf'};G().turnos.push(t);let b=0;while(b<60&&!bcFree(e.id,d,870+b,10))b+=5;G().turnos=G().turnos.filter(x=>x!==t);return b;}catch(e){return 0;}}
+/* servicios que usan un equipo compartido (láser…): los da el equipo, no el asistente */
+const twEq=id=>{try{const E=(window.BCG&&BCG.EQUIP||{})[window.BCR?BCR.RK():''];return!!E&&!!E[BC_SVC.findIndex(s=>s[0]===id)];}catch(e){return false;}};
+/* ---------- una agenda por rubro ---------- */
+const TW_AG={
+ prof:{ok:()=>typeof bcNewTurno==='function'&&typeof bcBarbs==='function',scr:'bcagenda',
+  foto:h=>{const B=bcBarbs(),br=BC_BR.filter(b=>B.some(e=>e.bc.br===b.id)),H=[[BC_OPEN,BC_CLOSE]];return{salud:!!window.MDV||BC_SVC.some(([id])=>/consulta|odont|kinesio|psico|m[eé]dic/i.test((prod(id)||{}).name||'')),pnota:window.MDV?'valor particular':'',buf:window.BCR&&BCR.CF?+BCR.CF().buf||0:twBuf(),paso:BC_STEP,hor:{1:H,2:H,3:H,4:H,5:H,6:H},sucs:br.map(b=>({id:b.id,n:b.name,dir:b.dir||''})),
+   svcs:BC_SVC.map(([id])=>prod(id)).filter(p=>p&&p.active&&!p.archived&&p.svc&&!bcIsTip(p)&&!twEq(p.id)).map(p=>({id:p.id,n:p.name,d:p.svc.dur||30,p:p.price||0,k:/urgenc/i.test(p.name)?['urgente','urgencia','me duele','mucho dolor']:[]})),
+   rec:B.map(e=>({id:e.id,n:bcBN(e.id),suc:e.bc.br})),ocu:G().turnos.filter(t=>t.day>=h&&t.st!=='cancel'&&t.st!=='novino').flatMap(t=>(window.bcSegsOf?bcSegsOf(t):[[t.t,t.t+t.dur]]).map(([a,b])=>[t.barb,t.day,a,b-a,t.id])),
+   tur:G().turnos.filter(t=>t.day>=h&&(t.st==='pend'||t.st==='conf')).map(t=>({id:t.id,k:twK(t.tel),c:t.twc||'',day:t.day,t:t.t,dur:t.dur,svc:t.svcs[0],rec:t.barb,st:t.st}))};},
+  lista:()=>G().turnos.filter(t=>t.day>=twHoy()),hay:id=>G().turnos.find(t=>t.id===id),
+  libre:a=>bcFree(a.rec,a.day,a.t,a.dur,a.k==='cambio'?a.tid:''),
+  alta:(a,x)=>{const c=twCli(x.tel);const t=bcNewTurno({br:a.suc||bcEmp(a.rec).bc.br,barb:a.rec,day:a.day,t:a.t,dur:a.dur,svcs:[a.svc],name:a.nom,tel:x.tel,cust:c?c.id:'',origin:'whatsapp',note:a.rev?'⚠️ Se superpone con otro turno: revisar':'',st:a.rev?'pend':twC().conf,by:'WhatsApp'});t.id=a.tid;t.twc=a.c;return t.name;},
+  cambio:(a,t)=>{t.day=a.day;t.t=a.t;t.barb=a.rec;t.dur=a.dur;if(a.suc)t.br=a.suc;if(a.rev)t.note='⚠️ Se superpone con otro turno: revisar';bcLog(t,a.rev?'pend':'conf','WhatsApp');return t.name;},
+  baja:t=>{bcLog(t,'cancel','WhatsApp');return t.name;},conf:t=>{if(t.st==='pend')bcLog(t,'conf','WhatsApp');return t.name;}},
+ box:{ok:()=>!!window.SRVT,scr:'srvturnos',
+  foto:h=>{const T=SRVT.D().turnos.filter(t=>t.day>=h&&t.st!=='cancel'),m=[[540,780],[840,1080]];return{paso:60,hor:{1:m,2:m,3:m,4:m,5:m,6:[[540,780]]},sucs:[],pide:{txt:'¿Qué vehículo es? Escribime la patente, la marca y el modelo. Por ejemplo: AB123CD Gol 2015.',rx:'[a-z]{2}\\s*\\d{3}\\s*[a-z]{2}|[a-z]{3}\\s*\\d{3}|\\d{3}\\s*[a-z]{3}',err:'Me falta la patente. Por ejemplo: AB123CD Gol 2015.'},
+   svcs:S.products.filter(p=>p.srvMO&&p.active!==false&&!p.archived).map(p=>({id:p.id,n:p.name,d:60,p:p.price||0})),rec:SRVT.BOX.map(b=>({id:'b'+b,n:'Box '+b,ver:false})),
+   ocu:T.map(t=>['b'+t.box,t.day,t.h*60,60,t.id]),tur:T.filter(t=>t.st!=='llego').map(t=>({id:t.id,k:twK((custById(t.cust)||{}).wa),c:t.twc||'',day:t.day,t:t.h*60,dur:60,svc:t.svc,rec:'b'+t.box,st:t.st}))};},
+  lista:()=>SRVT.D().turnos.filter(t=>t.day>=twHoy()),hay:id=>SRVT.D().turnos.find(t=>t.id===id),libre:a=>SRVT.libre(a.day,a.t/60,+a.rec.slice(1),a.k==='cambio'?a.tid:''),
+  alta:(a,x)=>{const m=/([a-z]{2}\s*\d{3}\s*[a-z]{2}|[a-z]{3}\s*\d{3}|\d{3}\s*[a-z]{3})/i.exec(a.ext||'');const pat=(m?m[1]:'').toUpperCase().replace(/\s/g,'');
+   const r=SRVT.alta({name:a.nom,tel:x.tel||'',pat,auto:String(a.ext||'').replace(m?m[1]:'','').replace(/^[\s,.-]+|[\s,.-]+$/g,''),day:a.day,h:a.t/60,svc:a.svc,origin:'whatsapp',st0:a.rev?'pend':twC().conf},+a.rec.slice(1));r.t.id=a.tid;r.t.twc=a.c;audit('TURNO_ALTA','WhatsApp · '+pat+' · '+a.day+' '+a.t/60+' h');return a.nom;},
+  cambio:(a,t)=>{t.day=a.day;t.h=a.t/60;t.box=+a.rec.slice(1);t.st=a.rev?'pend':'conf';return t.name;},baja:t=>{t.st='cancel';audit('TURNO_CANCELADO','WhatsApp · '+t.name);return t.name;},conf:t=>{if(t.st==='pend')t.st='conf';return t.name;}},
+ clase:{ok:()=>typeof isGymBuild==='function'&&isGymBuild()&&!isNC(),scr:'gclases',
+  foto:h=>{const C=G().classes||[],N=[...new Set(C.map(c=>c.name))],cl=[];for(let i=0;i<=twC().dias;i++){const d=addDays(h,i),w=dowOfKey(d);C.filter(c=>c.day===w).forEach(c=>{const[a,b]=String(c.time).split(':');cl.push({id:c.id+'|'+d,svc:c.name,day:d,t:+a*60+ +b,cap:c.cap,n:G().res.filter(r=>r.cid===c.id&&r.date===d).length});});}
+   return{sucs:[],hor:{},svcs:N.map(n=>({id:n,n,d:60})),rec:[],clases:cl,soc:S.customers.filter(c=>c.status!=='baja'&&c.wa).map(c=>twK(c.wa)).filter(Boolean),ocu:[],
+    tur:G().res.filter(r=>r.date>=h).map(r=>{const c=C.find(x=>x.id===r.cid);if(!c)return null;const[a,b]=String(c.time).split(':');return{id:r.id,k:twK((custById(r.cust)||{}).wa),c:r.twc||'',day:r.date,t:+a*60+ +b,dur:60,svc:c.name,rec:c.id+'|'+r.date};}).filter(Boolean)};},
+  lista:()=>G().res.filter(r=>r.date>=twHoy()),hay:id=>G().res.find(r=>r.id===id),
+  libre:a=>{const[c,d]=a.rec.split('|'),k=G().classes.find(x=>x.id===c);return!!k&&G().res.filter(r=>r.cid===c&&r.date===d&&r.id!==a.tid).length<k.cap;},
+  alta:(a,x)=>{const cu=twCli(x.tel);if(!cu)return'';const[c,d]=a.rec.split('|');if(!G().res.some(r=>r.cid===c&&r.date===d&&r.cust===cu.id))G().res.push({id:a.tid,cid:c,date:d,cust:cu.id,twc:a.c});audit('GYM_RESERVA','WhatsApp · '+a.svc+' · '+d);return custFull(cu);},
+  cambio:(a,r)=>{[r.cid,r.date]=a.rec.split('|');return custFull(custById(r.cust));},baja:r=>{G().res=G().res.filter(z=>z!==r);return custFull(custById(r.cust));},conf:r=>custFull(custById(r.cust))},
+ gral:{ok:()=>typeof omniAg==='function',scr:'crm',
+  foto:h=>{const g=omniAg(),H=[[omniHM(g.ini)||540,omniHM(g.fin)||1200]],hor={};g.dias.forEach(d=>hor[d]=H);const L=String(twC().svcs||'').split('\n').map(l=>{const[n,d]=l.split(',');return{n:(n||'').trim().slice(0,40),d:Math.max(10,Math.min(240,+d||g.dur))};}).filter(x=>x.n).map((x,i)=>({id:x.n,n:x.n,d:x.d}));
+   const T=omniAppts().filter(a=>TWN.reloj(a.at).day>=h);const m=a=>TWN.reloj(a.at);return{paso:g.dur,hor,sucs:[],svcs:L.length?L:[{id:'Turno',n:'Turno',d:g.dur}],rec:[{id:'g',n:'',ver:false,cap:g.cap}],ocu:T.map(a=>['g',m(a).day,m(a).min,a.dur||g.dur,a.id]),
+    tur:T.filter(a=>a.at>now()).map(a=>({id:a.id,k:twK((convById(a.conv)||{}).wa),c:a.conv,day:m(a).day,t:m(a).min,dur:a.dur||g.dur,svc:a.what,rec:'g'}))};},
+  lista:()=>convs().flatMap(c=>c.appts||[]).filter(a=>a.at>now()-864e5),hay:id=>{for(const c of convs()){const a=(c.appts||[]).find(z=>z.id===id&&z.st!=='cancelado');if(a)return a;}return null;},
+  at:a=>new Date(a.day+'T'+TWN.hm(a.t)+':00-03:00').getTime(),
+  libre:a=>omniBusy(TW_AG.gral.at(a),a.dur,a.k==='cambio'?a.tid:'')<omniAg().cap,
+  alta:(a,x)=>{const c=x.conv;if(!c)return'';c.appts=(c.appts||[]).concat({id:a.tid,at:TW_AG.gral.at(a),dur:a.dur,what:a.svc,st:twC().conf==='pend'?'reservado':'confirmado',by:'WhatsApp',nom:a.nom});if(!c.cust&&(!c.name||c.name==='Cliente'))c.name=a.nom;return a.nom;},
+  cambio:(a,t)=>{t.at=TW_AG.gral.at(a);t.dur=a.dur;t.rem=0;return t.nom||'';},baja:t=>{t.st='cancelado';return t.nom||'';},conf:t=>{t.st='confirmado';return t.nom||'';}}};
+function twAg(){return['prof','box','clase','gral'].map(k=>TW_AG[k]).find(a=>{try{return a.ok();}catch(e){return false;}})||null;}
+function twFoto(){const A0=twAg(),c=twC();if(!A0||!twOn())return{on:false};
+ return Object.assign({on:true,v:1,nombre:S.tenant.name,dir:String((S.cfg&&S.cfg.address)||S.tenant.address||''),conf:c.conf,ant:+c.ant,dias:+c.dias,max:+c.max,canc:+c.canc,fer:!!c.fer,cerr:String(c.cerr||'').split(/[\s,;]+/).map(d=>{const m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(d);if(!m)return'';const f=y=>y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');let y=+(m[3]||twHoy().slice(0,4));return!m[3]&&f(y)<twHoy()?f(y+1):f(y);}).filter(Boolean)},A0.foto(twHoy()));}
+
+/* ---------- aplicar en la agenda real. Se puede repetir: la misma acción no entra dos veces ---------- */
+const twS=()=>{if(!S.tw)S.tw={log:[],ses:{}};return S.tw;};
+function twAplicar(a,x,yaDicho){const A0=twAg(),L=twS().log;if(!A0||L.some(l=>l.id===a.id))return true;if(a.tel)x=Object.assign({},x,{tel:a.tel});const t=A0.hay(a.tid);if(a.k==='alta'?t:t&&(t.twh||[]).includes(a.id))return true;if(a.k!=='alta'&&!t)return false;
+ if((a.k==='alta'||a.k==='cambio')&&!A0.libre(a)){if(!yaDicho)return false;a=Object.assign({},a,{rev:1});}
+ if(t)t.twh=(t.twh||[]).concat(a.id).slice(-10);const nom=a.k==='alta'?A0.alta(a,x):A0[a.k](a.k==='cambio'?a:t,t);
+ L.unshift({id:a.id,k:a.k,ts:now(),nom:nom||a.nom||'',day:a.day||'',t:a.t==null?null:a.t,rev:a.rev||0});twS().log=L.slice(0,300);
+ audit('TURNO_WHATSAPP',({alta:'nuevo',cambio:'cambiado',baja:'cancelado',conf:'confirmado'})[a.k]+' · '+(nom||a.nom||'')+(a.day?' · '+a.day+' '+TWN.hm(a.t):''));save();return true;}
+
+/* un mensaje → respuesta + agenda. x: {conv, id, tel, nombre, verif, mid} */
+function twMsg(texto,x){const f=twFoto(),B=twS().ses;const cu=x.verif?twCli(x.tel):null,q={conv:x.id,tel:x.tel,k:twK(x.tel),verif:!!x.verif,cli:!!cu,nombre:cu?twLim(cu.name+' '+(cu.last||'')):'',ahora:now(),mid:x.mid||''};
+ let r=TWN.paso(f,B[x.id]||null,texto,q);if(r.acc){const{ses,...a}=r.acc;if(!twAplicar(a,x))r=TWN.falla(twFoto(),r.acc,q);}
+ if(r.ses&&(r.ses.st||r.ses.hum))B[x.id]=r.ses;else delete B[x.id];Object.keys(B).forEach(k=>{if(now()-B[k].ts>144e5)delete B[k];});return r;}
+
+if(typeof crmBot==='function'){
+ const _tb=crmBot;crmBot=async function(c,text){
+  if(c&&twOn()&&CHAN_AUTO.includes(c.chan)&&!c.asg){let r=null;try{r=twMsg(text,{conv:c,id:c.id,tel:c.chan==='wa'?c.wa:'',verif:c.chan==='wa',mid:String(c.last||'')});}catch(e){r=null;}
+   if(r&&r.ok){if(r.persona&&!c.tags.includes('derivado')){c.tags=c.tags.concat('derivado').slice(0,6);crmAdd(c,'sys','El asistente de turnos la derivó a una persona.',{kind:'sys'});}
+    try{await crmSend(c,r.msg,{kind:'bot',by:'Asistente de turnos',noState:1});}catch(e){}save();return;}}
+  return _tb.apply(this,arguments);};
+ /* lo que ya respondió y tomó el servidor con el sistema cerrado: entra a la agenda al importar el mensaje */
+ const _ti=crmInbound;crmInbound=function(p){const r=_ti.apply(this,arguments);if(r&&p&&p.acc&&p.acc.id&&p.acc.k){try{const c=convById(p.conv);const ok=twAplicar(p.acc,{conv:c,id:p.conv,tel:p.chan==='wa'?p.ext:''},true);const l=twS().log[0];
+   if(c&&(!ok||(l&&l.id===p.acc.id&&l.rev))){crmAdd(c,'sys','⚠️ Revisar el turno: '+(ok?'se superpone con otro cargado en el local.':'no se pudo pasar a la agenda.'),{kind:'sys'});c.unread=true;}}catch(e){}}return r;};}
+
+/* ---------- el servidor necesita la foto al día para contestar con la PC apagada ---------- */
+const TWP={h:'',ok:null,b:false};
+async function twPublicar(){if(TWP.b||typeof CLOUD==='undefined'||!CLOUD.on||!cl.ready||!cl.online||!cl.comercio||!user||!(S.cfg&&S.cfg.tw))return;const f=twFoto();if(f.on){const H=twAg().lista().filter(t=>/^tw/.test(t.id)||t.twh);f.hechas=[...new Set(twS().log.filter(l=>now()-l.ts<6048e5).map(l=>l.id).concat(...H.map(t=>[t.id].concat(t.twh||[]))))].slice(-3000);}
+ const h=JSON.stringify(f)+twHoy();if(h===TWP.h)return;TWP.b=true;try{await rpc('tw_publicar',{p_comercio:cl.comercio.id,p_foto:f});TWP.h=h;TWP.ok=true;}catch(e){TWP.ok=false;}finally{TWP.b=false;}}
+setInterval(()=>{twPublicar();},20000);
+
+/* ---------- pestaña «Turnos» ---------- */
+let twCh=[],twQ=null;
+const TW_L={alta:['Nuevo','ok'],cambio:['Cambiado','warn'],baja:['Cancelado','bad'],conf:['Confirmó','ok']};
+function twHTML(){const on=twOn(),c=twC(),A0=twAg(),L=twS().log,m=now()-30*864e5,U=L.filter(l=>l.ts>m),ad=typeof isAdm!=='function'||isAdm(),cli=(S.customers||[]).find(x=>x.wa&&x.status!=='baja');
+ if(!A0)return'<p class="mut">Este sistema no tiene una agenda para dar turnos.</p>';const nube=typeof CLOUD!=='undefined'&&CLOUD.on;const tel=twQ===null?(cli?cli.wa:'5493875551234'):twQ;
+ const kpi=(l,v)=>`<div class="card kpi"><span>${l}</span><b>${v}</b></div>`;
+ return`<div class="row" style="flex-wrap:wrap;gap:.5rem;align-items:center"><h2 class="sp" style="margin:0">Turnos por WhatsApp <span class="tag ${on?'ok':''}">${on?'encendido':'apagado'}</span></h2>${A0.scr!=='crm'?`<button class="btn" data-act="nav" data-id="${A0.scr}">Ver la agenda</button>`:''}${ad?`<button class="btn ${on?'':'gold'}" data-act="twToggle">${on?'Apagar':'Encender'}</button>`:''}</div>
+ <p class="sm mut">El cliente escribe y saca, cambia o cancela su turno solo. Ofrece únicamente lugares libres de tu agenda. Si no entiende, o el cliente lo pide, lo pasa a una persona.</p>
+ ${nube?`<p class="sm">${!on?'':TWP.ok?'🟢 Contesta aunque la PC esté apagada.':'🟡 Por ahora contesta sólo el chat web y con el sistema abierto. Para WhatsApp falta instalar la parte del servidor.'}</p>`:'<p class="sm mut">En la demo se prueba acá al costado. En tu negocio contesta desde tu número de WhatsApp Business.</p>'}
+ <div class="grid g4 tw-k">${kpi('Turnos nuevos · 30 días',U.filter(l=>l.k==='alta').length)}${kpi('Cambios',U.filter(l=>l.k==='cambio').length)}${kpi('Cancelaciones',U.filter(l=>l.k==='baja').length)}${kpi('Para revisar',U.filter(l=>l.rev).length)}</div>
+ <div class="tw-g"><div class="card"><div class="row"><h3 class="sp" style="margin:0">Probar</h3><button class="btn sm" data-act="twReset">Empezar de nuevo</button></div>
+  <label for="tw-tel">Escribe desde el número</label><input id="tw-tel" inputmode="tel" value="${esc(tel)}">
+  <div class="tw-chat" id="tw-chat" role="log" aria-live="polite">${twCh.map(x=>`<div class="tw-b ${x.d}">${esc(x.t)}</div>`).join('')||'<p class="sm mut" style="text-align:center">Escribí como si fueras el cliente.</p>'}</div>
+  <div class="row tw-ej" style="flex-wrap:wrap;gap:.3rem">${['Quiero un turno','¿Tenés lugar mañana a la tarde?','¿Cuándo tengo turno?','Cambiar turno','Cancelar turno'].map(t=>`<button type="button" class="btn sm" data-act="twSend" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="row" style="gap:.4rem;margin-top:.4rem"><input id="tw-t" class="sp" placeholder="Mensaje del cliente" autocomplete="off" aria-label="Mensaje del cliente"><button class="btn gold" data-act="twSend">Enviar</button></div>
+  <p class="sm mut">${IS_CLIENT?'Es una prueba: no guarda nada en tu agenda.':'En la demo el turno queda cargado de verdad en la agenda de ejemplo.'}</p></div>
+ <div><div class="card"><h3 style="margin-top:0">Últimos movimientos</h3>${L.length?`<div class="tw"><table class="sm"><tbody>${L.slice(0,12).map(l=>`<tr><td>${dmy(TWN.reloj(l.ts).day)} ${TWN.hm(TWN.reloj(l.ts).min)}</td><td><span class="tag ${TW_L[l.k][1]}">${TW_L[l.k][0]}</span>${l.rev?' <span class="tag bad">Revisar</span>':''}</td><td>${esc(l.nom)}</td><td>${l.day?dmy(l.day)+' '+TWN.hm(l.t):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">Todavía no hay.</p>'}</div>
+ ${ad?`<div class="card" style="margin-top:.8rem"><h3 style="margin-top:0">Ajustes</h3><div class="grid g2"><div><label for="tw-ant">Anticipación mínima (minutos)</label><input id="tw-ant" type="number" min="0" max="2880" value="${+c.ant}"></div><div><label for="tw-dias">Hasta cuántos días adelante</label><input id="tw-dias" type="number" min="1" max="60" value="${+c.dias}"></div>
+  <div><label for="tw-canc">Cambiar o cancelar hasta (minutos antes)</label><input id="tw-canc" type="number" min="0" max="2880" value="${+c.canc}"></div><div><label for="tw-max">Turnos por persona a la vez</label><input id="tw-max" type="number" min="1" max="10" value="${+c.max}"></div>
+  <div><label for="tw-conf">El turno queda</label><select id="tw-conf"><option value="conf" ${c.conf==='conf'?'selected':''}>Confirmado al instante</option><option value="pend" ${c.conf==='pend'?'selected':''}>A confirmar por el equipo</option></select></div><div><label for="tw-cerr">Días cerrados</label><input id="tw-cerr" maxlength="300" value="${esc(c.cerr)}" placeholder="Ej.: 15/2, 16/2, 24/12"></div></div>
+  ${A0===TW_AG.gral?`<label for="tw-svcs">Motivos de turno (uno por renglón: nombre, minutos)</label><textarea id="tw-svcs" rows="3" maxlength="600">${esc(c.svcs)}</textarea>`:''}
+  <label class="chk"><input type="checkbox" id="tw-fer" ${c.fer?'checked':''}> <span>No dar turnos en feriados nacionales de fecha fija</span></label><button class="btn gold" data-act="twSave">Guardar</button></div>`:''}</div></div>`;}
+A.twToggle=()=>{if(!isAdm())return toast('Sólo el administrador',1);const v=!twOn();S.cfg.tw=Object.assign({},S.cfg.tw,{on:v});audit('TURNOS_WHATSAPP',v?'encendido':'apagado');save();twPublicar();crmPaint();toast(v?'Turnos por WhatsApp encendido':'Turnos por WhatsApp apagado');};
+A.twSave=()=>{if(!isAdm())return toast('Sólo el administrador',1);const n=(id,a,b)=>{const v=Math.round(+val(id));return Number.isFinite(v)&&val(id)!==''&&v>=a&&v<=b?v:null;};const o={ant:n('tw-ant',0,2880),dias:n('tw-dias',1,60),canc:n('tw-canc',0,2880),max:n('tw-max',1,10)};
+ if(Object.values(o).some(v=>v===null))return toast('Revisá los números de los ajustes.',1);o.conf=val('tw-conf')==='pend'?'pend':'conf';o.cerr=val('tw-cerr').replace(/[^\d/,; ]/g,'');const malo=o.cerr.split(/[\s,;]+/).filter(Boolean).find(d=>{const m=/^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(d);return!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12;});if(malo)return toast('No entiendo el día cerrado «'+malo+'». Escribilo así: 24/12.',1);
+ o.fer=!!$('#tw-fer').checked;if($('#tw-svcs'))o.svcs=val('tw-svcs').replace(/[<>{}]/g,'').slice(0,600);S.cfg.tw=Object.assign({},S.cfg.tw,o);audit('TURNOS_WHATSAPP','ajustes');save();twPublicar();crmPaint();toast('Ajustes guardados');};
+A.twReset=()=>{twCh=[];delete twS().ses['prueba'+twTel(val('tw-tel'))];crmPaint();};
+A.twSend=el=>{const t=String(el&&el.dataset&&el.dataset.t||val('tw-t')).trim();if(!t)return;twQ=val('tw-tel');const d=twTel(twQ);if(d.length<8)return toast('Escribí un número de WhatsApp.',1);const id='prueba'+d;twCh.push({d:'in',t});
+ if(!twOn())twCh.push({d:'sys',t:'Está apagado: el mensaje queda para el equipo.'});
+ else{let r;const x={id,tel:twQ,verif:true,mid:uid()};if(TW_AG.gral===twAg())x.conv=twConvP(twQ);
+  if(IS_CLIENT){const B=twS();B.ses=B.ses||{};const cu=twCli(twQ),q={conv:id,tel:twQ,k:twK(twQ),verif:true,cli:!!cu,nombre:cu?twLim(cu.name+' '+(cu.last||'')):'',ahora:now()};r=TWN.paso(twFoto(),B.ses[id]||null,t,q);if(r.ses)B.ses[id]=r.ses;}
+  else r=twMsg(t,x);
+  twCh.push(r.ok?{d:'out',t:r.msg}:{d:'sys',t:'No es de turnos: sigue el asistente de siempre o una persona.'});}
+ twCh=twCh.slice(-60);crmPaint();setTimeout(()=>{const i=$('#tw-t');if(i&&!(el&&el.dataset&&el.dataset.t))i.focus({preventScroll:true});},30);};
+/* agenda general: el turno vive en la conversación del cliente */
+function twConvP(tel){const d=twTel(tel);return convs().find(c=>c.chan==='wa'&&twTel(c.wa)===d)||(IS_CLIENT?null:crmNew({chan:'wa',cust:(twCli(tel)||{}).id||'',name:'',wa:tel}));}
+if(typeof crmTabAdd==='function'){crmTabAdd({k:'turnos',t:()=>'Turnos',ic:'🗓️',o:45,show:()=>!!twAg()});
+ const _tbo=crmBody;crmBody=function(){return crmTab==='turnos'?twHTML():_tbo.apply(this,arguments);};
+ const _tp=crmPaint;crmPaint=function(){const r=_tp.apply(this,arguments);if(crmTab==='turnos'){const b=$('#tw-chat');if(b)b.scrollTop=b.scrollHeight;}return r;};}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='tw-t'){e.preventDefault();A.twSend();}});
+A.twIr=()=>{crmTab='turnos';go('crm');};
+{const st=document.createElement('style');st.textContent=`.tw-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;margin-top:.8rem;align-items:start}.tw-g .card{margin:0}.tw-chat{height:22rem;overflow:auto;background:#e9e3da;border-radius:10px;padding:.6rem;margin:.5rem 0;display:flex;flex-direction:column;gap:.35rem}.tw-b{max-width:86%;padding:.45rem .7rem;border-radius:12px;white-space:pre-line;color:#1b1b1b;background:#fff;align-self:flex-start;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}.tw-b.in{align-self:flex-end;background:#d5f5c4}.tw-b.sys{align-self:center;background:#fff6d6;font-size:.82rem}@media(max-width:820px){.tw-g{grid-template-columns:minmax(0,1fr)}.tw-chat{height:19rem}}`;document.head.appendChild(st);}
+/* acceso desde la agenda del rubro (las capas se cargan después de este archivo) */
+setTimeout(()=>{try{const A0=twAg();if(!A0||A0.scr==='crm'||!SCREENS[A0.scr])return;const s=SCREENS[A0.scr],r0=s.render;s.render=function(){const h=r0.apply(this,arguments);return SCREENS.crm&&can(SCREENS.crm.perm)&&typeof h==='string'?h.replace('</h1>',`</h1><button class="btn" data-act="twIr">💬 Turnos por WhatsApp${twOn()?'':' (apagado)'}</button>`):h;};if(typeof curScreen!=='undefined'&&curScreen===A0.scr)rerender();}catch(e){}},0);
 
 /* ===== V28.8 · Avisos y sonidos =====
    Un solo lugar para decidir cómo avisa el sistema: dónde aparece el cartel, cuánto dura, volumen y sonido de cada aviso.

@@ -1,4 +1,4 @@
-/* ===== V29.16 · Tickets sin cobrar: motivo obligatorio y detalle completo =====
+/* ===== V29.17 · Tickets sin cobrar: motivo obligatorio y detalle completo =====
    - Borrar la operación o quitar el último producto pide el motivo antes. Si se cerró el sistema o se descartó una pausa, se le pide a
      quien atendía apenas el ticket queda sin cobrar (o al volver a entrar) y no se puede saltear.
    - «Ver detalle»: hora de cada paso con segundos, quién, productos, importes, motivo y las ventas de esa persona alrededor de esa hora.
