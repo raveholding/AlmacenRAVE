@@ -53,12 +53,13 @@ end $$;
 -- toma el lugar si sigue libre. Un solo pedido a la vez por comercio: dos personas no pueden quedarse con el mismo horario.
 create or replace function public.tw_srv_tomar(p_comercio uuid, p jsonb) returns boolean
 language plpgsql security definer set search_path = public as $$
-declare f jsonb; v_k text := p->>'k'; v_id text := left(p->>'id', 40); v_tid text := left(p->>'tid', 60); v_rec text := left(coalesce(p->>'rec', ''), 80); v_dia text := p->>'day'; v_t int := (p->>'t')::int; v_dur int := (p->>'dur')::int; v_n int; v_cap int; v_cl jsonb;
+declare f jsonb; v_k text := p->>'k'; v_id text := left(p->>'id', 40); v_tid text := left(p->>'tid', 60); v_rec text := left(coalesce(p->>'rec', ''), 80); v_dia text := p->>'day'; v_t int := (p->>'t')::int; v_dur int := (p->>'dur')::int; v_n int; v_cap int; v_cl jsonb; v_buf int := 0;
 begin
   if v_k not in ('alta','cambio','baja','conf') or coalesce(v_id, '') = '' or coalesce(v_tid, '') = '' then return false; end if;
   perform pg_advisory_xact_lock(hashtextextended('tw' || p_comercio::text, 0));
   if exists (select 1 from public.tw_toma where comercio_id = p_comercio and id = v_id) then return true; end if;
   select foto into f from public.tw_agenda where comercio_id = p_comercio and (foto->>'on')::boolean; if f is null then return false; end if;
+  v_buf := coalesce((f->>'buf')::int, 0);
   if v_k in ('alta','cambio') then
     if v_dia is null or v_t is null or v_t not between 0 and 1439 or v_dur is null or v_dur not between 5 and 600 then return false; end if;
     select e into v_cl from jsonb_array_elements(coalesce(f->'clases', '[]'::jsonb)) e where e->>'id' = v_rec;
@@ -66,8 +67,8 @@ begin
     select case when v_cl is not null
       then coalesce((v_cl->>'n')::int, 0) - (select count(*) from jsonb_array_elements(coalesce(f->'tur', '[]'::jsonb)) u where u->>'rec' = v_rec and (u->>'id' = v_tid or u->>'id' in (select tid from nuevas)))
            + (select count(*) from nuevas n where n.k <> 'baja' and n.rec = v_rec and n.tid <> v_tid)
-      else (select count(*) from jsonb_array_elements(coalesce(f->'ocu', '[]'::jsonb)) o where o->>0 = v_rec and o->>1 = v_dia and v_t < (o->>2)::int + (o->>3)::int and (o->>2)::int < v_t + v_dur and o->>4 <> v_tid and o->>4 not in (select tid from nuevas))
-           + (select count(*) from nuevas n where n.k <> 'baja' and n.rec = v_rec and n.dia = v_dia::date and v_t < n.t + n.dur and n.t < v_t + v_dur and n.tid <> v_tid) end into v_n;
+      else (select count(*) from jsonb_array_elements(coalesce(f->'ocu', '[]'::jsonb)) o where o->>0 = v_rec and o->>1 = v_dia and v_t < (o->>2)::int + (o->>3)::int + v_buf and (o->>2)::int < v_t + v_dur + v_buf and o->>4 <> v_tid and o->>4 not in (select tid from nuevas))
+           + (select count(*) from nuevas n where n.k <> 'baja' and n.rec = v_rec and n.dia = v_dia::date and v_t < n.t + n.dur + v_buf and n.t < v_t + v_dur + v_buf and n.tid <> v_tid) end into v_n;
     v_cap := coalesce((v_cl->>'cap')::int, (select (r->>'cap')::int from jsonb_array_elements(coalesce(f->'rec', '[]'::jsonb)) r where r->>'id' = v_rec limit 1), 1);
     if v_cl is null and not exists (select 1 from jsonb_array_elements(coalesce(f->'rec', '[]'::jsonb)) r where r->>'id' = v_rec) then return false; end if;
     if v_n >= v_cap then return false; end if;

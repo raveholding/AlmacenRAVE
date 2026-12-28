@@ -15,12 +15,16 @@ const twTel=x=>String(x||'').replace(/\D/g,'').slice(-10);
 const twCli=tel=>{const d=twTel(tel);return d.length<8?null:(S.customers||[]).find(c=>c.status!=='baja'&&twTel(c.wa)===d)||null;};
 const twLim=n=>String(n||'').replace(/ \(ejemplo\)/g,'').trim();
 
+/* minutos de limpieza o espera entre turnos: se miden preguntándole a la agenda (cada rubro tiene los suyos) */
+function twBuf(){try{const e=bcBarbs()[0],d=addDays(twHoy(),400+(bcDow(addDays(twHoy(),400))===0?1:0)),t={id:'_b',barb:e.id,day:d,t:840,dur:30,svcs:[],st:'conf'};G().turnos.push(t);let b=0;while(b<60&&!bcFree(e.id,d,870+b,10))b+=5;G().turnos=G().turnos.filter(x=>x!==t);return b;}catch(e){return 0;}}
+/* servicios que usan un equipo compartido (láser…): los da el equipo, no el asistente */
+const twEq=id=>{try{const E=(window.BCG&&BCG.EQUIP||{})[window.BCR?BCR.RK():''];return!!E&&!!E[BC_SVC.findIndex(s=>s[0]===id)];}catch(e){return false;}};
 /* ---------- una agenda por rubro ---------- */
 const TW_AG={
  prof:{ok:()=>typeof bcNewTurno==='function'&&typeof bcBarbs==='function',scr:'bcagenda',
-  foto:h=>{const B=bcBarbs(),br=BC_BR.filter(b=>B.some(e=>e.bc.br===b.id)),H=[[BC_OPEN,BC_CLOSE]];return{salud:!!window.MDV||BC_SVC.some(([id])=>/consulta|odont|kinesio|psico|m[eé]dic/i.test((prod(id)||{}).name||'')),pnota:window.MDV?'valor particular':'',paso:BC_STEP,hor:{1:H,2:H,3:H,4:H,5:H,6:H},sucs:br.map(b=>({id:b.id,n:b.name,dir:b.dir||''})),
-   svcs:BC_SVC.map(([id])=>prod(id)).filter(p=>p&&p.active&&!p.archived&&p.svc&&!bcIsTip(p)).map(p=>({id:p.id,n:p.name,d:p.svc.dur||30,p:p.price||0,k:/urgenc/i.test(p.name)?['urgente','urgencia','me duele','mucho dolor']:[]})),
-   rec:B.map(e=>({id:e.id,n:bcBN(e.id),suc:e.bc.br})),ocu:G().turnos.filter(t=>t.day>=h&&t.st!=='cancel'&&t.st!=='novino').map(t=>[t.barb,t.day,t.t,t.dur,t.id]),
+  foto:h=>{const B=bcBarbs(),br=BC_BR.filter(b=>B.some(e=>e.bc.br===b.id)),H=[[BC_OPEN,BC_CLOSE]];return{salud:!!window.MDV||BC_SVC.some(([id])=>/consulta|odont|kinesio|psico|m[eé]dic/i.test((prod(id)||{}).name||'')),pnota:window.MDV?'valor particular':'',buf:window.BCR&&BCR.CF?+BCR.CF().buf||0:twBuf(),paso:BC_STEP,hor:{1:H,2:H,3:H,4:H,5:H,6:H},sucs:br.map(b=>({id:b.id,n:b.name,dir:b.dir||''})),
+   svcs:BC_SVC.map(([id])=>prod(id)).filter(p=>p&&p.active&&!p.archived&&p.svc&&!bcIsTip(p)&&!twEq(p.id)).map(p=>({id:p.id,n:p.name,d:p.svc.dur||30,p:p.price||0,k:/urgenc/i.test(p.name)?['urgente','urgencia','me duele','mucho dolor']:[]})),
+   rec:B.map(e=>({id:e.id,n:bcBN(e.id),suc:e.bc.br})),ocu:G().turnos.filter(t=>t.day>=h&&t.st!=='cancel'&&t.st!=='novino').flatMap(t=>(window.bcSegsOf?bcSegsOf(t):[[t.t,t.t+t.dur]]).map(([a,b])=>[t.barb,t.day,a,b-a,t.id])),
    tur:G().turnos.filter(t=>t.day>=h&&(t.st==='pend'||t.st==='conf')).map(t=>({id:t.id,k:twK(t.tel),c:t.twc||'',day:t.day,t:t.t,dur:t.dur,svc:t.svcs[0],rec:t.barb,st:t.st}))};},
   lista:()=>G().turnos.filter(t=>t.day>=twHoy()),hay:id=>G().turnos.find(t=>t.id===id),
   libre:a=>bcFree(a.rec,a.day,a.t,a.dur,a.k==='cambio'?a.tid:''),
