@@ -15,7 +15,7 @@ with sync_playwright() as p:
     ok(ev("!!MDVOZ.cust"),'arranca con el paciente que está en el sillón')
     say=lambda t:(ev("t=>{const r=MDVOZ.oir(t);return r&&r.msg}",t),pg.wait_for_timeout(60))[0]
     pg.locator('.mv-btn').click();pg.wait_for_timeout(200);ok(ev("MDVOZ.on"),'el botón empieza a escuchar')
-    pg.evaluate("__decir('caries oclusal en el dieciséis')");pg.wait_for_timeout(200);ok(ev(D+".odo['16'].f.O")=='c','por micrófono: caries oclusal en 16')
+    pg.evaluate("__decir('caries')");pg.evaluate("__decir('caries oclusal')");pg.evaluate("__decir('caries oclusal en el dieciséis')");pg.wait_for_timeout(1500);ok(ev(D+".odo['16'].f.O")=='c','por micrófono: caries oclusal en 16')
     m=say('En el 36 le vamos a hacer un implante, así que marcalo como que falta la pieza.');ok(ev(D+".odo['36'].t")=='aus' and 'precio' in m,'36 ausente + implante, pide precio: '+m)
     m=say('ochocientos cincuenta');ok(ev(D+".items[0].precio")==85000000,m)
     m=say('El implante, en vez de 850, ponelo en 650.');ok(ev(D+".items[0].precio")==65000000,m)
