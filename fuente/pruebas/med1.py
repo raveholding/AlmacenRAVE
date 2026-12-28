@@ -11,7 +11,7 @@ def chk(c,m):
     print(('OK   ' if c else 'FALLA ')+m);res.append(bool(c))
 os.makedirs('/tmp/serv',exist_ok=True)
 MD=['mddash','mdsala','mdhce','mdplan','mdcob','mdliq']
-SCR=MD+['bchoy','bcagenda','bcdia','bccrm','bcins','bcbarb','bcrank','bcstock','bcmkt']
+SCR=MD+['bchoy','bcagenda','bcdia','bccrm','bcins','bcrank','bcstock','bcmkt']
 NARANJA='rgb(255, 132, 26)'
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-proxy-server']);ctx=b.new_context(viewport={'width':1280,'height':900});pg=ctx.new_page();ev=pg.evaluate

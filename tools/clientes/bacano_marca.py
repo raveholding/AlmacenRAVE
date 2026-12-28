@@ -4,7 +4,7 @@ cupones, Club y pase). Uso: python3 tools/clientes/bacano_marca.py <index.html>"
 import sys
 p=sys.argv[1];s=open(p,encoding='utf8').read()
 R=[("legal:'Mi Barbería · Barbería y estética',cuit:'27-31245678-3',iva:'Responsable Monotributo (ejemplo)'","legal:'Bacano Show Room · Barber Shop (demo de ejemplo)',cuit:'',iva:''"),
- ("phone:'(0387) 400-0480'","phone:''"),('Mi Barbería · Barbería y estética','Bacano · Show Room · Barber Shop'),('Martín Mi Barbería','Martín Bacano'),('Pase Mi Barbería','Bacano Pass'),
+ ("phone:'(0387) 400-0480'","phone:''"),('Mi Barbería · Barbería y estética','Bacano · Show Room · Barber Shop'),('Pase Mi Barbería','Bacano Pass'),
  ('BARBERÍA · ESTÉTICA','SHOW ROOM · BARBER SHOP'),("Barbería y estética · Salta'","Show Room · Barber Shop · Salta'"),("{es:'Barbería y estética',en:'Barbería y estética'}","{es:'Show Room · Barber Shop',en:'Show Room · Barber Shop'}"),
  ('<\\/b> · Barbería y estética · Salta','<\\/b> · Show Room · Barber Shop · Salta'),
  ('Av. Ejemplo 123','Balcarce 480'),('Calle Ejemplo 456','Av. Bolivia 3150'),('5493870000001','5493874215480'),('5493870000002','5493874393150'),

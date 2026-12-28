@@ -100,4 +100,9 @@ setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.co
   setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='✂ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
   setTimeout(()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;/* entrando directo al equipo no se pregunta */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);},300);};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else setTimeout(iniciar,0);}
+/* ---------- Vender sin foto: el ícono del rubro en los servicios y la inicial en los productos ---------- */
+{const COL=['#fde8d7','#e3f0fb','#e6f5e9','#fbe7ef','#efe9fb','#fff4d6','#e0f4f4','#f6ece2'];
+ const pinta=()=>document.querySelectorAll('#pos-top .pt-ni').forEach(el=>{const b=el.closest('[data-id]');if(!b||el.dataset.bci===b.dataset.id)return;el.dataset.bci=b.dataset.id;el.dataset.vbx='1';const n=((b.querySelector('b')||{}).textContent||'').trim();
+  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;el.style.cssText='background:'+COL[h%COL.length]+';color:#5a4a3a;font-weight:700';el.textContent=String(b.dataset.id).startsWith('sv-')?(()=>{try{const k=BCR.RP().ico;return !k||k==='✂'?'✂️':k;}catch(e){return '✂️';}})():(n.charAt(0).toUpperCase()||'·');});
+ let q=0;new MutationObserver(()=>{if(q||curScreen!=='vender')return;q=1;requestAnimationFrame(()=>{q=0;pinta();});}).observe(document.body,{childList:true,subtree:true});}
 })();

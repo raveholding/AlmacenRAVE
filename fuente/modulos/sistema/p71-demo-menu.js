@@ -22,6 +22,8 @@ const JUNTAR={
  resumen:[()=>'Resumen','chart',['inicio','Resumen'],[['bimoda','Tablero'],['ur_stats','Ventas por canal']]],
  equipo:[tt('personal','Personal y fichaje'),'users',['personal','Personal y fichaje'],[['portal','Mi portal'],['srvcom','Productividad'],['srvamb','Seguridad y equipamiento']]],
  profes:[tt('bcbarb','Equipo y liquidación'),'users',['bcbarb','Liquidación'],[['bcrank','Ranking y trazabilidad']]]};
+/* una capa de rubro puede sumar o reemplazar módulos (medicina) */
+if(window.VB_CAPA_JUNTAR)Object.assign(JUNTAR,window.VB_CAPA_JUNTAR);
 /* «Mensajes de redes» era otra bandeja simulada, igual a la de Atención al cliente: queda sólo la oficial */
 if(SCREENS.ur_chat){SCREENS.ur_chat.show=()=>false;}
 function sacar(id){let t='';for(const g of Object.keys(UX_GROUPS)){const it=UX_GROUPS[g].items||[];const i=it.findIndex(x=>x[0]===id);if(i>=0){t=it[i][1];it.splice(i,1);}}return t;}

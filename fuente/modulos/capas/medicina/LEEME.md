@@ -34,3 +34,9 @@ Cambio en la capa salud: `sal-b` no renombra a los clientes/pacientes reales (`c
 `python3 fuente/pruebas/med1.py <url>` (selector de rubro, web, acceso, pantallas, turno web → sala → atención → historia clínica con
 cobertura, alergia, evolución, odontograma y plan → receta → cobro del copago de OSDE en Vender → prestación a presentar → liquidación;
 5 rubros con su acento, sin naranja, sin push, celular 390 px, sin errores JS) y `python3 fuente/pruebas/vb2c.py <url>`.
+
+## V29.11 (28/12/2026)
+- Una sola liquidación: «Médicos y liquidación» (`mdliq`, pestañas Liquidación y Producción). `bcbarb` queda oculta y su enlace lleva ahí. Las prestaciones, la producción y «Mis números» usan los mismos datos.
+- Módulos sin repetidos por `window.VB_CAPA_JUNTAR` (lo lee p71): Sala de espera + Consultorios hoy; Planes de tratamiento + Presupuestos.
+- Sin propinas, sin descuentos del Club sobre el copago; cobertura al 100 % cierra el turno sin cobro y queda para presentar. IPS y PAMI en el nomenclador de ejemplo.
+- Recetas y órdenes: rotuladas como copia; la válida se emite en una plataforma registrada (ReNaPDiS).

@@ -17,11 +17,6 @@ const ocultar=()=>{NO.forEach(k=>{const s=SCREENS[k];if(s&&!s._bacNo){s._bacNo=1
 ocultar();setTimeout(ocultar,0);
 /* Cajas y sucursales: la caja de cada local, la principal y «¿Más de una sucursal?» */
 (window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('cajasx');
-/* ---------- Vender sin foto: ✂️ en los servicios y la inicial en los productos ---------- */
-{const COL=['#fde8d7','#e3f0fb','#e6f5e9','#fbe7ef','#efe9fb','#fff4d6','#e0f4f4','#f6ece2'];
- const pinta=()=>document.querySelectorAll('#pos-top .pt-ni').forEach(el=>{const b=el.closest('[data-id]');if(!b||el.dataset.bci===b.dataset.id)return;el.dataset.bci=b.dataset.id;el.dataset.vbx='1';const n=((b.querySelector('b')||{}).textContent||'').trim();
-  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;el.style.cssText='background:'+COL[h%COL.length]+';color:#5a4a3a;font-weight:700';el.textContent=String(b.dataset.id).startsWith('sv-')?'✂️':(n.charAt(0).toUpperCase()||'·');});
- let q=0;new MutationObserver(()=>{if(q||curScreen!=='vender')return;q=1;requestAnimationFrame(()=>{q=0;pinta();});}).observe(document.body,{childList:true,subtree:true});}
 /* ---------- ingreso: los seis usuarios con un toque y su PIN ---------- */
 if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){try{const n=S.users.length;S.users=S.users.filter(u=>u.role!=='contador'&&u.role!=='empleado');if(S.users.length!==n)save();}catch(e){}const r=o.apply(this,arguments);try{const L=document.getElementById('login'),q=L&&L.querySelector('.lg-qs');if(!q)return r;
  const SUB={supervisor:'Encargado: su sucursal, caja y equipo',barbero:'Su agenda, Vender y Mis números',mostrador:'Hoy en el local, agenda y caja'};
