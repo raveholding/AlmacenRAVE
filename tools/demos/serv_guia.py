@@ -8,11 +8,13 @@ g.G['medicina']=dict(rubro='consultorios médicos, odontológicos y centros mult
   'Pedí un turno en la web como paciente. Para entrar al sistema: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'Recorré la <b>Sala de espera</b> (llegó → llamado → en atención), la <b>Historia clínica</b> (evoluciones, recetas, odontograma) y las <b>Coberturas</b>.',
   'Probá <b>Manos libres</b>: hablá (o tocá los ejemplos) y mirá cómo se completan la ficha, el presupuesto y el próximo turno.',
+  'En la Agenda tocá <b>Turnos por WhatsApp</b> y escribí como si fueras el paciente: saca, cambia y cancela el turno solo.',
   'Cobrá el turno: en <b>Vender</b> se cobra sólo el copago de la obra social y la prestación queda para presentar.'],cfg='#panel/config',acc='#acceso')
 g.G['taller2']=dict(rubro='talleres mecánicos, lubricentros y gomerías',pasos=[
   'Elegí tu rubro: taller mecánico, lubricentro, taller + lubricentro o gomería.',
   'En la web pedí un turno o seguí una orden con su número. Para entrar: <b>doble clic en el logo</b> o «Acceso del equipo» (sin clave).',
   'En <b>Órdenes de trabajo</b> abrí una orden, cargá el presupuesto, aprobalo y llevala a «Listo»; cobrala en <b>Vender</b>.',
+  'En Turnos del taller tocá <b>Turnos por WhatsApp</b> y escribí como si fueras el cliente: queda agendado en un box libre.',
   'En <b>Lubricentro</b> hacé un service rápido (aceite por litro y filtros): queda el próximo service por km y fecha.'],cfg='#panel/config',acc='#acceso')
 g.G['servtec']=dict(rubro='servicio técnico (celulares, computación, audio y consolas)',pasos=[
   'Elegí tu rubro: celulares, computación, audio y TV o multiservicio.',

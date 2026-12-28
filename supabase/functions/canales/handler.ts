@@ -10,6 +10,7 @@
 //   POST {accion:'estado'|'enviar'|'tg_conectar'|'probar', comercio, ...}   con la sesión del usuario
 import { cuentaPara, enviarCorreo } from "../conectar/correo.ts";
 import { responderPublico } from "../asistente/publico.ts";
+import TWN from "./turnos-nucleo.js";
 import { baseDatos, responderInterno } from "../telegram/handler.ts";
 export type Entorno = { ANTHROPIC_API_KEY?: string; OPENAI_API_KEY?: string; GEMINI_API_KEY?: string; IA_MODELO?: string; OAUTH_KEY?: string; GOOGLE_BASE?: string; MS_BASE?: string; SUPABASE_URL: string; SUPABASE_ANON_KEY: string; SUPABASE_SERVICE_ROLE_KEY: string; ALLOWED_ORIGINS?: string; FUNCTION_URL?: string;
   CANALES_COMERCIO?: string; TG_CLIENTES_TOKEN?: string; TG_CLIENTES_SECRET?: string; META_VERIFY_TOKEN?: string; META_APP_SECRET?: string; META_PAGE_TOKEN?: string;
@@ -81,19 +82,35 @@ export async function manejar(req: Request, env: Entorno, f: F = fetch): Promise
   }
   // V27.89 · Asistente: contesta a clientes por Telegram y WhatsApp si el administrador lo prendió. Si no sabe, no contesta y queda para una persona.
   // Un WhatsApp autorizado del equipo recibe consultas internas (el rol sale de la base) y no entra en Atención al cliente.
-  async function atender(x: Entrante): Promise<{ interno?: boolean; bot?: string }> {
+  async function atender(x: Entrante): Promise<{ interno?: boolean; bot?: string; turno?: Turno }> {
     if (x.mid && !limite("mid|" + x.mid, 1, 3600_000)) return {}; // Meta y Telegram pueden repetir el aviso
     if ((x.chan !== "tg" && x.chan !== "wa") || !x.text || /^\/start\b/.test(x.text)) return {};
     try {
       const co = await comercio(); if (!co) return {}; const db = baseDatos(env as never, f), rpc = (n: string, a: Record<string, unknown>) => db.rpc(n, a);
       if (x.chan === "wa") { const q = await rpc("asis_srv_numero", { p_comercio: co.id, p_numero: x.ext });
         if (q?.ok) { if (limite("as|" + x.ext, 40, 3600_000)) await mandar(co.id, "wa", x.ext, await responderInterno(env as never, f, db, co.id, x.text, q, Date.now())); return { interno: true }; } }
+      const tu = await turnos(x, co.id, rpc); if (tu) return { turno: tu };
       const cfg = await rpc("asis_srv_config", { p_comercio: co.id, p_admin: false }); if (!cfg?.[x.chan === "tg" ? "publico_tg" : "publico_wa"]) return {};
       if (x.ts && Date.now() - x.ts > 600_000) return {}; // aviso atrasado: no contestar tarde
       if (!limite("as|" + x.ext, 40, 3600_000) || !await rpc("asis_srv_libre", { p_comercio: co.id, p_conv: await convDe(x.chan, x.ext) })) return {};
       const r = await responderPublico(env, f, rpc, co.id, cfg, x.text, x.chan === "tg" ? "telegram" : "whatsapp"); if (!r.ok) return {};
       return await mandar(co.id, x.chan, x.ext, r.msg) ? { bot: r.msg } : {};
     } catch (e) { console.error("canales asistente:", String((e as Error).message).slice(0, 160)); return {}; }
+  }
+  // V29.13 · Turnos por WhatsApp: mismas reglas que el sistema (turnos-nucleo.js) sobre la agenda que publica. Primero toma el lugar en la base,
+  // después guarda el mensaje y recién ahí contesta: nunca confirma un turno que no quedó. Sin el SQL 54, o apagado, todo sigue como antes.
+  type Turno = { msg: string; acc?: J; com: string; rpc: (n: string, a: Record<string, unknown>) => Promise<J> };
+  async function turnos(x: Entrante, com: string, rpc: Turno["rpc"]): Promise<Turno | null> {
+    try {
+      if (x.ts && Date.now() - x.ts > 600_000) return null;
+      const conv = await convDe(x.chan, x.ext), leer = () => rpc("tw_srv_leer", { p_comercio: com, p_conv: conv }); let L = await leer(); if (!L?.foto?.on) return null;
+      if (!limite("tw|" + x.ext, 60, 3600_000) || !await rpc("asis_srv_libre", { p_comercio: com, p_conv: conv })) return null;
+      const tel = x.chan === "wa" ? x.ext : "", q = { conv, tel, k: TWN.clave(tel, com), verif: x.chan === "wa", ahora: Date.now(), mid: x.mid };
+      let r: J = TWN.paso(TWN.fundir(L.foto, L.tomas), L.ses, x.text, q);
+      if (r.acc) { const { ses: _s, ...a } = r.acc; if (await rpc("tw_srv_tomar", { p_comercio: com, p: a }) !== true) { L = await leer(); if (!L?.foto?.on) return null; r = TWN.falla(TWN.fundir(L.foto, L.tomas), r.acc, q); } else r.acc = a; }
+      await rpc("tw_srv_sesion", { p_comercio: com, p_conv: conv, p_datos: r.ses && (r.ses.st || r.ses.hum) ? r.ses : null });
+      return r.ok ? { msg: r.msg, acc: r.acc || undefined, com, rpc } : null;
+    } catch (e) { console.error("canales turnos:", String((e as Error).message).slice(0, 160)); return null; }
   }
   async function mandar(com: string, k: string, para: string, txt: string): Promise<boolean> {
     if (k === "tg") { await tg(env, f, "sendMessage", { chat_id: para, text: txt }); return true; }
@@ -107,9 +124,11 @@ export async function manejar(req: Request, env: Entorno, f: F = fetch): Promise
       if (!limite("in|" + x.chan + "|" + x.ext, 30, 3600_000)) continue;
       const at = await atender(x); if (at.interno) { n++; continue; }
       const conv = await convDe(x.chan, x.ext);
-      const cifrado = await sellar(co.key, { conv, chan: x.chan, ext: x.ext, name: (x.name ?? "").slice(0, 60), email: x.email ?? "", text: x.text, mid: x.mid, ts: x.ts || Date.now(), ...(at.bot ? { bot: at.bot.slice(0, 1500) } : {}) });
+      const cifrado = await sellar(co.key, { conv, chan: x.chan, ext: x.ext, name: (x.name ?? "").slice(0, 60), email: x.email ?? "", text: x.text, mid: x.mid, ts: x.ts || Date.now(), ...(at.bot || at.turno ? { bot: (at.bot ?? at.turno!.msg).slice(0, 1500) } : {}), ...(at.turno?.acc ? { acc: at.turno.acc } : {}) });
       const r = await f(`${base}/rest/v1/crm_entrantes`, { method: "POST", headers: { ...SR, prefer: "return=minimal" }, body: JSON.stringify({ comercio_id: co.id, conv, cifrado }) });
       if (r.ok) n++;
+      if (at.turno) { let txt = at.turno.msg; if (!r.ok && at.turno.acc) { await at.turno.rpc("tw_srv_soltar", { p_comercio: co.id, p_id: at.turno.acc.id }).catch(() => null); txt = "No pude registrar el cambio. En un momento te responde una persona del equipo."; }
+        if (!await mandar(co.id, x.chan, x.ext, txt).catch(() => false)) console.error("canales turnos: no salió la respuesta"); }
     }
     return n;
   }
