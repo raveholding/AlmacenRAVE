@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     else:ok(False,'no llegó a confirmar · '+m+' '+str(p.evaluate("JSON.stringify(AS.pending)")))
     char(p,[('¿hay lugar mañana?','lugar')]);p.context.close()
     p=abrir('gimnasio',3);print(p.evaluate("S.tenant.name"));char(p,[('¿qué alumnos deben la cuota?','cuota'),('¿qué alumnos no vienen hace dos semanas?','')]);p.context.close()
-    p=abrir('carniceria');char(p,[('agregá 2 kilos de asado','asado'),('~',''),('poneme medio kilo de vacío','0,5'),('sumá 300 gramos de chorizo',''),('~',''),('¿quién me debe?','Te deben'),('¿cuánto me debe Don Pepe?','Pepe'),('¿qué hay para reponer?',''),('subí el asado 10 %','')])
+    p=abrir('carniceria');char(p,[('agregá 2 kilos de asado','asado'),('~',''),('poneme medio kilo de vacío','0,5'),('sumá 300 gramos de chorizo',''),('~',''),('¿quién me debe?','Te deben'),('¿cuánto me debe Don Pepe?','Pepe'),('¿qué hay para reponer?',''),('subí el asado 10 %',''),('~',''),('Subí el asado de tira un 10 por ciento','15.'),('no','')])
     p.evaluate("AS.pending=null");x=p.evaluate("(()=>{const p=S.products.find(p=>p.unit==='kg'&&p.stock>5&&asFindProducts(p.name).length===1);return [p.id,p.name,p.stock]})()");char(p,[(f'anotá merma de 2 kilos de {x[1]}','¿Lo cargo?'),('sí','Quedan')]);ok(abs(p.evaluate("i=>prod(i).stock",x[0])-(x[2]-2))<.001,'el stock bajó 2 kilos');p.context.close()
     for d in ['mostrador','taller','gastronomia','medicina','ropa']:
         p=abrir(d);char(p,[('¿quién me debe?','debe'),('¿cuánto vendimos hoy?','Ventas'),('¿qué clientes no compran hace 30 días?','días')]);p.context.close()
