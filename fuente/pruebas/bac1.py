@@ -15,6 +15,7 @@ with sync_playwright() as p:
         fr=pg.frame_locator('#pubframe');t=fr.locator('body').inner_text();ok('BACANO' in t and 'Mi Barber' not in t,'web de Bacano')
         fr.locator('header img, .top img').first.dblclick();pg.wait_for_timeout(1500);pg.screenshot(path=f'/tmp/b_{n}_login.png')
         print(ev("[...document.querySelectorAll('#login .lg-qs button')].map(b=>b.innerText.replace('\\n',' - ')+' '+b.dataset.pin)"))
+        ok(ev("document.querySelectorAll('#lu option').length")==6,'sólo los seis usuarios de Bacano')
         pg.locator('#login .lg-qs button').first.click();pg.wait_for_timeout(2500)
         ok(ev("user&&user.role")=='admin','entra el administrador');pg.screenshot(path=f'/tmp/b_{n}_ini.png')
         side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id)")

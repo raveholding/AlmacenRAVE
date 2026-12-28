@@ -23,7 +23,7 @@ ocultar();setTimeout(ocultar,0);
   let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;el.style.cssText='background:'+COL[h%COL.length]+';color:#5a4a3a;font-weight:700';el.textContent=String(b.dataset.id).startsWith('sv-')?'✂️':(n.charAt(0).toUpperCase()||'·');});
  let q=0;new MutationObserver(()=>{if(q||curScreen!=='vender')return;q=1;requestAnimationFrame(()=>{q=0;pinta();});}).observe(document.body,{childList:true,subtree:true});}
 /* ---------- ingreso: los seis usuarios con un toque y su PIN ---------- */
-if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r=o.apply(this,arguments);try{const L=document.getElementById('login'),q=L&&L.querySelector('.lg-qs');if(!q)return r;
+if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){try{const n=S.users.length;S.users=S.users.filter(u=>u.role!=='contador'&&u.role!=='empleado');if(S.users.length!==n)save();}catch(e){}const r=o.apply(this,arguments);try{const L=document.getElementById('login'),q=L&&L.querySelector('.lg-qs');if(!q)return r;
  const SUB={supervisor:'Encargado: su sucursal, caja y equipo',barbero:'Su agenda, Vender y Mis números',mostrador:'Hoy en el local, agenda y caja'};
  (S.users||[]).forEach(u=>{let b=q.querySelector('[data-lgu="'+u.id+'"]');if(b){b.dataset.pin=u.pin||'';return;}if(!SUB[u.role])return;
   b=document.createElement('button');b.type='button';b.dataset.lgu=u.id;b.dataset.pin=u.pin||'';b.innerHTML='<span>'+esc(u.name)+'</span><small>'+SUB[u.role]+'</small>';
