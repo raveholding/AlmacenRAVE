@@ -267,6 +267,7 @@ if EX('p65-logo-rave.js') and V=='cliente' and not KINI and PROFILE not in ('sol
 if EX('p66-barra-superior.js'): parts.append('p66-barra-superior.js')   # V27.95 · barra superior pareja en todos los sistemas
 # V28.3 · control de caja: cierre ciego, tickets sin cobrar, permiso para rebajas, stock por depósito a la vista, conteo del día y pérdidas (p70). CTL=0 lo saca.
 if EX('p70-control.js') and (V=='cliente' or VB2) and os.environ.get('CTL')!='0': parts.append('p70-control.js')
+if EX('p84-motivo-ticket.js') and 'p70-control.js' in parts and (V=='cliente' or os.environ.get('MTV')=='1'): parts.append('p84-motivo-ticket.js')   # V29.16 · motivo obligatorio y detalle: primero Almacén RAVE
 # V29.13 · habla (p81, compartido) y Turnos por WhatsApp (p82 núcleo + p83 sistema), antes de las capas. TWA=0 lo saca.
 if EX('p81-habla.js'): parts.append('p81-habla.js')
 if EX('p83-turnos-wa.js') and 'p6m-omni2.js' in parts and (V=='cliente' or VB2) and os.environ.get('TWA')!='0': parts.append('p82-turnos-nucleo.js');parts.append('p83-turnos-wa.js')
