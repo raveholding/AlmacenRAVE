@@ -7,7 +7,7 @@ g.G['medicina']=dict(rubro='consultorios médicos, odontológicos y centros mult
   'Elegí tu rubro: consultorio médico, odontología, centro multiprofesional, kinesiología o psicología.',
   'Pedí un turno en la web como paciente. Para entrar al sistema: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'Recorré la <b>Sala de espera</b> (llegó → llamado → en atención), la <b>Historia clínica</b> (evoluciones, recetas, odontograma) y las <b>Coberturas</b>.',
-  'Probá <b>Manos libres</b>: hablá (o tocá los ejemplos) y mirá cómo se completan la ficha, el presupuesto y el próximo turno.',
+  'Probá el <b>Asistente del consultorio</b>: hablale (o tocá los ejemplos) y mirá cómo completa la ficha, mueve la radiografía, arma el presupuesto y da el turno. Abrí «Pantalla del paciente» para mostrarlo.',
   'En la Agenda tocá <b>Turnos por WhatsApp</b> y escribí como si fueras el paciente: saca, cambia y cancela el turno solo.',
   'Cobrá el turno: en <b>Vender</b> se cobra sólo el copago de la obra social y la prestación queda para presentar.'],cfg='#panel/config',acc='#acceso')
 g.G['taller2']=dict(rubro='talleres mecánicos, lubricentros y gomerías',pasos=[
