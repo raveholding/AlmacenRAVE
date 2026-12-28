@@ -34,7 +34,7 @@ function libres(f,q,day,w){const ant=f.ant==null?60:f.ant,mi=day===w.day?w.min+a
  if(f.clases)return f.clases.filter(c=>c.svc===q.svc&&c.day===day&&c.t>=mi&&c.n<c.cap).sort((a,b)=>a.t-b.t).map(c=>({day,t:c.t,rec:c.id}));
  const s=svcDe(f,q.svc),dur=s?s.d:30,H=(f.hor||{})[dow(day)]||[],R=(f.rec||[]).filter(r=>(!q.rec||r.id===q.rec)&&(!q.suc||!r.suc||r.suc===q.suc)),out=[],O=(f.ocu||[]).filter(o=>o[1]===day&&o[4]!==q.no);
  const carga=r=>O.filter(o=>o[0]===r.id).length;
- H.forEach(([a,b])=>{for(let t=a;t+dur<=b;t+=f.paso||15){if(t<mi)continue;const L=R.filter(r=>O.filter(o=>o[0]===r.id&&t<o[2]+o[3]&&o[2]<t+dur).length<(r.cap||1));if(L.length)out.push({day,t,rec:L.sort((x,y)=>carga(x)-carga(y))[0].id});}});return out;}
+ H.forEach(([a,b])=>{for(let t=a;t+dur<=b;t+=f.paso||15){if(t<mi)continue;const L=R.filter(r=>O.filter(o=>o[0]===r.id&&t<o[2]+o[3]+(f.buf||0)&&o[2]<t+dur+(f.buf||0)).length<(r.cap||1));if(L.length)out.push({day,t,rec:L.sort((x,y)=>carga(x)-carga(y))[0].id});}});return out;}
 const otro=(L,v)=>v?L.filter(x=>x.day!==v.day||x.t!==v.t||x.rec!==v.rec):L;
 const enFr=(L,fr)=>fr==='m'?L.filter(x=>x.t<780):fr==='t'?L.filter(x=>x.t>=780&&x.t<1200):fr==='n'?L.filter(x=>x.t>=1140):L;
 const media=(L,n)=>{const E=L.filter(x=>x.t%30===0);return E.length>=n?E:L;};
