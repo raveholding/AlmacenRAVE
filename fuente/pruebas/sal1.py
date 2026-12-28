@@ -42,7 +42,8 @@ with sync_playwright() as p:
         ev("k=>go(k)",k);pg.wait_for_timeout(350)
         if ev("curScreen")!=k or 'Módulo apagado' in ev("document.getElementById('view').innerText"): bad.append(k)
     chk(not bad,'las %d pantallas de turnos abren %s'%(len(SCR),bad))
-    chk(all(k in side for k in SCR),'las pantallas de turnos están en la barra lateral de Almacén RAVE')
+    grp=ev("Object.values(UX_GROUPS).flatMap(g=>(g.items||[]).map(i=>i[0]))")
+    chk(all(k in side or k in grp for k in SCR),'las pantallas de turnos están en la barra lateral o como pestaña de su módulo (V28.7)')
     # ---- 2) turno reservado en la web → atendido y cobrado ----
     r=ev("""(()=>{const c=BC_API.ctx();const br=c.brs[0].id;const sv=c.svcs[0].id;const D=BC_API.days();let day='',sl=null;for(const d of D.slice(1)){const L=BC_API.slots(br,'',d.k,[sv]);if(L.length){day=d.k;sl=L[0];break;}}
       if(!sl)return {err:'sin horarios'};const o=BC_API.book({br,svcs:[sv],name:'Prueba Ejemplo',tel:'3874000099',day,t:sl.t});if(!o.ok)return {err:o.msg};

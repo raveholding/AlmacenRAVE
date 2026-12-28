@@ -40,7 +40,7 @@ if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r
    b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);});}catch(e){}return r;};}
 
 /* celular: tarjetas del Resumen y acciones de cada pantalla dentro de la pantalla */
-{const st=document.createElement('style');st.id='sal-cel';st.textContent='@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}#view .bc-gridw{max-width:100%}#view .bc-chairs{grid-template-columns:minmax(0,1fr)}#view .bc-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}';(document.head||document.documentElement).appendChild(st);}
+{const st=document.createElement('style');st.id='sal-cel';st.textContent='#view .btn>svg{width:18px;height:18px;flex:none}#pos-mbar button{background:var(--sal-acc)!important;color:#fff!important}#view .warnbox{flex-wrap:wrap}@media (max-width:600px){#view .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view .ux-chip{min-width:0}#view .ux-chip *{overflow-wrap:anywhere;min-width:0}#view .bc-gridw{max-width:100%}#view .bc-chairs{grid-template-columns:minmax(0,1fr)}#view .bc-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}';(document.head||document.documentElement).appendChild(st);}
 
 /* ---------- 5 · acento del rubro ----------
    El acento sale del rubro elegido (sal-b pinta --gold en <html>); por defecto, el rojo de la barbería. Los naranjas fijos del núcleo
@@ -94,7 +94,7 @@ setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.co
 .vbr-it em{position:absolute;top:.8rem;right:.9rem;font-style:normal;font-size:.72rem;font-weight:700;color:#111;background:#e4e4e7;border-radius:999px;padding:.15rem .55rem}
 .vbr-pie{display:flex;justify-content:flex-end;margin-top:1.1rem}html.vbr-open #vbg-ov{display:none!important}
 @media (max-width:600px){.vbr-box{padding:1.3rem 1.1rem;border-radius:22px}#vbr-t{font-size:1.45rem}.vbr-grid{grid-template-columns:1fr}.vbr-it{grid-template-columns:auto 1fr;column-gap:.8rem;padding:.85rem .95rem}.vbr-it .vbr-ic{grid-row:span 2;font-size:1.6rem;margin:0}.vbr-it em{top:.55rem;right:.6rem}}`;
- const iniciar=()=>{if(window.VB_MED)return;
+ const iniciar=()=>{if(window.VB_MED||isBacanoBuild())return;
   if(!document.getElementById('sal-vbr-css')){const st=document.createElement('style');st.id='sal-vbr-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}
   window.vbRubroElegir=()=>abrir(true);if(typeof A==='object')A.vbRubro=()=>abrir(true);
   setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='✂ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);

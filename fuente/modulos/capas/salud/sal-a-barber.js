@@ -11,6 +11,8 @@
 /* V27.81 · capa salud de la fuente única: se activa con DEMO_CATALOGO=salud (window.RAVE_DEMO.catalogo) */
 function isBarberBuild(){return !!(typeof window!=='undefined'&&window.RAVE_DEMO&&window.RAVE_DEMO.catalogo==='salud');}
 function isSaludBuild(){return isBarberBuild();}
+/* V29.10 · sistema de un cliente (Bacano): barbero obligatorio al cobrar un servicio, turno de mostrador y sucursal única opcional */
+function isBacanoBuild(){return isBarberBuild()&&((window.RAVE_BUILD||{}).capas||[]).includes('bacano');}
 const BCM=60000,BCH=3600000,BCD=864e5;
 const bcPad=n=>String(n).padStart(2,'0');
 const bcHM=m=>bcPad(Math.floor(m/60))+':'+bcPad(m%60);
@@ -36,8 +38,12 @@ const bcCan=p=>!!user&&can(p);
 const bcActor=()=>user?user.name:'Sistema';
 
 /* ---------- datos de ejemplo de Mi Barbería ---------- */
-const BC_BR=[{id:'centro',name:'Mi Barbería Centro',short:'Centro',zona:'Microcentro',dir:'Av. Ejemplo 123, Salta Capital',tel:'+54 9 387 421-5480',wa:'5493870000001',hor:'Lunes a sábado de 10 a 21 h',sillas:6,color:'#d3263a',branch:'bcb-centro',reg:'bcr-centro',caja:1},
+const BC_ALL=[{id:'centro',name:'Mi Barbería Centro',short:'Centro',zona:'Microcentro',dir:'Av. Ejemplo 123, Salta Capital',tel:'+54 9 387 421-5480',wa:'5493870000001',hor:'Lunes a sábado de 10 a 21 h',sillas:6,color:'#d3263a',branch:'bcb-centro',reg:'bcr-centro',caja:1},
  {id:'norte',name:'Mi Barbería Norte',short:'Norte',zona:'Zona Norte',dir:'Calle Ejemplo 456, Salta Capital',tel:'+54 9 387 439-3150',wa:'5493870000002',hor:'Lunes a sábado de 10 a 21 h',sillas:5,color:'#3b63d6',branch:'bcb-norte',reg:'bcr-norte',caja:2}];
+/* una o varias sucursales (opcional): con «una sola» se usa la primera y se esconden los selectores */
+const BC_BR=BC_ALL.slice();
+function bcMulti(){try{return !(S&&S.bc&&S.bc.br&&S.bc.br.multi===false);}catch(e){return true;}}
+function bcApplyMulti(){const w=bcMulti()?BC_ALL:BC_ALL.slice(0,1);if(BC_BR.length===w.length)return;BC_BR.length=0;w.forEach(b=>BC_BR.push(b));}
 const bcBr=id=>BC_BR.find(b=>b.id===id)||null;
 const bcBrOfBranch=bid=>BC_BR.find(b=>b.branch===bid)||null;
 /* [id empleado, nombre, apodo, sucursal, modelo, % comisión, alquiler mensual ($), habilidad, color, especialidad, desde] */
@@ -210,10 +216,10 @@ const bcSvcTot=ids=>(ids||[]).reduce((a,id)=>a+((prod(id)||{}).price||0),0);
 const bcSvcDur=ids=>(ids||[]).reduce((a,id)=>a+(((prod(id)||{}).svc||{}).dur||0),0)||30;
 /* sucursal del usuario y del equipo */
 const bcUserBr=()=>user&&user.bcBr?user.bcBr:'';
-function bcViewBr(){const u=bcUserBr();if(u)return u;const D=G();return D.br.view||'';}
+function bcViewBr(){bcApplyMulti();const u=bcUserBr();if(u)return u;if(!bcMulti())return BC_BR[0]?BC_BR[0].id:'';const D=G();return D.br.view||'';}
 function bcEquipoBr(){const r=(S.registers||[]).find(x=>x.id===S.tenant.regId);const b=r?bcBrOfBranch(r.branchId):null;return b?b.id:'centro';}
 function bcSetEquipo(br){const b=bcBr(br);if(!b)return;S.tenant.caja=b.caja;S.tenant.regId=b.reg;}
-const bcBrTabs=(cur,act)=>bcUserBr()?`<span class="bc-brpill" style="--c:${bcBr(bcUserBr()).color}">${ico('sucur')} ${esc(bcBr(bcUserBr()).name)}</span>`
+const bcBrTabs=(cur,act)=>!bcMulti()?'':bcUserBr()?`<span class="bc-brpill" style="--c:${bcBr(bcUserBr()).color}">${ico('sucur')} ${esc(bcBr(bcUserBr()).name)}</span>`
  :`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${[['','Las dos sucursales']].concat(BC_BR.map(b=>[b.id,b.name])).map(([k,l])=>`<a role="tab" tabindex="0" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="${act||'bcBrView'}" data-v="${k}">${esc(l)}</a>`).join('')}</div>`;
 const bcBrOk=br=>{const u=bcUserBr();return !u||u===br;};
 /* ventas de la barbería */
@@ -263,7 +269,7 @@ reg('bchoy','Hoy en el local','silla','bc_agenda',()=>{const D=G();const vb=bcVi
  const sales=bcSalesIn(new Date(td+'T00:00:00').getTime(),new Date(td+'T00:00:00').getTime()+BCD,vb);const fact=sales.reduce((a,s)=>a+s.total,0);
  const eq=bcEquipoBr();const open=bcDow(td)!==0&&nm>=BC_OPEN-30&&nm<BC_CLOSE;let nxd=td;if(!open){nxd=addDays(td,nm>=BC_CLOSE||bcDow(td)===0?1:0);if(bcDow(nxd)===0)nxd=addDays(nxd,1);}
  const NX=D.turnos.filter(t=>t.day===nxd&&BC_LIVE.includes(t.st)&&(!vb||t.br===vb)).sort((a,b)=>a.t-b.t);
- const closedBox=open?'':`<div class="warnbox" style="margin:.8rem 0">El local está <b>cerrado</b> ahora (lunes a sábado de 10 a 21 h). Abre ${esc(bcDayLbl(nxd).toLowerCase())} a las 10 h con <b>${NX.length} turnos</b> reservados: ${NX.slice(0,4).map(t=>bcHM(t.t)+' '+esc(bcFirst(t.name))+' con '+esc(bcBF(t.barb))).join(' · ')}${NX.length>4?'…':''} <button class="btn sm" data-act="bcGoDay" data-v="${nxd}">Ver la agenda</button></div>`;
+ const closedBox=open?'':`<div class="warnbox" style="margin:.8rem 0"><span style="flex:1 1 240px;min-width:0">El local está <b>cerrado</b> ahora (lunes a sábado de 10 a 21 h). Abre ${esc(bcDayLbl(nxd).toLowerCase())} a las 10 h con <b>${NX.length} turnos</b> reservados: ${NX.slice(0,4).map(t=>bcHM(t.t)+' '+esc(bcFirst(t.name))+' con '+esc(bcBF(t.barb))).join(' · ')}${NX.length>4?'…':''}</span><button class="btn sm" style="flex:none;white-space:nowrap" data-act="bcGoDay" data-v="${nxd}">Ver la agenda</button></div>`;
  const cards=BC_BR.filter(b=>!vb||b.id===vb).map(b=>{const bs=bcBarbs(b.id);
   return `<div class="card bc-suc" style="--c:${b.color}"><div class="row" style="flex-wrap:wrap;gap:.4rem"><h2 class="sp" style="margin:0">${esc(b.name)}</h2><span class="sm mut">${b.sillas} sillas · ${esc(b.hor)}</span>${!bcUserBr()?`<button class="btn sm${eq===b.id?' gold':''}" data-act="bcEquipo" data-v="${b.id}" title="Las ventas de este equipo entran en la caja de esta sucursal">${eq===b.id?'Este equipo cobra acá':'Cobrar en esta sucursal'}</button>`:''}</div>
   <div class="bc-chairs">${bs.map(e=>{const mine=T.filter(t=>t.barb===e.id&&t.br===b.id);const cur=mine.find(t=>t.st==='atend');const nx=mine.filter(t=>['pend','conf','llego'].includes(t.st)).sort((a,c)=>a.t-c.t)[0];const done=mine.filter(t=>t.st==='hecho').length;
@@ -295,7 +301,7 @@ reg('bcagenda','Agenda de turnos','agenda','bc_agenda',()=>{const D=G();const vb
    ${day===td&&nm>=BC_OPEN&&nm<BC_CLOSE?`<div class="bc-nowline" style="grid-column:1/-1;grid-row:${Math.floor((nm-BC_OPEN)/5)+2}"></div>`:''}</div></div>`;}
  return bcHead('Agenda de turnos','Por día, sucursal y barbero. Tocá un hueco para dar un turno o un turno para confirmarlo por WhatsApp, marcar que llegó, cobrarlo en Vender o reprogramarlo. Los turnos de la web entran solos como <b>a confirmar</b>.',
   `<button class="btn" data-act="bcPub">${ico('globe')} Ver el turnero web</button><button class="btn gold" data-act="bcNuevo">${ico('agenda')} Nuevo turno</button>`)
- +(bcUserBr()?bcBrTabs(vb):`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${BC_BR.map(x=>`<a role="tab" tabindex="0" aria-selected="${vb===x.id}" class="${vb===x.id?'on':''}" data-act="bcBrView" data-v="${x.id}">${esc(x.name)}</a>`).join('')}</div>`)
+ +(bcUserBr()||!bcMulti()?bcBrTabs(vb):`<div class="ux-tabs" role="tablist" aria-label="Sucursal">${BC_BR.map(x=>`<a role="tab" tabindex="0" aria-selected="${vb===x.id}" class="${vb===x.id?'on':''}" data-act="bcBrView" data-v="${x.id}">${esc(x.name)}</a>`).join('')}</div>`)
  +`<div class="grid g4">${bcKpi('Turnos del día',T.filter(t=>t.st!=='cancel').length,cnt('hecho')+' atendidos')}${bcKpi('A confirmar',cnt('pend'),'mandá el WhatsApp de confirmación',cnt('pend')?'warn':'')}${bcKpi('Ocupación',closed?'—':Math.round(T.filter(t=>t.st!=='cancel'&&t.st!=='novino').reduce((a,t)=>a+t.dur,0)/(bcBarbs(vb).length*(BC_CLOSE-BC_OPEN))*100)+' %','de las horas de silla')}${bcKpi('Facturación prevista',money(T.filter(t=>t.st!=='cancel'&&t.st!=='novino').reduce((a,t)=>a+bcSvcTot(t.svcs),0)),'según los servicios reservados')}</div>`
  +head+grid
  +`<p class="sm mut" style="margin-top:.5rem">${Object.entries(BC_ST).map(([k,s])=>`<span class="dp-st" style="--c:${s.c}">${s.l}</span>`).join(' ')}</p>`;},
@@ -329,7 +335,7 @@ reg('bcrank','Ranking y trazabilidad','trofeo','bc_rank',()=>{const vb=bcViewBr(
  <div class="tw" style="margin-top:1rem"><table><thead><tr><th>#</th><th>Barbero</th><th class="r">Servicios</th><th class="r">Facturación</th><th class="r">Aporte a Mi Barbería</th><th class="r">Ticket promedio</th><th class="r">Clientes</th><th class="r">Vuelven</th></tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${medal(i)}</td><td><b>${esc(bcBN(r.e.id))}</b> <small class="mut">${esc(bcBr(r.e.bc.br).short)}</small></td><td class="r">${r.l.n}</td><td class="r">${money(r.l.svc)}</td><td class="r">${money(r.l.mibarberia)}</td><td class="r">${money(r.l.ticket)}</td><td class="r">${r.l.clients}</td><td class="r">${r.ret} %</td></tr>`).join('')}</tbody></table></div>
  <div class="grid g2" style="margin-top:1rem"><div class="card"><h3>Servicios más pedidos · ${esc(lbl)}</h3>${svL.length?svL.map(([id,x])=>`<div class="bc-bar"><span>${esc((prod(id)||{name:id}).name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join(''):'<p class="mut">Sin servicios en el período.</p>'}</div>
- <div class="card"><h3>Centro vs. Norte</h3><div class="tw"><table><thead><tr><th></th>${cmp.map(c=>`<th class="r" style="color:${c.b.color}">${esc(c.b.short)}</th>`).join('')}</tr></thead><tbody>
+ <div class="card"${bcMulti()?'':' hidden'}><h3>Centro vs. Norte</h3><div class="tw"><table><thead><tr><th></th>${cmp.map(c=>`<th class="r" style="color:${c.b.color}">${esc(c.b.short)}</th>`).join('')}</tr></thead><tbody>
   ${[['Facturación','fact',money],['Servicios','n',v=>v],['Ventas de productos','prod',money],['Ticket promedio','tk',money],['Turnos que no vinieron','nov',v=>v+' %']].map(([l,k,fm])=>`<tr><td>${l}</td>${cmp.map(c=>`<td class="r">${fm(c[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;},null,'Barbería');
 
 /* ===== Pantalla: Mis números (barbero) ===== */
@@ -343,7 +349,7 @@ reg('bcmis','Mis números','money2','bc_mis',()=>{const id=user&&user.empId;cons
 reg('bcstock','Stock por sucursal','sucur','bc_stock',()=>{const vb=bcViewBr();const P=S.products.filter(p=>p.active&&!p.archived&&!bcIsSvc(p)&&p.bcs);bcSyncAll();const q=bcNorm(BCU.stq);
  const L=P.filter(p=>!q||bcNorm(p.name).includes(q));const low=br=>P.filter(p=>(p.bcs[br]||0)<=(p.min||0));const val=P.reduce((a,p)=>a+p.stock*p.cost,0);
  const prov={};BC_BR.filter(b=>!vb||b.id===vb).forEach(b=>low(b.id).forEach(p=>{const k=p.prov||'';(prov[k]=prov[k]||[]).push({p,b,q:Math.max(1,(p.min||0)*2-(p.bcs[b.id]||0))});}));
- return bcHead('Stock por sucursal','Cada sucursal ve y mueve su stock; las ventas de Vender descuentan de la sucursal de la caja que cobró. Transferí entre Centro y Norte en dos toques. El alta de productos y precios es del administrador (en Stock e inventario).',
+ return bcHead('Stock por sucursal','Cada sucursal ve y mueve su stock; las ventas de Vender descuentan de la sucursal de la caja que cobró. '+(bcMulti()?'Transferí entre Centro y Norte en dos toques. ':'')+'El alta de productos y precios es del administrador (en Stock e inventario).',
   `<button class="btn" data-act="bcXfer">${ico('sucur')} Transferir entre sucursales</button><button class="btn gold" data-act="bcIngreso">+ Ingreso de mercadería</button>`)
  +bcBrTabs(vb)
  +`<div class="grid g4">${BC_BR.map(b=>bcKpi('Bajo el mínimo · '+b.short,low(b.id).length,low(b.id).filter(p=>(p.bcs[b.id]||0)<=0).length+' agotados',low(b.id).length?'red':'ok')).join('')}${bcKpi('Unidades en stock',P.reduce((a,p)=>a+p.stock,0),P.length+' productos')}${can('view_cost')?bcKpi('Valor del stock (costo)',money(val),'las dos sucursales'):''}</div>
@@ -382,6 +388,9 @@ reg('bcmkt','Campañas por WhatsApp','mega','bc_mkt',()=>{const k=BCU.mk;const L
 
 /* ---------- acciones ---------- */
 A.bcBrView=el=>{G().br.view=el.dataset.v;rerender();};
+A.bcMultiToggle=el=>{if(!can('config'))return toast('Sólo el administrador puede cambiarlo',1);const on=el.dataset.on==='1';G().br.multi=on;G().br.view='';bcApplyMulti();audit('SUCURSALES',on?'más de una sucursal':'una sola sucursal');save();toast(on?'Ahora se trabaja con más de una sucursal':'Ahora se trabaja con una sola sucursal');rerender();};
+function bcMultiCard(){const on=bcMulti();return '<div class="card" id="bc-multi" style="margin-top:1rem"><div class="row" style="flex-wrap:wrap;gap:.6rem"><div class="sp" style="flex:1 1 240px"><h3 style="margin:0">¿Más de una sucursal?</h3><p class="sm mut" style="margin:.25rem 0 0">'+(on?'Hoy se trabaja con '+BC_ALL.length+' sucursales: Hoy en el local, agenda, stock y ranking se pueden ver por sucursal o juntas.':'Hoy se trabaja con una sola sucursal: no se muestran selectores ni comparativas entre sucursales.')+'</p></div>'+(can('config')?'<button class="btn '+(on?'':'gold')+'" data-act="bcMultiToggle" data-on="'+(on?'0':'1')+'">'+(on?'Usar una sola sucursal':'Usar más de una sucursal')+'</button>':'')+'</div></div>';}
+if(isBacanoBuild()){const _sp=showPanel;showPanel=function(){bcApplyMulti();const r=_sp.apply(this,arguments);try{if(curScreen==='cajasx'){const v=$('#view');if(v&&!v.querySelector('#bc-multi'))v.insertAdjacentHTML('beforeend',bcMultiCard());}}catch(e){}return r;};}
 A.bcEquipo=el=>{const b=bcBr(el.dataset.v);if(!b)return;bcSetEquipo(b.id);audit('CAJA_EQUIPO','Este equipo cobra en '+b.name);save();toast('Las ventas de este equipo entran en la caja de '+b.name+'.');rerender();};
 A.bcGoDay=el=>{BCU.agDay=el.dataset.v;go('bcagenda');};
 A.bcDay=el=>{const v=+el.dataset.v;const td=dkey(now());BCU.agDay=v===0?td:addDays(BCU.agDay||td,v);rerender();};
@@ -490,24 +499,31 @@ A.bcMovs=el=>{const p=prod(el.dataset.id);if(!p)return;const M=G().moves.filter(
 
 /* ---------- integración con Vender: barbero que atendió, sucursal, sello por visita y stock de la sucursal ---------- */
 if(isBarberBuild()){
- const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.bcSrc&&lines===pos.lines?pos.bcSrc:null;const barb=lines===pos.lines?(pos.bcBarb||''):'';const r=_cs.apply(this,arguments);
+ const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.bcSrc&&lines===pos.lines?pos.bcSrc:null;const barb=lines===pos.lines?(pos.bcBarb||''):'';const det=lines===pos.lines?String(pos.bcDet||'').replace(/[<>]/g,'').trim().slice(0,120):'';
+  const svcL=(lines||[]).filter(l=>String(l.pid).startsWith('sv-')&&l.pid!==BC_TIP);
+  if(isBacanoBuild()&&lines===pos.lines&&svcL.length&&!src&&!barb)return{err:'Elegí el barbero que hizo el trabajo antes de cobrar.'};
+  const r=_cs.apply(this,arguments);
   if(r&&r.sale){try{const s=r.sale;const se=S.sessions.find(x=>x.id===s.sessId);const b=se?bcBrOfBranch(se.branchId):null;const br=b?b.id:bcEquipoBr();
-   const tip=s.items.filter(i=>i.pid===BC_TIP).reduce((a,i)=>a+lineTotal(i),0);s.bc={barb:src?src.barb:barb,br,turno:src?src.turno:'',tip};
+   const tip=s.items.filter(i=>i.pid===BC_TIP).reduce((a,i)=>a+lineTotal(i),0);s.bc={barb:src?src.barb:barb,br,turno:src?src.turno:'',tip};if(det)s.bc.det=det;
+   /* servicio vendido en el mostrador sin turno previo: queda como un turno más, ya atendido, del barbero elegido */
+   if(isBacanoBuild()&&!src&&barb&&svcL.length){const d0=new Date(now());const dur=bcSvcDur(svcL.map(l=>l.pid));const tm=Math.max(0,d0.getHours()*60+d0.getMinutes()-dur);const c=s.cust?S.customers.find(x=>x.id===s.cust):null;
+    const nt=bcNewTurno({br,barb,day:dkey(now()),t:tm,dur,svcs:svcL.map(l=>l.pid),cust:s.cust||'',name:c?((c.name||'')+' '+(c.last||'')).trim():'Cliente del mostrador',tel:c?(c.wa||''):'',origin:'mostrador',note:det,st:'hecho',by:bcActor()});if(nt){nt.saleId=s.id;nt.walk=1;bcLog(nt,'hecho');s.bc.turno=nt.id;}}
    /* stock de la sucursal */
    s.items.forEach(it=>{const p=prod(it.pid);if(p&&p.bcs&&!bcIsSvc(p)){p.bcs[br]=Math.round(((p.bcs[br]||0)-it.qty)*1000)/1000;}});
    /* el turno queda atendido */
-   if(src){const t=bcTur(src.turno);if(t){bcLog(t,'hecho');t.saleId=s.id;}}
+   if(src){const t=bcTur(src.turno);if(t){bcLog(t,'hecho');t.saleId=s.id;if(det)t.note=(t.note?t.note+' · ':'')+det;}}
    /* cada visita con servicio suma un sello del Club (los productos solos no suman) */
    if(s.cust&&!s.stamped&&s.items.some(i=>String(i.pid).startsWith('sv-')&&i.pid!==BC_TIP&&lineTotal(i)>0)){S.loyalty.ledger.push({id:uid(),cust:s.cust,ts:now(),kind:'stamp',n:1,ref:'visita '+s.n,user:user?user.name:'sistema'});s.stamped=true;s.bcStamp=1;}
    if(s.bc.barb)audit('VENTA_BARBERO',s.n+' · atendió '+bcBN(s.bc.barb)+' · '+bcBr(br).short+(tip?' · propina '+money(tip):''));
-   pos.bcSrc=null;pos.bcBarb='';save();}catch(e){console.warn(e);}}
+   pos.bcSrc=null;pos.bcBarb='';pos.bcDet='';save();}catch(e){console.warn(e);}}
   return r;};
  const _vR=SCREENS.vender&&SCREENS.vender.render;if(_vR)SCREENS.vender.render=function(){const h=_vR.apply(this,arguments);const svc=pos.lines.some(l=>String(l.pid).startsWith('sv-'));const eb=bcBr(bcEquipoBr());
   let bar=`<div class="bc-vbar"><span>${ico('sucur')} Caja de <b>${esc(eb.name)}</b></span>`;
   if(pos.bcSrc)bar+=`<span>Cobrando el <b>${esc(pos.bcSrc.label)}</b>: al cobrar el turno queda atendido y suma el sello.</span><button class="btn sm" data-act="bcSrcX">Soltar el turno</button>`;
+  else if(svc&&isBacanoBuild())bar+=`<label class="row" style="gap:.4rem;align-items:center;margin:0"><span>Barbero que hizo el trabajo <b style="color:var(--gold)">*</b></span><select id="bc-vb" style="max-width:220px"><option value="">— elegir (obligatorio) —</option>${bcBarbs(eb.id).map(e=>`<option value="${e.id}" ${pos.bcBarb===e.id?'selected':''}>${esc(bcBN(e.id))}</option>`).join('')}</select></label><label class="row" style="gap:.4rem;align-items:center;margin:0;flex:1;min-width:200px"><span>Detalle</span><input id="bc-vd" maxlength="120" placeholder="Opcional: qué se hizo (ej. fade 2 y perfilado)" value="${esc(pos.bcDet||'')}" style="flex:1"></label>${pos.bcBarb?'':'<span class="bc-warn">Elegí el barbero: queda registrado como un turno más y entra en su liquidación.</span>'}<button class="btn sm" data-act="bcTipAdd">+ Propina</button>`;
   else if(svc)bar+=`<label class="row" style="gap:.4rem;align-items:center;margin:0"><span>Barbero que atendió</span><select id="bc-vb" style="max-width:220px"><option value="">— elegir —</option>${bcBarbs(eb.id).map(e=>`<option value="${e.id}" ${pos.bcBarb===e.id?'selected':''}>${esc(bcBN(e.id))}</option>`).join('')}</select></label>${pos.bcBarb?'':'<span class="bc-warn">Sin barbero, el servicio no entra en su liquidación.</span>'}<button class="btn sm" data-act="bcTipAdd">+ Propina</button>`;
   return bar+'</div>'+h;};
- const _vA=SCREENS.vender&&SCREENS.vender.after;SCREENS.vender.after=function(){const r=_vA?_vA.apply(this,arguments):undefined;const s=$('#bc-vb');if(s)s.addEventListener('change',()=>{pos.bcBarb=s.value;rerender();});return r;};
+ const _vA=SCREENS.vender&&SCREENS.vender.after;SCREENS.vender.after=function(){const r=_vA?_vA.apply(this,arguments):undefined;const s=$('#bc-vb');if(s)s.addEventListener('change',()=>{pos.bcBarb=s.value;rerender();});const d=$('#bc-vd');if(d)d.addEventListener('input',()=>{pos.bcDet=d.value.slice(0,120);});return r;};
  A.bcSrcX=()=>{pos.bcSrc=null;rerender();toast('La venta sigue en Vender, sin cerrar el turno.');};
  A.bcTipAdd=()=>{if(!pos.bcBarb)return toast('Elegí primero el barbero que atendió.',1);modal('Propina para '+bcBF(pos.bcBarb),`<label for="bc-tp2">Importe ($)</label>${numIn('bc-tp2',100000,'0')}`,{okText:'Sumar',onOk:w=>{const v=cents(val('bc-tp2'));if(!(v>0))return w._err('Importe inválido.'),false;const p=prod(BC_TIP);pos.lines.push({pid:p.id,name:p.name+' · '+bcBF(pos.bcBarb),rubro:p.rubro,qty:1,price:v,cost:0,unit:'u',list:v});pos.sel=pos.lines.length-1;rerender();}});};
 }

@@ -9,7 +9,7 @@ function frPorG(p){if(!p||p.unit!=='u'||(typeof isKit==='function'&&isKit(p)))re
 function frUnits(p){if(frPorG(p))return{chico:'Gr.',grande:'Kg.',big:'gramos',q:[[50,'50 Gr.'],[100,'100 Gr.'],[150,'150 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.']]};return p.unit==='l'?{chico:'Ml.',grande:'Lt.',big:'litros',q:[[250,'¼ L'],[500,'½ L'],[750,'¾ L'],[1000,'1 L'],[1500,'1,5 L']]}:{chico:'Gr.',grande:'Kg.',big:'kilos',q:[[100,'100 Gr.'],[200,'200 Gr.'],[250,'¼ Kg.'],[500,'½ Kg.'],[750,'¾ Kg.'],[1000,'1 Kg.']]};}
 function frAdd(p,qty,src){qty=Math.round(qty*1000)/1000;if(!(qty>0))return toast('Indicá cuánto.',1);
  const cur=qtyIn(p.id);if(!canOver(p)&&cur+qty>stockOf(p)+1e-9){toast('Sin stock suficiente de '+p.name+' (quedan '+numAR(stockOf(p),3)+' '+(frPorG(p)?'porciones':unitLbl(p.unit))+')',1);return false;}
- if(cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
+ if(!p.noStock&&cur+qty>stockOf(p)+1e-9)toast('Sin stock: se vende igual y queda en negativo ('+p.name+')');
  const pg=frPorG(p);pos.lines.push(Object.assign({pid:p.id,name:pfull(p),rubro:p.rubro,qty,price:p.price,cost:p.cost,unit:p.unit,list:p.price,src:src||'fraccionado'},pg?{porG:pg,g:Math.round(qty*pg)}:{}));pos.sel=pos.lines.length-1;posCart();
  try{const id=p.id;$$('[data-act="padd"][data-id="'+id+'"]').forEach(x=>{x.classList.remove('p3-hit');void x.offsetWidth;x.classList.add('p3-hit');setTimeout(()=>x.classList.remove('p3-hit'),450);});}catch(e){}
  if(typeof posFocusSearch==='function')posFocusSearch();return true;}
