@@ -335,6 +335,7 @@ if (V=='cliente' or os.environ.get('PRD')=='1') and EX('p78-producto-rapido.js')
     head=head.replace('connect-src ','connect-src '+_of+' ',1)
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
+if DEMO and VB2 and EX('p99-ejemplos.js') and os.environ.get('EJ')!='0': parts.append('p99-ejemplos.js')  # V29.42 · ejemplos de las funciones nuevas
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

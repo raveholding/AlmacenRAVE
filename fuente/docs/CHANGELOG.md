@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.42 · Demos con ejemplos de las funciones nuevas (29/12/2026)
+- `modulos/perfiles/p99-ejemplos.js` (sólo demos): cheques, sorteos, dólares, listas, producción y propinas con datos de muestra según el rubro. Una vez por rubro y sólo donde no hay nada; también para quien ya había abierto la demo.
+- Corregido: Mayorista y Distribuidora habían perdido «Listas de precios» al armar la V29.41.
+- Los cheques figuran en el Calendario sólo para quien ve finanzas o compras.
+- Prueba nueva `ejem1.py` (231).
+
 ## V29.41 · Planes confirmados, iguales en el sistema y en la web (29/12/2026)
 - Base, Crecer, Pro y Total quedan definidos en p17 (antes los pisaba p50). Cheques y turnos por WhatsApp desde Pro; Zebra, toma de inventario y Club completo (`club_plus`) desde Crecer; contabilidad en Total. Base conserva sellos y cupones.
 - El sistema de un cliente que ya tiene una función no la pierde por un cambio de planes (`vbLibre`). En las demos se pueden probar y Módulos aclara con qué plan vienen.
