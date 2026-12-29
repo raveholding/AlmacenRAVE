@@ -6,6 +6,9 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.38 · Producción con receta (29/12/2026) — sólo Almacén RAVE
+- `p93-produccion.js` (demos `PRO=1`): recetas con rinde, ingredientes, otros gastos y duración; producir descuenta ingredientes y suma lo que salió; costo real; planificar con «Para comprar»; deshacer. Con vencimientos usa primero lo que vence antes y crea el lote. Módulo que se prende y apaga («Producción con receta»). Sin SQL: recetas en `S.cfg.recetas`, órdenes en `S.ctasks[].op`. Prueba `pro2.py`.
+
 ## V29.37 · Descuento por renglón y nota de crédito parcial (29/12/2026) — sólo Almacén RAVE
 - **Descuento en % por renglón** (`p91-bonif.js`; demos `BON=1`): «Desc. %» en cada renglón de Vender, sobre el precio que le toca al cliente. Respeta precio mínimo y permiso del encargado. Queda en `items[].bo/bb` y en el ticket. Prueba `bon1.py`.
 - **Nota de crédito parcial** (`p92-nc-parcial.js`; demos simulada con `NCP=1`): «Devolución parcial» también en ventas facturadas. Primero el CAE, después stock y plata. Si ARCA no contesta queda en trámite y se completa sola. `S.returns[].nc`. Libro IVA ventas e IVA del mes la incluyen. Prueba `ncp1.py`.
