@@ -10,8 +10,8 @@ if(typeof isGymBuild!=='function'||!isGymBuild())return;
 const D=window.RAVE_DEMO||{};
 /* pantallas del gimnasio (y las del núcleo que usa: Atención al cliente, personal y RR. HH., Club completo) dentro del molde de la demo.
    Cada rubro del gimnasio después muestra sólo lo suyo (Configuración › Rubro y módulos). */
-window.VB_CAPA_PANTALLAS=['ginicio','gacceso','gsocios','gplanes','gclases','gagenda','grutinas','grx','gmaq','gdash','glockers','gcred','gcanchas','gtorneos','gcontacto','gwod','gacad',
- 'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero'];
+window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(['ginicio','gacceso','gsocios','gplanes','gclases','gagenda','grutinas','grx','gmaq','gdash','glockers','gcred','gcanchas','gtorneos','gcontacto','gwod','gacad',
+ 'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero']);
 
 /* ---------- 1 · datos de ejemplo ---------- */
 if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{gymBase(d);

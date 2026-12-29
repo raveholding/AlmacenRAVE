@@ -418,7 +418,7 @@ A.emptyDemo=()=>confirmBox('Borrar todo y empezar vacío','Se borran productos, 
   const tipo=()=>S&&S.cfg&&S.cfg.demoTodo?'todo':(typeof chanCur==='function'?chanCur():'both');
   /* V27.78 · una capa de rubro (fuente/modulos/capas) suma sus pantallas al molde con window.VB_CAPA_PANTALLAS */
   const lista=()=>{const x=T[tipo()];if(!x||!x.p)return null;const L=new Set(x.p);(window.VB_CAPA_PANTALLAS||[]).forEach(k=>L.add(k));return L;};
-  const planDe=k=>{const x=T[k]||T.both;S.cfg.plan=x.plan;if(typeof GI_MODS!=='undefined'&&typeof giInPlan==='function'){const c=giCfg();GI_MODS.forEach(m=>{c[m.k]=giInPlan(m.plan)?1:0;});}};
+  const planDe=k=>{const x=T[k]||T.both;S.cfg.plan=x.plan;if(typeof GI_MODS!=='undefined'&&typeof giInPlan==='function'){const c=giCfg();GI_MODS.forEach(m=>{if(VB_MODS.includes(m.k))delete c[m.k];else c[m.k]=giInPlan(m.plan)?1:0;});}};
   const aplicar=(k,rub)=>{if(!T[k])return;S.cfg.demoTodo=k==='todo';if(rub!==undefined)S.cfg.demoRubro=rub;const ch=k==='todo'?'both':k;
    const W=Object.assign({},S.cfg.wholesale||{});W.on=ch!=='min';W.only=ch==='may';S.cfg.wholesale=W;planDe(k);
    audit('DEMO_MODELO',T[k].t+(S.cfg.demoRubro?' · '+S.cfg.demoRubro:'')+' · plan '+S.cfg.plan);save();rerender();toast('Modelo de negocio: '+T[k].t+'. Menú y módulos actualizados.');};
@@ -438,10 +438,10 @@ A.emptyDemo=()=>confirmBox('Borrar todo y empezar vacío','Se borran productos, 
   const modeloCard=()=>{const k=tipo(),x=T[k];return`<div class="card vbm-card"><div class="row" style="align-items:center;gap:.7rem"><span class="vbm-ic">${svg(IC[k])}</span><h3 class="sp" style="margin:0">Modelo de negocio</h3>${user&&user.role==='admin'&&!D.fijo?'<button class="btn" data-act="vbModelo">✎ Cambiar</button>':''}</div>
    <p style="margin:.7rem 0 .2rem"><b>${esc(x.t)}</b>${S.cfg.demoRubro?` <span class="tag">${esc(S.cfg.demoRubro)}</span>`:''}</p><p class="sm mut" style="margin:0">${esc(x.d)} Plan ${esc(GI_PLANS[x.plan].t)}.</p></div>`;};
   const FIJOS=['Vender y caja','Stock e inventario','Clientes','Usuarios y permisos','Configuración','Auditoría'];
-  const modulosHTML=()=>{const fijo=t=>`<div class="vbm-row off-ro"><span class="vbm-sw on ro" aria-hidden="true"></span><span class="sp"><b>${esc(t)}</b><br><span class="sm mut">Fijo: no se puede apagar.</span></span></div>`;
-   const fila=m=>{const lock=!giInPlan(m.plan),on=giOn(m.k);const sc=m.scr&&SCREENS[m.scr];
-    return`<div class="vbm-row ${lock?'lock':''}"><button class="vbm-sw ${on?'on':''}" ${lock?'disabled':''} data-act="giMod" data-k="${m.k}" data-on="${on?0:1}" role="switch" aria-checked="${on}" aria-label="${esc(m.t)}"></button><span class="sp"><b>${esc(m.t)}</b><br><span class="sm mut">${lock?'Viene con el modelo «Despacho y reparto» o «Libre».':esc(m.d)}</span></span>${on&&sc?`<button class="btn sm" data-act="nav" data-id="${m.scr}">Abrir</button>`:''}</div>`;};
-   const L=GI_MODS.filter(m=>!(tipo()==='min'&&m.k==='count')).sort((a,b)=>(giInPlan(a.plan)?0:1)-(giInPlan(b.plan)?0:1));
+  const modulosHTML=()=>{vbModIni();const fijo=t=>`<div class="vbm-row off-ro"><span class="vbm-sw on ro" aria-hidden="true"></span><span class="sp"><b>${esc(t)}</b><br><span class="sm mut">Fijo: no se puede apagar.</span></span></div>`;
+   const fila=m=>{const lock=!giModOk(m),on=giOn(m.k);const sc=m.scr&&SCREENS[m.scr];
+    return`<div class="vbm-row ${lock?'lock':''}"><button class="vbm-sw ${on?'on':''}" ${lock?'disabled':''} data-act="giMod" data-k="${m.k}" data-on="${on?0:1}" role="switch" aria-checked="${on}" aria-label="${esc(m.t)}"></button><span class="sp"><b>${esc(m.t)}</b><br><span class="sm mut">${lock?'Viene con el modelo «Despacho y reparto» o «Libre».':esc(m.d)+(giInPlan(m.plan)?'':' <b>Viene con '+esc(GI_PLANS[m.plan].t)+'; en esta demo está para que lo pruebes.</b>')}</span></span>${on&&sc?`<button class="btn sm" data-act="nav" data-id="${m.scr}">Abrir</button>`:''}</div>`;};
+   const L=GI_MODS.filter(m=>!(tipo()==='min'&&m.k==='count')).sort((a,b)=>(giModOk(a)?0:1)-(giModOk(b)?0:1));
    return`<div class="row"><h1 class="sp">Módulos</h1></div>${modeloCard()}
     <div class="card"><h3 style="margin-top:0">Módulos del sistema</h3><p class="sm mut">Cada interruptor vale para todo el negocio. Apagar un módulo lo saca del menú; lo que ya existe se sigue viendo y no se borra nada. Cada cambio queda en Auditoría.</p>
     <div class="vbm-list">${FIJOS.map(fijo).join('')}${L.map(fila).join('')}</div></div>${typeof giPlan==='function'&&giPlan()==='esencial'&&window.vbAddonsHTML?window.vbAddonsHTML():''}`;};

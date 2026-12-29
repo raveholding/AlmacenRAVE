@@ -12,7 +12,7 @@ const esc0=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 VBR.esc=esc0;
 VBR.integrar=function(o){
  const SEC=o.sec,MIAS=o.pantallas||[];
- window.VB_CAPA_PANTALLAS=MIAS.concat(o.extra||[]);
+ window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(MIAS.concat(o.extra||[]));
  function secciones(){try{if(typeof UX_SEC_ORDER==='object'&&!UX_SEC_ORDER.includes(SEC))UX_SEC_ORDER.splice(1,0,SEC);if(typeof QS_SEC==='object'&&!QS_SEC.includes(SEC))QS_SEC.splice(1,0,SEC);
   MIAS.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=(o.qs&&o.qs[k])||SEC;});
   if(typeof NAV==='object'){MIAS.concat(o.nav||[]).forEach(k=>{if(SCREENS[k]&&!NAV.some(x=>x[0]===k))NAV.push([k,SEC]);});NAV.forEach(x=>{if(MIAS.includes(x[0])||(o.nav||[]).includes(x[0]))x[1]=SEC;});}

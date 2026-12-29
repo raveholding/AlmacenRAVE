@@ -30,16 +30,19 @@ function giCfg(){const c=S.cfg.mods||(S.cfg.mods={});return c;}
 const giPlan=()=>GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
 const giInPlan=pl=>GI_PORD.indexOf(pl||'esencial')<=GI_PORD.indexOf(giPlan());
 const giMod=k=>GI_MODS.find(m=>m.k===k);
-const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giInPlan(m.plan));};
+const VB_MODS=[];
+/* V29.40 · en las demos (sin tocar la vista previa de planes) lo nuevo se puede probar aunque venga con un plan más alto; Módulos lo aclara */
+const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&!D.cli&&!IS_CLIENT&&VB_MODS.includes(k)&&S.cfg.plan===D.plan);};
+const giModOk=m=>giInPlan(m.plan)||vbLibre(m.k);
+const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 /* V29.39 · interruptor para una función: aparece en Módulos y arranca prendida (si el comercio nunca la tocó). Devuelve cómo saber si está
    prendida. Apagarla la saca de la vista; los datos quedan guardados. o={plan,scr,dep} */
-const VB_MODS=[];
 function vbMod(k,t,d,o){o=o||{};if(!GI_MODS.some(m=>m.k===k)){GI_MODS.push(Object.assign({k,t,d,plan:o.plan||'esencial'},o.scr?{scr:o.scr}:{},o.dep?{dep:o.dep}:{}));VB_MODS.push(k);}
- return()=>{try{if(!S||!S.cfg)return true;const v=giCfg()[k];return v===undefined?giInPlan(giMod(k).plan):giOn(k);}catch(e){return true;}};}
+ return()=>{try{if(!S||!S.cfg)return true;const v=giCfg()[k];return v===undefined?giModOk(giMod(k)):giOn(k);}catch(e){return true;}};}
 const vbModIni=()=>{const c=giCfg();VB_MODS.forEach(k=>{if(c[k]===undefined)c[k]=1;});};
 const giAdm=()=>!!user&&user.role==='admin';
 function giSetMod(k,on){const m=giMod(k);if(!m)return'Módulo inexistente.';if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';vbModIni();
- if(on&&!giInPlan(m.plan))return'«'+m.t+'» no está incluido en el plan '+GI_PLANS[giPlan()].t+'.';
+ if(on&&!giModOk(m))return'«'+m.t+'» no está incluido en el plan '+GI_PLANS[giPlan()].t+'.';
  const c=giCfg();const ch=[];
  if(on){(m.dep||[]).forEach(d=>{if(!c[d]){c[d]=1;ch.push(d);}});c[k]=1;}
  else{c[k]=0;GI_MODS.filter(x=>(x.dep||[]).includes(k)&&c[x.k]).forEach(x=>{c[x.k]=0;ch.push(x.k);});}
@@ -71,7 +74,7 @@ reg('modulos','Módulos','gear','config',()=>{vbModIni();const pl=giPlan();
  <div class="card"><h3 style="margin-top:0">Activar según el tipo de comercio</h3><p class="sm mut">Enciende de una vez las funciones recomendadas. También pasa solo al elegir el canal de venta en Configuración → Modelo de negocio. Nunca apaga nada.</p>
  <div class="row" style="gap:.5rem;flex-wrap:wrap">${Object.entries(GI_PACKS).map(([k,P])=>`<button class="btn sm ${typeof chanCur==='function'&&chanCur()===k?'gold':''}" data-act="giPack" data-ch="${k}">${esc(P.t)}</button>`).join('')}</div></div>
  <h2>Funciones que se activan acá</h2><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem">
- ${GI_MODS.map(m=>{const lock=!giInPlan(m.plan),on=giOn(m.k);return`<div class="card" data-mod="${m.k}"><div class="row"><b class="sp">${esc(m.t)}</b>${giBadge(on,lock)}</div><p class="sm">${esc(m.d)}</p>${m.dep?`<p class="sm mut">Necesita: ${m.dep.map(d=>esc(giMod(d).t)).join(', ')}</p>`:''}<p class="sm mut">Incluido desde ${esc(GI_PLANS[m.plan].t)}</p>
+ ${GI_MODS.map(m=>{const lock=!giModOk(m),on=giOn(m.k);return`<div class="card" data-mod="${m.k}"><div class="row"><b class="sp">${esc(m.t)}</b>${giBadge(on,lock)}</div><p class="sm">${esc(m.d)}</p>${m.dep?`<p class="sm mut">Necesita: ${m.dep.map(d=>esc(giMod(d).t)).join(', ')}</p>`:''}<p class="sm mut">Incluido desde ${esc(GI_PLANS[m.plan].t)}</p>
   ${lock?'':`<button class="btn sm ${on?'':'gold'}" data-act="giMod" data-k="${m.k}" data-on="${on?0:1}">${on?'Desactivar':'Activar'}</button>`}${on&&m.scr?` <button class="btn sm" data-act="nav" data-id="${m.scr}">Abrir</button>`:''}</div>`;}).join('')}</div>
  <h2>Módulos que ya tenías</h2><p class="sm mut">Se activan desde su propia pantalla (cada uno tiene su configuración).</p><div class="tw"><table data-nosort><thead><tr><th>Módulo</th><th>Plan</th><th>Estado</th><th></th></tr></thead><tbody>
  ${GI_EXIST.map(x=>{const lock=!giInPlan(x.plan);let on=false;try{on=!!x.on();}catch(e){}return`<tr><td>${esc(x.t)}</td><td>${esc(GI_PLANS[x.plan].t)}</td><td>${giBadge(on,lock)}</td><td class="r">${!lock&&SCREENS[x.scr]?`<button class="btn sm" data-act="nav" data-id="${x.scr}">Ir</button>`:''}</td></tr>`;}).join('')}</tbody></table></div>

@@ -10,7 +10,7 @@
 if(typeof isSaludBuild!=='function'||!isSaludBuild())return;
 const SEC='Agenda y turnos';
 const BCS=['bchoy','bcagenda','bcficha','bcdia','bccrm','bcins','bcgift','bcbarb','bcrank','bcmis','bcstock','bcmkt'];
-window.VB_CAPA_PANTALLAS=BCS.concat(['crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','canales']);
+window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(BCS.concat(['crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','canales']));
 
 /* ---------- 1 · datos de ejemplo ---------- */
 if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{barberBase(d);

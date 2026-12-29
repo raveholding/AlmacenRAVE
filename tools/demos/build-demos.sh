@@ -7,6 +7,18 @@ set -e
 # V27.74 · VB2 (cantidad en Vender, listas nuevas, periféricos, acceso por el logo) y SIN Centro Inteligente (sólo Almacén RAVE)
 export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbd}"; cd "$H/../../fuente"
+# V29.40 · lo aprobado en Almacén RAVE pasa a las demos (29/12/2026). A todas: permisos por rol, producto en pestañas, motivo de tickets sin
+# cobrar, calendario e informes, completar con ARCA, descuento por renglón y nota de crédito parcial. Lo demás, según el rubro.
+export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1
+case "$2" in
+ carniceria) export LST=1 PRO=1 EXT=cheques,sorteos,zebra;;
+ ropa|bazar) export LST=1 EXT=cheques,sorteos,dolar,zebra;;
+ opticas) export EXT=sorteos,dolar,zebra;;
+ taller|serviciotecnico) export EXT=cheques,sorteos,dolar;;
+ corralon) export LST=1 EXT=cheques,sorteos,dolar,remito-cai,zebra;;
+ gimnasio|gastronomia|cafeteria|salud|camping) export EXT=sorteos;;
+ medicina|estacionamiento) ;;
+esac
 mk(){ rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; }
 if [ "$2" = "carniceria" ]; then mk carniceria
 KINI_LOGO="$H/carniceria.svg" KINI_LOGO_TICKET="$H/carniceria-ticket.svg" KINI_C1='#242220' KINI_C2='#e0475b' KINI_C3='#b8283d' DEMO_ID=vb-demo-carniceria DEMO_EXTRAS=estudio,cartelera PUBLIC_URL=https://raveholding.github.io/SVB-Carniceria.Balanzas/ \
@@ -113,11 +125,14 @@ KINI_LOGO="$H/corralon.svg" KINI_LOGO_TICKET="$H/corralon-ticket.svg" KINI_C1='#
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,depots,stockpile python3 build.py kini "$OUT/corralon/index.html" | tail -1
 exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
+export LST=1 PRO=1 EXT=sorteos,dolar,zebra
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador DEMO_EXTRAS=estudio,cartelera PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,kiosk python3 build.py kini "$OUT/mostrador/index.html" | tail -1
+export EXT=cheques,sorteos,dolar,zebra
 KINI_LOGO="$H/mayorista.svg" KINI_LOGO_TICKET="$H/mayorista-ticket.svg" KINI_C1='#242220' KINI_C2='#ff7a1a' KINI_C3='#e0650c' DEMO_ID=vb-demo-mayorista DEMO_EXTRAS=estudio,cartelera PUBLIC_URL=https://raveholding.github.io/VB-Demo-Mayorista/ DEMO_FIJO=1 \
  DEMO_NOMBRE="Mayorista Demo" DEMO_SLOGAN="Mayorista y minorista · demo de Vincular Business" DEMO_CANAL=both DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales DEMO_PLAN=mayorista python3 build.py kini "$OUT/mayorista/index.html" | tail -1
+export EXT=cheques,sorteos,dolar,remito-cai,zebra
 KINI_LOGO="$H/distribuidora.svg" KINI_LOGO_TICKET="$H/distribuidora-ticket.svg" KINI_C1='#242220' KINI_C2='#2fa8f0' KINI_C3='#1c84c6' DEMO_ID=vb-demo-distribuidora PUBLIC_URL=https://raveholding.github.io/VB-Demo-Distribuidora/ DEMO_FIJO=1 \
  DEMO_NOMBRE="Distribuidora Demo" DEMO_SLOGAN="Distribuidora con preventa y reparto · demo de Vincular Business" DEMO_CANAL=may DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline DEMO_PLAN=pro python3 build.py kini "$OUT/distribuidora/index.html" | tail -1
 # V27.48 · Carnicería, pollería y pescadería (por menor y por mayor, como la demo Mayorista): venta por kilo con balanza automática (Systel/Kretz), PLU y etiquetas EAN-13.

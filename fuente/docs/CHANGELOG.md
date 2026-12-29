@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.40 · Lo nuevo de Almacén RAVE pasa a las demos (29/12/2026)
+- `tools/demos/build-demos.sh` enciende en las 17 demos: permisos por rol, producto en pestañas, motivo de tickets sin cobrar, calendario, informes, completar con ARCA, descuento por renglón y nota de crédito parcial. Según el rubro: listas, producción, cheques, sorteos, dólares, remito R y Zebra (`EXT=cheques,sorteos,dolar,remito-cai,zebra`).
+- Una función de un plan más alto se puede probar en la demo; Módulos lo aclara, y la vista previa de planes respeta el plan (`vbLibre`/`giModOk` en p17).
+- Las capas de rubro ya no pisan la lista de pantallas (`VB_CAPA_PANTALLAS`).
+- Prueba nueva `dem1.py`: recorre todas las pantallas de una demo en computadora y celular.
+
 ## V29.39 · Cheques, sorteos, costos en dólares, remito R con CAI, Zebra e interruptores (29/12/2026)
 - Cada función nueva se prende y apaga en Módulos (`vbMod` en p17): las de V29.33 a V29.38 y las de esta versión. Sin tocar nada quedan prendidas.
 - `p94-cheques.js`: cartera de terceros y propios, avisos y calendario; un rechazado hace volver la deuda. `p95-sorteos.js`: chances por compra en el ticket y sorteo al azar auditado. `p96-dolar.js`: costo en US$, cotización con vista previa y deshacer; US$ → $ en la carga de remitos. `p97-remito-cai.js`: letra R, CAI, numeración y vencimiento. `p98-zebra.js`: ZPL por USB o archivo (sin probar en una impresora real). Sin SQL. En demos con EXT=1.

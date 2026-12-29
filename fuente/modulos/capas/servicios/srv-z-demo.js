@@ -7,7 +7,7 @@
 const X=window.SRV,T=X.T,W=X.W;
 const SEC=T?'Taller':'Servicio técnico';
 const MIAS=T?['srvot','srvturnos','srvlub','srvbien','srvgar','srvrec','srvcom','srvamb']:['srvot','srvbien','srvgar','srvrec','srvcom'];
-window.VB_CAPA_PANTALLAS=MIAS.concat(['crm','personal','tareas','rrhh','portal','vales','fidplus','monedero']);
+window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(MIAS.concat(['crm','personal','tareas','rrhh','portal','vales','fidplus','monedero']));
 function secciones(){try{if(typeof UX_SEC_ORDER==='object'&&!UX_SEC_ORDER.includes(SEC))UX_SEC_ORDER.splice(1,0,SEC);if(typeof QS_SEC==='object'&&!QS_SEC.includes(SEC))QS_SEC.splice(1,0,SEC);
  MIAS.forEach(k=>{if(typeof UX_SEC_OF==='object')UX_SEC_OF[k]=SEC;if(typeof QS_OF==='object')QS_OF[k]=k==='srvcom'||k==='srvamb'?'Equipo':k==='srvrec'?'Clientes y fidelidad':SEC;});
  if(typeof NAV==='object'){MIAS.forEach(k=>{if(!NAV.some(x=>x[0]===k))NAV.push([k,SEC]);});NAV.forEach(x=>{if(MIAS.includes(x[0]))x[1]=SEC;});}

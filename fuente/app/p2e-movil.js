@@ -22,9 +22,9 @@ function mvTabPaint(){const t=document.getElementById('vb-tab');if(!t)return;con
 function mvModulos(){const pl=giPlan();const ch=typeof chanCur==='function'?chanCur():'min';
  const bz=typeof BIZ_TYPES!=='undefined'&&typeof ownerMode==='function'?BIZ_TYPES[ownerMode()?'owner':'rubros']:'';
  const fijo=t=>`<div class="vbm-row"><span class="vbm-sw on ro" aria-hidden="true"></span><span class="sp"><b>${esc(t)}</b><br><span class="sm mut">Fijo: no se puede apagar.</span></span></div>`;
- const fila=m=>{const lock=!giInPlan(m.plan),on=giOn(m.k);
+ vbModIni();const fila=m=>{const lock=!giModOk(m),on=giOn(m.k);
   return`<div class="vbm-row ${lock?'lock':''}" data-mod="${m.k}"><button class="vbm-sw ${on?'on':''}" ${lock?'disabled':''} data-act="giMod" data-k="${m.k}" data-on="${on?0:1}" role="switch" aria-checked="${on}" aria-label="${esc(m.t)}"></button><span class="sp"><b>${esc(m.t)}</b><br><span class="sm mut">${lock?'Incluido desde '+esc(GI_PLANS[m.plan].t)+'.':esc(m.d)}${m.dep?' Necesita: '+m.dep.map(d=>esc(giMod(d).t)).join(', ')+'.':''}</span></span>${on&&m.scr&&SCREENS[m.scr]?`<button class="btn sm" data-act="nav" data-id="${m.scr}">Abrir</button>`:''}</div>`;};
- const L=GI_MODS.slice().sort((a,b)=>(giInPlan(a.plan)?0:1)-(giInPlan(b.plan)?0:1));
+ const L=GI_MODS.slice().sort((a,b)=>(giModOk(a)?0:1)-(giModOk(b)?0:1));
  return`<div class="row"><h1 class="sp">Módulos</h1></div>
  <div class="grid g2"><div class="card"><div class="row" style="align-items:center;gap:.7rem"><span class="vbm-ic">${MV_SVG('M3 21V9l9-6 9 6v12M8 21v-7h8v7')}</span><h3 class="sp" style="margin:0">Modelo de negocio</h3>${user&&user.role==='admin'?'<button class="btn" data-act="mvModelo">✎ Cambiar</button>':''}</div>
   <p style="margin:.7rem 0 .2rem"><b>${esc(bz)}</b> · <b>${esc(typeof CHANNELS!=='undefined'&&CHANNELS[ch]?CHANNELS[ch][0]:'')}</b></p><p class="sm mut" style="margin:0">Se cambia en Configuración → Modelo de negocio. No borra ni mueve datos.</p></div>

@@ -8,8 +8,8 @@
 (function(){
 if(typeof isGastroBuild!=='function'||!isGastroBuild())return;
 const D=window.RAVE_DEMO||{};
-window.VB_CAPA_PANTALLAS=['dpsalon','dpmozo','dpcomandas','dpcocina','dppropinas','dpdelivery','dpferm','dpsabores','dpfichas','dpvoz','reparto','copiloto','push',
- 'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','canales'];
+window.VB_CAPA_PANTALLAS=(window.VB_CAPA_PANTALLAS||[]).concat(['dpsalon','dpmozo','dpcomandas','dpcocina','dppropinas','dpdelivery','dpferm','dpsabores','dpfichas','dpvoz','reparto','copiloto','push',
+ 'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','canales']);
 
 /* ---------- 5 · ?rubro= en la raíz ---------- */
 try{const q=new URLSearchParams(location.search).get('rubro');if(q&&GAS_KEYS.includes(q)&&q!==gasRubro()&&window.VB_GR_ROOT==='./'&&!gasSolo()){location.replace((q==='restaurante'?'./':q+'/')+location.hash);return;}}catch(e){}
