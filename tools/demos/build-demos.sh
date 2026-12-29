@@ -125,7 +125,7 @@ KINI_LOGO="$H/corralon.svg" KINI_LOGO_TICKET="$H/corralon-ticket.svg" KINI_C1='#
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,depots,stockpile python3 build.py kini "$OUT/corralon/index.html" | tail -1
 exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
-export LST=1 PRO=1 EXT=sorteos,dolar,zebra
+export PRO=1 EXT=sorteos,dolar,zebra
 KINI_LOGO="$H/mostrador.svg" KINI_LOGO_TICKET="$H/mostrador-ticket.svg" KINI_C1='#242220' KINI_C2='#3fbf6f' KINI_C3='#2e9e57' DEMO_ID=vb-demo-mostrador DEMO_EXTRAS=estudio,cartelera PUBLIC_URL=https://raveholding.github.io/VB-Demo-mostrador/ \
  DEMO_NOMBRE="Mostrador Demo" DEMO_SLOGAN="Almacén, kiosco y autoservicio · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=esencial DEMO_CATALOGO=almacen DEMO_FIJO=1 \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,kiosk python3 build.py kini "$OUT/mostrador/index.html" | tail -1

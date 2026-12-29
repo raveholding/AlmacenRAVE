@@ -18,7 +18,7 @@ const FID_DEF={
  game:{on:false,mode:'ruleta',min:500000,
   prizes:[{id:'pz1',label:'+1 sello',kind:'stamps',v:1,w:30},{id:'pz2',label:'$ 500 al monedero',kind:'wallet',v:50000,w:15},{id:'pz3',label:'10 % en tu próxima compra',kind:'coupon',v:10,w:15},{id:'pz4',label:'+2 sellos',kind:'stamps',v:2,w:10},{id:'pz5',label:'Seguí participando',kind:'none',v:0,w:30}],
   trivia:[{q:'¿Cuántos sellos necesitás para tu premio?',o:['5','La meta del Club','Ninguno'],ok:1},{q:'¿Con qué podés pagar en el local además de efectivo?',o:['Sólo efectivo','Con el saldo de tu monedero','Con fichas'],ok:1}]}};
-const fidCfg=()=>{const c=(S.cfg&&S.cfg.fid)||{};const o={};for(const k in FID_DEF)o[k]=Object.assign({},FID_DEF[k],c[k]||{});return o;};
+const fidCfg=()=>{const c=(S.cfg&&S.cfg.fid)||{};const o={};for(const k in FID_DEF)o[k]=Object.assign({},FID_DEF[k],c[k]||{});if(window.VB_CLUB_PLUS&&!window.VB_CLUB_PLUS())for(const k in o)o[k].on=false;return o;};
 function fidSet(k,v){S.cfg.fid=S.cfg.fid||{};S.cfg.fid[k]=Object.assign({},(S.cfg.fid[k]||{}),v);}
 /* el aviso de la migración sólo aparece si el servidor REALMENTE rechazó algo de estas funciones (antes se mostraba siempre) */
 const FID_COLS=['fidmov','giftmov','gift','juego','devol','merma','presup'];

@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-29 17:45 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-29 22:47 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -6106,7 +6106,7 @@ const FID_DEF={
  game:{on:false,mode:'ruleta',min:500000,
   prizes:[{id:'pz1',label:'+1 sello',kind:'stamps',v:1,w:30},{id:'pz2',label:'$ 500 al monedero',kind:'wallet',v:50000,w:15},{id:'pz3',label:'10 % en tu próxima compra',kind:'coupon',v:10,w:15},{id:'pz4',label:'+2 sellos',kind:'stamps',v:2,w:10},{id:'pz5',label:'Seguí participando',kind:'none',v:0,w:30}],
   trivia:[{q:'¿Cuántos sellos necesitás para tu premio?',o:['5','La meta del Club','Ninguno'],ok:1},{q:'¿Con qué podés pagar en el local además de efectivo?',o:['Sólo efectivo','Con el saldo de tu monedero','Con fichas'],ok:1}]}};
-const fidCfg=()=>{const c=(S.cfg&&S.cfg.fid)||{};const o={};for(const k in FID_DEF)o[k]=Object.assign({},FID_DEF[k],c[k]||{});return o;};
+const fidCfg=()=>{const c=(S.cfg&&S.cfg.fid)||{};const o={};for(const k in FID_DEF)o[k]=Object.assign({},FID_DEF[k],c[k]||{});if(window.VB_CLUB_PLUS&&!window.VB_CLUB_PLUS())for(const k in o)o[k].on=false;return o;};
 function fidSet(k,v){S.cfg.fid=S.cfg.fid||{};S.cfg.fid[k]=Object.assign({},(S.cfg.fid[k]||{}),v);}
 /* el aviso de la migración sólo aparece si el servidor REALMENTE rechazó algo de estas funciones (antes se mostraba siempre) */
 const FID_COLS=['fidmov','giftmov','gift','juego','devol','merma','presup'];
@@ -12790,21 +12790,25 @@ const GI_EXIST=[
  {t:'Venta mayorista por presentaciones, listas y acuerdos',plan:'mayorista',on:()=>!!(S.cfg.wholesale&&S.cfg.wholesale.on),scr:'config'},
  {t:'Reparto, despacho y rendición',plan:'mayorista',on:()=>typeof repCfg==='function'&&!!repCfg().on,scr:'reparto'},
  {t:'Recursos Humanos',plan:'mayorista',on:()=>typeof hrOn==='function'&&hrOn(),scr:'rrhh'},
- {t:'Finanzas',plan:'total',on:()=>typeof finOn==='function'&&finOn(),scr:'finanzas'},
+ {t:'Finanzas',plan:'pro',on:()=>typeof finOn==='function'&&finOn(),scr:'finanzas'},
  {t:'Contabilidad de gestión',plan:'total',on:()=>typeof acOn==='function'&&acOn(),scr:'contable'},
  {t:'Atención al cliente (CRM omnicanal)',plan:'mayorista',on:()=>typeof crmCfg==='function'&&!!crmCfg().on,scr:'crm'},
- {t:'Notificaciones push',plan:'mayorista',on:()=>typeof pushOn==='function'&&pushOn(),scr:'push'}];
+ {t:'Turnos automáticos por WhatsApp',plan:'pro',on:()=>typeof twOn==='function'&&twOn(),scr:'crm'},
+ {t:'Notificaciones push',plan:'pro',on:()=>typeof pushOn==='function'&&pushOn(),scr:'push'}];
 /* lo que sigue en la hoja de ruta (prompt V26.76, etapas C y D): se muestra para la venta, rotulado «en construcción» */
 const GI_NEXT=[['Circuito pedido → armado → remito → factura → recibo','mayorista'],['Preventa (app del preventista)','mayorista'],['GPS del equipo en tiempo real','mayorista'],['Stock por sucursal y depósito','mayorista'],['Toma de inventario con el celular','mayorista'],['Acopio','mayorista'],['Precios por escala de volumen','mayorista'],['Bot de pedidos por WhatsApp','total'],['Portal B2B del cliente mayorista','total']];
-const GI_PLANS={esencial:{t:'VB Esencial',d:'Comercio chico: vender, caja, ARCA, stock, precios y etiquetas, Club.'},mayorista:{t:'VB Mayorista',d:'Esencial + mayorista, reparto, personal y vales, Club completo y Atención al cliente; preventa y depósitos al terminar la etapa C.'},total:{t:'VB Total',d:'Todo: además finanzas, contabilidad y bots.'}};
-const GI_PORD=['esencial','mayorista','total'];
+/* V29.41 · planes confirmados por el dueño el 29/12/2026, iguales a la web (las claves internas no cambian) */
+const GI_PLANS={esencial:{t:'VB Base',d:'Vender, caja y su control, stock, compras, clientes con sellos y cupones, fiado, ARCA, informes y calendario.'},mayorista:{t:'VB Crecer',d:'Base + 1 módulo a elección (Club completo, equipo, logística, tienda online o tu rubro), listas de precios, costos en dólares, producción y toma de inventario.'},pro:{t:'VB Pro',d:'Base + 3 módulos a elección, Finanzas con cartera de cheques, estudio de diseño, cartelera TV y turnos automáticos por WhatsApp.'},total:{t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, contabilidad completa y bots, con prioridad en soporte.'}};
+const GI_PORD=['esencial','mayorista','pro','total'];
 function giCfg(){const c=S.cfg.mods||(S.cfg.mods={});return c;}
 const giPlan=()=>GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
 const giInPlan=pl=>GI_PORD.indexOf(pl||'esencial')<=GI_PORD.indexOf(giPlan());
 const giMod=k=>GI_MODS.find(m=>m.k===k);
 const VB_MODS=[];
 /* V29.40 · en las demos (sin tocar la vista previa de planes) lo nuevo se puede probar aunque venga con un plan más alto; Módulos lo aclara */
-const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&!D.cli&&!IS_CLIENT&&VB_MODS.includes(k)&&S.cfg.plan===D.plan);};
+const VB_LIBRES=['contable','turnos_wa'];
+/* también en el sistema de un cliente que ya los tiene: un cambio de planes no le quita nada */
+const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&(D.cli||(!IS_CLIENT&&S.cfg.plan===D.plan))&&(VB_MODS.includes(k)||VB_LIBRES.includes(k)));};
 const giModOk=m=>giInPlan(m.plan)||vbLibre(m.k);
 const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 /* V29.39 · interruptor para una función: aparece en Módulos y arranca prendida (si el comercio nunca la tocó). Devuelve cómo saber si está
@@ -12812,6 +12816,10 @@ const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 function vbMod(k,t,d,o){o=o||{};if(!GI_MODS.some(m=>m.k===k)){GI_MODS.push(Object.assign({k,t,d,plan:o.plan||'esencial'},o.scr?{scr:o.scr}:{},o.dep?{dep:o.dep}:{}));VB_MODS.push(k);}
  return()=>{try{if(!S||!S.cfg)return true;const v=giCfg()[k];return v===undefined?giModOk(giMod(k)):giOn(k);}catch(e){return true;}};}
 const vbModIni=()=>{const c=giCfg();VB_MODS.forEach(k=>{if(c[k]===undefined)c[k]=1;});};
+/* Base lleva sellos y cupones; lo demás del Club viene desde Crecer. Apagado no borra saldos: vuelven al prenderlo. */
+const vbClubPlus=typeof fidCfg==='function'?vbMod('club_plus','Club completo','Niveles, cumpleaños, cashback, ruleta y trivia, monedero y gift cards.',{plan:'mayorista',scr:'fidplus'}):()=>true;
+window.VB_CLUB_PLUS=vbClubPlus;
+if(typeof fidCfg==='function')['monedero','fidplus'].forEach(k=>{const s=SCREENS[k];if(!s)return;const o=s.show;s.show=function(){return vbClubPlus()&&(!o||o.apply(this,arguments));};});
 const giAdm=()=>!!user&&user.role==='admin';
 function giSetMod(k,on){const m=giMod(k);if(!m)return'Módulo inexistente.';if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';vbModIni();
  if(on&&!giModOk(m))return'«'+m.t+'» no está incluido en el plan '+GI_PLANS[giPlan()].t+'.';
@@ -13783,7 +13791,7 @@ SCREENS.acopios.show=()=>giOn('stockpile');NAV.push(['acopios','Operación']);
 
 GI_MODS.push(
  {k:'depots',t:'Stock por sucursal y depósito',d:'Stock separado por depósito, transferencias con remito interno y mercadería en tránsito, mínimos y sugerencia de reposición.',plan:'mayorista',scr:'depositos'},
- {k:'count',t:'Toma de inventario con el celular',d:'Conteo a ciegas por sector con escáner o cámara, varios contadores, segundo conteo de diferencias y ajuste único auditado con valorización.',plan:'esencial',scr:'inventariof'});
+ {k:'count',t:'Toma de inventario con el celular',d:'Conteo a ciegas por sector con escáner o cámara, varios contadores, segundo conteo de diferencias y ajuste único auditado con valorización.',plan:'mayorista',scr:'inventariof'});
 Object.assign(PERMS,{depots:'Stock por depósito y transferencias',count:'Toma de inventario: contar y (con supervisor) ajustar'});
 
 /* ---------- Depósitos ---------- */
@@ -22171,7 +22179,8 @@ return{paso,falla,fundir,libres,clave,reloj,hm,dl};})();
    Clientes: APAGADO hasta que el administrador lo encienda. Demos: encendido. */
 const TW_DEF={ant:60,dias:14,max:2,canc:120,conf:'conf',fer:true,cerr:'',svcs:'Turno, 30'};
 const twC=()=>Object.assign({},TW_DEF,(S.cfg&&S.cfg.tw)||{});
-const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
+const twPlan=()=>{try{return giInPlan('pro')||vbLibre('turnos_wa');}catch(e){return true;}};
+const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};if(!twPlan())return false;return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
 const twSal=()=>{try{return typeof cl!=='undefined'&&cl.comercio&&cl.comercio.id||S.tenant.name;}catch(e){return'vb';}};
 const twK=tel=>TWN.clave(tel,twSal());
 const twHoy=()=>TWN.reloj(now()).day;
@@ -22275,7 +22284,7 @@ function twHTML(){const on=twOn(),c=twC(),A0=twAg(),L=twS().log,m=now()-30*864e5
   <div><label for="tw-conf">El turno queda</label><select id="tw-conf"><option value="conf" ${c.conf==='conf'?'selected':''}>Confirmado al instante</option><option value="pend" ${c.conf==='pend'?'selected':''}>A confirmar por el equipo</option></select></div><div><label for="tw-cerr">Días cerrados</label><input id="tw-cerr" maxlength="300" value="${esc(c.cerr)}" placeholder="Ej.: 15/2, 16/2, 24/12"></div></div>
   ${A0===TW_AG.gral?`<label for="tw-svcs">Motivos de turno (uno por renglón: nombre, minutos)</label><textarea id="tw-svcs" rows="3" maxlength="600">${esc(c.svcs)}</textarea>`:''}
   <label class="chk"><input type="checkbox" id="tw-fer" ${c.fer?'checked':''}> <span>No dar turnos en feriados nacionales de fecha fija</span></label><button class="btn gold" data-act="twSave">Guardar</button></div>`:''}</div></div>`;}
-A.twToggle=()=>{if(!isAdm())return toast('Sólo el administrador',1);const v=!twOn();S.cfg.tw=Object.assign({},S.cfg.tw,{on:v});audit('TURNOS_WHATSAPP',v?'encendido':'apagado');save();twPublicar();crmPaint();toast(v?'Turnos por WhatsApp encendido':'Turnos por WhatsApp apagado');};
+A.twToggle=()=>{if(!isAdm())return toast('Sólo el administrador',1);if(!twPlan())return toast('Turnos por WhatsApp viene con VB Pro.',1);const v=!twOn();S.cfg.tw=Object.assign({},S.cfg.tw,{on:v});audit('TURNOS_WHATSAPP',v?'encendido':'apagado');save();twPublicar();crmPaint();toast(v?'Turnos por WhatsApp encendido':'Turnos por WhatsApp apagado');};
 A.twSave=()=>{if(!isAdm())return toast('Sólo el administrador',1);const n=(id,a,b)=>{const v=Math.round(+val(id));return Number.isFinite(v)&&val(id)!==''&&v>=a&&v<=b?v:null;};const o={ant:n('tw-ant',0,2880),dias:n('tw-dias',1,60),canc:n('tw-canc',0,2880),max:n('tw-max',1,10)};
  if(Object.values(o).some(v=>v===null))return toast('Revisá los números de los ajustes.',1);o.conf=val('tw-conf')==='pend'?'pend':'conf';o.cerr=val('tw-cerr').replace(/[^\d/,; ]/g,'');const malo=o.cerr.split(/[\s,;]+/).filter(Boolean).find(d=>{const m=/^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(d);return!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12;});if(malo)return toast('No entiendo el día cerrado «'+malo+'». Escribilo así: 24/12.',1);
  o.fer=!!$('#tw-fer').checked;if($('#tw-svcs'))o.svcs=val('tw-svcs').replace(/[<>{}]/g,'').slice(0,600);S.cfg.tw=Object.assign({},S.cfg.tw,o);audit('TURNOS_WHATSAPP','ajustes');save();twPublicar();crmPaint();toast('Ajustes guardados');};
@@ -22776,7 +22785,7 @@ const s=document.createElement('style');s.textContent='.pd-g{display:grid;grid-t
    No mueve la caja: un cheque no es efectivo. Se guarda en S.ctasks (kind «nota», chq:1) con los datos en «notes», que viajan cifrados. Sin SQL. */
 (function(){
 if(typeof reg!=='function'||window.CHQ)return;
-const on=typeof vbMod==='function'?vbMod('cheques','Cartera de cheques','Cheques de clientes y propios: fechas, depósitos, endosos y rechazados, con avisos.',{plan:'mayorista',scr:'cheques'}):()=>true;
+const on=typeof vbMod==='function'?vbMod('cheques','Cartera de cheques','Cheques de clientes y propios: fechas, depósitos, endosos y rechazados, con avisos.',{plan:'pro',scr:'cheques'}):()=>true;
 const EST={cartera:['En cartera','warn'],depositado:['Depositado',''],acreditado:['Acreditado','ok'],entregado:['Entregado a proveedor',''],rechazado:['Rechazado','bad'],emitido:['A cubrir','warn'],debitado:['Debitado','ok'],anulado:['Anulado','']};
 const lee=t=>{if(!t._c||t._n!==t.notes){let o={};try{o=JSON.parse(t.notes||'{}');}catch(e){}Object.defineProperty(t,'_c',{value:o,configurable:true,writable:true,enumerable:false});Object.defineProperty(t,'_n',{value:t.notes,configurable:true,writable:true,enumerable:false});}return t._c;};
 const T=()=>(S.ctasks||[]).filter(t=>t.chq),L=()=>T().map(t=>Object.assign({id:t.id},lee(t))),get=id=>T().find(t=>t.id===id),puede=()=>can('finance')||can('purchases')||can('cash_mov');
@@ -22930,7 +22939,7 @@ window.CAI={prox,falla,C};
    También sirve para las que emulan ZPL. Medidas en puntos: 203 dpi = 8 puntos por mm; 300 dpi = 11,8. */
 (function(){
 if(typeof lbVars!=='function'||typeof A.lbPrint!=='function'||window.ZPL)return;
-const on=typeof vbMod==='function'?vbMod('zebra','Etiquetas directo a Zebra','Manda las etiquetas a una impresora Zebra por USB, sin la ventana de imprimir.',{dep:['labels'],scr:'etiquetas'}):()=>true;
+const on=typeof vbMod==='function'?vbMod('zebra','Etiquetas directo a Zebra','Manda las etiquetas a una impresora Zebra por USB, sin la ventana de imprimir.',{plan:'mayorista',dep:['labels'],scr:'etiquetas'}):()=>true;
 const hx=t=>String(t).replace(/[\^~_\\]/g,c=>'_'+c.charCodeAt(0).toString(16).toUpperCase()).replace(/[\r\n]+/g,' ');
 let gf='',gk='';
 /* logo en blanco y negro a gráfico ^GF */

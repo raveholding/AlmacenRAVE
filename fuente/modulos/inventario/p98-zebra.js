@@ -3,7 +3,7 @@
    También sirve para las que emulan ZPL. Medidas en puntos: 203 dpi = 8 puntos por mm; 300 dpi = 11,8. */
 (function(){
 if(typeof lbVars!=='function'||typeof A.lbPrint!=='function'||window.ZPL)return;
-const on=typeof vbMod==='function'?vbMod('zebra','Etiquetas directo a Zebra','Manda las etiquetas a una impresora Zebra por USB, sin la ventana de imprimir.',{dep:['labels'],scr:'etiquetas'}):()=>true;
+const on=typeof vbMod==='function'?vbMod('zebra','Etiquetas directo a Zebra','Manda las etiquetas a una impresora Zebra por USB, sin la ventana de imprimir.',{plan:'mayorista',dep:['labels'],scr:'etiquetas'}):()=>true;
 const hx=t=>String(t).replace(/[\^~_\\]/g,c=>'_'+c.charCodeAt(0).toString(16).toUpperCase()).replace(/[\r\n]+/g,' ');
 let gf='',gk='';
 /* logo en blanco y negro a gráfico ^GF */

@@ -6,7 +6,7 @@
    No mueve la caja: un cheque no es efectivo. Se guarda en S.ctasks (kind «nota», chq:1) con los datos en «notes», que viajan cifrados. Sin SQL. */
 (function(){
 if(typeof reg!=='function'||window.CHQ)return;
-const on=typeof vbMod==='function'?vbMod('cheques','Cartera de cheques','Cheques de clientes y propios: fechas, depósitos, endosos y rechazados, con avisos.',{plan:'mayorista',scr:'cheques'}):()=>true;
+const on=typeof vbMod==='function'?vbMod('cheques','Cartera de cheques','Cheques de clientes y propios: fechas, depósitos, endosos y rechazados, con avisos.',{plan:'pro',scr:'cheques'}):()=>true;
 const EST={cartera:['En cartera','warn'],depositado:['Depositado',''],acreditado:['Acreditado','ok'],entregado:['Entregado a proveedor',''],rechazado:['Rechazado','bad'],emitido:['A cubrir','warn'],debitado:['Debitado','ok'],anulado:['Anulado','']};
 const lee=t=>{if(!t._c||t._n!==t.notes){let o={};try{o=JSON.parse(t.notes||'{}');}catch(e){}Object.defineProperty(t,'_c',{value:o,configurable:true,writable:true,enumerable:false});Object.defineProperty(t,'_n',{value:t.notes,configurable:true,writable:true,enumerable:false});}return t._c;};
 const T=()=>(S.ctasks||[]).filter(t=>t.chq),L=()=>T().map(t=>Object.assign({id:t.id},lee(t))),get=id=>T().find(t=>t.id===id),puede=()=>can('finance')||can('purchases')||can('cash_mov');

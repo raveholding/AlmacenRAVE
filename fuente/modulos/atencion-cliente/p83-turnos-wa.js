@@ -7,7 +7,8 @@
    Clientes: APAGADO hasta que el administrador lo encienda. Demos: encendido. */
 const TW_DEF={ant:60,dias:14,max:2,canc:120,conf:'conf',fer:true,cerr:'',svcs:'Turno, 30'};
 const twC=()=>Object.assign({},TW_DEF,(S.cfg&&S.cfg.tw)||{});
-const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
+const twPlan=()=>{try{return giInPlan('pro')||vbLibre('turnos_wa');}catch(e){return true;}};
+const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};if(!twPlan())return false;return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
 const twSal=()=>{try{return typeof cl!=='undefined'&&cl.comercio&&cl.comercio.id||S.tenant.name;}catch(e){return'vb';}};
 const twK=tel=>TWN.clave(tel,twSal());
 const twHoy=()=>TWN.reloj(now()).day;
@@ -111,7 +112,7 @@ function twHTML(){const on=twOn(),c=twC(),A0=twAg(),L=twS().log,m=now()-30*864e5
   <div><label for="tw-conf">El turno queda</label><select id="tw-conf"><option value="conf" ${c.conf==='conf'?'selected':''}>Confirmado al instante</option><option value="pend" ${c.conf==='pend'?'selected':''}>A confirmar por el equipo</option></select></div><div><label for="tw-cerr">Días cerrados</label><input id="tw-cerr" maxlength="300" value="${esc(c.cerr)}" placeholder="Ej.: 15/2, 16/2, 24/12"></div></div>
   ${A0===TW_AG.gral?`<label for="tw-svcs">Motivos de turno (uno por renglón: nombre, minutos)</label><textarea id="tw-svcs" rows="3" maxlength="600">${esc(c.svcs)}</textarea>`:''}
   <label class="chk"><input type="checkbox" id="tw-fer" ${c.fer?'checked':''}> <span>No dar turnos en feriados nacionales de fecha fija</span></label><button class="btn gold" data-act="twSave">Guardar</button></div>`:''}</div></div>`;}
-A.twToggle=()=>{if(!isAdm())return toast('Sólo el administrador',1);const v=!twOn();S.cfg.tw=Object.assign({},S.cfg.tw,{on:v});audit('TURNOS_WHATSAPP',v?'encendido':'apagado');save();twPublicar();crmPaint();toast(v?'Turnos por WhatsApp encendido':'Turnos por WhatsApp apagado');};
+A.twToggle=()=>{if(!isAdm())return toast('Sólo el administrador',1);if(!twPlan())return toast('Turnos por WhatsApp viene con VB Pro.',1);const v=!twOn();S.cfg.tw=Object.assign({},S.cfg.tw,{on:v});audit('TURNOS_WHATSAPP',v?'encendido':'apagado');save();twPublicar();crmPaint();toast(v?'Turnos por WhatsApp encendido':'Turnos por WhatsApp apagado');};
 A.twSave=()=>{if(!isAdm())return toast('Sólo el administrador',1);const n=(id,a,b)=>{const v=Math.round(+val(id));return Number.isFinite(v)&&val(id)!==''&&v>=a&&v<=b?v:null;};const o={ant:n('tw-ant',0,2880),dias:n('tw-dias',1,60),canc:n('tw-canc',0,2880),max:n('tw-max',1,10)};
  if(Object.values(o).some(v=>v===null))return toast('Revisá los números de los ajustes.',1);o.conf=val('tw-conf')==='pend'?'pend':'conf';o.cerr=val('tw-cerr').replace(/[^\d/,; ]/g,'');const malo=o.cerr.split(/[\s,;]+/).filter(Boolean).find(d=>{const m=/^(\d{1,2})\/(\d{1,2})(\/\d{4})?$/.exec(d);return!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12;});if(malo)return toast('No entiendo el día cerrado «'+malo+'». Escribilo así: 24/12.',1);
  o.fer=!!$('#tw-fer').checked;if($('#tw-svcs'))o.svcs=val('tw-svcs').replace(/[<>{}]/g,'').slice(0,600);S.cfg.tw=Object.assign({},S.cfg.tw,o);audit('TURNOS_WHATSAPP','ajustes');save();twPublicar();crmPaint();toast('Ajustes guardados');};

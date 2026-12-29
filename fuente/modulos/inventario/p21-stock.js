@@ -7,7 +7,7 @@
 
 GI_MODS.push(
  {k:'depots',t:'Stock por sucursal y depósito',d:'Stock separado por depósito, transferencias con remito interno y mercadería en tránsito, mínimos y sugerencia de reposición.',plan:'mayorista',scr:'depositos'},
- {k:'count',t:'Toma de inventario con el celular',d:'Conteo a ciegas por sector con escáner o cámara, varios contadores, segundo conteo de diferencias y ajuste único auditado con valorización.',plan:'esencial',scr:'inventariof'});
+ {k:'count',t:'Toma de inventario con el celular',d:'Conteo a ciegas por sector con escáner o cámara, varios contadores, segundo conteo de diferencias y ajuste único auditado con valorización.',plan:'mayorista',scr:'inventariof'});
 Object.assign(PERMS,{depots:'Stock por depósito y transferencias',count:'Toma de inventario: contar y (con supervisor) ajustar'});
 
 /* ---------- Depósitos ---------- */

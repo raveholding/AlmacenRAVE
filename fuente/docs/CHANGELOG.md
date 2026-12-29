@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.41 · Planes confirmados, iguales en el sistema y en la web (29/12/2026)
+- Base, Crecer, Pro y Total quedan definidos en p17 (antes los pisaba p50). Cheques y turnos por WhatsApp desde Pro; Zebra, toma de inventario y Club completo (`club_plus`) desde Crecer; contabilidad en Total. Base conserva sellos y cupones.
+- El sistema de un cliente que ya tiene una función no la pierde por un cambio de planes (`vbLibre`). En las demos se pueden probar y Módulos aclara con qué plan vienen.
+- Mostrador ya no lista «Listas de precios», que necesita venta mayorista. Prueba nueva `plan1.py`.
+
 ## V29.40 · Lo nuevo de Almacén RAVE pasa a las demos (29/12/2026)
 - `tools/demos/build-demos.sh` enciende en las 17 demos: permisos por rol, producto en pestañas, motivo de tickets sin cobrar, calendario, informes, completar con ARCA, descuento por renglón y nota de crédito parcial. Según el rubro: listas, producción, cheques, sorteos, dólares, remito R y Zebra (`EXT=cheques,sorteos,dolar,remito-cai,zebra`).
 - Una función de un plan más alto se puede probar en la demo; Módulos lo aclara, y la vista previa de planes respeta el plan (`vbLibre`/`giModOk` en p17).

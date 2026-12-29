@@ -18,21 +18,25 @@ const GI_EXIST=[
  {t:'Venta mayorista por presentaciones, listas y acuerdos',plan:'mayorista',on:()=>!!(S.cfg.wholesale&&S.cfg.wholesale.on),scr:'config'},
  {t:'Reparto, despacho y rendición',plan:'mayorista',on:()=>typeof repCfg==='function'&&!!repCfg().on,scr:'reparto'},
  {t:'Recursos Humanos',plan:'mayorista',on:()=>typeof hrOn==='function'&&hrOn(),scr:'rrhh'},
- {t:'Finanzas',plan:'total',on:()=>typeof finOn==='function'&&finOn(),scr:'finanzas'},
+ {t:'Finanzas',plan:'pro',on:()=>typeof finOn==='function'&&finOn(),scr:'finanzas'},
  {t:'Contabilidad de gestión',plan:'total',on:()=>typeof acOn==='function'&&acOn(),scr:'contable'},
  {t:'Atención al cliente (CRM omnicanal)',plan:'mayorista',on:()=>typeof crmCfg==='function'&&!!crmCfg().on,scr:'crm'},
- {t:'Notificaciones push',plan:'mayorista',on:()=>typeof pushOn==='function'&&pushOn(),scr:'push'}];
+ {t:'Turnos automáticos por WhatsApp',plan:'pro',on:()=>typeof twOn==='function'&&twOn(),scr:'crm'},
+ {t:'Notificaciones push',plan:'pro',on:()=>typeof pushOn==='function'&&pushOn(),scr:'push'}];
 /* lo que sigue en la hoja de ruta (prompt V26.76, etapas C y D): se muestra para la venta, rotulado «en construcción» */
 const GI_NEXT=[['Circuito pedido → armado → remito → factura → recibo','mayorista'],['Preventa (app del preventista)','mayorista'],['GPS del equipo en tiempo real','mayorista'],['Stock por sucursal y depósito','mayorista'],['Toma de inventario con el celular','mayorista'],['Acopio','mayorista'],['Precios por escala de volumen','mayorista'],['Bot de pedidos por WhatsApp','total'],['Portal B2B del cliente mayorista','total']];
-const GI_PLANS={esencial:{t:'VB Esencial',d:'Comercio chico: vender, caja, ARCA, stock, precios y etiquetas, Club.'},mayorista:{t:'VB Mayorista',d:'Esencial + mayorista, reparto, personal y vales, Club completo y Atención al cliente; preventa y depósitos al terminar la etapa C.'},total:{t:'VB Total',d:'Todo: además finanzas, contabilidad y bots.'}};
-const GI_PORD=['esencial','mayorista','total'];
+/* V29.41 · planes confirmados por el dueño el 29/12/2026, iguales a la web (las claves internas no cambian) */
+const GI_PLANS={esencial:{t:'VB Base',d:'Vender, caja y su control, stock, compras, clientes con sellos y cupones, fiado, ARCA, informes y calendario.'},mayorista:{t:'VB Crecer',d:'Base + 1 módulo a elección (Club completo, equipo, logística, tienda online o tu rubro), listas de precios, costos en dólares, producción y toma de inventario.'},pro:{t:'VB Pro',d:'Base + 3 módulos a elección, Finanzas con cartera de cheques, estudio de diseño, cartelera TV y turnos automáticos por WhatsApp.'},total:{t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, contabilidad completa y bots, con prioridad en soporte.'}};
+const GI_PORD=['esencial','mayorista','pro','total'];
 function giCfg(){const c=S.cfg.mods||(S.cfg.mods={});return c;}
 const giPlan=()=>GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
 const giInPlan=pl=>GI_PORD.indexOf(pl||'esencial')<=GI_PORD.indexOf(giPlan());
 const giMod=k=>GI_MODS.find(m=>m.k===k);
 const VB_MODS=[];
 /* V29.40 · en las demos (sin tocar la vista previa de planes) lo nuevo se puede probar aunque venga con un plan más alto; Módulos lo aclara */
-const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&!D.cli&&!IS_CLIENT&&VB_MODS.includes(k)&&S.cfg.plan===D.plan);};
+const VB_LIBRES=['contable','turnos_wa'];
+/* también en el sistema de un cliente que ya los tiene: un cambio de planes no le quita nada */
+const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&(D.cli||(!IS_CLIENT&&S.cfg.plan===D.plan))&&(VB_MODS.includes(k)||VB_LIBRES.includes(k)));};
 const giModOk=m=>giInPlan(m.plan)||vbLibre(m.k);
 const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 /* V29.39 · interruptor para una función: aparece en Módulos y arranca prendida (si el comercio nunca la tocó). Devuelve cómo saber si está
@@ -40,6 +44,10 @@ const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 function vbMod(k,t,d,o){o=o||{};if(!GI_MODS.some(m=>m.k===k)){GI_MODS.push(Object.assign({k,t,d,plan:o.plan||'esencial'},o.scr?{scr:o.scr}:{},o.dep?{dep:o.dep}:{}));VB_MODS.push(k);}
  return()=>{try{if(!S||!S.cfg)return true;const v=giCfg()[k];return v===undefined?giModOk(giMod(k)):giOn(k);}catch(e){return true;}};}
 const vbModIni=()=>{const c=giCfg();VB_MODS.forEach(k=>{if(c[k]===undefined)c[k]=1;});};
+/* Base lleva sellos y cupones; lo demás del Club viene desde Crecer. Apagado no borra saldos: vuelven al prenderlo. */
+const vbClubPlus=typeof fidCfg==='function'?vbMod('club_plus','Club completo','Niveles, cumpleaños, cashback, ruleta y trivia, monedero y gift cards.',{plan:'mayorista',scr:'fidplus'}):()=>true;
+window.VB_CLUB_PLUS=vbClubPlus;
+if(typeof fidCfg==='function')['monedero','fidplus'].forEach(k=>{const s=SCREENS[k];if(!s)return;const o=s.show;s.show=function(){return vbClubPlus()&&(!o||o.apply(this,arguments));};});
 const giAdm=()=>!!user&&user.role==='admin';
 function giSetMod(k,on){const m=giMod(k);if(!m)return'Módulo inexistente.';if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';vbModIni();
  if(on&&!giModOk(m))return'«'+m.t+'» no está incluido en el plan '+GI_PLANS[giPlan()].t+'.';
