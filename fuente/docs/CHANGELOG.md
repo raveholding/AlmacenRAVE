@@ -6,6 +6,11 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.33 · Calendario en todas las pantallas e informes de ventas (29/12/2026) — sólo Almacén RAVE
+- `modulos/sistema/p86-calendario.js`: botón arriba y Alt + A. Ventana flotante con entregas, preventistas, pagos, cobros, compromisos, vencimientos, presupuestos y agenda de clientes, según permisos. Recordatorios propios o del equipo en `S.ctasks` (colección `ctask`, `cal:1`): sin SQL nuevo. La calculadora también queda arriba.
+- `modulos/finanzas/p87-informes.js`: pantalla Informes (permiso del Resumen): por producto, cliente y vendedor, comparado con el período anterior, con detalle y exportación. Resta devoluciones parciales.
+- Demos: apagado; se prende con `CAL=1`. Prueba: `cal1.py` (58).
+
 ## V29.17 · Control de caja: motivo obligatorio y detalle del ticket (28/12/2026) — sólo Almacén RAVE
 - `modulos/caja/p84-motivo-ticket.js`: borrar la operación o quitar el único producto pide motivo. Si se descartó una pausa o se cerró el sistema, se le pregunta a quien atendía y no se puede saltear. Acción nueva en Auditoría: `TICKET_MOTIVO`.
 - «Ver detalle»: hora con segundos, paso a paso, motivo y ventas de esa persona 15 minutos antes y después. Lista nueva «Corregidos y cobrados».
