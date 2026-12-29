@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.39 · Cheques, sorteos, costos en dólares, remito R con CAI, Zebra e interruptores (29/12/2026)
+- Cada función nueva se prende y apaga en Módulos (`vbMod` en p17): las de V29.33 a V29.38 y las de esta versión. Sin tocar nada quedan prendidas.
+- `p94-cheques.js`: cartera de terceros y propios, avisos y calendario; un rechazado hace volver la deuda. `p95-sorteos.js`: chances por compra en el ticket y sorteo al azar auditado. `p96-dolar.js`: costo en US$, cotización con vista previa y deshacer; US$ → $ en la carga de remitos. `p97-remito-cai.js`: letra R, CAI, numeración y vencimiento. `p98-zebra.js`: ZPL por USB o archivo (sin probar en una impresora real). Sin SQL. En demos con EXT=1.
+- Gastronomía y Cafetería (`gas-k-salon.js`): plano del salón, pedir la cuenta desde el QR y propinas.
+- Pruebas: ext1 98, int1 10, sln1 60.
+
 ## V29.38 · Producción con receta (29/12/2026) — sólo Almacén RAVE
 - `p93-produccion.js` (demos `PRO=1`): recetas con rinde, ingredientes, otros gastos y duración; producir descuenta ingredientes y suma lo que salió; costo real; planificar con «Para comprar»; deshacer. Con vencimientos usa primero lo que vence antes y crea el lote. Módulo que se prende y apaga («Producción con receta»). Sin SQL: recetas en `S.cfg.recetas`, órdenes en `S.ctasks[].op`. Prueba `pro2.py`.
 

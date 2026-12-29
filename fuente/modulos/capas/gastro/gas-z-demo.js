@@ -8,7 +8,7 @@
 (function(){
 if(typeof isGastroBuild!=='function'||!isGastroBuild())return;
 const D=window.RAVE_DEMO||{};
-window.VB_CAPA_PANTALLAS=['dpsalon','dpmozo','dpcomandas','dpcocina','dpdelivery','dpferm','dpsabores','dpfichas','dpvoz','reparto','copiloto','push',
+window.VB_CAPA_PANTALLAS=['dpsalon','dpmozo','dpcomandas','dpcocina','dppropinas','dpdelivery','dpferm','dpsabores','dpfichas','dpvoz','reparto','copiloto','push',
  'crm','personal','tareas','rrhh','portal','vales','fidplus','monedero','canales'];
 
 /* ---------- 5 · ?rubro= en la raíz ---------- */

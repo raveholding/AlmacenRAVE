@@ -64,7 +64,7 @@ function redeemReward(cid){const c=custById(cid);if(!c)return'Cliente inexistent
  S.loyalty.ledger.push({id:uid(),cust:cid,ts:now(),kind:'redeem',n:-S.loyalty.goal,ref:S.loyalty.reward,user:user?user.name:'sistema'});audit('CANJE_PREMIO',custFull(c)+' · '+S.loyalty.reward);save();return'';}
 
 /* ---------- cuenta corriente (fiado) ---------- */
-const debtOf=cid=>S.sales.filter(s=>s.cust===cid&&s.fiado&&s.status==='ok').reduce((a,s)=>a+saleFiadoAmt(s),0)-S.fiadoPays.filter(p=>p.cust===cid).reduce((a,p)=>a+p.amount,0);
+let debtOf=cid=>S.sales.filter(s=>s.cust===cid&&s.fiado&&s.status==='ok').reduce((a,s)=>a+saleFiadoAmt(s),0)-S.fiadoPays.filter(p=>p.cust===cid).reduce((a,p)=>a+p.amount,0);
 /* Libro de cuenta corriente del cliente: se DERIVA de las ventas y los cobros (no hay un segundo saldo que pueda desfasarse).
    Débito = parte de la venta que quedó a cuenta corriente · Crédito = cobro de deuda. */
 function ccLedger(cid){

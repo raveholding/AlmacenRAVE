@@ -5,6 +5,7 @@
    El motivo va en la Auditoría (TICKET_MOTIVO): encadenado, sincronizado y sin borrar nada. */
 (function(){
 if(typeof A==='undefined'||!window.CTL||!CTL.tid||window.CTL_X)return;
+const mtOn=typeof vbMod==='function'?vbMod('motivo_ticket','Motivo obligatorio de tickets sin cobrar','Si se borra un ticket o queda sin cobrar, pide el motivo. Se ve en Control de caja.',{scr:'control'}):()=>true;
 const M=['El cliente se arrepintió','No le alcanzó la plata','Me equivoqué al marcar','Era una consulta de precio','Se cobró en otro ticket','Era una prueba'];
 const limpio=s=>String(s||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,160);
 const hms=t=>new Intl.DateTimeFormat('es-AR',{timeZone:(S.cfg&&S.cfg.tz)||'America/Argentina/Salta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(t));
@@ -15,14 +16,14 @@ const anota=(id,v,it)=>audit('TICKET_MOTIVO',v+(it?' · '+it:''),{ent:'ticket',e
 const items=L=>L.map(x=>numAR(x.qty,3)+' × '+x.name).join(', ');
 const ul=L=>`<ul class="mt-l">${L.map(x=>`<li><span>${esc(numAR(x.qty,3)+' × '+x.name)}</span><b>${money(Math.round(x.qty*x.price))}</b></li>`).join('')}</ul>`;
 /* borrar todo */
-{const _c=A.pclear;A.pclear=function(){if(!CTL.on()||!user)return _c.apply(this,arguments);if(!pos.lines.length)return;
+{const _c=A.pclear;A.pclear=function(){if(!mtOn()||!CTL.on()||!user)return _c.apply(this,arguments);if(!pos.lines.length)return;
  pide('Borrar la operación',`<p>Se descartan todos los productos sin cobrar. Queda registrado.</p>${ul(pos.lines)}`,'Borrar sin cobrar',v=>{if(!pos.lines.length)return;const id=CTL.tid(),it=items(pos.lines);audit('BORRAR_OPERACION',pos.lines.length+' líneas · '+money(posTotal()));anota(id,v,it);pos.lines=[];pos.sel=-1;pos.cust='';pos.chanSet=null;pos.coupon='';posCart();});};}
 /* quitar el último producto deja el ticket sin cobrar: también pide motivo */
-{const _p=A.prm;A.prm=function(el){const L=pos.lines[+el.dataset.i];if(!CTL.on()||!user||!L||pos.lines.length>1)return _p.apply(this,arguments);const yo=this;
+{const _p=A.prm;A.prm=function(el){const L=pos.lines[+el.dataset.i];if(!mtOn()||!CTL.on()||!user||!L||pos.lines.length>1)return _p.apply(this,arguments);const yo=this;
  pide('Quitar el único producto',`<p>El ticket queda vacío y sin cobrar. Queda registrado.</p>${ul([L])}`,'Quitar',v=>{const i=pos.lines.indexOf(L);if(i<0)return;const id=CTL.tid(),it=items([L]);_p.call(yo,{dataset:{i:String(i)}});anota(id,v,it);});};}
 /* lo que quedó sin cobrar por otro camino: se pregunta a quien atendía */
 let pre=0;
-function falta(){try{if(!user||!CTL.on()||pos.lines.length||document.querySelector('#modal-root .ov')||Date.now()-pre<1500)return;pre=Date.now();const k=CTL.datos(Date.now()-3*864e5).sin.filter(x=>x.u===user.name&&!x.mot&&!x.nota).pop();if(!k)return;
+function falta(){try{if(!mtOn()||!user||!CTL.on()||pos.lines.length||document.querySelector('#modal-root .ov')||Date.now()-pre<1500)return;pre=Date.now();const k=CTL.datos(Date.now()-3*864e5).sin.filter(x=>x.u===user.name&&!x.mot&&!x.nota).pop();if(!k)return;
  const w=pide('Quedó un ticket sin cobrar',`<p>El <b>${esc(fmtDT(k.ts))}</b>, atendiendo vos, no se cobró esto por <b>${money(k.v)}</b>:</p><p>${esc(k.q.filter(Boolean).join(', '))}</p>`,'Guardar motivo',v=>{anota(k.id,v,k.q.filter(Boolean).join(', '));toast('Gracias, quedó anotado');if(curScreen==='control')setTimeout(rerender,0);},{noCancel:true});w.dataset.falta=k.id;}catch(e){console.error('motivo',e);}}
 setInterval(falta,15000);{const _s=showPanel;showPanel=function(){const r=_s.apply(this,arguments);setTimeout(falta,1200);return r;};}
 {const _a=audit;audit=function(ac){const r=_a.apply(this,arguments);if(ac==='TICKET_ESPERA_DESCARTADO')setTimeout(()=>{pre=0;falta();},250);return r;};}

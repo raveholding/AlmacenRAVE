@@ -7,9 +7,8 @@
    Recetas en S.cfg.recetas; órdenes en S.ctasks con «op» (la agenda que ya sincroniza): sin SQL nuevo. */
 (function(){
 if(typeof reg!=='function'||typeof S==='undefined'||window.PROD)return;
-const R3=x=>Math.round(x*1000)/1000,conGI=typeof GI_MODS!=='undefined'&&typeof giOn==='function',K='produccion';
-if(conGI)GI_MODS.push({k:K,t:'Producción con receta',d:'Lo que elaborás vos: descuenta los ingredientes, suma lo que salió, calcula el costo real y avisa qué falta comprar para lo planificado.',plan:'mayorista',scr:'produccion'});
-const on=()=>{if(!conGI)return true;try{const c=giCfg();if(c[K]===undefined)c[K]=1;return giOn(K);}catch(e){return true;}};
+const R3=x=>Math.round(x*1000)/1000;
+const on=typeof vbMod==='function'?vbMod('produccion','Producción con receta','Lo que elaborás vos: descuenta los ingredientes, suma lo que salió, calcula el costo real y avisa qué falta comprar para lo planificado.',{plan:'mayorista',scr:'produccion'}):()=>true;
 const Rs=()=>Array.isArray(S.cfg.recetas)?S.cfg.recetas:(S.cfg.recetas=[]),rec=id=>Rs().find(r=>r.id===id),ops=()=>(S.ctasks||[]).filter(t=>t.op);
 const U=p=>p?unitLbl(p.unit):'',Q=(n,p)=>numAR(n,3)+' '+(p&&p.unit!=='u'?U(p):n===1?'unidad':'unidades'),puede=()=>can('edit_products'),nm=pid=>{const p=prod(pid);return p?pfull(p):'(producto eliminado)';};
 /* ingredientes para una cantidad a producir */

@@ -6,10 +6,11 @@
 let ncpCon=null,ncpGo=null;
 (function(){
 if(typeof devCommit!=='function'||typeof arcaCall!=='function')return;
+const ncOn=typeof vbMod==='function'?vbMod('nc_parcial','Nota de crédito parcial','Devolver sólo una parte de una venta facturada, sin anular toda la factura.'):()=>true;
 const K='ncp.'+(typeof DBNAME!=='undefined'?DBNAME:''),lee=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]');}catch(e){return[];}},pone=L=>{try{L.length?localStorage.setItem(K,JSON.stringify(L)):localStorage.removeItem(K);}catch(e){}};
 const cae=s=>!!(s&&s.arca&&s.arca.cae),num=a=>String(a.letra||'')+' '+String(a.pto||0).padStart(4,'0')+'-'+String(a.nro||0).padStart(8,'0'),pend=s=>lee().find(x=>x.sale===s.id);
 ncpCon=cae;
-{const o=devAllowed;devAllowed=function(s){if(!cae(s)||s.status!=='ok'||s.arcaNC)return o.apply(this,arguments);if(!s.items.some((it,i)=>it.qty-retQty(s.id,i)>1e-9))return'Ya se devolvió todo lo de esta venta.';return'';};}
+{const o=devAllowed;devAllowed=function(s){if(!ncOn()||!cae(s)||s.status!=='ok'||s.arcaNC)return o.apply(this,arguments);if(!s.items.some((it,i)=>it.qty-retQty(s.id,i)>1e-9))return'Ya se devolvió todo lo de esta venta.';return'';};}
 const limpia=r=>{const o=Object.assign({},r);['ok','ya','observaciones','mensaje','codigos','reintento_en_seg','lineas','receptor','error'].forEach(k=>delete o[k]);return o;};
 function sim(s,t){const f=dkey(now()),iva=Math.round(t-t/1.21);S.arcaSimSeq=(S.arcaSimSeq||0)+1;return{estado:'aprobado',tipo:8,letra:'B',pto:1,nro:S.arcaSimSeq,cae:'7'+String(Math.floor(Math.random()*1e13)).padStart(13,'0'),vto:dkey(now()+864e6),fecha:f,total:t,neto:t-iva,iva,cuit:s.arca.cuit,razon:s.arca.razon,cond:s.arca.cond,ambiente:'simulacion',sim:true,qr:null};}
 function cierra(s,p,r){const nc=limpia(r),c=devCommit(s,p.L,p.refund,p.mot,{id:p.id,nc});if(c.err)return c;audit('ARCA_NC_PARCIAL',s.n+' · NC '+num(nc)+' · '+money(c.r.total)+(nc.sim?' · simulada':''));save();return c;}

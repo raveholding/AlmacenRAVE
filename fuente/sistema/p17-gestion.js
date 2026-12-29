@@ -31,8 +31,14 @@ const giPlan=()=>GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
 const giInPlan=pl=>GI_PORD.indexOf(pl||'esencial')<=GI_PORD.indexOf(giPlan());
 const giMod=k=>GI_MODS.find(m=>m.k===k);
 const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giInPlan(m.plan));};
+/* V29.39 · interruptor para una función: aparece en Módulos y arranca prendida (si el comercio nunca la tocó). Devuelve cómo saber si está
+   prendida. Apagarla la saca de la vista; los datos quedan guardados. o={plan,scr,dep} */
+const VB_MODS=[];
+function vbMod(k,t,d,o){o=o||{};if(!GI_MODS.some(m=>m.k===k)){GI_MODS.push(Object.assign({k,t,d,plan:o.plan||'esencial'},o.scr?{scr:o.scr}:{},o.dep?{dep:o.dep}:{}));VB_MODS.push(k);}
+ return()=>{try{if(!S||!S.cfg)return true;const v=giCfg()[k];return v===undefined?giInPlan(giMod(k).plan):giOn(k);}catch(e){return true;}};}
+const vbModIni=()=>{const c=giCfg();VB_MODS.forEach(k=>{if(c[k]===undefined)c[k]=1;});};
 const giAdm=()=>!!user&&user.role==='admin';
-function giSetMod(k,on){const m=giMod(k);if(!m)return'Módulo inexistente.';if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';
+function giSetMod(k,on){const m=giMod(k);if(!m)return'Módulo inexistente.';if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';vbModIni();
  if(on&&!giInPlan(m.plan))return'«'+m.t+'» no está incluido en el plan '+GI_PLANS[giPlan()].t+'.';
  const c=giCfg();const ch=[];
  if(on){(m.dep||[]).forEach(d=>{if(!c[d]){c[d]=1;ch.push(d);}});c[k]=1;}
@@ -57,7 +63,7 @@ A.giPack=el=>{const ch=el.dataset.ch;const P=GI_PACKS[ch];if(!P)return;const L=g
  if(!L.length)return toast('Las funciones recomendadas para «'+P.t+'» ya están activas.');
  confirmBox('Activar funciones para '+esc(P.t),`Se activan: <b>${L.map(k=>esc(giMod(k).t)).join(', ')}</b>. No se apaga ni se borra nada.`+(P.x.length?`<br><span class="sm mut">Además conviene activar en su pantalla: ${P.x.map(esc).join(', ')}.</span>`:''),()=>{giPackApply(ch);toast(L.length+' función(es) activadas');rerender();},'Activar');};
 const giBadge=(on,lock)=>lock?'<span class="tag">🔒 Otro plan</span>':on?'<span class="tag ok">Activo</span>':'<span class="tag">Apagado</span>';
-reg('modulos','Módulos','gear','config',()=>{const pl=giPlan();
+reg('modulos','Módulos','gear','config',()=>{vbModIni();const pl=giPlan();
  return`<div class="row"><h1 class="sp">Módulos del sistema</h1></div>
  <p class="mut">Cada comercio usa sólo lo que necesita. Activar no borra nada y desactivar tampoco: los datos quedan guardados. Cada cambio queda en Auditoría.</p>
  <div class="card"><h3 style="margin-top:0">Plan: ${esc(GI_PLANS[pl].t)}</h3><p class="sm mut">${esc(GI_PLANS[pl].d)}</p>

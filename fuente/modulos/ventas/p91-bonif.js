@@ -4,6 +4,7 @@
    Si cambia la cantidad o el cliente, se vuelve a calcular. En la venta queda en items[].bo y sale en el ticket. */
 (function(){
 if(window.BON||typeof lineEdit!=='function')return;
+const boOn=typeof vbMod==='function'?vbMod('bonif','Descuento en % por renglón','Un casillero «Desc. %» en cada artículo del ticket.',{scr:'vender'}):()=>true;
 const B=window.BON={},pct=n=>numAR(n,2),de=(b,p)=>Math.max(1,Math.round(b*(1-p/100)));
 const saca=L=>{delete L.bon;delete L.bb;delete L.bm;};
 /* precio sin el descuento, como lo daría el sistema ahora mismo */
@@ -11,7 +12,7 @@ function refresca(){const X=pos.lines.filter(L=>L.bon&&!L.bm&&L.price===de(L.bb,
  X.forEach(L=>{delete L.man;L.price=L.bb;});if(typeof wsRecalc==='function')wsRecalc();
  X.forEach(L=>{const b=L.tr&&L.amt>0&&L.qty>0?Math.round(L.amt/L.qty):L.price;L.bb=b;L.list=b;L.price=de(b,L.bon);L.man=1;delete L.tr;delete L.amt;});}
 {const o=posCart;posCart=function(){try{refresca();}catch(e){console.warn('bonif',e&&e.message);}const r=o.apply(this,arguments);pinta();return r;};}
-function pinta(){const c=document.getElementById('pcart');if(!c)return;c.querySelectorAll('.cline .f').forEach(f=>{const q=f.querySelector('[data-line]');if(!q||f.querySelector('[data-fld=bon]'))return;const i=+q.dataset.line,L=pos.lines[i];if(!L||L.pid==='p_envio')return;
+function pinta(){const c=document.getElementById('pcart');if(!c)return;c.querySelectorAll('.cline .f').forEach(f=>{const q=f.querySelector('[data-line]');if(!q||f.querySelector('[data-fld=bon]'))return;const i=+q.dataset.line,L=pos.lines[i];if(!L||L.pid==='p_envio'||!boOn()&&!L.bon)return;
   f.classList.add('f4');f.insertAdjacentHTML('beforeend',`<div><label>Desc. %</label><input inputmode="decimal" maxlength="5" placeholder="0" data-line="${i}" data-fld="bon" value="${L.bon?esc(pct(L.bon)):''}" aria-label="Descuento en porcentaje de ${esc(L.name)}"></div>`);
   if(L.bon){const t=[...f.parentNode.querySelectorAll('.tag.warn')].find(x=>/modificado/.test(x.textContent));const h=`${pct(L.bon)} % de descuento · antes ${money(L.bb)} · ahorra ${money(Math.round(L.qty*L.bb)-Math.round(L.qty*L.price))}`;if(t){t.textContent=h;t.classList.add('bo-t');}else f.insertAdjacentHTML('afterend',`<div class="sm tag bo-t">${h}</div>`);}});}
 {const o=lineEdit;lineEdit=function(i,fld,v){const L=pos.lines[i];

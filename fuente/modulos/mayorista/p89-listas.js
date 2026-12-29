@@ -5,7 +5,8 @@
    Se guarda en S.cfg.listas (documento «cfg», que ya sincroniza): sin SQL nuevo. */
 (function(){
 if(typeof priceResolve!=='function'||typeof reg!=='function'||window.LST)return;
-const L=()=>Array.isArray(S.cfg.listas)?S.cfg.listas:(S.cfg.listas=[]),byId=id=>L().find(l=>l.id===id)||null,deCli=c=>{const l=c&&c.lista?byId(c.lista):null;return l&&l.on!==false?l:null;};
+const lsOn=typeof vbMod==='function'?vbMod('listas','Listas de precios por grupo de clientes','Un precio distinto para revendedores, empleados o bares: al elegir el cliente en Vender se pone solo.',{plan:'mayorista',scr:'listas'}):()=>true;
+const L=()=>Array.isArray(S.cfg.listas)?S.cfg.listas:(S.cfg.listas=[]),byId=id=>L().find(l=>l.id===id)||null,deCli=c=>{const l=c&&c.lista&&lsOn()?byId(c.lista):null;return l&&l.on!==false?l:null;};
 const RD=[[0,'Sin redondear'],[1000,'A $ 10'],[5000,'A $ 50'],[10000,'A $ 100']],TIPO={desc:'Descuento %',rec:'Recargo %',costo:'Costo + ganancia %',fijo:'Precio fijo $'};
 const txt=r=>r.k==='fijo'?money(r.v):r.k==='desc'?'−'+numAR(r.v,2)+' %':r.k==='rec'?'+'+numAR(r.v,2)+' %':'costo + '+numAR(r.v,2)+' %';
 /* precio de un producto en una lista; 0 = no se aplica (queda el normal) */
@@ -19,7 +20,7 @@ const _r=priceResolve;priceResolve=function(p,qty,ctx){const R=_r.apply(this,arg
 if(typeof wsCartBar==='function'){const _b=wsCartBar;wsCartBar=function(){const h=_b.apply(this,arguments),l=deCli(custById(pos.cust));return l&&h?h.replace('</b><button','</b><span class="tag ok">Lista '+esc(l.name)+'</span><button'):h;};}
 if(typeof wsLineInfo==='function'){const _i=wsLineInfo;wsLineInfo=function(l){const h=_i.apply(this,arguments);return l.rule==='ACU'&&/^Lista «/.test(l.why||'')?h.replace('<b>Acuerdo</b> · Lista ','<b>Lista</b> '):h;};}
 /* ficha del cliente */
-{const _c=wsCustCard;wsCustCard=function(c){const h=_c.apply(this,arguments);if(!c||!wsOn()||!L().length)return h;return h+`<label for="wc-ls">Lista de precios</label><select id="wc-ls" ${can('price_lists')?'':'disabled'}><option value="">Precio normal</option>${L().map(l=>`<option value="${esc(l.id)}" ${c.lista===l.id?'selected':''}>${esc(l.name)}${l.on===false?' (apagada)':''}</option>`).join('')}</select>`;};
+{const _c=wsCustCard;wsCustCard=function(c){const h=_c.apply(this,arguments);if(!c||!wsOn()||!lsOn()||!L().length)return h;return h+`<label for="wc-ls">Lista de precios</label><select id="wc-ls" ${can('price_lists')?'':'disabled'}><option value="">Precio normal</option>${L().map(l=>`<option value="${esc(l.id)}" ${c.lista===l.id?'selected':''}>${esc(l.name)}${l.on===false?' (apagada)':''}</option>`).join('')}</select>`;};
  const _s=wsCustSave;wsCustSave=function(c,w){const e=_s.apply(this,arguments);if(e)return e;const x=$('#wc-ls',w);if(x&&!x.disabled&&(c.lista||'')!==x.value)asigna(c,x.value);return e;};}
 function asigna(c,id){const a=byId(c.lista),b=byId(id);c.lista=id||'';audit('LISTA_CLIENTE',custFull(c)+' · '+(a?a.name:'precio normal')+' → '+(b?b.name:'precio normal'));}
 const gente=l=>S.customers.filter(c=>c.lista===l.id&&!c.elim&&c.status!=='baja');
@@ -57,7 +58,7 @@ A.lsGente=el=>{const l=byId(el.dataset.id);if(!l||!can('price_lists'))return;con
  const fila=(c,on)=>`<li><span class="sp"><b>${esc(custFull(c)||'Cliente '+pad4(c.num))}</b>${!on&&c.lista?` <small class="mut">hoy en «${esc((byId(c.lista)||{name:'otra'}).name)}»</small>`:''}</span><button type="button" class="btn sm ${on?'':'gold'}" data-c="${esc(c.id)}" data-on="${on?'':1}">${on?'Quitar':'Agregar'}</button></li>`;
  const pinta=()=>{const q=val('lg-q').trim(),G=gente(l);$('#lg-l',w).innerHTML=G.length?`<ul class="ls-x">${G.map(c=>fila(c,1)).join('')}</ul>`:'<p class="mut">Todavía no hay clientes en esta lista.</p>';const n=q.toLowerCase(),d=q.replace(/\D/g,'');$('#lg-r',w).innerHTML=q.length<2?'':`<ul class="ls-x">${S.customers.filter(c=>!c.elim&&c.status!=='baja'&&c.lista!==l.id&&(custFull(c).toLowerCase().includes(n)||(d.length>=4&&((c.wa||'').replace(/\D/g,'').includes(d)||String(c.taxid||'').replace(/\D/g,'').includes(d))))).slice(0,8).map(c=>fila(c,0)).join('')||'<li class="mut">No encontré clientes con eso.</li>'}</ul>`;};
  w.addEventListener('input',e=>{if(e.target.id==='lg-q')pinta();});w.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=custById(b.dataset.c);if(!c)return;asigna(c,b.dataset.on?l.id:'');save();if(b.dataset.on)$('#lg-q',w).value='';pinta();if(curScreen==='listas')rerender();});pinta();};
-SCREENS.listas.show=()=>wsOn();
+SCREENS.listas.show=()=>wsOn()&&lsOn();
 if(typeof NAV!=='undefined'){const i=NAV.findIndex(x=>x[0]==='inventario');NAV.splice(i+1,0,['listas',NAV[Math.max(0,i)][1]]);}
 try{UX_SEC_OF.listas=UX_SEC_OF.inventario||'Operación';}catch(e){}try{QS_OF.listas=QS_OF.inventario;}catch(e){}try{QS_EMO.listas='💲';}catch(e){}(window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('listas');
 window.LST={precio,deCli,L};

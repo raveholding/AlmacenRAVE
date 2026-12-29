@@ -4,6 +4,7 @@
    con lo cargado, lo muestra y pregunta. Si ARCA no responde, se completa a mano como siempre. Sin nube (demo) usa datos de ejemplo. */
 (function(){
 if(window.CUI||typeof arcaCuitOk!=='function')return;
+const cuiOn=typeof vbMod==='function'?vbMod('cuit_arca','Completar con ARCA (CUIT)','Con el CUIT se cargan solos la razón social, la condición frente al IVA y el domicilio de clientes y proveedores.'):()=>true;
 const C=window.CUI={st:'',at:0,cache:{},busy:''},dig=s=>String(s||'').replace(/\D/g,''),nube=()=>typeof CLOUD!=='undefined'&&CLOUD.on,q=(w,id)=>w.querySelector('#'+id);
 const tit=s=>String(s||'').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()),N=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const fn=(accion,x)=>hreq('/functions/v1/padron',{method:'POST',fn:true,body:Object.assign({accion,comercio:cl.comercio.id,ambiente:arcaAmb()},x||{})});
@@ -35,7 +36,7 @@ async function trae(w,inp,mano){const c=dig(inp.value);if(!arcaCuitOk(c)){if(man
  catch(e){const m=String((e&&e.message)||'ARCA no respondió.');if(document.contains(inp))pinta(inp,esc(e&&e.net?'Sin conexión: completalo a mano.':m)+(/autorizar/i.test(m)&&isAdm()?' <button type="button" class="btn sm" data-cui="ayuda">Cómo se hace</button>':''),'cui-mal');}finally{C.busy='';}}
 const isAdm=()=>can('config');
 C.ayuda=()=>modal('Activar «Completar con ARCA»',`<p>Es gratis y se hace una sola vez. Usa el mismo certificado con el que ya facturás.</p><ol><li><b>En ARCA</b> (con la clave fiscal del titular): <b>Administrador de Relaciones de Clave Fiscal</b> → <b>Nueva Relación</b> → <b>Buscar</b> → <b>ARCA</b> → <b>Web Services</b> → <b>Consulta de constancia de inscripción</b>. Después tocá el segundo <b>Buscar</b>, elegí el certificado del sistema${ARC.st&&ARC.st.config&&ARC.st.config.alias?` (<b>${esc(ARC.st.config.alias)}</b>)`:''} y <b>Confirmar</b> dos veces.</li><li><b>En la nube</b>: Vincular Business instala la función «padron».</li></ol><p class="sm mut">Mientras tanto los datos se cargan a mano, como siempre.</p>`,{okText:'Entendido'});
-function pone(){const R=document.getElementById('modal-root');if(!R)return;Object.keys(LUG).forEach(id=>{const i=R.querySelector('#'+id);if(!i||i._cui||i.disabled)return;const w=i.closest('.ov')||R;if(LUG[id].on&&!LUG[id].on(w))return;i._cui=1;
+function pone(){if(!cuiOn())return;const R=document.getElementById('modal-root');if(!R)return;Object.keys(LUG).forEach(id=>{const i=R.querySelector('#'+id);if(!i||i._cui||i.disabled)return;const w=i.closest('.ov')||R;if(LUG[id].on&&!LUG[id].on(w))return;i._cui=1;
   const d=document.createElement('div');d.className='cui';d.innerHTML='<button type="button" class="btn sm" data-cui="trae" hidden>🔎 Completar con ARCA</button><div class="cui-r sm" aria-live="polite"></div>';i.parentNode.appendChild(d);
   const b=d.firstChild,c0=dig(i.value);w._cuiId=w._cuiId||C.abre||'';C.estado().then(s=>{b.hidden=s!=='listo'&&!isAdm();if(s==='listo'&&id==='rc-n'&&C.cache[c0])muestra(w,i,C.cache[c0],{dif:[]});});
   d.addEventListener('click',e=>{const a=(e.target.closest('[data-cui]')||{dataset:{}}).dataset.cui;if(a==='ayuda')return C.ayuda();if(a==='usa'){const p=C.cache[dig(i.value)];if(p){aplicar(w,i,p,1);muestra(w,i,p,{dif:[]});}return;}

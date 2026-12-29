@@ -81,7 +81,7 @@ const DP_IND=0.55,DP_INDB=0.5; /* la individual usa el 55 % de los ingredientes 
 const dpIndPrice=p=>Math.round(p*.62/100)*100;
 function dpCuit(i){const b='3071'+String(1000000+i*7919).slice(-6);const w=[5,4,3,2,7,6,5,4,3,2];for(let x=0;x<20;x++){const s=b.slice(0,9)+x%10;let t=0;for(let k=0;k<10;k++)t+=w[k]*(+s[k]);let d=11-(t%11);if(d===11)d=0;if(d<10)return s+d;}return '30712345671';}
 /* V29.36 · categorías que ven el mozo y el cliente (la heladería es una más, en Cafetería) */
-const dpCatVe=id=>['dp-piz','dp-ent','dp-czn','dp-hel','dp-pos','dp-beb'].includes(id);
+const dpCatVe=id=>(id!=='dp-hel'||typeof dpHelOn!=='function'||dpHelOn())&&['dp-piz','dp-ent','dp-czn','dp-hel','dp-pos','dp-beb'].includes(id);
 /* ficha (g, ml o u) → componentes del combo (kg, l o u) */
 function dpKit(f,k,bollo){const L=[];Object.entries(f).forEach(([i,q])=>{const it=DP_INS.find(x=>x[0]===i);if(!it)return;const qq=it[2]==='u'?q*k:q*k/1000;L.push({pid:'in-'+i,qty:Math.round(qq*10000)/10000});});
  if(bollo)L.unshift({pid:'dp-bollo',qty:bollo});return L;}

@@ -300,6 +300,9 @@ if EX('p91-bonif.js') and (V=='cliente' or os.environ.get('BON')=='1'): parts.ap
 if EX('p92-nc-parcial.js') and (V=='cliente' or os.environ.get('NCP')=='1'): parts.append('p92-nc-parcial.js')
 # V29.38 · producción con receta: primero Almacén RAVE; en demos con PRO=1
 if EX('p93-produccion.js') and (V=='cliente' or os.environ.get('PRO')=='1'): parts.append('p93-produccion.js')
+# V29.39 · cheques, sorteos, dólar, remito con CAI y Zebra: primero Almacén RAVE; en demos con EXT=1
+for _m in ('p94-cheques.js','p95-sorteos.js','p96-dolar.js','p97-remito-cai.js','p98-zebra.js'):
+    if EX(_m) and (V=='cliente' or os.environ.get('EXT')=='1'): parts.append(_m)
 # V29.34 · dividir la cuenta: sólo rubros con mesas (gastronomía, cafetería y camping)
 if EX('p88-dividir.js') and {'gastro','camping'}&set(c.strip() for c in os.environ.get('DEMO_CAPA','').split(',')): parts.append('p88-dividir.js')
 # V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,
