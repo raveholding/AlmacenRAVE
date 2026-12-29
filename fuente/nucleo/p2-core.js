@@ -30,7 +30,7 @@ return s=>{const by=new TextEncoder().encode(s),l=by.length,tot=((l+9+63)>>6)<<6
 
 /* ---------- Dinero (centavos enteros) y números ---------- */
 const money=c=>{const neg=c<0;c=Math.abs(Math.round(c));const p=Math.floor(c/100),r=c%100;let s=String(p).replace(/\B(?=(\d{3})+(?!\d))/g,'.');if(r)s+=','+String(r).padStart(2,'0');return (neg?'- ':'')+'$ '+s;};
-const numAR=(n,d=2)=>{const s=(+n).toFixed(d).replace(/\.?0+$/,'');const [i,f]=s.split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(f?','+f:'');};
+const numAR=(n,d=2)=>{let s=(+n).toFixed(d);if(s.includes('.'))s=s.replace(/\.?0+$/,'');/* V29.31: con 0 decimales 480 salía «48» */const [i,f]=s.split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(f?','+f:'');};
 function parseNum(v){if(typeof v==='number')return v;let s=String(v??'').trim().replace(/[$\s]/g,'');if(!s)return NaN;
  if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}
  else if((s.match(/\./g)||[]).length>1){s=s.replace(/\./g,'');}

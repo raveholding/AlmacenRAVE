@@ -4,7 +4,7 @@
 (function(){if(typeof isCorrBuild!=='function'||!isCorrBuild()||!window.CORR||!window.VBR)return;
 const X=window.CORR,V=window.VBR,D=X.D;
 const r3=n=>Math.round(n*1000)/1000;const nAR=(n,d)=>typeof numAR==='function'?numAR(n,d==null?2:d):String(n);
-const qTxt=(p,q)=>nAR(q,X.FRAC(p)?2:0)+' '+X.umTxt(p)+(q!==1&&!X.FRAC(p)&&X.umOf(p)!=='u'?'s':'');
+const qTxt=(p,q)=>nAR(q,X.FRAC(p)?2:0)+' '+X.umTxt(p)+(q!==1&&!X.FRAC(p)?(X.umOf(p)==='u'?'es':'s'):'');
 /* agrega renglones a Vender (sin pisar lo que ya hay): el precio lo resuelve el núcleo (presentaciones y acuerdos del cliente) */
 function aVenderSum(items,custId){if(typeof pos!=='object')return;items.forEach(it=>{const p=prod(it.pid);if(!p)return;const q=r3(it.qty);if(!(q>0))return;const ex=pos.lines.find(l=>l.pid===p.id&&!l.man);
   if(ex)ex.qty=r3(ex.qty+q);else pos.lines.push({pid:p.id,name:pfull(p),rubro:p.rubro,qty:q,price:p.price,cost:p.cost,unit:p.unit,list:p.price});});
@@ -85,7 +85,7 @@ A.corrRemito=el=>{const e=D().ent.find(x=>x.id===el.dataset.id);if(!e)return;con
 A.corrRuta=()=>{const hoy=dkey(now());const L=D().ent.filter(e=>e.fecha===hoy&&e.st!=='cancelada');V.imprimir('Hoja de ruta',`<h1>Hoja de ruta ${V.dmy(hoy)}</h1><table>${L.map(e=>`<tr><td>#${e.n} · ${esc(custFull(custById(e.cust)))}<br><span class="mut">${esc(e.dir||'')}</span></td><td>${esc((D().zonas.find(z=>z.id===e.zona)||{}).nombre||'')}</td></tr>`).join('')}</table>`);};
 A.corrZonasG=()=>{const Z=D().zonas;for(let i=0;i<Z.length;i++){const v=cents(val('cz-'+i));if(isNaN(v)||v<0)return toast('Revisá los fletes.',1);Z[i].flete=v;}audit('CORR_FLETES','tarifas de flete por zona');save();rerender();toast('Fletes guardados');};
 /* ---------- Precios por proveedor (%) ---------- */
-let prSup='',prPct='';
+let prSup='',prPct='';X.verAumento=(k,p)=>{prSup=k;prPct=p;go('corrprecios');};/* lo usa el asistente (corr-h) */
 const supName=k=>{const id=D().supMap[k];const s=id&&(S.suppliers||[]).find(x=>x.id===id);return s?(s.razon||s.razon_social||X.SUPS[k][0]):X.SUPS[k][0];};
 reg('corrprecios','Precios por proveedor','pct','edit_products',()=>{const K=Object.keys(X.SUPS);if(!prSup)prSup=K[0];const P=S.products.filter(p=>p.corrSupK===prSup&&p.active);const pct=parseFloat(String(prPct).replace(',','.'));const ok=!isNaN(pct)&&pct!==0&&pct>-50&&pct<200;
  const nv=p=>Math.round(p.price*(1+pct/100)/100)*100;
@@ -99,6 +99,8 @@ A.corrPrAplicar=()=>{const pct=parseFloat(String(prPct).replace(',','.'));const 
   P.forEach(p=>{p.price=Math.round(p.price*(1+pct/100)/100)*100;p.cost=Math.round(p.cost*(1+pct/100));(p.pres||[]).forEach(k=>{k.unit=Math.round(k.unit*(1+pct/100)/100)*100;});});
   D().ajustes.push(a);audit('CORR_PRECIOS_PROVEEDOR',supName(prSup)+' · '+(pct>0?'+':'')+pct+' % · '+P.length+' artículos');prPct='';save();if(typeof pubRefresh==='function')pubRefresh();rerender();toast('Precios actualizados');});};
 A.corrPrDeshacer=el=>{const a=D().ajustes.find(x=>x.id===el.dataset.id);if(!a||a.undone)return;confirmBox('Deshacer actualización','Los artículos vuelven al precio, costo y presentaciones de antes.',()=>{a.items.forEach(it=>{const p=prod(it.id);if(p){p.price=it.price;p.cost=it.cost;p.pres=it.pres;}});a.undone=now();audit('CORR_PRECIOS_DESHACER',supName(a.sup));save();rerender();toast('Actualización deshecha');});};
+/* V29.31: lo que se vende en el mostrador pero está en un patio o depósito sale de ahí, así el salón no queda en negativo */
+if(typeof commitSale==='function'){const _cs=commitSale;commitSale=function(){const r=_cs.apply(this,arguments);try{if(r&&r.sale&&typeof dpRec==='function')(r.sale.items||[]).forEach(it=>{const p=prod(it.pid);if(!p||!p.corrDep)return;const q=dpRec(p.id).q;Object.keys(q).filter(k=>q[k]<0).forEach(k=>{[p.corrDep].concat(X.DEPS.map(d=>d[0])).forEach(o=>{if(o===k||!(q[k]<0)||!(q[o]>0))return;const m=Math.min(-q[k],q[o]);q[k]=r3(q[k]+m);q[o]=r3(q[o]-m);});});});if(r&&r.sale)save();}catch(e){}return r;};}
 /* ---------- Stock por depósito y patio ---------- */
 reg('corrstock','Stock por depósito y patio','box','sell',()=>{const Dp=typeof dpList==='function'?dpList():[];const q=(pid,d)=>typeof dpQty==='function'?dpQty(pid,d):0;
  const bajo=S.products.filter(p=>p.corrUM&&p.min&&p.stock<p.min);

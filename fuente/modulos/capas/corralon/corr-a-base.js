@@ -11,7 +11,7 @@ try{Object.assign(UNITS,{m2:'m²',m3:'m³',ml:'m'});}catch(e){}
 try{Object.assign(IC,{obra:'M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6',camion:'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
  calc:'M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h0M9 14h1M12 14h1M9 17h1M12 17h1M15 14v3',pct:'M5 19L19 5M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4'});}catch(e){}
 const CATS=[['c-cem','Cementos, cales y adhesivos','#7b7f86'],['c-ari','Áridos','#b08a4e'],['c-hie','Hierros y mallas','#3d4a5c'],['c-lad','Ladrillos y bloques','#b4562f'],['c-rev','Pisos y revestimientos','#2f6f8f'],
- ['c-san','Sanitarios y grifería','#5a6e8c'],['c-pin','Pinturas e impermeabilizantes','#a16207'],['c-ele','Electricidad y plomería','#8a6bb0'],['c-tec','Techos y maderas','#6b8e4e'],['c-her','Herramientas y ferretería','#5b7d3a']];
+ ['c-san','Sanitarios y grifería','#5a6e8c'],['c-pin','Pinturas e impermeabilizantes','#a16207'],['c-ele','Electricidad y plomería','#8a6bb0'],['c-tec','Techos y maderas','#6b8e4e'],['c-her','Herramientas','#5b7d3a'],['c-fer','Ferretería y bulonería','#0f766e']];
 /* proveedores (clave → razón social de ejemplo) */
 const SUPS={cem:['Cementera del Norte S.A. (ejemplo)','30712345671'],ari:['Cantera Los Cardones S.R.L. (ejemplo)','30698765433'],ace:['Aceros del Valle S.A. (ejemplo)','30711000018'],lad:['Cerámica del Norte S.R.L. (ejemplo)','30711000026'],
  rev:['Revestimientos Andino S.A. (ejemplo)','30711000034'],var:['Distribuidora Obra Fina (ejemplo)','20301234563']};
@@ -51,7 +51,21 @@ const PR=[
  ['tir-33','Tirante de pino 3x3 x 3,05 m','Maderera del Norte','c-tec','u',18500,.8,120,40,'d-abi',{kg:7,m3:.0028,sup:'var'}],
  ['pal-anc','Pala ancha','Herramientas Cuyo','c-her','u',23500,.68,40,10,'d-sal',{kg:2.4,m3:.01,sup:'var'}],
  ['car-ref','Carretilla reforzada 100 L','Herramientas Cuyo','c-her','u',104000,.7,12,4,'d-sal',{kg:14,m3:.2,sup:'var'}],
- ['cla-2','Clavos 2"','Herramientas Cuyo','c-her','kg',5200,.72,120,40,'d-sal',{kg:1,m3:.0002,sup:'var'}]];
+ ['cla-2','Clavos 2"','Herramientas Cuyo','c-fer','kg',5200,.72,120,40,'d-sal',{kg:1,m3:.0002,sup:'var'}],
+ ['fer-tor','Tornillos autoperforantes 6x1" (caja x100)','Bulonera Salta','c-fer','u',6900,.62,85,20,'d-sal',{kg:.4,m3:.0004,sup:'var'}],
+ ['fer-tar','Tarugos nº 8 con tornillo (x50)','Bulonera Salta','c-fer','u',5400,.6,60,15,'d-sal',{kg:.3,m3:.0004,sup:'var'}],
+ ['fer-bis','Bisagra 3" (par)','Bulonera Salta','c-fer','u',4200,.62,48,12,'d-sal',{kg:.2,m3:.0002,sup:'var'}],
+ ['fer-can','Candado de bronce 40 mm','Herrajes Andinos','c-fer','u',12800,.64,26,8,'d-sal',{kg:.25,m3:.0002,sup:'var'}],
+ ['fer-cer','Cerradura de seguridad doble paleta','Herrajes Andinos','c-fer','u',46500,.68,14,4,'d-sal',{kg:1.1,m3:.002,sup:'var'}],
+ ['fer-sil','Silicona transparente 280 ml','Química Andina','c-fer','u',7800,.62,54,15,'d-sal',{kg:.35,m3:.0005,sup:'var'}],
+ ['fer-cin','Cinta aisladora 20 m','Cables del Plata','c-fer','u',2100,.58,130,30,'d-sal',{kg:.1,m3:.0001,sup:'var'}],
+ ['fer-foc','Foco LED 12 W luz fría','Cables del Plata','c-fer','u',3400,.6,96,24,'d-sal',{kg:.08,m3:.0003,sup:'var'}],
+ ['fer-lla','Canilla esférica 1/2"','Grifería Cuyo','c-fer','u',9600,.65,32,10,'d-sal',{kg:.3,m3:.0003,sup:'var'}],
+ ['her-tal','Taladro percutor 13 mm 750 W','Herramientas Cuyo','c-her','u',118000,.74,9,3,'d-sal',{kg:2.6,m3:.01,sup:'var'}],
+ ['her-amo','Amoladora angular 115 mm 850 W','Herramientas Cuyo','c-her','u',96500,.74,11,3,'d-sal',{kg:2.2,m3:.008,sup:'var'}],
+ ['her-dis','Disco de corte 115 mm','Herramientas Cuyo','c-her','u',2600,.55,180,40,'d-sal',{kg:.05,m3:.0001,sup:'var'}],
+ ['her-mar','Martillo carpintero 500 g','Herramientas Cuyo','c-her','u',17900,.66,22,6,'d-sal',{kg:.7,m3:.001,sup:'var'}],
+ ['her-met','Cinta métrica 5 m','Herramientas Cuyo','c-her','u',8900,.6,40,10,'d-sal',{kg:.2,m3:.0002,sup:'var'}]];
 const UM_T={m2:'m²',m3:'m³',ml:'metro',kg:'kg',bolsa:'bolsa',barra:'barra',chapa:'chapa',u:'unidad'};
 const umOf=p=>(p&&p.corrUM)||(p&&p.unit!=='u'?p.unit:'u');
 const umTxt=p=>UM_T[umOf(p)]||'unidad';
@@ -68,10 +82,10 @@ function catalogo(){return PR.map(([id,name,brand,rubro,um,price,cf,stock,min,de
  if(o.pres){const [nm,q,pct]=o.pres;p.corrPres={nombre:nm,qty:q};if(pct>0)p.pres=[{lv:nm==='palet'?'p':nm==='atado'?'a':'r',qty:q,unit:Math.round(p.price*(100-pct)/100)}];}
  return p;});}
 function base(d){const DD=window.RAVE_DEMO||{};
- d.tenant=Object.assign({},d.tenant,{name:'Corralón Demo',legal:'Corralón Demo S.R.L. (ejemplo)',slogan:DD.slogan||d.tenant.slogan,address:'Av. Ejemplo 3500, Salta Capital (dirección de ejemplo)',phone:'(0387) 400-3500',wa:'5493870003500'});
- d.menu=Object.assign({},d.menu,{title:'CORRALÓN DEMO',sub:{es:'Materiales para la construcción · entrega en obra',en:''},clubOn:false,
+ d.tenant=Object.assign({},d.tenant,{name:'Corralón y Ferretería Demo',legal:'Corralón y Ferretería Demo S.R.L. (ejemplo)',slogan:DD.slogan||d.tenant.slogan,address:'Av. Ejemplo 3500, Salta Capital (dirección de ejemplo)',phone:'(0387) 400-3500',wa:'5493870003500'});
+ d.menu=Object.assign({},d.menu,{title:'CORRALÓN Y FERRETERÍA DEMO',sub:{es:'Materiales, herramientas y ferretería · entrega en obra',en:''},clubOn:false,
   pitch:{es:'Pedí tu presupuesto de materiales: **precio por m², m³ o bolsa**, entrega en obra con flete por zona y acopio a precio congelado.',en:''},
-  promo:{on:true,es:'**Palet de cemento con 4 % menos por bolsa** y acopio a precio congelado (ejemplo).',en:''},footer:{es:'Corralón Demo · demo de Vincular Business',en:''}});
+  promo:{on:true,es:'**Palet de cemento con 4 % menos por bolsa** y acopio a precio congelado (ejemplo).',en:''},footer:{es:'Corralón y Ferretería Demo · demo de Vincular Business',en:''}});
  d.cfg.wholesale=Object.assign({},d.cfg.wholesale||{},{on:true,only:false,example:false,allowClub:false,grace:0,seeded:1,levels:[{id:'p',name:'Palet'},{id:'a',name:'Atado'},{id:'r',name:'Rollo'}]});
  const keep=d.rubros.filter(r=>r.kind==='cobr'||r.kind==='shared'||r.kind==='sysgen');
  d.rubros=CATS.map(([id,name,color])=>({id,name,color,mNom:name.split(' ')[0].replace(',',''),mTitle:name,layout:'rows',owner:'',reparte:false,kind:'rubro',mHint:'',alcohol:false,active:true})).concat(keep);
@@ -79,7 +93,7 @@ function base(d){const DD=window.RAVE_DEMO||{};
  d.cfg.comboSeeded=1;d.cfg.negStock=false;
  d.cfg.ticket=Object.assign({},d.cfg.ticket||{},{msg:'¡Gracias por su compra! Controle el material al recibirlo: los reclamos por faltantes se hacen al descargar.'});
  d.cfg.depots=DEPS.map(([id,name])=>({id,name,suc:''}));
- d.coupons=[];d.plans=[];d.members=[];d.loyalty=Object.assign({},d.loyalty,{reward:'',ledger:[],usedOtp:{}});
+ d.coupons=[];d.plans=[];d.members=[];d.loyalty=Object.assign({},d.loyalty,{reward:'Un flete sin cargo (ejemplo)',ledger:[],usedOtp:{}});
  d.puestos=[{id:'pu_soc',name:'Dueño',parent:'',holders:''},{id:'pu_most',name:'Mostrador y ventas',parent:'pu_soc',holders:''},{id:'pu_dep',name:'Depósito y entregas',parent:'pu_soc',holders:''}];
  d.employees=[['Responsable de depósito','pu_dep'],['Vendedor de mostrador','pu_most'],['Chofer del camión volcador','pu_dep']].map(([n,p],i)=>({id:'e'+(i+1),name:n+' (ejemplo)',puestoId:p,rate:250000+i*10000,pin:String(6100+i*17),active:true,dept:p==='pu_dep'?'Depósito':'Ventas',cargo:n}));
  d.tasks=[{id:'t1',title:'Armar la hoja de ruta del día siguiente',puestoId:'pu_dep',freq:'daily',active:true},{id:'t2',title:'Controlar remitos firmados y devolver los palets',puestoId:'pu_dep',freq:'daily',active:true},
@@ -97,9 +111,9 @@ function extras(){const E=D();const t0=now(),DAY=86400000;
   ['Familia Gómez','','','particular',0,0,0,'Centro','Pasaje Güemes 340','Salta','Salta'],
   ['Carlos','Ibáñez (obra Tres Cerritos)','','particular',0,30000000,15,'Zona norte','Calle 4 lote 12, Tres Cerritos','Salta','Salta']];
  const ZN=n=>(E.zonas.find(z=>z.nombre===n)||{}).id||'';
- CL.forEach(([n,l,cuit,tipo,pct,lim,term,zona,dir,prov,loc],i)=>{const c=custCreate({name:n,last:l,wa:'387 403'+String(3000+i*13),club:false,comm:true},'ejemplo');
+ CL.forEach(([n,l,cuit,tipo,pct,lim,term,zona,dir,prov,loc],i)=>{const c=custCreate({name:n,last:l,wa:'387 403'+String(3000+i*13),club:tipo!=='empresa',comm:true},'ejemplo');
   Object.assign(c,{taxid:cuit,corrTipo:tipo,limit:lim,term,zone:zona,addr:dir,prov,loc,channel:tipo==='particular'?'minorista':'mayorista',example:true,corrZona:ZN(zona)});
-  if(pct)CATS.forEach(([rid])=>{if(rid==='c-her')return;S.agreements.push({id:'ag-'+c.id+'-'+rid,cust:c.id,rubro:rid,pid:'',price:0,pct,from:'',to:'',active:true,by:'ejemplo',ts:t0,example:true});});});
+  if(pct)CATS.forEach(([rid])=>{if(rid==='c-her'||rid==='c-fer')return;S.agreements.push({id:'ag-'+c.id+'-'+rid,cust:c.id,rubro:rid,pid:'',price:0,pct,from:'',to:'',active:true,by:'ejemplo',ts:t0,example:true});});});
  /* stock repartido entre depósitos y patios */
  try{S.products.forEach(p=>{if(!p.corrDep||!(p.stock>0))return;const r=dpRec(p.id);const sec=p.id==='cem-50'?60:p.id==='lad-hue'?800:p.id==='ari-are'?10:p.id==='hie-8'?40:0;r.q={};r.q[p.corrDep]=p.stock-sec;if(sec)r.q['d-sec']=sec;});}catch(e){}
  /* entregas de ejemplo (programada, en viaje, entregada) */
@@ -114,6 +128,6 @@ if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o
 if(typeof kiniExtras==='function'){const o=kiniExtras;kiniExtras=function(){o.apply(this,arguments);try{S.sales=S.sales.filter(s=>!(s.demo&&/^hs/.test(s.id)&&s.cust));if(!S.corr||!S.corr.ent||!S.corr.ent.length){S.corr=null;extras();}}catch(e){console.warn('corrExtras',e&&e.message);}};}
 if(typeof kiniSeedAsync==='function'){const o0=kiniSeedAsync;kiniSeedAsync=async function(){if(!S||!S.cfg||S.cfg.kiniSeeded)return;S.cfg.kiniSeeded=1;const prev=user;user=user||{id:'u1',name:'ADMIN',role:'admin'};
   try{for(const [k,[rs,cuit]] of Object.entries(SUPS)){if(typeof arcaCuitOk==='function'&&!arcaCuitOk(cuit))continue;const r=await LOCAL.supSave({razon_social:rs,cuit,condicion_iva:'Responsable Inscripto',telefono:'(0387) 400-0'+String(100+Object.keys(SUPS).indexOf(k)),direccion:'Salta (ejemplo)'});if(r&&r.id)D().supMap[k]=r.id;}}catch(e){console.warn('corrSeed',e&&e.message);}
-  user=prev;audit('DEMO_EJEMPLOS','Corralón: proveedores de ejemplo');save();};}
+  user=prev;audit('DEMO_EJEMPLOS','Corralón y ferretería: proveedores de ejemplo');save();};}
 try{Object.assign(PERMS,{corr_precios:'Actualizar precios por proveedor (%)'});if(typeof ROLES_LBL==='object'){ROLES_LBL.vendedor='Vendedor';ROLES_LBL.deposito='Depósito';}}catch(e){}
 })();

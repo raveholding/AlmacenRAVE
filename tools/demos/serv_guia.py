@@ -32,7 +32,7 @@ g.G['camping']=dict(rubro='clubes de camping, cabañas, pileta y canchas',pasos=
   'Para entrar: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'En el <b>Mapa del predio</b> hacé un check-in (el precio se calcula solo: temporada alta y descuento de socio), cargá consumos de la proveeduría a la parcela y hacé el check-out.',
   'Reservá una cancha o la pileta con seña en <b>Pileta y canchas</b> y mirá la liquidación de los <b>Subalquileres</b>.'],cfg='#panel/config',acc='#acceso')
-g.G['corralon']=dict(rubro='corralones y materiales para la construcción',pasos=[
+g.G['corralon']=dict(rubro='corralones, ferreterías y materiales para la construcción',pasos=[
   'En la web mirá el catálogo con precio por unidad, m², m³ o bolsa y pedí un presupuesto.',
   'Para entrar: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'Armá un <b>presupuesto</b> (m² de piso, bolsas de cemento, m³ de arena) y convertilo en venta o en <b>acopio</b>, que se retira en partes.',

@@ -28,7 +28,7 @@ const T={
  bebidas:['#1F5FD6','#0A1E47','🥤','Bebidas por mayor','Bebidas por mayor, <em>al mejor precio</em>','Gaseosas, aguas, cervezas, vinos y aperitivos por unidad, display, fardo o pallet.'],
  almacenm:['#2F8F4E','#0F3A22','🛒','Almacén por mayor','Almacén por mayor, <em>para tu negocio</em>','Yerba, azúcar, fideos, aceite, conservas y desayuno por bulto, con precio por cantidad.'],
  golosinas:['#E0457B','#4A0F2A','🍭','Golosinas por mayor','Golosinas por mayor, <em>para tu kiosco</em>','Alfajores, chocolates, caramelos y snacks por display y por caja.'],
- corralon:['#F59E0B','#2A1F0E','🧱','Corralón y materiales','Todo para tu obra, <em>en un solo lugar</em>','Cemento, áridos, hierros, ladrillos, sanitarios y pisos. Precio por cantidad y entrega en obra.'],
+ corralon:['#F59E0B','#2A1F0E','🧱','Corralón y ferretería','Todo para tu obra, <em>en un solo lugar</em>','Cemento, áridos, hierros, ladrillos, sanitarios y pisos. Precio por cantidad y entrega en obra.'],
  limpieza:['#1A9BB0','#07323A','🧴','Limpieza por mayor','Limpieza e higiene, <em>por bulto</em>','Lavandina, detergente, papel, perfumería e insumos con precio por cantidad.']};
 T.fiambrerm=T.fiambreria;T.repuestos=T.repuestosm;T.parafernalia=T.parafernaliam;
 T.membranas=['#0d9488','#06302C','🏠','Distribuidor de impermeabilización','Tu techo sin goteras, <em>con el material justo</em>','Membranas asfálticas y líquidas, pinturas, selladores, imprimación y accesorios. Precio por rollo, balde y palet, con entrega en todo el NOA.'];

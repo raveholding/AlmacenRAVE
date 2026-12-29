@@ -109,7 +109,7 @@ KINI_LOGO="$H/camping.svg" KINI_LOGO_TICKET="$H/camping-ticket.svg" KINI_C1='#24
 exit 0; fi
 if [ "$2" = "corralon" ]; then mk corralon
 KINI_LOGO="$H/corralon.svg" KINI_LOGO_TICKET="$H/corralon-ticket.svg" KINI_C1='#242220' KINI_C2='#ca8a04' KINI_C3='#a16207' DEMO_ID=vb-demo-corralon PUBLIC_URL=https://raveholding.github.io/vb-demo.corralon/ \
- DEMO_NOMBRE="Corralón Demo" DEMO_SLOGAN="Corralones y materiales para la construcción · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=corralon DEMO_FIJO=1 DEMO_CAPA=rubro,corralon \
+ DEMO_NOMBRE="Corralón y Ferretería Demo" DEMO_SLOGAN="Corralón, ferretería y materiales para la construcción · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=corralon DEMO_FIJO=1 DEMO_CAPA=rubro,corralon \
  DEMO_MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,depots,stockpile python3 build.py kini "$OUT/corralon/index.html" | tail -1
 exit 0; fi
 mk mostrador; mk mayorista; mk distribuidora
