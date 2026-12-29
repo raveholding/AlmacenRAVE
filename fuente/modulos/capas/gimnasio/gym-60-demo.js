@@ -71,9 +71,12 @@ const IT=[['gym','🏋️','Gimnasio','Musculación, clases, lockers, packs y ap
  ['pt','💪','Personal trainer','Alumnos, rutinas, sesiones y seguimiento por WhatsApp'],
  ['todo','✨','Todos los módulos','Para ver todo junto (demostración completa)']];
 const listo=()=>typeof S!=='undefined'&&S&&S.gym&&typeof window.gProCfg==='function';
+/* V29.32: el nombre de ejemplo acompaña al rubro (si nadie lo cambió a mano) */
+const NOM={gym:'Gimnasio Demo',box:'Box Demo',danza:'Estudio Demo',academia:'Academia Demo',contacto:'Dojo Demo',club:'Club Demo',pt:'Entrenador Demo',todo:'Gimnasio Demo'};
+function nombrar(v){try{if(NOM[v]&&Object.values(NOM).includes(S.tenant.name)&&S.tenant.name!==NOM[v]){S.tenant.name=NOM[v];save();if(typeof brand==='function')brand();}}catch(e){}}
 /* usa el mismo cambio de rubro de Configuración › Rubro y módulos (select #gp-v), así no hay dos lógicas */
 function aplicar(v){const run=()=>{const t0=window.toast;let tq=false;try{if(typeof toast==='function'){tq=true;toast=function(m){if(/^Guardado$/.test(String(m)))return;return t0.apply(this,arguments);};}}catch(e){}const box=document.createElement('div');box.id='gpcfg';box.hidden=true;box.innerHTML='<select id="gp-v"><option value="'+v+'" selected>'+v+'</option></select>';
-  document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();if(tq)toast=t0;};
+  document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();nombrar(v);if(tq)toast=t0;};
  put(v);if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
 /* después de «Reiniciar demo» la base vuelve a «todos»: se reaplica el rubro elegido */
 {let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();try{const p=S.gym.pro||{};if(v&&p.vert!==v)aplicar(v);}catch(e){}},300);}
