@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2026-12-29 14:47 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2026-12-29 15:33 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -2282,7 +2282,7 @@ function commitSale(method,arca,channel,lines,opts){
  const c=S.tenant.caja;S.seq[c]=seqDe(S.sales,c+'-',S.seq[c])+1;const digital=method==='qr'||method==='modo';
  pays.forEach(p=>{p.fee=(digital||p.m==='fiado')?0:Math.round(p.a*((S.cfg.fee[p.m]||0))/100);});
  const fiadoAmt=pc.fiadoAmt;
- const sale={id:opts.saleId||uid(),n:c+'-'+S.seq[c],ts:now(),user:user?user.name:'sistema',caja:c,sessId:sess.id,items:lines.map((l,i)=>({pid:l.pid,name:l.name,rubro:l.rubro,qty:l.qty,price:l.price,cost:isKit(prod(l.pid))?kitCost(prod(l.pid)):l.cost,list:l.list,disc:alloc[i]||0,...ivaIt(l.pid),...(l.porG?{porG:l.porG,g:Math.round(l.qty*l.porG)}:{}),...(isKit(prod(l.pid))?{kit:kitSnap(l.pid)}:{}),...(W&&l.rule?{lr:l.rule,ll:l.lst||'',lb:l.base||0}:{}),...(l.src?{src:l.src}:{})})),total,method,
+ const sale={id:opts.saleId||uid(),n:c+'-'+S.seq[c],ts:now(),user:user?user.name:'sistema',caja:c,sessId:sess.id,items:lines.map((l,i)=>({pid:l.pid,name:l.name,rubro:l.rubro,qty:l.qty,price:l.price,cost:isKit(prod(l.pid))?kitCost(prod(l.pid)):l.cost,list:l.list,disc:alloc[i]||0,...ivaIt(l.pid),...(l.porG?{porG:l.porG,g:Math.round(l.qty*l.porG)}:{}),...(isKit(prod(l.pid))?{kit:kitSnap(l.pid)}:{}),...(W&&l.rule?{lr:l.rule,ll:l.lst||'',lb:l.base||0}:{}),...(l.src?{src:l.src}:{}),...(l.bon&&l.bb?{bo:l.bon,bb:l.bb}:{})})),total,method,
   doc:arca?'factura_pendiente_cae':'ticket_interno',status:digital?'pendiente':'ok',fee:0,channel:channel||'local',cust:cust?cust.id:'',custName:cust?cust.name+' '+cust.last:'',cliTipo:opts.cliTipo||'',
   coupon:ben.kind==='coupon'?ben.code:'',benefit:ben.disc?{kind:ben.kind,label:ben.label,disc:ben.disc}:null,recv:opts.recv||0,fiado:fiadoAmt>0,
   pays,fiadoAmt,paid:total-fiadoAmt,balance:fiadoAmt,vuelto:pc.vuelto,pstate:fiadoAmt<=0?'pagada':(fiadoAmt>=total?'pendiente':'parcial')};
@@ -5098,27 +5098,31 @@ const saleRetTotal=s=>rets().filter(r=>r.sale===s.id).reduce((a,r)=>a+r.total,0)
 function devAllowed(s){if(!s||s.status!=='ok')return'Sólo se devuelve de una venta cobrada (no anulada ni pendiente).';if(s.doc&&s.doc!=='ticket_interno')return'Esta venta tiene factura electrónica: corresponde una nota de crédito (F5).';
  if(!s.items.some((it,i)=>it.qty-retQty(s.id,i)>1e-9))return'Ya se devolvió todo lo de esta venta.';return'';}
 function devBtn(s){return can('void')&&!devAllowed(s)?`<button class="btn" data-act="devOpen" data-id="${esc(s.id)}">Devolución parcial</button>`:'';}
-function devCommit(s,lines,refund,motivo){const e=devAllowed(s);if(e)return{err:e};if(!lines.length)return{err:'Elegí qué se devuelve.'};if(String(motivo||'').trim().length<3)return{err:'Escribí el motivo de la devolución.'};
+/* V29.37 · x.dry: sólo valida y calcula · x.nc: nota de crédito parcial ya aprobada por ARCA (con x.id = la devolución) */
+function devCommit(s,lines,refund,motivo,x){x=x||{};const e=devAllowed(s);if(e)return{err:e};if(!lines.length)return{err:'Elegí qué se devuelve.'};if(String(motivo||'').trim().length<3)return{err:'Escribí el motivo de la devolución.'};
  const out=[];let total=0;
  for(const l of lines){const it=s.items[l.i];if(!it)return{err:'Línea inexistente.'};const left=Math.round((it.qty-retQty(s.id,l.i))*1000)/1000;if(!(l.qty>0)||l.qty>left+1e-9)return{err:'De «'+it.name+'» se pueden devolver hasta '+numAR(left,3)+'.'};
   if(it.unit==='u'&&!it.porG&&!Number.isInteger(l.qty))return{err:'«'+it.name+'» se devuelve por unidad entera.'};
-  const amt=Math.round(lineTotal(it)*l.qty/it.qty);out.push({i:l.i,pid:it.pid,name:it.name,rubro:it.rubro,qty:l.qty,amount:amt});total+=amt;}
+  const amt=Math.abs(l.qty-left)<1e-9?lineTotal(it)-rets().filter(r=>r.sale===s.id).reduce((a,r)=>a+r.lines.filter(q=>q.i===l.i).reduce((z,q)=>z+(+q.amount||0),0),0):Math.round(lineTotal(it)*l.qty/it.qty);out.push({i:l.i,pid:it.pid,name:it.name,rubro:it.rubro,qty:l.qty,amount:amt});total+=amt;}
  if(!(total>0))return{err:'El importe a devolver es cero.'};
  const cust=s.cust?custById(s.cust):null;if(refund==='monedero'&&(!cust||!fidCfg().wallet.on))return{err:'Para reintegrar al monedero la venta tiene que tener un cliente y el monedero estar activo.'};
  if(refund==='efectivo'){if(!openSess())return{err:'Abrí la caja para devolver efectivo.'};const byR={};out.forEach(o=>{byR[o.rubro]=(byR[o.rubro]||0)+o.amount;});
   for(const rid in byR){const ve=validRubro(rid,'egreso');if(ve)return{err:'Rubro de «'+rubName(rid)+'»: '+ve};}
-  for(const rid in byR){addMov('egreso',rid,'Devolución venta '+s.n+' · '+String(motivo).trim().slice(0,60),byR[rid]);}}
+  if(!x.dry)for(const rid in byR){addMov('egreso',rid,'Devolución venta '+s.n+' · '+String(motivo).trim().slice(0,60),byR[rid]);}}
+ if(x.dry)return{ok:1,out,total};
  out.forEach(o=>{const it=s.items[o.i];if(Array.isArray(it.kit)&&it.kit.length)it.kit.forEach(k=>{const c=prod(k.pid);if(c)c.stock=Math.round((c.stock+o.qty*k.qty)*1000)/1000;});else{const p=prod(o.pid);if(p)p.stock=Math.round((p.stock+o.qty)*1000)/1000;}});
- const r={id:uid(),sale:s.id,saleN:s.n,cust:s.cust||'',ts:now(),lines:out,total,refund,motivo:String(motivo).trim().slice(0,120),user:user?user.name:'sistema',sessId:openSess()?openSess().id:''};rets().push(r);
+ const r={id:x.id||uid(),...(x.nc?{nc:x.nc}:{}),sale:s.id,saleN:s.n,cust:s.cust||'',ts:now(),lines:out,total,refund,motivo:String(motivo).trim().slice(0,120),user:user?user.name:'sistema',sessId:openSess()?openSess().id:''};rets().push(r);
  if(refund==='monedero')walPush(cust.id,'devolucion',total,'Devolución venta '+s.n,{sale:s.id,ret:r.id});
  audit('DEVOLUCION_PARCIAL',s.n+' · '+out.map(o=>o.name+' ×'+numAR(o.qty,3)).join(', ')+' · '+money(total)+' · reintegro '+({efectivo:'efectivo',monedero:'monedero',otro:'mismo medio (fuera del sistema)'}[refund]||refund)+' · '+r.motivo);save();return{r};}
 A.devOpen=el=>{const s=S.sales.find(x=>x.id===el.dataset.id);const e=devAllowed(s);if(e)return toast(e,1);if(!can('void'))return toast('Sin permiso',1);closeAll();
  const w=modal('Devolución parcial · venta '+s.n,`<p class="sm mut">Elegí cuánto se devuelve de cada artículo. Vuelve al stock y se reintegra el importe proporcional (con su descuento). La venta original no se modifica.</p>
- <div class="tw"><table><thead><tr><th>Artículo</th><th class="r">Vendido</th><th class="r">Ya devuelto</th><th class="r">Devolver</th></tr></thead><tbody>${s.items.map((it,i)=>{const done=retQty(s.id,i);const left=it.qty-done;return `<tr><td>${esc(it.name)}</td><td class="r">${numAR(it.qty,3)}</td><td class="r">${done?numAR(done,3):'—'}</td><td class="r">${left>1e-9?`<input id="dv-q${i}" inputmode="decimal" placeholder="0" style="max-width:90px" aria-label="Cantidad a devolver de ${esc(it.name)}">`:'<span class="mut">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+ <style>@media(max-width:560px){.dv-t th:nth-child(3),.dv-t td:nth-child(3){display:none}.dv-t th,.dv-t td{padding-left:.3rem;padding-right:.3rem}.dv-t input{max-width:72px!important}}@media(min-width:561px){.dv-t .dv-ya{display:none!important}}</style>
+ <div class="tw"><table class="dv-t" data-nosort><thead><tr><th>Artículo</th><th class="r">Vendido</th><th class="r">Ya devuelto</th><th class="r">Devolver</th></tr></thead><tbody>${s.items.map((it,i)=>{const done=retQty(s.id,i);const left=it.qty-done;return `<tr><td>${esc(it.name)}</td><td class="r">${numAR(it.qty,3)}${done?`<small class="dv-ya mut" style="display:block">ya volvieron ${numAR(done,3)}</small>`:''}</td><td class="r">${done?numAR(done,3):'—'}</td><td class="r">${left>1e-9?`<input id="dv-q${i}" inputmode="decimal" placeholder="0" style="max-width:90px" aria-label="Cantidad a devolver de ${esc(it.name)}">`:'<span class="mut">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
  <div id="dv-tot" class="okbox" style="margin:.4rem 0">Total a reintegrar: <b>$ 0</b></div>
  <label for="dv-r">Cómo se reintegra</label><select id="dv-r"><option value="efectivo">Efectivo (sale de la caja abierta)</option>${s.cust&&fidCfg().wallet.on?'<option value="monedero">Al monedero del cliente</option>':''}<option value="otro">Por el mismo medio digital (transferencia/tarjeta, lo hace el banco)</option></select>
  <label for="dv-m">Motivo (obligatorio)</label><input id="dv-m" maxlength="120">`,
  {wide:true,okText:'Registrar devolución',onOk:w=>{const L=[];for(let i=0;i<s.items.length;i++){const x=w.querySelector('#dv-q'+i);if(!x||!x.value.trim())continue;const q=parseNum(x.value);if(isNaN(q)||q<=0)return w._err('Revisá la cantidad de «'+s.items[i].name+'».'),false;L.push({i,qty:Math.round(q*1000)/1000});}
+  if(typeof ncpCon==='function'&&ncpCon(s))return ncpGo(s,L,val('dv-r'),val('dv-m'),w);
   const r=devCommit(s,L,val('dv-r'),val('dv-m'));if(r.err)return w._err(r.err),false;toast('Devolución registrada: '+money(r.r.total));rerender();}});
  w.addEventListener('input',()=>{let t=0;s.items.forEach((it,i)=>{const x=w.querySelector('#dv-q'+i);const q=x?parseNum(x.value):NaN;if(q>0)t+=Math.round(lineTotal(it)*Math.min(q,it.qty)/it.qty);});const b=w.querySelector('#dv-tot');if(b)b.innerHTML='Total a reintegrar: <b>'+money(t)+'</b>';});};
 
@@ -9605,7 +9609,7 @@ function f2Zip(files){const te=new TextEncoder();const parts=[],cen=[];let off=0
 const f2N=v=>((+v||0)/100).toFixed(2).replace('.',',');
 const F2_TIPO={1:'Factura A',6:'Factura B',11:'Factura C',3:'Nota de crédito A',8:'Nota de crédito B',13:'Nota de crédito C'};
 function f2Pack(per){const [y,m]=per.split('-').map(Number);const t0=new Date(y,m-1,1).getTime(),t1=new Date(y,m,1).getTime()-1;const csv=(h,r)=>toCSV(h,r);const F=[];
- const V=[];S.sales.forEach(s=>{[['arca',s.arca],['arcaNC',s.arcaNC]].forEach(([k,a])=>{if(!a||a.estado!=='aprobado')return;const f=a.fecha?Date.parse(a.fecha+'T12:00:00'):s.ts;if(f<t0||f>t1)return;const sg=k==='arcaNC'?-1:1;
+ const V=[];S.sales.concat((S.returns||[]).filter(r=>r.nc).map(r=>({n:r.saleN,ts:r.ts,arcaNC:Object.assign({receptor:((S.sales.find(x=>x.id===r.sale)||{}).arca||{}).receptor},r.nc)}))).forEach(s=>{[['arca',s.arca],['arcaNC',s.arcaNC]].forEach(([k,a])=>{if(!a||a.estado!=='aprobado')return;const f=a.fecha?Date.parse(a.fecha+'T12:00:00'):s.ts;if(f<t0||f>t1)return;const sg=k==='arcaNC'?-1:1;
   V.push([a.fecha||dkey(s.ts),F2_TIPO[a.tipo]||('Tipo '+a.tipo),String(a.pto||'').padStart(5,'0'),String(a.nro||'').padStart(8,'0'),a.cae||'',(a.receptor&&a.receptor.docNro)||'0',(a.receptor&&a.receptor.nombre)||'Consumidor final',f2N(sg*(a.neto||0)),f2N(sg*(a.iva||0)),f2N(sg*(a.total||0)),s.n,a.sim?'SIMULADO (demo)':(a.ambiente||'')]);});});
  F.push({n:'libro-iva-ventas-'+per+'.csv',d:csv(['Fecha','Comprobante','Punto de venta','Número','CAE','Doc. receptor','Receptor','Neto gravado','IVA','Total','Venta interna','Ambiente'],V.sort((a,b)=>a[0]<b[0]?-1:1))});
  const C=(S.receipts||[]).filter(r=>{const f=r.fecha?Date.parse(r.fecha+'T12:00:00'):r.ts;return f>=t0&&f<=t1;}).map(r=>{const pv=(S.suppliers||[]).find(p=>p.id===r.provId)||{};const iv=(S.finIva||[]).find(x=>x.id===r.id);return[r.fecha||dkey(r.ts),pv.razon||pv.name||'',pv.cuit||pv.taxid||'',r.tipo||'',r.nro||'',f2N((+r.total||0)-(iv?iv.iva:0)),iv?f2N(iv.iva):'sin cargar',f2N(r.total),r.cond||''];});
@@ -9836,7 +9840,7 @@ function ticketModel(sale,W){const T=S.tenant,cfg=S.cfg.ticket;const B=[];const 
  else{add('c',{s:arca?'FACTURA — PENDIENTE DE CAE':'TICKET',b:1});add('l',{l:'N.º '+sale.n,r:fmtDT(sale.ts)});add('l',{l:'Atendió: '+sale.user,r:'Caja '+sale.caja});if(sale.cliTipo&&sale.cliTipo!=='5'&&typeof ivaTxt==='function')add('t',{s:'Cliente: '+ivaTxt(sale.cliTipo)});}
  if(sale.custName)add('t',{s:'Cliente: '+sale.custName});
  add('sep');
- sale.items.forEach(it=>{wrapTxt(it.name,W).forEach(l=>add('t',{s:l}));const q=Number.isInteger(it.qty)?String(it.qty):numAR(it.qty,3);if(it.porG)add('t',{s:'  '+numAR(it.g||Math.round(it.qty*it.porG),3)+' Gr.'});add('l',{l:'  '+q+(it.qty!==1||true?' x ':'')+money(it.price),r:money(Math.round(it.qty*it.price))});if(it.disc)add('l',{l:'  Descuento',r:'- '+money(it.disc).replace(/^- /,'')});});
+ sale.items.forEach(it=>{wrapTxt(it.name,W).forEach(l=>add('t',{s:l}));const q=Number.isInteger(it.qty)?String(it.qty):numAR(it.qty,3);if(it.porG)add('t',{s:'  '+numAR(it.g||Math.round(it.qty*it.porG),3)+' Gr.'});add('l',{l:'  '+q+(it.qty!==1||true?' x ':'')+money(it.price),r:money(Math.round(it.qty*it.price))});if(it.bo)add('t',{s:'  '+numAR(it.bo,2)+' % de descuento (antes '+money(it.bb)+')'});if(it.disc)add('l',{l:'  Descuento',r:'- '+money(it.disc).replace(/^- /,'')});});
  add('sep');
  const gross=sale.items.reduce((a,i)=>a+Math.round(i.qty*i.price),0);
  if(sale.benefit){add('l',{l:'Subtotal',r:money(gross)});add('l',{l:sale.benefit.label,r:'- '+money(sale.benefit.disc).replace(/^- /,'')});}
@@ -22589,6 +22593,80 @@ function pone(){const R=document.getElementById('modal-root');if(!R)return;Objec
 if(A.cuEdit){const o=A.cuEdit;A.cuEdit=function(el){C.abre=(el&&el.dataset&&el.dataset.id)||'';try{return o.apply(this,arguments);}finally{pone();C.abre='';}};}
 const st=document.createElement('style');st.textContent='.cui{margin:.35rem 0 .2rem}.cui-r:empty{display:none}.cui-r{margin-top:.35rem;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--line);line-height:1.45;overflow-wrap:anywhere}.cui-ok{border-left:4px solid var(--ok)}.cui-mal{border-left:4px solid var(--red)}.cui-d{margin-top:.35rem}.cui-d ul{margin:.2rem 0 .4rem;padding-left:1.1rem}.cui-d s{opacity:.65}';document.head.appendChild(st);
 const go0=()=>{const R=document.getElementById('modal-root');if(!R)return setTimeout(go0,400);new MutationObserver(pone).observe(R,{childList:true,subtree:true});};go0();
+})();
+
+/* ===== V29.37 · Descuento en % por renglón en Vender =====
+   Cada renglón del ticket suma «Desc. %». Se calcula sobre el precio que le toca a ese cliente (lista, acuerdo, por cantidad o puesto a mano)
+   y usa el mismo camino que cambiar el precio: precio mínimo, permiso del encargado para rebajas, auditoría y Control de caja siguen igual.
+   Si cambia la cantidad o el cliente, se vuelve a calcular. En la venta queda en items[].bo y sale en el ticket. */
+(function(){
+if(window.BON||typeof lineEdit!=='function')return;
+const B=window.BON={},pct=n=>numAR(n,2),de=(b,p)=>Math.max(1,Math.round(b*(1-p/100)));
+const saca=L=>{delete L.bon;delete L.bb;delete L.bm;};
+/* precio sin el descuento, como lo daría el sistema ahora mismo */
+function refresca(){const X=pos.lines.filter(L=>L.bon&&!L.bm&&L.price===de(L.bb,L.bon));pos.lines.forEach(L=>{if(L.bon&&L.price!==de(L.bb,L.bon))saca(L);});if(!X.length)return;
+ X.forEach(L=>{delete L.man;L.price=L.bb;});if(typeof wsRecalc==='function')wsRecalc();
+ X.forEach(L=>{const b=L.tr&&L.amt>0&&L.qty>0?Math.round(L.amt/L.qty):L.price;L.bb=b;L.list=b;L.price=de(b,L.bon);L.man=1;delete L.tr;delete L.amt;});}
+{const o=posCart;posCart=function(){try{refresca();}catch(e){console.warn('bonif',e&&e.message);}const r=o.apply(this,arguments);pinta();return r;};}
+function pinta(){const c=document.getElementById('pcart');if(!c)return;c.querySelectorAll('.cline .f').forEach(f=>{const q=f.querySelector('[data-line]');if(!q||f.querySelector('[data-fld=bon]'))return;const i=+q.dataset.line,L=pos.lines[i];if(!L||L.pid==='p_envio')return;
+  f.classList.add('f4');f.insertAdjacentHTML('beforeend',`<div><label>Desc. %</label><input inputmode="decimal" maxlength="5" placeholder="0" data-line="${i}" data-fld="bon" value="${L.bon?esc(pct(L.bon)):''}" aria-label="Descuento en porcentaje de ${esc(L.name)}"></div>`);
+  if(L.bon){const t=[...f.parentNode.querySelectorAll('.tag.warn')].find(x=>/modificado/.test(x.textContent));const h=`${pct(L.bon)} % de descuento · antes ${money(L.bb)} · ahorra ${money(Math.round(L.qty*L.bb)-Math.round(L.qty*L.price))}`;if(t){t.textContent=h;t.classList.add('bo-t');}else f.insertAdjacentHTML('afterend',`<div class="sm tag bo-t">${h}</div>`);}});}
+{const o=lineEdit;lineEdit=function(i,fld,v){const L=pos.lines[i];
+  if(fld!=='bon'){if(L&&L.bon&&fld==='price'&&cents(v)!==L.price){saca(L);}return o.apply(this,arguments);}
+  if(!L)return;const t=String(v||'').replace('%','').trim(),n=t===''?0:parseNum(t);if(isNaN(n)||n<0||n>=100){toast('El descuento va de 0 a 99 %.',1);posCart();return;}
+  const p=Math.round(n*100)/100,b=L.bon?L.bb:(L.tr&&L.amt>0?Math.round(L.amt/L.qty):L.price),m=L.bon?L.bm:L.man?1:0,antes=L.bon||0;if(p===antes){posCart();return;}
+  if(!p){saca(L);L.price=b;if(m)L.man=1;else delete L.man;audit('DESCUENTO_RENGLON',L.name+' · '+pct(antes)+' % → sin descuento');pos.sel=i;posCart();return;}
+  delete L.tr;delete L.amt;L.list=b;L.bon=p;L.bb=b;L.bm=m;L.price=L.price===de(b,p)?b:L.price;
+  o.call(this,i,'price',pesosStr(de(b,p)));if(L.price!==de(b,p)&&pos.lines.indexOf(L)>=0&&!document.querySelector('#modal-root .ov')){L.price=de(b,p);L.man=1;posCart();}
+  audit('DESCUENTO_RENGLON',L.name+' · '+pct(p)+' % · '+money(b)+' → '+money(de(b,p)));};}
+/* «Guardar como precio del producto» no corresponde a un descuento */
+if(typeof posSaveBtn==='function'){const o=posSaveBtn;posSaveBtn=function(L){return L&&L.bon?'':o.apply(this,arguments);};}
+if(typeof wsLineInfo==='function'){const o=wsLineInfo;wsLineInfo=function(L){return L&&L.bon?'':o.apply(this,arguments);};}
+const st=document.createElement('style');st.textContent='.cline .f.f4{grid-template-columns:1fr 1.15fr 1.15fr .8fr}.cline .f.f4 label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cline .f.f4 input{min-width:0;width:100%}.bo-t{margin-top:.3rem;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)!important}@media(max-width:480px){.cline .f.f4{gap:.3rem}.cline .f.f4 input{padding:.3rem .35rem}}';document.head.appendChild(st);
+})();
+
+/* ===== V29.37 · Nota de crédito parcial: devolver sólo algunos artículos de una venta facturada =====
+   Usa la misma ventana «Devolución parcial» de los tickets. Si la venta tiene CAE, primero se emite la nota de crédito en ARCA por lo devuelto
+   (la calcula el servidor) y recién con el CAE vuelve el stock y sale la plata. La factura original no cambia.
+   Si ARCA no contesta, la devolución queda «en trámite» en este equipo y se completa sola (no se emite dos veces: viaja con su identificador).
+   La nota queda en S.returns[].nc, sin los datos del cliente (están en la factura). */
+let ncpCon=null,ncpGo=null;
+(function(){
+if(typeof devCommit!=='function'||typeof arcaCall!=='function')return;
+const K='ncp.'+(typeof DBNAME!=='undefined'?DBNAME:''),lee=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]');}catch(e){return[];}},pone=L=>{try{L.length?localStorage.setItem(K,JSON.stringify(L)):localStorage.removeItem(K);}catch(e){}};
+const cae=s=>!!(s&&s.arca&&s.arca.cae),num=a=>String(a.letra||'')+' '+String(a.pto||0).padStart(4,'0')+'-'+String(a.nro||0).padStart(8,'0'),pend=s=>lee().find(x=>x.sale===s.id);
+ncpCon=cae;
+{const o=devAllowed;devAllowed=function(s){if(!cae(s)||s.status!=='ok'||s.arcaNC)return o.apply(this,arguments);if(!s.items.some((it,i)=>it.qty-retQty(s.id,i)>1e-9))return'Ya se devolvió todo lo de esta venta.';return'';};}
+const limpia=r=>{const o=Object.assign({},r);['ok','ya','observaciones','mensaje','codigos','reintento_en_seg','lineas','receptor','error'].forEach(k=>delete o[k]);return o;};
+function sim(s,t){const f=dkey(now()),iva=Math.round(t-t/1.21);S.arcaSimSeq=(S.arcaSimSeq||0)+1;return{estado:'aprobado',tipo:8,letra:'B',pto:1,nro:S.arcaSimSeq,cae:'7'+String(Math.floor(Math.random()*1e13)).padStart(13,'0'),vto:dkey(now()+864e6),fecha:f,total:t,neto:t-iva,iva,cuit:s.arca.cuit,razon:s.arca.razon,cond:s.arca.cond,ambiente:'simulacion',sim:true,qr:null};}
+function cierra(s,p,r){const nc=limpia(r),c=devCommit(s,p.L,p.refund,p.mot,{id:p.id,nc});if(c.err)return c;audit('ARCA_NC_PARCIAL',s.n+' · NC '+num(nc)+' · '+money(c.r.total)+(nc.sim?' · simulada':''));save();return c;}
+/* pide la nota; devuelve {ok,r} | {pend,msg} | {err} */
+async function pide(s,p){try{const r=await arcaCall('nota_parcial',{venta_id:s.id,dev_id:p.id,lineas:p.L});if(r.estado==='aprobado'&&r.cae)return{ok:1,r};if(r.estado==='rechazado')return{err:r.error||'ARCA rechazó la nota de crédito.'};return{pend:1,msg:r.mensaje||r.error||'ARCA todavía no respondió.'};}
+ catch(e){const m=String((e&&e.message)||'');if(e&&(e.net||e.status>=500))return{pend:1,msg:'ARCA o internet no respondieron.'};return{err:/desconocida/i.test(m)?'Falta actualizar la función «arca» de la nube (avisá a Vincular Business).':/rol/i.test(m)?'La nota de crédito la emite el administrador.':m||'No se pudo emitir.'};}}
+const listo=(s,c)=>{const w=modal('Nota de crédito emitida',`<div class="okbox"><div><b>Nota de crédito ${esc(num(c.r.nc))}</b><br>${money(c.r.total)} · CAE ${esc(c.r.nc.cae)}</div></div><p>${c.r.lines.map(l=>esc(numAR(l.qty,3)+' × '+l.name)).join('<br>')}</p><p class="sm mut">El stock ya volvió. La factura ${esc(num(s.arca))} sigue vigente por el resto.${c.r.nc.sim?' <b>Simulada, sin validez fiscal.</b>':''}</p>`,{okText:'Imprimir',cancelText:'Cerrar',onOk:()=>{ncpImp(c.r);}});return w;};
+ncpGo=async function(s,L,refund,mot,w){const v=devCommit(s,L,refund,mot,{dry:1});if(v.err)return w._err(v.err),false;const p={id:uid().replace(/[^\w-]/g,'').slice(0,24),sale:s.id,L,refund,mot:String(mot).trim(),ts:now()};
+ if(s.arca.sim){const c=cierra(s,p,sim(s,v.total));if(c.err)return w._err(c.err),false;rerender();setTimeout(()=>listo(s,c),0);return;}
+ if(!arcaOn()||navigator.onLine===false)return w._err('Sin internet: la nota de crédito se emite cuando vuelva la conexión.'),false;
+ w._err('Emitiendo la nota de crédito en ARCA…');try{await arcaSyncFirst();}catch(e){}
+ const a=lee();a.push(p);pone(a);const r=await pide(s,p);if(r.pend){rerender();setTimeout(()=>modal('Nota de crédito en trámite',`<p>${esc(r.msg)}</p><p>La devolución quedó guardada y <b>se completa sola</b> cuando ARCA responda, en este equipo. <b>No la cargues de nuevo</b> y esperá el aviso para devolver el dinero.</p>`,{okText:'Entendido'}),0);return;}
+ pone(lee().filter(x=>x.id!==p.id));if(r.err)return w._err(r.err),false;const c=cierra(s,p,r.r);if(c.err)return w._err('ARCA aprobó la nota ('+num(r.r)+'), pero no se pudo registrar acá: '+c.err),false;rerender();setTimeout(()=>listo(s,c),0);};
+/* lo que quedó en trámite */
+let yendo=0;async function sigue(){if(yendo||!user||!can('void')||!arcaOn()||navigator.onLine===false)return;yendo=1;try{for(const p of lee()){const s=S.sales.find(x=>x.id===p.sale);if(!s)continue;if(rets().some(r=>r.id===p.id)){pone(lee().filter(x=>x.id!==p.id));continue;}
+  if(p.refund==='efectivo'&&!openSess())continue;const r=await pide(s,p);if(r.pend)continue;if(r.err){pone(lee().filter(x=>x.id!==p.id));audit('ARCA_NC_PARCIAL_ERROR',s.n+' · '+r.err);toast('La nota de crédito de la venta '+s.n+' no se emitió: '+r.err,1);continue;}
+  const c=cierra(s,p,r.r);if(c.err){toast('Nota de crédito '+num(r.r)+' aprobada; falta registrar la devolución: '+c.err,1);continue;}pone(lee().filter(x=>x.id!==p.id));rerender();toast('Nota de crédito '+num(c.r.nc)+' emitida · venta '+s.n+' · devolvé '+money(c.r.total));}}finally{yendo=0;}}
+setInterval(sigue,60000);setTimeout(sigue,15000);window.NCP={sigue,pend:lee};
+{const o=A.devOpen;A.devOpen=function(el){const s=S.sales.find(x=>x.id===el.dataset.id);if(s&&pend(s)){sigue();return toast('Esta venta tiene una nota de crédito en trámite: se completa sola.',1);}const n=document.querySelectorAll('#modal-root .ov').length,r=o.apply(this,arguments);
+  if(cae(s)&&!devAllowed(s)){const w=[...document.querySelectorAll('#modal-root .ov')].pop(),t=w&&w.querySelector('.mb p');if(t&&w.querySelector('#dv-r')){t.innerHTML=`La venta tiene factura <b>${esc(num(s.arca))}</b>: se emite una <b>nota de crédito por lo que se devuelve</b> y la factura sigue vigente por el resto. No se puede deshacer.${s.arca.sim?' <span class="tag sim">SIMULADA</span>':''}`;const b=w.querySelector('[data-m=ok]');if(b)b.textContent='Emitir nota de crédito';}}return r;};}
+/* con una devolución parcial ya no se anula completa: volvería dos veces el stock y la plata */
+{const o=A.voidsale;A.voidsale=function(el){const s=S.sales.find(x=>x.id===el.dataset.id);if(s&&s.status!=='anulada'&&(rets().some(r=>r.sale===s.id)||pend(s))){return modal('Venta '+s.n+' con devolución parcial',`<p>Ya se devolvió una parte (${money(saleRetTotal(s))}), así que no se anula completa.</p><p>Para devolver el resto usá <b>«Devolución parcial»</b>.</p>`,devAllowed(s)||pend(s)?{okText:'Entendido'}:{okText:'Devolver el resto',onOk:()=>{setTimeout(()=>A.devOpen({dataset:{id:s.id}}),0);}});}return o.apply(this,arguments);};}
+/* comprobante */
+function ncpImp(r){const s=S.sales.find(x=>x.id===r.sale);if(!s||!r.nc)return;const items=r.lines.map(l=>{const it=s.items[l.i]||{};const g=Math.round(l.qty*it.price),d=g-l.amount;return Object.assign({},it,{name:l.name,qty:l.qty,disc:d>0?d:0,bo:0,g:it.porG?Math.round(l.qty*it.porG):undefined});});
+ const dif=r.total-items.reduce((a,i)=>a+Math.round(i.qty*i.price)-i.disc,0);printSale(s.id,{copy:'ncp-'+r.id,reprint:true,sale:Object.assign({},s,{items,total:r.total,benefit:null,adj:dif?[{label:'Recargo por medio de pago',amt:dif}]:null,pays:null,recv:0,vuelto:0,fiadoAmt:0,balance:0,paid:r.total,fiado:false,method:r.refund==='efectivo'?'efectivo':s.method==='fiado'||s.method==='mixto'?'transferencia':s.method,_nc:Object.assign({receptor:s.arca&&s.arca.receptor},r.nc)})});}
+A.ncpImp=el=>{const r=rets().find(x=>x.id===el.dataset.id);if(r)ncpImp(r);};window.NCP.imp=ncpImp;
+/* a la vista: detalle de la venta y Mermas y devoluciones */
+{const o=devBtn;devBtn=function(s){const R=rets().filter(r=>r.sale===s.id&&r.nc);return (R.map(r=>`<button class="btn sm" data-act="ncpImp" data-id="${esc(r.id)}">Imprimir NC ${esc(num(r.nc))}</button>`).join(''))+(s&&pend(s)?'<span class="tag warn">Nota de crédito en trámite</span>':o.apply(this,arguments));};}
+/* IVA del mes (estimado): las notas parciales lo bajan. El libro IVA ventas las toma en p7e-fin2 */
+if(typeof finIvaMonth==='function'){const o=finIvaMonth;finIvaMonth=function(ym){const r=o.apply(this,arguments),d=rets().filter(x=>x.nc&&String(x.nc.fecha||dkey(x.ts)).slice(0,7)===ym).reduce((a,x)=>a+(+x.nc.iva||0),0);return d?Object.assign({},r,{df:r.df-d}):r;};}
 })();
 
 /* ===== V28.8 · Avisos y sonidos =====

@@ -188,7 +188,11 @@ export function elegirTipo(emisor: CondEmisor, r: Receptor, nota: "factura" | "n
 export const letraDe = (tipo: number) => ([1, 2, 3].includes(tipo) ? "A" : [6, 7, 8].includes(tipo) ? "B" : "C");
 export const esNC = (tipo: number) => [3, 8, 13].includes(tipo);
 
-export interface Item { qty: number; price: number; disc?: number; iva?: number }
+/** pa = recargo (+) o descuento (−) por medio de pago repartido en el renglón · amt = importe ya calculado (nota de crédito parcial). */
+export interface Item { qty: number; price: number; disc?: number; iva?: number; pa?: number; amt?: number }
+/** Los renglones de la venta tal como los necesita el cálculo de importes. */
+export const itemsDe = (v: { items?: unknown[] }): Item[] => ((v.items ?? []) as Item[]).map((i) => ({ qty: Number(i.qty), price: Number(i.price), disc: Number(i.disc ?? 0), pa: Math.round(Number(i.pa ?? 0)) || 0, iva: i.iva }));
+export const importeLinea = (i: Item): number => i.amt ?? Math.round(Number(i.qty) * Number(i.price)) - Math.round(Number(i.disc ?? 0)) + (i.pa ?? 0);
 export interface Importes {
   total: number; neto: number; iva: number; opEx: number;
   ivaDet: { id: number; base: number; importe: number; alic: number }[];
@@ -201,7 +205,8 @@ export function calcularImportes(items: Item[], emisor: CondEmisor, alicDefecto:
   for (const it of items) {
     const qty = Number(it.qty), price = Number(it.price), disc = Math.round(Number(it.disc ?? 0));
     if (!(qty > 0) || !Number.isFinite(qty) || !Number.isInteger(price) || price <= 0 || disc < 0) throw new ErrorArca("Ítem inválido (cantidad/precio).", "datos");
-    const linea = Math.round(qty * price) - disc;
+    const linea = importeLinea(it);
+    if (!Number.isInteger(linea)) throw new ErrorArca("Ítem inválido (importe).", "datos");
     if (linea <= 0) throw new ErrorArca("Ítem con importe cero o negativo.", "datos");
     total += linea;
     const a = String(it.iva ?? alicDefecto);
@@ -364,10 +369,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AMBIENTES = ["homologacion", "produccion"];
 
 interface Cfg { comercio_id: string; ambiente: string; cuit: string; razon_social: string; cond_iva: core.CondEmisor; pto_vta: number; alias: string; alicuota: number; activo: boolean }
+/** Renglón de una nota de crédito parcial: i = posición en la venta. Queda guardado en arca_comprobantes.asociado. */
+interface LineaNC { i: number; qty: number; amt: number; iva?: number }
 interface Cbte {
   id: string; comercio_id: string; ambiente: string; venta_id: string; pto_vta: number; tipo: number; numero: number | null; estado: string;
   cae: string | null; cae_vto: string | null; fecha_cbte: string | null; imp_total: number; imp_neto: number; imp_iva: number;
-  receptor: core.Receptor | null; asociado: { tipo: number; pto: number; nro: number; cuit?: string; fecha?: string } | null; intentos: number; error: string | null;
+  receptor: core.Receptor | null; asociado: { tipo: number; pto: number; nro: number; cuit?: string; fecha?: string; lineas?: LineaNC[] } | null; intentos: number; error: string | null;
 }
 
 async function manejar(req: Request, env: Entorno, f: F = fetch, ahora: () => Date = () => new Date()): Promise<Response> {
@@ -405,6 +412,7 @@ async function manejar(req: Request, env: Entorno, f: F = fetch, ahora: () => Da
       case "probar": if (!permiso(["admin"])) break; return resp(200, await ctx.probar());
       case "emitir": if (!permiso(todos)) break; return resp(200, await ctx.emitir(String(body.venta_id ?? ""), body.receptor as core.Receptor | undefined, uid));
       case "nota_credito": if (!permiso(["admin"])) break; return resp(200, await ctx.notaCredito(String(body.venta_id ?? ""), uid));
+      case "nota_parcial": if (!permiso(["admin"])) break; return resp(200, await ctx.notaParcial(String(body.venta_id ?? ""), String(body.dev_id ?? ""), body.lineas, uid));
       case "reintentar": if (!permiso(todos)) break; return resp(200, await ctx.reintentar(uid));
       default: return resp(400, { error: "Acción desconocida" });
     }
@@ -594,7 +602,7 @@ class Contexto {
     if (v.arca?.cae) return { ok: true, estado: "aprobado", ya: true, ...v.arca };
     const receptor = receptorIn ?? core.receptorFinal();
     const e = core.validarReceptor(receptor); if (e) throw new ErrorArca(e, "datos");
-    const items = (v.items ?? []).map((i) => ({ qty: Number(i.qty), price: Number(i.price), disc: Number(i.disc ?? 0), iva: i.iva }));
+    const items = core.itemsDe(v);
     const im = core.calcularImportes(items, cfg.cond_iva, cfg.alicuota);
     if (typeof v.total === "number" && v.total !== im.total) throw new ErrorArca(`El total de la venta (${v.total}) no coincide con sus ítems (${im.total}).`, "datos");
     const tipo = core.elegirTipo(cfg.cond_iva, receptor);
@@ -609,15 +617,60 @@ class Contexto {
     const ncTipo = ({ 1: 3, 6: 8, 11: 13 } as Record<number, number>)[orig.tipo];
     const ya = (await this.db.select<Cbte>("arca_comprobantes", `comercio_id=eq.${this.comercio}&ambiente=eq.${this.ambiente}&venta_id=eq.${encodeURIComponent(ventaId)}&tipo=eq.${ncTipo}`))[0];
     if (ya?.estado === "aprobado") return { ...resumen(ya, cfg, this.env), ok: true, estado: "aprobado", ya: true };
+    if (!ya && (await this.parciales(ventaId, ncTipo)).some((c) => c.estado !== "rechazado")) throw new ErrorArca("Esta venta ya tiene una nota de crédito parcial: devolvé lo que falta con «Devolución parcial».", "datos");
     const im: core.Importes = await this.importesDe(orig, cfg);
     const asoc = { tipo: orig.tipo, pto: orig.pto_vta, nro: Number(orig.numero), cuit: cfg.cuit, fecha: (orig.fecha_cbte ?? "").replace(/-/g, "") || undefined };
     const res = await this.db.rpc("arca_reservar", { p_comercio: this.comercio, p_ambiente: this.ambiente, p_venta: ventaId, p_pto: cfg.pto_vta, p_tipo: ncTipo, p_receptor: orig.receptor, p_importes: { total: im.total, neto: im.neto, iva: im.iva }, p_asociado: asoc, p_usuario: uid });
     return await this.despues(cfg, res, ventaId, ncTipo, im);
   }
+  /** Notas parciales de una venta: se guardan como «<venta>~<devolución>» (una fila por devolución, idempotente). */
+  async parciales(ventaId: string, ncTipo: number): Promise<Cbte[]> {
+    const r = await this.db.select<Cbte>("arca_comprobantes", `comercio_id=eq.${this.comercio}&ambiente=eq.${this.ambiente}&tipo=eq.${ncTipo}&venta_id=like.${encodeURIComponent(ventaId + "~*")}`);
+    return r.filter((c) => c.venta_id.startsWith(ventaId + "~"));
+  }
+  /** Nota de crédito PARCIAL: sólo lo que se devuelve. Los importes los calcula el servidor desde la venta facturada. */
+  async notaParcial(ventaId: string, devId: string, lineasIn: unknown, uid: string) {
+    const cfg = await this.cfg();
+    if (!cfg || !cfg.activo) throw new ErrorArca("La facturación electrónica no está activada en este ambiente.", "datos");
+    const id = `${ventaId}~${devId}`;
+    if (!/^[\w-]{4,40}$/.test(devId) || ventaId.includes("~") || id.length > 80) throw new ErrorArca("Devolución inválida.", "datos");
+    const orig = (await this.db.select<Cbte>("arca_comprobantes", `comercio_id=eq.${this.comercio}&ambiente=eq.${this.ambiente}&venta_id=eq.${encodeURIComponent(ventaId)}&estado=eq.aprobado&tipo=in.(1,6,11)`))[0];
+    if (!orig || orig.numero == null) throw new ErrorArca("La venta no tiene una factura con CAE para revertir.", "datos");
+    const ncTipo = ({ 1: 3, 6: 8, 11: 13 } as Record<number, number>)[orig.tipo];
+    const total = (await this.db.select<Cbte>("arca_comprobantes", `comercio_id=eq.${this.comercio}&ambiente=eq.${this.ambiente}&venta_id=eq.${encodeURIComponent(ventaId)}&tipo=eq.${ncTipo}`))[0];
+    if (total && total.estado !== "rechazado") throw new ErrorArca("Esta factura ya se revirtió completa con una nota de crédito.", "datos");
+    const todas = await this.parciales(ventaId, ncTipo), mia = todas.find((c) => c.venta_id === id);
+    if (mia?.estado === "aprobado") return { ...resumen(mia, cfg, this.env), ok: true, estado: "aprobado", ya: true };
+    await this.importesDe(orig, cfg); // la venta sigue siendo la que se facturó
+    let lineas = mia?.asociado?.lineas;
+    if (!lineas) {
+      const items = core.itemsDe(await this.venta(ventaId) as { items?: unknown[] });
+      const usado = (i: number, k: "qty" | "amt") => todas.filter((c) => c.estado !== "rechazado").reduce((a, c) => a + (c.asociado?.lineas ?? []).filter((l) => l.i === i).reduce((x, l) => x + Number(l[k]), 0), 0);
+      if (!Array.isArray(lineasIn) || !lineasIn.length || lineasIn.length > items.length) throw new ErrorArca("Elegí qué se devuelve.", "datos");
+      const vistos = new Set<number>();
+      lineas = (lineasIn as { i?: unknown; qty?: unknown }[]).map((l) => {
+        const i = Number(l?.i), qty = Math.round(Number(l?.qty) * 1000) / 1000, it = items[i];
+        if (!Number.isInteger(i) || !it || vistos.has(i) || !(qty > 0)) throw new ErrorArca("Renglón inválido.", "datos");
+        vistos.add(i);
+        const queda = Math.round((it.qty - usado(i, "qty")) * 1000) / 1000, L = core.importeLinea(it);
+        if (qty > queda + 1e-9) throw new ErrorArca(`Del renglón ${i + 1} quedan ${queda} para devolver.`, "datos");
+        const amt = Math.abs(qty - queda) < 1e-9 ? L - usado(i, "amt") : Math.round(L * qty / it.qty);
+        return { i, qty, amt, ...(it.iva !== undefined && it.iva !== null ? { iva: Number(it.iva) } : {}) };
+      });
+    }
+    const im = this.importesLineas(lineas, cfg);
+    const previo = todas.filter((c) => c !== mia && c.estado !== "rechazado").reduce((a, c) => a + Number(c.imp_total), 0);
+    if (previo + im.total > Number(orig.imp_total)) throw new ErrorArca("Las notas de crédito superarían el total de la factura.", "datos");
+    const asoc = { tipo: orig.tipo, pto: orig.pto_vta, nro: Number(orig.numero), cuit: cfg.cuit, fecha: (orig.fecha_cbte ?? "").replace(/-/g, "") || undefined, lineas };
+    const res = await this.db.rpc("arca_reservar", { p_comercio: this.comercio, p_ambiente: this.ambiente, p_venta: id, p_pto: cfg.pto_vta, p_tipo: ncTipo, p_receptor: orig.receptor, p_importes: { total: im.total, neto: im.neto, iva: im.iva }, p_asociado: asoc, p_usuario: uid });
+    return { ...(await this.despues(cfg, res, id, ncTipo, im)), lineas };
+  }
+  importesLineas(l: LineaNC[], cfg: Cfg): core.Importes { return core.calcularImportes(l.map((x) => ({ qty: 1, price: 1, amt: Number(x.amt), iva: x.iva })), cfg.cond_iva, cfg.alicuota); }
   /** Reconstruye el detalle de IVA del comprobante original a partir de la venta (la NC revierte lo mismo). */
   async importesDe(c: Cbte, cfg: Cfg): Promise<core.Importes> {
+    if (c.asociado?.lineas) return this.importesLineas(c.asociado.lineas, cfg);
     const v = await this.venta(c.venta_id) as { items?: core.Item[] };
-    const im = core.calcularImportes((v.items ?? []).map((i) => ({ qty: Number(i.qty), price: Number(i.price), disc: Number(i.disc ?? 0), iva: i.iva })), cfg.cond_iva, cfg.alicuota);
+    const im = core.calcularImportes(core.itemsDe(v), cfg.cond_iva, cfg.alicuota);
     if (im.total !== Number(c.imp_total)) throw new ErrorArca("La venta cambió respecto de la factura emitida: no se puede generar la nota automáticamente.", "datos");
     return im;
   }

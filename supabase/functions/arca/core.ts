@@ -186,7 +186,11 @@ export function elegirTipo(emisor: CondEmisor, r: Receptor, nota: "factura" | "n
 export const letraDe = (tipo: number) => ([1, 2, 3].includes(tipo) ? "A" : [6, 7, 8].includes(tipo) ? "B" : "C");
 export const esNC = (tipo: number) => [3, 8, 13].includes(tipo);
 
-export interface Item { qty: number; price: number; disc?: number; iva?: number }
+/** pa = recargo (+) o descuento (−) por medio de pago repartido en el renglón · amt = importe ya calculado (nota de crédito parcial). */
+export interface Item { qty: number; price: number; disc?: number; iva?: number; pa?: number; amt?: number }
+/** Los renglones de la venta tal como los necesita el cálculo de importes. */
+export const itemsDe = (v: { items?: unknown[] }): Item[] => ((v.items ?? []) as Item[]).map((i) => ({ qty: Number(i.qty), price: Number(i.price), disc: Number(i.disc ?? 0), pa: Math.round(Number(i.pa ?? 0)) || 0, iva: i.iva }));
+export const importeLinea = (i: Item): number => i.amt ?? Math.round(Number(i.qty) * Number(i.price)) - Math.round(Number(i.disc ?? 0)) + (i.pa ?? 0);
 export interface Importes {
   total: number; neto: number; iva: number; opEx: number;
   ivaDet: { id: number; base: number; importe: number; alic: number }[];
@@ -199,7 +203,8 @@ export function calcularImportes(items: Item[], emisor: CondEmisor, alicDefecto:
   for (const it of items) {
     const qty = Number(it.qty), price = Number(it.price), disc = Math.round(Number(it.disc ?? 0));
     if (!(qty > 0) || !Number.isFinite(qty) || !Number.isInteger(price) || price <= 0 || disc < 0) throw new ErrorArca("Ítem inválido (cantidad/precio).", "datos");
-    const linea = Math.round(qty * price) - disc;
+    const linea = importeLinea(it);
+    if (!Number.isInteger(linea)) throw new ErrorArca("Ítem inválido (importe).", "datos");
     if (linea <= 0) throw new ErrorArca("Ítem con importe cero o negativo.", "datos");
     total += linea;
     const a = String(it.iva ?? alicDefecto);

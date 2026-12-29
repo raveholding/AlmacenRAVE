@@ -6,6 +6,13 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.37 · Descuento por renglón y nota de crédito parcial (29/12/2026) — sólo Almacén RAVE
+- **Descuento en % por renglón** (`p91-bonif.js`; demos `BON=1`): «Desc. %» en cada renglón de Vender, sobre el precio que le toca al cliente. Respeta precio mínimo y permiso del encargado. Queda en `items[].bo/bb` y en el ticket. Prueba `bon1.py`.
+- **Nota de crédito parcial** (`p92-nc-parcial.js`; demos simulada con `NCP=1`): «Devolución parcial» también en ventas facturadas. Primero el CAE, después stock y plata. Si ARCA no contesta queda en trámite y se completa sola. `S.returns[].nc`. Libro IVA ventas e IVA del mes la incluyen. Prueba `ncp1.py`.
+- Función `arca`: acción `nota_parcial` y **corrección**: las ventas con recargo o descuento por medio de pago no se podían facturar (el total no coincidía). **Hay que volver a desplegar `arca`**; no lleva SQL. `arca_test.ts` 18/18 con base real.
+- Una venta con devolución parcial ya no se anula completa (volvían dos veces el stock y la plata): ofrece devolver el resto.
+- La última devolución parcial de un renglón toma el importe que falta: no quedan centavos sueltos.
+
 ## V29.36 · Completar con ARCA (CUIT) y heladería en Cafetería (29/12/2026)
 - **Completar con ARCA** (`p90-cuit.js`, sólo Almacén RAVE; demos con `CUI=1`): con el CUIT se cargan razón social, condición frente al IVA y domicilio en la ficha del cliente, en el receptor de la factura y en el proveedor. Sólo completa lo vacío; si algo no coincide, pregunta. Avisa CUIT repetido o inactivo. Hasta activarlo, el botón lo ve sólo el administrador, con los pasos.
 - Función nueva y aparte `supabase/functions/padron` (ws_sr_constancia_inscripcion, mismo certificado) + `55-arca-padron.sql`. La función `arca` que factura no se tocó. **Falta desplegar y autorizar el servicio en ARCA.** Pruebas `padron_test.ts` y `cui1.py`.

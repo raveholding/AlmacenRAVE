@@ -59,27 +59,31 @@ const saleRetTotal=s=>rets().filter(r=>r.sale===s.id).reduce((a,r)=>a+r.total,0)
 function devAllowed(s){if(!s||s.status!=='ok')return'Sólo se devuelve de una venta cobrada (no anulada ni pendiente).';if(s.doc&&s.doc!=='ticket_interno')return'Esta venta tiene factura electrónica: corresponde una nota de crédito (F5).';
  if(!s.items.some((it,i)=>it.qty-retQty(s.id,i)>1e-9))return'Ya se devolvió todo lo de esta venta.';return'';}
 function devBtn(s){return can('void')&&!devAllowed(s)?`<button class="btn" data-act="devOpen" data-id="${esc(s.id)}">Devolución parcial</button>`:'';}
-function devCommit(s,lines,refund,motivo){const e=devAllowed(s);if(e)return{err:e};if(!lines.length)return{err:'Elegí qué se devuelve.'};if(String(motivo||'').trim().length<3)return{err:'Escribí el motivo de la devolución.'};
+/* V29.37 · x.dry: sólo valida y calcula · x.nc: nota de crédito parcial ya aprobada por ARCA (con x.id = la devolución) */
+function devCommit(s,lines,refund,motivo,x){x=x||{};const e=devAllowed(s);if(e)return{err:e};if(!lines.length)return{err:'Elegí qué se devuelve.'};if(String(motivo||'').trim().length<3)return{err:'Escribí el motivo de la devolución.'};
  const out=[];let total=0;
  for(const l of lines){const it=s.items[l.i];if(!it)return{err:'Línea inexistente.'};const left=Math.round((it.qty-retQty(s.id,l.i))*1000)/1000;if(!(l.qty>0)||l.qty>left+1e-9)return{err:'De «'+it.name+'» se pueden devolver hasta '+numAR(left,3)+'.'};
   if(it.unit==='u'&&!it.porG&&!Number.isInteger(l.qty))return{err:'«'+it.name+'» se devuelve por unidad entera.'};
-  const amt=Math.round(lineTotal(it)*l.qty/it.qty);out.push({i:l.i,pid:it.pid,name:it.name,rubro:it.rubro,qty:l.qty,amount:amt});total+=amt;}
+  const amt=Math.abs(l.qty-left)<1e-9?lineTotal(it)-rets().filter(r=>r.sale===s.id).reduce((a,r)=>a+r.lines.filter(q=>q.i===l.i).reduce((z,q)=>z+(+q.amount||0),0),0):Math.round(lineTotal(it)*l.qty/it.qty);out.push({i:l.i,pid:it.pid,name:it.name,rubro:it.rubro,qty:l.qty,amount:amt});total+=amt;}
  if(!(total>0))return{err:'El importe a devolver es cero.'};
  const cust=s.cust?custById(s.cust):null;if(refund==='monedero'&&(!cust||!fidCfg().wallet.on))return{err:'Para reintegrar al monedero la venta tiene que tener un cliente y el monedero estar activo.'};
  if(refund==='efectivo'){if(!openSess())return{err:'Abrí la caja para devolver efectivo.'};const byR={};out.forEach(o=>{byR[o.rubro]=(byR[o.rubro]||0)+o.amount;});
   for(const rid in byR){const ve=validRubro(rid,'egreso');if(ve)return{err:'Rubro de «'+rubName(rid)+'»: '+ve};}
-  for(const rid in byR){addMov('egreso',rid,'Devolución venta '+s.n+' · '+String(motivo).trim().slice(0,60),byR[rid]);}}
+  if(!x.dry)for(const rid in byR){addMov('egreso',rid,'Devolución venta '+s.n+' · '+String(motivo).trim().slice(0,60),byR[rid]);}}
+ if(x.dry)return{ok:1,out,total};
  out.forEach(o=>{const it=s.items[o.i];if(Array.isArray(it.kit)&&it.kit.length)it.kit.forEach(k=>{const c=prod(k.pid);if(c)c.stock=Math.round((c.stock+o.qty*k.qty)*1000)/1000;});else{const p=prod(o.pid);if(p)p.stock=Math.round((p.stock+o.qty)*1000)/1000;}});
- const r={id:uid(),sale:s.id,saleN:s.n,cust:s.cust||'',ts:now(),lines:out,total,refund,motivo:String(motivo).trim().slice(0,120),user:user?user.name:'sistema',sessId:openSess()?openSess().id:''};rets().push(r);
+ const r={id:x.id||uid(),...(x.nc?{nc:x.nc}:{}),sale:s.id,saleN:s.n,cust:s.cust||'',ts:now(),lines:out,total,refund,motivo:String(motivo).trim().slice(0,120),user:user?user.name:'sistema',sessId:openSess()?openSess().id:''};rets().push(r);
  if(refund==='monedero')walPush(cust.id,'devolucion',total,'Devolución venta '+s.n,{sale:s.id,ret:r.id});
  audit('DEVOLUCION_PARCIAL',s.n+' · '+out.map(o=>o.name+' ×'+numAR(o.qty,3)).join(', ')+' · '+money(total)+' · reintegro '+({efectivo:'efectivo',monedero:'monedero',otro:'mismo medio (fuera del sistema)'}[refund]||refund)+' · '+r.motivo);save();return{r};}
 A.devOpen=el=>{const s=S.sales.find(x=>x.id===el.dataset.id);const e=devAllowed(s);if(e)return toast(e,1);if(!can('void'))return toast('Sin permiso',1);closeAll();
  const w=modal('Devolución parcial · venta '+s.n,`<p class="sm mut">Elegí cuánto se devuelve de cada artículo. Vuelve al stock y se reintegra el importe proporcional (con su descuento). La venta original no se modifica.</p>
- <div class="tw"><table><thead><tr><th>Artículo</th><th class="r">Vendido</th><th class="r">Ya devuelto</th><th class="r">Devolver</th></tr></thead><tbody>${s.items.map((it,i)=>{const done=retQty(s.id,i);const left=it.qty-done;return `<tr><td>${esc(it.name)}</td><td class="r">${numAR(it.qty,3)}</td><td class="r">${done?numAR(done,3):'—'}</td><td class="r">${left>1e-9?`<input id="dv-q${i}" inputmode="decimal" placeholder="0" style="max-width:90px" aria-label="Cantidad a devolver de ${esc(it.name)}">`:'<span class="mut">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+ <style>@media(max-width:560px){.dv-t th:nth-child(3),.dv-t td:nth-child(3){display:none}.dv-t th,.dv-t td{padding-left:.3rem;padding-right:.3rem}.dv-t input{max-width:72px!important}}@media(min-width:561px){.dv-t .dv-ya{display:none!important}}</style>
+ <div class="tw"><table class="dv-t" data-nosort><thead><tr><th>Artículo</th><th class="r">Vendido</th><th class="r">Ya devuelto</th><th class="r">Devolver</th></tr></thead><tbody>${s.items.map((it,i)=>{const done=retQty(s.id,i);const left=it.qty-done;return `<tr><td>${esc(it.name)}</td><td class="r">${numAR(it.qty,3)}${done?`<small class="dv-ya mut" style="display:block">ya volvieron ${numAR(done,3)}</small>`:''}</td><td class="r">${done?numAR(done,3):'—'}</td><td class="r">${left>1e-9?`<input id="dv-q${i}" inputmode="decimal" placeholder="0" style="max-width:90px" aria-label="Cantidad a devolver de ${esc(it.name)}">`:'<span class="mut">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
  <div id="dv-tot" class="okbox" style="margin:.4rem 0">Total a reintegrar: <b>$ 0</b></div>
  <label for="dv-r">Cómo se reintegra</label><select id="dv-r"><option value="efectivo">Efectivo (sale de la caja abierta)</option>${s.cust&&fidCfg().wallet.on?'<option value="monedero">Al monedero del cliente</option>':''}<option value="otro">Por el mismo medio digital (transferencia/tarjeta, lo hace el banco)</option></select>
  <label for="dv-m">Motivo (obligatorio)</label><input id="dv-m" maxlength="120">`,
  {wide:true,okText:'Registrar devolución',onOk:w=>{const L=[];for(let i=0;i<s.items.length;i++){const x=w.querySelector('#dv-q'+i);if(!x||!x.value.trim())continue;const q=parseNum(x.value);if(isNaN(q)||q<=0)return w._err('Revisá la cantidad de «'+s.items[i].name+'».'),false;L.push({i,qty:Math.round(q*1000)/1000});}
+  if(typeof ncpCon==='function'&&ncpCon(s))return ncpGo(s,L,val('dv-r'),val('dv-m'),w);
   const r=devCommit(s,L,val('dv-r'),val('dv-m'));if(r.err)return w._err(r.err),false;toast('Devolución registrada: '+money(r.r.total));rerender();}});
  w.addEventListener('input',()=>{let t=0;s.items.forEach((it,i)=>{const x=w.querySelector('#dv-q'+i);const q=x?parseNum(x.value):NaN;if(q>0)t+=Math.round(lineTotal(it)*Math.min(q,it.qty)/it.qty);});const b=w.querySelector('#dv-tot');if(b)b.innerHTML='Total a reintegrar: <b>'+money(t)+'</b>';});};
 

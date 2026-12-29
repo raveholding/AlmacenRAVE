@@ -1,0 +1,39 @@
+# V29.37 · Nota de crédito parcial. Uso: python3 pruebas/ncp1.py <carpeta> (demo con NCP=1)
+import sys
+from playwright.sync_api import sync_playwright
+R=sys.argv[1];mal=[];n=0
+def chk(c,t,x=''):
+    global n;n+=1;print(('OK   ' if c else 'FALLA ')+t,'' if c else str(x)[:500]);c or mal.append(t)
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for w in(1366,390):
+        g=b.new_context(viewport={'width':w,'height':800}).new_page();g.set_default_timeout(6000);er=[];g.on('pageerror',lambda e:er.append(str(e)[:250]));E=g.evaluate;esp=g.wait_for_timeout
+        g.goto(f'file://{R}/index.html#acceso');esp(2300);E("document.querySelector('button[data-lgu]')?document.querySelector('button[data-lgu]').click():document.querySelector('[data-act=login]').click()");esp(2600)
+        cl=lambda:E("document.querySelectorAll('#vbr-ov,#modal-root .ov').forEach(x=>x.remove())");top=lambda:g.locator('#modal-root .ov').last;ok=lambda:(top().locator('[data-m=ok]').click(),esp(300));cl()
+        E("""()=>{window.__noPrint=1;S.sessions.forEach(s=>s.closedAt=s.closedAt||now());S.sessions.push({id:'zz',caja:S.tenant.caja,openedBy:user.name,openedAt:now(),opening:0,closedAt:0});const P=S.products.filter(p=>p.active&&!p.archived&&p.unit==='u'&&!isKit(p)&&p.id!=='p_envio').slice(0,2);P.forEach(p=>{p.stock=100;p.noStock=false});window.P=P.map(p=>p.id);
+          window.mk=(id,extra)=>{const it=(k,q,pr,o)=>Object.assign({pid:P[k].id,name:P[k].name,rubro:P[k].rubro,qty:q,price:pr,cost:100,unit:'u',list:pr,disc:0,iva:21},o||{});const items=[it(0,3,1000000,{disc:100000}),it(1,2,500000)];const s=Object.assign({id,n:'1-'+id,ts:now(),user:user.name,caja:S.tenant.caja,sessId:'zz',items,total:3900000,method:'efectivo',doc:'factura_pendiente_cae',status:'ok',cust:'',custName:'',pays:[{m:'efectivo',a:3900000}],fiadoAmt:0,paid:3900000,balance:0,arca:{estado:'aprobado',tipo:6,letra:'B',pto:3,nro:55,cae:'71234567890123',fecha:dkey(now()),total:3900000,neto:3223140,iva:676860,cuit:'20123456786',razon:'Prueba',cond:'RI',receptor:{docTipo:96,docNro:'30111222',condIva:5,nombre:'Ana'},sim:true,ambiente:'simulacion'}},extra||{});S.sales.push(s);return s;};mk('A1');rerender()}""")
+        st=lambda:E("P.map(i=>prod(i).stock)");caja=lambda:E("S.movs.filter(m=>m.type==='egreso'&&m.sessId==='zz').reduce((a,m)=>a+(m.amount||m.amt||0),0)")
+        chk('Devolución parcial' in E("devBtn(S.sales.find(s=>s.id==='A1'))"),'la venta facturada permite devolver una parte')
+        E("A.devOpen({dataset:{id:'A1'}})");esp(300);chk('nota de crédito por lo que se devuelve' in top().inner_text() and 'Emitir nota de crédito' in top().inner_text(),'explica que emite nota de crédito',top().inner_text()[:300]);g.screenshot(path=f'/tmp/nc_a{w}.png')
+        g.fill('#dv-q0','1');ok();chk('motivo' in top().locator('.merr').inner_text().lower(),'pide motivo');g.fill('#dv-m','Botella rota');s0=st();ok();t=top().inner_text();chk('Nota de crédito emitida' in t and '9.666' in t.replace('\xa0',' '),'emitida por el proporcional con su descuento',t[:300]);g.screenshot(path=f'/tmp/nc_b{w}.png')
+        chk(st()==[s0[0]+1,s0[1]],'vuelve al stock sólo lo devuelto',[s0,st()]);chk(E("S.sales.find(s=>s.id==='A1').status")=='ok' and E("!S.sales.find(s=>s.id==='A1').arcaNC"),'la factura sigue vigente');chk(E("(()=>{const r=S.returns.find(r=>r.sale==='A1');return r.nc.cae&&r.nc.total===r.total&&!JSON.stringify(r).includes('30111222')})()"),'guarda la nota sin los datos del cliente')
+        chk(E("S.movs.some(m=>/Devolución venta 1-A1/.test(m.note||m.concept||m.desc||JSON.stringify(m)))"),'sale la plata de la caja')
+        ok();esp(300);tk=E("window.__lastTicket||''");chk('NOTA DE CRÉDITO B' in tk and 'SIN VALIDEZ FISCAL' in tk and 'DNI 30111222' in tk and '9.666,67' in tk.replace('\xa0',' '),'imprime la nota de crédito',tk[-900:]);cl()
+        E("A.voidsale({dataset:{id:'A1'}})");esp(200);chk('no se anula completa' in top().inner_text(),'no deja anular completa y ofrece devolver el resto');ok();chk(top().locator('#dv-q1').count()==1,'abre devolver el resto');g.fill('#dv-q0','2');g.fill('#dv-q1','2');g.fill('#dv-m','Resto');ok();chk(E("saleRetTotal(S.sales.find(s=>s.id==='A1'))")==3900000,'las parciales suman justo la factura',E("S.returns.filter(r=>r.sale==='A1').map(r=>r.total)"));cl();chk('Devolución parcial' not in E("devBtn(S.sales.find(s=>s.id==='A1'))"),'devuelto todo: no ofrece más')
+        r=E("(()=>{const f=f2Pack(dkey(now()).slice(0,7)).find(x=>/iva-ventas/.test(x.n));return f.d.split('\\n').filter(l=>/1-A1/.test(l))})()");chk(len(r)==3 and sum('Nota de cr' in x for x in r)==2,'libro IVA ventas: factura y 2 notas',r)
+        # ticket común: como siempre
+        E("mk('T1',{doc:'ticket_interno',arca:undefined})");E("A.devOpen({dataset:{id:'T1'}})");esp(200);chk('Registrar devolución' in top().inner_text(),'ticket sin factura: igual que antes');g.fill('#dv-q1','1');g.fill('#dv-m','Cambio');ok();chk(E("(()=>{const r=S.returns.find(r=>r.sale==='T1');return r&&!r.nc&&r.total===500000})()"),'ticket: devolución sin nota');cl()
+        E("mk('N1',{arca:undefined})");chk('Devolución parcial' not in E("devBtn(S.sales.find(s=>s.id==='N1'))"),'factura sin CAE todavía: no ofrece')
+        # nube simulada
+        E("""()=>{window.__o=[CLOUD.on,cl.ready,cl.comercio,hreq,cloudSync];window.__c=[];CLOUD.on=true;cl.ready=true;cl.comercio={id:'x'};cloudSync=async()=>{};window.__m='ok';hreq=async(u,o)=>{if(!/arca/.test(u))throw Object.assign(new Error('x'),{net:1});if(o.body.accion!=='nota_parcial')return{ok:true};window.__c.push(o.body);if(window.__m==='net')throw Object.assign(new Error('n'),{net:1});if(window.__m==='vieja')throw Object.assign(new Error('Acción desconocida'),{status:400});if(window.__m==='rech')return{ok:false,estado:'rechazado',error:'ARCA dijo que no'};if(window.__m==='pend')return{ok:true,estado:'pendiente',mensaje:'ARCA no respondió'};return{ok:true,estado:'aprobado',tipo:8,letra:'B',pto:3,nro:9,cae:'70000000000001',fecha:dkey(now()),total:966667,neto:798898,iva:167769,receptor:{docNro:'1'},lineas:[]}};mk('R1');const s=S.sales.find(x=>x.id==='R1');delete s.arca.sim;}""")
+        def dev(m,mot='Prueba real'):
+            cl();E("m=>{window.__m=m;A.devOpen({dataset:{id:'R1'}})}",m);esp(200);g.fill('#dv-q0','1');g.fill('#dv-m',mot);top().locator('[data-m=ok]').click();esp(700)
+        s0=st()
+        for m,tx in(('vieja','Falta actualizar'),('rech','ARCA dijo que no')):
+            dev(m);chk(tx in top().locator('.merr').inner_text() and st()==s0 and E("NCP.pend().length")==0,'no registra nada si falla: '+tx,top().inner_text()[-300:])
+        dev('pend');chk('en trámite' in top().inner_text() and st()==s0 and E("NCP.pend().length")==1,'ARCA sin respuesta: queda en trámite, sin mover stock ni plata',top().inner_text()[:200]);cl();E("A.devOpen({dataset:{id:'R1'}})");esp(300);chk(g.locator('#modal-root .ov').count()==0,'no deja cargarla dos veces');chk('en trámite' in E("devBtn(S.sales.find(s=>s.id==='R1'))"),'se ve en el detalle')
+        i1=E("window.__c.at(-1).dev_id");E("window.__m='net';NCP.sigue()");esp(300);chk(E("NCP.pend().length")==1,'sin internet sigue esperando');E("window.__m='ok';NCP.sigue()");esp(500);chk(E("NCP.pend().length")==0 and st()[0]==s0[0]+1 and E("window.__c.at(-1).dev_id")==i1 and E("S.returns.find(r=>r.sale==='R1').id")==i1,'se completa sola, con el mismo identificador');E("NCP.sigue()");esp(200);chk(E("S.returns.filter(r=>r.sale==='R1').length")==1,'una sola vez')
+        dev('ok');chk('Nota de crédito emitida' in top().inner_text() and '0003-00000009' in top().inner_text(),'aprobada en el momento',top().inner_text()[:200]);cl()
+        E("()=>{[CLOUD.on,cl.ready,cl.comercio,hreq,cloudSync]=window.__o}");chk(E("verifyAudit()")==0,'auditoría íntegra');chk(E("document.documentElement.scrollWidth<=innerWidth+1"),'sin desborde');chk(not er,'sin errores',er[:2])
+    b.close()
+print(n-len(mal),'OK /',len(mal),'FALLAN')

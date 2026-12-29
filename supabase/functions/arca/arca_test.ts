@@ -450,6 +450,30 @@ Deno.test({ name: "función arca · nota de crédito (solo admin) y Responsable 
   r = await llamar(adminB, { accion: "emitir", comercio: cB, venta_id: "b2", receptor: { docTipo: 80, docNro: "30500010912", condIva: 1, nombre: "Cliente SA" } });
   ok(r.estado === "aprobado" && r.letra === "A", "RI → RI = Factura A: " + JSON.stringify(r)); eq([r.neto, r.iva], [10000, 2100], "A discrimina IVA 100,00 + 21,00");
   const ra = arca.emitidos.at(-1)!; ok(ra.req.includes("<DocTipo>80</DocTipo>") && ra.req.includes("<CondicionIVAReceptorId>1</CondicionIVAReceptorId>"), "documento y condición del receptor");
+  // V29.37 · recargo por medio de pago: la factura sale por el total cobrado
+  const conPa = [{ name: "Vino", qty: 1, price: 1000000, pa: 100000, iva: 21 }, { name: "Pan", qty: 2, price: 50000, pa: -1000, iva: 10.5 }];
+  await rpc(adminB, "sincronizar", { p_comercio: cB, p_dispositivo: "dev-test", p_cambios: [{ c: "ventas", id: "pa1", d: { n: "1-pa1", total: 1199000, items: conPa, method: "credito", doc: "factura_pendiente_cae" } }] });
+  r = await llamar(adminB, { accion: "emitir", comercio: cB, venta_id: "pa1" }); ok(r.estado === "aprobado" && r.total === 1199000 && r.neto + r.iva === 1199000, "venta con recargo se factura por el total: " + JSON.stringify(r));
+  // V29.37 · nota de crédito parcial (b1: 3 × 99,99 al 21 % y 2 × 10,50 al 10,5 %; total 320,97)
+  const np = (dev_id: string, lineas: unknown, venta_id = "b1", tk = adminB, com = cB) => llamar(tk, { accion: "nota_parcial", comercio: com, venta_id, dev_id, lineas });
+  r = await np("dev0", []); ok(r.status === 422 && /qué se devuelve/.test(r.error), "sin renglones"); r = await np("dev0", [{ i: 0, qty: 4 }]); ok(r.status === 422 && /quedan 3/.test(r.error), "más de lo vendido: " + r.error);
+  r = await np("dev0", [{ i: 0, qty: 1 }, { i: 0, qty: 1 }]); eq(r.status, 422, "renglón repetido"); r = await np("dev0", [{ i: 9, qty: 1 }]); eq(r.status, 422, "renglón inexistente"); r = await np("x'~", [{ i: 0, qty: 1 }]); eq(r.status, 422, "identificador inválido");
+  r = await np("dev0", [{ i: 0, qty: 1 }], "nada"); ok(r.status === 422 && /no tiene una factura/.test(r.error), "sin factura"); r = await np("dev0", [{ i: 0, qty: 1 }], "v1", T.mos, cA); eq(r.status, 403, "el mostrador no emite"); r = await np("dev0", [{ i: 0, qty: 1 }], "v1", T.adm, cA); ok(r.status === 422 && /revirtió completa/.test(r.error), "ya anulada completa: " + r.error);
+  const n0 = arca.emitidos.length; r = await np("dev1", [{ i: 0, qty: 1 }]); ok(r.estado === "aprobado" && r.tipo === 8 && r.total === 9999 && r.neto + r.iva === 9999, "parcial de 1 unidad: " + JSON.stringify(r));
+  const xp = arca.emitidos.at(-1)!; ok(xp.asoc && xp.total === 9999 && !xp.req.includes("lineas"), "asociada a la factura y por lo devuelto");
+  r = await np("dev1", [{ i: 0, qty: 3 }]); ok(r.ya === true && r.total === 9999 && arca.emitidos.length === n0 + 1, "repetir la misma devolución no emite otra");
+  arca.cortarDespuesDeAprobar = 1; r = await np("dev2", [{ i: 0, qty: 1 }, { i: 1, qty: 1 }]); ok(r.estado === "pendiente", "ARCA aprobó y se cortó: " + JSON.stringify(r)); r = await np("dev2", [{ i: 1, qty: 2 }]); ok(r.estado === "aprobado" && r.total === 9999 + 1050 && arca.emitidos.length === n0 + 2, "al reintentar recupera la misma, con lo pedido la primera vez: " + JSON.stringify(r));
+  r = await llamar(adminB, { accion: "nota_credito", comercio: cB, venta_id: "b1" }); ok(r.status === 422 && /nota de crédito parcial/.test(r.error), "no se anula completa si ya hay parciales: " + r.error);
+  r = await np("dev3", [{ i: 0, qty: 1 }, { i: 1, qty: 1 }]); ok(r.estado === "aprobado", "el resto " + JSON.stringify(r)); r = await np("dev4", [{ i: 0, qty: 1 }]); eq(r.status, 422, "no queda nada");
+  eq(await psql(`select sum(imp_total) from public.arca_comprobantes where comercio_id='${cB}' and venta_id like 'b1~%' and estado='aprobado'`), String(3 * 9999 + 2 * 1050), "las parciales suman justo la factura");
+  // redondeo: 3 unidades por $ 100,00 en total con descuento, de a una
+  await venta(cB, adminB, "rd", [{ name: "X", qty: 3, price: 3500, disc: 500 }]); await llamar(adminB, { accion: "emitir", comercio: cB, venta_id: "rd" });
+  const rt = []; for (const k of ["rda1", "rda2", "rda3"]) rt.push((await np(k, [{ i: 0, qty: 1 }], "rd")).total); eq([rt.reduce((x, y) => x + y, 0), rt[0]], [10000, 3333], "de a una suman el total exacto: " + rt);
+  // ARCA caído: queda pendiente y «reintentar» la completa sin tocar la venta
+  await venta(cB, adminB, "rc", [{ name: "X", qty: 2, price: 5000 }]); await llamar(adminB, { accion: "emitir", comercio: cB, venta_id: "rc" }); await psql(`update public.arca_comprobantes set estado='pendiente' where false`);
+  arca.cortarDespuesDeAprobar = 1; r = await np("rcd1", [{ i: 0, qty: 1 }], "rc"); eq(r.estado, "pendiente", "pendiente"); await psql(`update public.arca_comprobantes set proximo_intento=now()-interval '1 hour' where venta_id='rc~rcd1'`);
+  r = await llamar(adminB, { accion: "reintentar", comercio: cB }); ok(r.resultados.some((x: any) => x.venta_id === "rc~rcd1" && x.estado === "aprobado"), "reintentar completa la parcial: " + JSON.stringify(r).slice(0, 300));
+  const vb = await reg(cB, "rc"); ok(vb.arca.cae && !vb.arcaNC, "la venta conserva su factura y no figura anulada");
   // aislamiento: A no puede emitir ventas de B ni B las de A
   r = await llamar(T.adm, { accion: "emitir", comercio: cA, venta_id: "b1" }); ok(r.status === 422, "el comercio A no ve ventas de B: " + r.error);
   const cross = await psql(`select count(*) from public.arca_comprobantes where comercio_id='${cA}' and venta_id in ('b1','b2')`); eq(cross, "0", "nada de B en los comprobantes de A");
