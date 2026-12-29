@@ -6,6 +6,14 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.35 · Listas de precios por grupo de clientes (29/12/2026) — sólo Almacén RAVE
+- `modulos/mayorista/p89-listas.js`: pantalla «Listas de precios» (permiso `price_lists`). Regla general (descuento, recargo o costo + ganancia), redondeo y excepciones por rubro o producto. Se asigna con `customers[].lista`; se guarda en `S.cfg.listas` (sin SQL).
+- Orden: acuerdo del cliente → lista → precio por cantidad; si por cantidad conviene más, paga ese. Respeta el precio mínimo. Demos: `LST=1`. Prueba: `ls1.py` (48).
+
+## V29.34 · Dividir la cuenta (29/12/2026) — Gastronomía (8 rubros), Cafetería y Camping
+- `modulos/ventas/p88-dividir.js` (motor), `capas/gastro/gas-i-dividir.js` y mesas y estadías de Camping: partes iguales, cada uno lo suyo (con compartidos) o un importe. Cada parte es una venta propia; la mesa se cierra con la última.
+- `commitSale` acepta fracciones de un combo sólo en líneas con `part:1`. Al completar la cuenta el stock queda igual que en un solo cobro. Asistente: «dividí la mesa 4 entre 3». Prueba: `dv1.py` (276).
+
 ## V29.33 · Calendario en todas las pantallas e informes de ventas (29/12/2026) — sólo Almacén RAVE
 - `modulos/sistema/p86-calendario.js`: botón arriba y Alt + A. Ventana flotante con entregas, preventistas, pagos, cobros, compromisos, vencimientos, presupuestos y agenda de clientes, según permisos. Recordatorios propios o del equipo en `S.ctasks` (colección `ctask`, `cal:1`): sin SQL nuevo. La calculadora también queda arriba.
 - `modulos/finanzas/p87-informes.js`: pantalla Informes (permiso del Resumen): por producto, cliente y vendedor, comparado con el período anterior, con detalle y exportación. Resta devoluciones parciales.
