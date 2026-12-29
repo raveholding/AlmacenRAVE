@@ -90,7 +90,8 @@ function frames(){const f=document.getElementById('pubframe')||document.querySel
 setInterval(frames,1000);addEventListener('hashchange',()=>setTimeout(frames,50));
 
 /* después de elegir el rubro la demo vuelve a la tienda (antes abría el ingreso) */
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vbr-ov .vbr-it'))try{window.name='vb2-tienda';}catch(x){}},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vbr-ov .vbr-it')){try{window.name='vb2-tienda';}catch(x){}
+ /* V29.28: las que no recargan (medicina, salud, taller, servicio técnico) también vuelven a su web */setTimeout(()=>{if(/^#acceso/.test(location.hash)&&!document.getElementById('vbr-ov'))try{window.name='';history.replaceState(null,'',location.pathname+location.search);dispatchEvent(new HashChangeEvent('hashchange'));}catch(x){}},60);}},true);
 const volvio=(()=>{try{const v=window.name==='vb2-tienda';if(v)window.name='';return v;}catch(e){return false;}})();
 if((volvio||/[?&]rubro=/.test(location.search))&&/^#acceso/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{dispatchEvent(new HashChangeEvent('hashchange'));}catch(e){}},0);}catch(e){}}
 /* ---------- 2) sin Centro Inteligente ---------- */

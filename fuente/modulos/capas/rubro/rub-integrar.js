@@ -45,7 +45,7 @@ VBR.integrar=function(o){
    document.body.appendChild(ov);document.documentElement.classList.add('vbr-open');setTimeout(()=>{const f=ov.querySelector('.vbr-it.on')||ov.querySelector('.vbr-it');if(f)f.focus();},50);}
   window.vbRubroElegir=()=>abrir(true);if(typeof A==='object')A.vbRubro=()=>abrir(true);
   setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🔁 Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
-  const primera=()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
+  const primera=()=>{if(/^#panel/.test(location.hash||''))return;if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
   {let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const rc=SCREENS.config.render;SCREENS.config.render=function(){const h=rc.apply(this,arguments);if(typeof h!=='string')return h;
     const it=IT.find(x=>x[0]===cur())||IT[0];return h+`<div class="card" id="vbr-card"><h3>Rubro de la demo</h3><p class="sm mut">La demo está armada como <b>${esc0(it[2])}</b>: la web y el menú muestran lo de ese rubro. La caja y las ventas no se tocan.</p><button class="btn gold" data-act="vbRubro">Cambiar rubro</button></div>`;};}return r;};}}

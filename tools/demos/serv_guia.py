@@ -4,7 +4,7 @@ y entran sin claves. Uso: python3 serv_guia.py <carpeta tools de VB-Demo-mostrad
 import sys,importlib.util
 spec=importlib.util.spec_from_file_location('vb_guia',sys.argv[1].rstrip('/')+'/vb_guia.py');g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
 g.G['medicina']=dict(rubro='consultorios médicos, odontológicos y centros multiprofesionales',pasos=[
-  'Elegí tu rubro: consultorio médico, odontología, centro multiprofesional, kinesiología o psicología.',
+  'Elegí tu especialidad: consultorio médico, odontología, centro multiprofesional, kinesiología o psicología.',
   'Pedí un turno en la web como paciente. Para entrar al sistema: <b>doble clic en el logo</b> o «Acceso del equipo» y elegí un usuario (sin clave).',
   'Recorré la <b>Sala de espera</b> (llegó → llamado → en atención), la <b>Historia clínica</b> (evoluciones, recetas, odontograma) y las <b>Coberturas</b>.',
   'Probá el <b>Asistente del consultorio</b>: hablale (o tocá los ejemplos) y mirá cómo completa la ficha, mueve la radiografía, arma el presupuesto y da el turno. Abrí «Pantalla del paciente» para mostrarlo.',

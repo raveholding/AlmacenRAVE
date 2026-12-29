@@ -98,7 +98,7 @@ setInterval(()=>{const f=document.getElementById('pubframe');try{const d=f&&f.co
   if(!document.getElementById('sal-vbr-css')){const st=document.createElement('style');st.id='sal-vbr-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}
   window.vbRubroElegir=()=>abrir(true);if(typeof A==='object')A.vbRubro=()=>abrir(true);
   setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='✂ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
-  setTimeout(()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;/* entrando directo al equipo no se pregunta */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);},300);};
+  setTimeout(()=>{if(/^#panel/.test(location.hash||''))return;/* V29.28: desde la web se entra por #acceso y también se pregunta, como en Mostrador y Gimnasio */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);},300);};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else setTimeout(iniciar,0);}
 /* ---------- Vender sin foto: el ícono del rubro en los servicios y la inicial en los productos ---------- */
 {const COL=['#fde8d7','#e3f0fb','#e6f5e9','#fbe7ef','#efe9fb','#fff4d6','#e0f4f4','#f6ece2'];

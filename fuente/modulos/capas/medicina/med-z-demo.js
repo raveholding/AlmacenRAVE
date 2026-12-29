@@ -27,7 +27,10 @@ if(typeof bcLog==='function'){const _l=bcLog;bcLog=function(t,s){try{if(['llego'
 
 /* ---------- 1 · elegir el rubro al abrir ---------- */
 const B=window.RAVE_BUILD||{};const K=(B.db||location.pathname)+'|vb2.medv';
-const get=()=>{try{return localStorage.getItem(K)||'';}catch(e){return '';}},put=v=>{try{localStorage.setItem(K,v);}catch(e){}};
+/* V29.28: la elección dura la visita (sessionStorage), como en Salud y Estética; ?rubro=odonto|medico|clinica|kinesio|psico entra directo */
+const get=()=>{try{return sessionStorage.getItem(K)||'';}catch(e){return '';}},put=v=>{try{sessionStorage.setItem(K,v);}catch(e){}};
+try{localStorage.removeItem(K);}catch(e){}
+{const AL={odontologia:'odonto',dentista:'odonto',consultorio:'medico',medicina:'medico',centro:'clinica',kinesiologia:'kinesio',psicologia:'psico'},m=/[?&]rubro=([a-z]+)/i.exec(location.search);let v=m?m[1].toLowerCase():'';v=AL[v]||v;if(['medico','odonto','clinica','kinesio','psico'].includes(v))put(v);}
 const IT=[['medico','🩺','Consultorio médico','Clínica médica, chequeos, certificados, recetas y órdenes'],
  ['odonto','🦷','Odontología','Odontograma por pieza y cara, planes de tratamiento y presupuestos'],
  ['clinica','🏥','Centro médico multiprofesional','Varias especialidades, consultorios y liquidación por profesional'],
@@ -35,24 +38,26 @@ const IT=[['medico','🩺','Consultorio médico','Clínica médica, chequeos, ce
  ['psico','🧠','Psicología y salud mental','Entrevistas, sesiones, consentimiento y evolución privada']];
 const listo=()=>typeof S!=='undefined'&&S&&S.bc&&S.bc.turnos&&typeof BCR.R==='object';
 /* usa el mismo cambio de rubro de Configuración (select .bcr-sel de sal-b), así no hay dos lógicas */
-function aplicar(v){const run=()=>{if(BCR.RK()===v)return;const box=document.createElement('div');box.hidden=true;box.innerHTML='<select class="bcr-sel"><option value="'+v+'" selected>'+v+'</option></select>';
-  document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();};
- put(v);if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
+function aplicar(v){const run=()=>{if(S.cfg.bcRub===v&&S.bc._rubV===v)return;const box=document.createElement('div');box.hidden=true;box.innerHTML='<select class="bcr-sel"><option value="'+v+'" selected>'+v+'</option></select>';
+  document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();try{if(typeof pubReload==='function')pubReload();}catch(e){}/* la web de turnos cambia en el momento */};
+ put(v);if(window.bcRubElegir)window.bcRubElegir(v);if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
 /* después de «Reiniciar demo» la base vuelve al rubro por defecto: se reaplica el elegido */
-{let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();if(v&&BCR.R[v]&&BCR.RK()!==v)aplicar(v);},300);}
+{let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();if(v&&BCR.R[v])aplicar(v);else{/* sin elegir todavía: que el ingreso y la web digan «consultorio», no «barbería» */try{if((S.bc._rubV||'barberia')!==BCR.RK()){window.bcRubApply();if(/^#acceso/.test(location.hash))showLogin();if(typeof pubReload==='function')pubReload();}}catch(e){}}},300);}
 function cerrar(){const o=document.getElementById('vbr-ov');if(o)o.remove();document.documentElement.classList.remove('vbr-open');}
 function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get();
  const o=document.createElement('div');o.id='vbr-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','vbr-t');
- o.innerHTML=`<div class="vbr-box"><p class="vbr-k">Demo de Vincular Business · Medicina</p><h2 id="vbr-t">¿Qué tipo de consultorio tenés?</h2><p class="vbr-s">Elegí tu rubro y la demo se arma con su web de turnos, sus profesionales y su historia clínica. Lo podés cambiar cuando quieras.</p>
+ o.innerHTML=`<div class="vbr-box"><p class="vbr-k">Demo de Vincular Business · Medicina</p><h2 id="vbr-t">¿Qué especialidad atendés?</h2><p class="vbr-s">Elegí tu especialidad y la demo se arma con su web de turnos, sus servicios, sus profesionales y su historia clínica. Lo podés cambiar cuando quieras.</p>
   <div class="vbr-grid">${IT.map(([k,ic,t,d])=>`<button type="button" class="vbr-it${k===cur?' on':''}" data-k="${k}"><span class="vbr-ic" aria-hidden="true">${ic}</span><b>${esc(t)}</b><span>${esc(d)}</span>${k===cur?'<em>actual</em>':''}</button>`).join('')}</div>
   ${puede?'<div class="vbr-pie"><button type="button" class="btn" data-x>Cancelar</button></div>':''}</div>`;
  o.addEventListener('click',e=>{const b=e.target.closest('.vbr-it');if(b){const it=IT.find(x=>x[0]===b.dataset.k);aplicar(b.dataset.k);cerrar();if(typeof toast==='function')toast('Listo: demo de '+it[2].toLowerCase());return;}if(e.target.closest('[data-x]'))cerrar();});
  o.addEventListener('keydown',e=>{if(e.key==='Escape'&&puede)cerrar();});
  document.body.appendChild(o);document.documentElement.classList.add('vbr-open');setTimeout(()=>{const f=o.querySelector('.vbr-it.on')||o.querySelector('.vbr-it');if(f)f.focus();},50);}
+/* inicio igual al de las demás demos («¿Qué querés hacer?»), con los accesos del consultorio adelante; el Tablero clínico sigue en el menú */
+if(typeof qaItems==='function'){const o=qaItems;qaItems=function(){const L=o.apply(this,arguments);try{const V=k=>typeof qaVis==='function'?qaVis(k):scrOk(k);const add=[['mdsala','🪑','Sala de espera','Quién llegó y quién sigue'],['bcagenda','📅','Agenda de turnos','Dar y mover turnos'],['mdhce','📋','Historia clínica','Evoluciones y recetas'],['mdvoz','🎙','Asistente del consultorio','Completá la ficha hablando']].filter(x=>V(x[0])&&!L.some(y=>y[0]===x[0]));L.splice(1,0,...add);}catch(e){}return L;};}
 window.vbRubroElegir=()=>abrir(true);
 if(typeof A==='object')A.vbRubro=()=>abrir(true);
-setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🩺 Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
-const primera=()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;/* entrando directo al equipo no se pregunta */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
+setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🩺 Cambiar especialidad';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
+const primera=()=>{if(/^#panel/.test(location.hash||''))return;/* V29.28: desde la web se entra por #acceso y también se pregunta, como en Mostrador y Gimnasio */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
 
 /* ---------- 2 · estilos del selector (mismo aspecto que p51 y el gimnasio) y celular sin desbordes ---------- */

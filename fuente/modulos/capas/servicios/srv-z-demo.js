@@ -49,7 +49,7 @@ function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get(
  document.body.appendChild(o);document.documentElement.classList.add('vbr-open');setTimeout(()=>{const f=o.querySelector('.vbr-it.on')||o.querySelector('.vbr-it');if(f)f.focus();},50);}
 window.vbRubroElegir=()=>abrir(true);if(typeof A==='object')A.vbRubro=()=>abrir(true);
 setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent=(T?'🔧':'🛠️')+' Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
-const primera=()=>{if(/^#(acceso|panel)/.test(location.hash||''))return;/* entrando directo al equipo no se pregunta */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
+const primera=()=>{if(/^#panel/.test(location.hash||''))return;/* V29.28: desde la web se entra por #acceso y también se pregunta, como en Mostrador y Gimnasio */if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
 /* Configuración: tarjeta «Rubro de la demo» */
 {let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;

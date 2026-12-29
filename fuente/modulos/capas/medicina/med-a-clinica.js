@@ -360,7 +360,7 @@ try{['bcficha','bcgift'].forEach(k=>{const i=NAV.findIndex(x=>x[0]===k);if(i>=0)
  window.VB_CAPA_JUNTAR={profes:[()=>SCREENS.mdliq.t,'users',['mdliq','Liquidación'],[['bcrank','Producción']]],
   sala:[()=>'Sala de espera','silla',['mdsala','Sala de espera'],[['bchoy','Consultorios hoy']]],
   planes:[()=>'Planes y presupuestos','money2',['mdplan','Planes de tratamiento'],[['presup','Presupuestos']]]};
- const _hs=homeScreen;homeScreen=function(){try{if(user&&(user.role==='mostrador'||user.role==='supervisor')&&scrOk('mdsala'))return 'mdsala';if(user&&user.role==='admin'&&scrOk('mddash'))return 'mddash';}catch(e){}return _hs.apply(this,arguments);};
- if(typeof A.login==='function'){const _lg=A.login;A.login=function(){const r=_lg.apply(this,arguments);try{if(user&&(user.role==='mostrador'||user.role==='supervisor'))location.hash='#panel/mdsala';else if(user&&user.role==='admin')location.hash='#panel/mddash';}catch(e){}return r;};}}catch(e){console.warn(e);}
+ const _hs=homeScreen;homeScreen=function(){try{if(user&&(user.role==='mostrador'||user.role==='supervisor')&&scrOk('mdsala'))return 'mdsala';/* V29.28: el administrador entra al Resumen, como en todas las demos */}catch(e){}return _hs.apply(this,arguments);};
+ if(typeof A.login==='function'){const _lg=A.login;A.login=function(){const r=_lg.apply(this,arguments);try{if(user&&(user.role==='mostrador'||user.role==='supervisor'))location.hash='#panel/mdsala';}catch(e){}return r;};}}catch(e){console.warn(e);}
 window.MDV={hc,cover,imp,inom,ST,odoHTML,plTot,TEETH,nm,custOf,td,svIdx,ensureMed,RK,RP,dmyX,waTo,cN};
 })();
