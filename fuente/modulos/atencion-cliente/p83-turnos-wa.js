@@ -22,9 +22,9 @@ const twEq=id=>{try{const E=(window.BCG&&BCG.EQUIP||{})[window.BCR?BCR.RK():''];
 /* ---------- una agenda por rubro ---------- */
 const TW_AG={
  prof:{ok:()=>typeof bcNewTurno==='function'&&typeof bcBarbs==='function',scr:'bcagenda',
-  foto:h=>{const B=bcBarbs(),br=BC_BR.filter(b=>B.some(e=>e.bc.br===b.id)),H=[[BC_OPEN,BC_CLOSE]];return{salud:!!window.MDV||BC_SVC.some(([id])=>/consulta|odont|kinesio|psico|m[eé]dic/i.test((prod(id)||{}).name||'')),pnota:window.MDV?'valor particular':'',buf:window.BCR&&BCR.CF?+BCR.CF().buf||0:twBuf(),paso:BC_STEP,hor:{1:H,2:H,3:H,4:H,5:H,6:H},sucs:br.map(b=>({id:b.id,n:b.name,dir:b.dir||''})),
+  foto:h=>{const B=bcBarbs(),br=BC_BR.filter(b=>B.some(e=>e.bc.br===b.id)),H=[[BC_OPEN,BC_CLOSE]];return{salud:!!window.MDV||BC_SVC.some(([id])=>/consulta|odont|kinesio|psico|m[eé]dic/i.test((prod(id)||{}).name||'')),soloEsp:!!window.BCR&&!window.MDV&&['tatuajes','unas','estetica'].includes(BCR.RK()),pnota:window.MDV?'valor particular':'',buf:window.BCR&&BCR.CF?+BCR.CF().buf||0:twBuf(),paso:BC_STEP,hor:{1:H,2:H,3:H,4:H,5:H,6:H},sucs:br.map(b=>({id:b.id,n:b.name,dir:b.dir||''})),
    svcs:BC_SVC.map(([id])=>prod(id)).filter(p=>p&&p.active&&!p.archived&&p.svc&&!bcIsTip(p)&&!twEq(p.id)).map(p=>({id:p.id,n:p.name,d:p.svc.dur||30,p:p.price||0,k:/urgenc/i.test(p.name)?['urgente','urgencia','me duele','mucho dolor']:[]})),
-   rec:B.map(e=>({id:e.id,n:bcBN(e.id),suc:e.bc.br})),ocu:G().turnos.filter(t=>t.day>=h&&t.st!=='cancel'&&t.st!=='novino').flatMap(t=>(window.bcSegsOf?bcSegsOf(t):[[t.t,t.t+t.dur]]).map(([a,b])=>[t.barb,t.day,a,b-a,t.id])),
+   rec:B.map(e=>({id:e.id,n:bcBN(e.id),suc:e.bc.br,esp:e.bc.esp||''})),ocu:G().turnos.filter(t=>t.day>=h&&t.st!=='cancel'&&t.st!=='novino').flatMap(t=>(window.bcSegsOf?bcSegsOf(t):[[t.t,t.t+t.dur]]).map(([a,b])=>[t.barb,t.day,a,b-a,t.id])),
    tur:G().turnos.filter(t=>t.day>=h&&(t.st==='pend'||t.st==='conf')).map(t=>({id:t.id,k:twK(t.tel),c:t.twc||'',day:t.day,t:t.t,dur:t.dur,svc:t.svcs[0],rec:t.barb,st:t.st}))};},
   lista:()=>G().turnos.filter(t=>t.day>=twHoy()),hay:id=>G().turnos.find(t=>t.id===id),
   libre:a=>bcFree(a.rec,a.day,a.t,a.dur,a.k==='cambio'?a.tid:''),

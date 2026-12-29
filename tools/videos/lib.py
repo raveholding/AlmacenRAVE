@@ -15,6 +15,7 @@ def abrir(b,d,w,h,s,tema='light',movil=False,entrar=True,arch='index.html#acceso
     cx.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=CSS,headers={'Access-Control-Allow-Origin':'*'}))
     p=cx.new_page();p.clock.install(time=HORA);p.goto(f'file:///home/claude/{d}/{arch}',wait_until='domcontentloaded');p.wait_for_timeout(2800);p.evaluate(X)
     if entrar:
+        if 'rubro=' in arch:p.evaluate("location.hash='#acceso'");p.wait_for_timeout(1200)
         p.evaluate("document.querySelector('#login .lg-qs button').click()");p.wait_for_timeout(2500);p.evaluate(X)
         p.evaluate(f"document.documentElement.dataset.theme='{tema}'")
     p.add_style_tag(content=SACAR);p.wait_for_timeout(500);return p

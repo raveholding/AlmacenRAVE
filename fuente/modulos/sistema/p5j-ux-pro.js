@@ -161,7 +161,7 @@ td.rb.ux-has-th>.ux-tx{min-width:0}
    (antes cada capa de rubro lo parchaba con CSS propio); acciones de las filas y tarjetas de números que se acomodan */
 @media(max-width:600px){#ux-secnav .ux-chips{max-width:100%}#ux-secnav.ux-gcfg .ux-chips,#ux-secnav.ux-mcfg .ux-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #ux-secnav .ux-chip{min-width:0;max-width:100%}#ux-secnav.ux-gcfg .ux-chip *,#ux-secnav.ux-mcfg .ux-chip *{overflow-wrap:anywhere;min-width:0}
- #view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}#view .kpi{min-width:0}#view .kpi *{overflow-wrap:anywhere}
+ #view .ux-actw{flex-wrap:wrap;max-width:100%;row-gap:.4rem}#view .ux-actw>*{max-width:100%}#view .kpi{min-width:0}#view .kpi *{overflow-wrap:anywhere}#view .kpi.ux-kh>b{font-size:clamp(16px,5.3vw,24.75px)}#view .card.kpi.ux-kh>b.ux-m{padding-right:0;white-space:nowrap}/* V29.27: $ 2.475.385 entra en un renglón */
  /* botones con textos largos (Legal: «Registrar confirmación del asesor…») parten la línea en vez de correr la pantalla */
  #view .btn{max-width:100%;white-space:normal}
  /* tablas: un poco menos de margen interno para que entren 4 columnas sin cortarse (Arqueo, Proveedores, Presupuestos) */
@@ -285,7 +285,7 @@ function newLook(v){const id=typeof curScreen!=='undefined'?curScreen:'';
  /* título con el ícono del módulo */
  const h1=v.querySelector('h1');if(h1&&!h1.querySelector('.ux-h1i')){const e=EMO[id]||(typeof UX_GROUPS!=='undefined'&&Object.values(UX_GROUPS).some(g=>g.items&&g.items.some(x=>x[0]===id))?EMO[Object.keys(UX_GROUPS).find(k=>UX_GROUPS[k].items.some(x=>x[0]===id))]:'')||kw(h1.textContent);if(e){h1.insertBefore(mkI('ux-h1i',e),h1.firstChild);h1.classList.add('ux-h1');}}
  /* indicadores */
- v.querySelectorAll('.card.kpi,.card.ux-k').forEach(k=>{if(k.dataset.uxk)return;k.dataset.uxk='1';if(k.querySelector('.ux-ki,img.fe,svg'))return;const sp=k.querySelector(':scope>span');const e=kw(sp?sp.textContent:k.textContent)||(/\$/.test((k.querySelector(':scope>b')||{}).textContent||'')?'💰':'');if(!e)return;k.appendChild(mkI('ux-ki',e));k.classList.add('ux-kh');});
+ v.querySelectorAll('.card.kpi,.card.ux-k').forEach(k=>{if(k.dataset.uxk)return;k.dataset.uxk='1';if(k.querySelector('.ux-ki,img.fe,svg'))return;const sp=k.querySelector(':scope>span');const e=kw(sp?sp.textContent:k.textContent)||(/\$/.test((k.querySelector(':scope>b')||{}).textContent||'')?'💰':'');if(!e)return;k.appendChild(mkI('ux-ki',e));k.classList.add('ux-kh');{const m=k.querySelector(':scope>b');if(m&&/^[-−]?\$\s?[\d.,]+$/.test(m.textContent.trim()))m.classList.add('ux-m');}});
  /* encabezados de tarjeta */
  v.querySelectorAll('.card>h3:first-child,.card>.row:first-child>h3:first-child').forEach(h=>{if(h.dataset.uxc)return;h.dataset.uxc='1';if(h.querySelector('img.fe,svg,.ux-ci'))return;const t=h.textContent.trim();if(!t||/^[\p{Extended_Pictographic}]/u.test(t))return;const e=kw(t);
   h.classList.add('ux-ch');if(e)h.insertBefore(mkI('ux-ci',e),h.firstChild);});

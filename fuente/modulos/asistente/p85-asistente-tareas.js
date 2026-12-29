@@ -37,8 +37,11 @@ function horaSuelta(t,ab){const h=VOZ.hora(t,ab);if(h!=null)return h;if(VOZ.fech
 const abre=f=>f.clases?360:Math.min(...Object.values(f.hor).flat().map(x=>x[0]));
 const franja=t=>/primera hora|(?:a|por|de) la manana/.test(t)?[0,780]:/mediodia/.test(t)?[690,870]:/\btarde\b/.test(t)?[780,1200]:/noche|ultima hora/.test(t)?[1110,1440]:null;
 function leer(p,raw,t,f,suelto){const r=profesional(f,t);if(r)p.rec=r.id;const s=servicio(f,t);if(s)p.svc=s.id;const d=VOZ.fecha(t,now());if(d)p.day=d;const h=(suelto?horaSuelta:VOZ.hora)(t,abre(f));if(h!=null){p.t=h;}else{const z=franja(t);if(z)p.fr=z;}return p;}
+/* V29.27: si no se nombra a nadie, primero quien se especializa en ese servicio (un piercing no va al tatuador de realismo) */
+const raizE=s=>new Set(VOZ.fold(s||'').split(/[^a-zñ]+/).filter(w=>w.length>3).map(w=>w.slice(0,5))),toca=(a,b)=>{for(const x of a)if(b.has(x))return true;return false;};
+function especial(f,L,s){if(!s||L.length<2||!L.some(r=>r.esp))return L;const q=raizE(s.n),otros=f.svcs.filter(x=>x.id!==s.id&&!toca(raizE(x.n),q)).map(x=>raizE(x.n));const n=r=>{const e=raizE(r.esp);return toca(e,q)?1:otros.some(o=>toca(o,e))?-1:0;};const X=L.map((r,i)=>({r,i,n:n(r)})),si=X.filter(x=>x.n>0);/* en tatuajes, uñas y spa lo hace sólo quien se dedica a eso */if(f.soloEsp&&si.length)return si.map(x=>x.r);return X.sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>x.r);}
 function huecos(f,p,day){const n=TWN.reloj(now()),mi=day===n.day?n.min:0;if(f.clases)return f.clases.filter(c=>c.day===day&&c.t>mi&&c.n<c.cap&&(!p.svc||c.svc===p.svc)).sort((a,b)=>a.t-b.t).map(c=>({t:c.t,rec:c.id,svc:c.svc}));
- const s=f.svcs.find(x=>x.id===p.svc),dur=s?s.d:30,H=f.hor[new Date(day+'T12:00').getDay()]||[],Rr=f.rec.filter(r=>!p.rec||r.id===p.rec),O=f.ocu.filter(o=>o[1]===day),out=[];
+ const s=f.svcs.find(x=>x.id===p.svc),dur=s?s.d:30,H=f.hor[new Date(day+'T12:00').getDay()]||[],Rr=especial(f,f.rec.filter(r=>!p.rec||r.id===p.rec),s),O=f.ocu.filter(o=>o[1]===day),out=[];
  H.forEach(([a,b])=>{for(let q=a;q+dur<=b;q+=f.paso||15){if(q<=mi)continue;const l=Rr.find(r=>!O.some(o=>o[0]===r.id&&q<o[2]+o[3]+(f.buf||0)&&o[2]<q+dur+(f.buf||0)));if(l)out.push({t:q,rec:l.id});}});return out;}
 const cerca=(L,q,n)=>L.slice().sort((a,b)=>Math.abs(a.t-q)-Math.abs(b.t-q)).slice(0,n||4).sort((a,b)=>a.t-b.t);
 const muestra=(L,p)=>{let X=p.fr?L.filter(x=>x.t>=p.fr[0]&&x.t<p.fr[1]):L;if(!X.length)X=L;const E=X.filter(x=>x.t%30===0);X=E.length>3?E:X;return X.length<=4?X:[0,1,2,3].map(i=>X[Math.round(i*(X.length-1)/3)]);};
