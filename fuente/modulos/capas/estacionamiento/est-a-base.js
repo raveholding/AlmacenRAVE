@@ -69,7 +69,7 @@ function extras(){const E=D();const t0=now(),H=3600000,DAY=86400000;
  const hot=H1.map(([n,cuit,conv],i)=>{const c=custCreate({name:n,last:'',wa:'387 401'+String(1100+i*7),club:false,comm:false},'ejemplo');c.taxid=cuit;c.limit=150000000;c.estHotel={conv};c.example=true;c.prov='Salta';c.loc='Salta';return c;});
  /* mensuales: 6 al día, 2 morosos (uno con cochera fija) */
  const NM=[['Carlos','Ibáñez','AE 123 KT','A1'],['Marina','Soria','AF 456 LP','A2'],['Jorge','Paz','AD 789 QR',''],['Lucía','Ríos','AC 321 MN','C1'],['Pedro','Gil','AB 654 ZX',''],['Ana','Sosa','AE 987 PO','A3'],['Raúl','Vega','AD 655 HB','A4'],['Elena','Mena','AA 111 BC','']];
- E.mens=NM.map(([n,a,p,coch],i)=>{const c=custCreate({name:n,last:a+' (ejemplo)',wa:'387 402'+String(2000+i*11),birth:'1985-0'+(1+i%9)+'-1'+i,club:false,comm:true},'ejemplo');c.example=true;
+ E.mens=NM.map(([n,a,p,coch],i)=>{const c=custCreate({name:n,last:a+' (ejemplo)',wa:'387 402'+String(2000+i*11),birth:'1985-0'+(1+i%9)+'-1'+i,club:true,comm:true},'ejemplo');c.example=true;
   const hasta=i===6||i===7?addDays(dkey(t0),-12-i):addDays(dkey(t0),5+i*3);return{id:'ms'+(i+1),cust:c.id,pat:p,tipo:i===3?'cam':'auto',coch,cuota:coch?9500000:7500000,hasta,activo:true};});
  E.mens.forEach(m=>{if(m.coch){const k=cochDe(m.coch);if(k)k.fija=m.id;}});
  /* locatarios del lavadero y el taller */

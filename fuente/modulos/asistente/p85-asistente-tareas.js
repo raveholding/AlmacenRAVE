@@ -150,3 +150,10 @@ const REP=/^(?:(?:y )?(?:que|q) (?:hay|tengo|tenemos|falta) (?:para |que )?(?:re
  return _h.apply(this,arguments);};}
 window.asTareas={turno,quien,medida};
 })();
+/* V29.30 · formas comunes de preguntar que no se entendían: «¿cuánto vendí hoy?», «¿hay stock de carbón?», «¿cuánto carbón queda?» */
+(function(){if(typeof assistInterpret!=='function'||typeof VOZ==='undefined')return;const _i=assistInterpret;
+assistInterpret=function(raw){const t=VOZ.fold(raw).replace(/[¿?¡!]/g,'').replace(/\s+/g,' ').trim();let m;
+ if((m=t.match(/^(?:hay|tenemos|queda|tengo) stock de (.+)$/)))return _i.call(this,'hay '+m[1]);
+ const r=_i.apply(this,arguments);if(!r||r.act)return r;
+ if(/^cuanto (?:vendi|llevo vendido|hice|hicimos|vendio el local)\b/.test(t))return _i.call(this,t.replace(/^cuanto (?:vendi|llevo vendido|hice|hicimos|vendio el local)\b/,'cuanto vendimos'));
+ if((m=t.match(/^cuant[oa]s? (.+?) (?:quedan?|hay|tenemos)$/)))return _i.call(this,'hay '+m[1]);return r;};})();

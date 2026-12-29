@@ -22,6 +22,7 @@ function formEst(uniId,modo){const u=D().uni.find(x=>x.id===uniId);if(!u)return;
  const draw=()=>{const o=leer(w);const b=w.querySelector('#ck-p');if(o.err){b.innerHTML='<p class="sm mut">'+esc(o.err)+'</p>';return;}const r=X.calcularAlojamiento(o);const sol=X.solapa(u.id,o.desde,o.hasta);
   b.innerHTML=`${sol?'<div class="errbox">Se superpone con otra reserva o estadía.</div>':''}<p class="sm mut" style="margin:0">${r.det.map(esc).join('<br>')}</p><p style="margin:.4rem 0 0">Total: <span class="vbr-tot">${money(r.tot)}</span>${r.desc?' <span class="tag ok">socio −'+money(r.desc)+'</span>':''}</p>`;};
  w.addEventListener('input',draw);w.addEventListener('change',draw);draw();}
+X.formEst=formEst;/* lo usa el asistente (cmp-h) */
 /* ---------- estadía: consumos, pagos y check-out ---------- */
 function verEst(e){const u=D().uni.find(x=>x.id===e.uni)||{};const m=mesaDe(e.id);const sd=X.saldo(e);const prods=S.products.filter(p=>['cm-gas','cm-prov'].includes(p.rubro)&&p.active);
  const w=modal('Estadía '+e.uni+' · '+cN(e.cust),`<p class="sm">${esc(X.TIPOS[u.tipo]||'')} · ${V.dmy(e.desde)} al ${V.dmy(e.hasta)} · ${e.adultos} adulto(s), ${e.menores} menor(es), ${e.veh} vehículo(s) · <span class="tag ${e.st==='adentro'?'ok':'warn'}">${e.st}</span></p>

@@ -50,7 +50,7 @@ function base(d){const DD=window.RAVE_DEMO||{};
  d.rubros=CATS.map(([id,name,color])=>({id,name,color,mNom:name.split(' ')[0].replace(',',''),mTitle:name,layout:'rows',owner:'',reparte:false,kind:'rubro',mHint:'',alcohol:id==='cm-gas',active:true})).concat(keep);
  d.products=catalogo();d.cfg.comboSeeded=1;d.cfg.negStock=false;
  d.cfg.ticket=Object.assign({},d.cfg.ticket||{},{msg:'¡Gracias por elegirnos! Respetá el horario de silencio de 23 a 8 h.'});
- d.coupons=[];d.plans=[];d.members=[];d.loyalty=Object.assign({},d.loyalty,{reward:'',ledger:[],usedOtp:{}});
+ d.coupons=[];d.plans=[];d.members=[];d.loyalty=Object.assign({},d.loyalty,{reward:'Una noche de parcela sin cargo (ejemplo)',ledger:[],usedOtp:{}});
  d.puestos=[{id:'pu_soc',name:'Comisión directiva',parent:'',holders:''},{id:'pu_adm',name:'Administración y recepción',parent:'pu_soc',holders:''},{id:'pu_bar',name:'Bar y restaurante',parent:'pu_adm',holders:''},{id:'pu_man',name:'Mantenimiento y guardavidas',parent:'pu_adm',holders:''}];
  d.employees=[['Valeria Cáceres','pu_adm','Recepción'],['Diego Arce','pu_bar','Encargado del bar'],['Nicolás Tapia','pu_man','Guardavidas'],['Rosa Funes','pu_man','Mantenimiento']].map(([n,p,c],i)=>({id:'em'+(i+1),name:n+' (ejemplo)',puestoId:p,rate:280000+i*10000,pin:String(7100+i*19),active:true,dept:c,cargo:c}));
  d.tasks=[{id:'t1',title:'Recorrer el predio y controlar parcelas contra el sistema',puestoId:'pu_man',freq:'daily',active:true},{id:'t2',title:'Control de cloro y pH de la pileta',puestoId:'pu_man',freq:'daily',active:true},
@@ -66,7 +66,7 @@ function extras(){const E=D();const t0=now(),hoy=dkey(t0),DAY=864e5;
  E.mesas=[];for(let i=1;i<=8;i++)E.mesas.push({id:'BAR-M'+String(i).padStart(2,'0'),zona:'Salón'});for(let i=1;i<=4;i++)E.mesas.push({id:'DECK-'+i,zona:'Deck'});E.mesas.push({id:'BARRA-1',zona:'Barra'},{id:'BARRA-2',zona:'Barra'});E.mesas.forEach(m=>{m.t=null;});
  /* socios */
  const NOM=[['Laura','Paz'],['Martín','Gil'],['Sofía','Ruiz'],['Pablo','Vera'],['Ana','Lamas'],['Diego','Rojas'],['Carla','Benítez'],['Hugo','Funes'],['Julia','Ortiz'],['Tomás','Arias']];
- const soc=NOM.map(([n,a],i)=>{const c=custCreate({name:n,last:a+' (ejemplo)',wa:'387 404'+String(4000+i*17),birth:'198'+(i%9)+'-0'+(1+i%9)+'-1'+(i%9),club:false,comm:true},'ejemplo');c.example=true;
+ const soc=NOM.map(([n,a],i)=>{const c=custCreate({name:n,last:a+' (ejemplo)',wa:'387 404'+String(4000+i*17),birth:'198'+(i%9)+'-0'+(1+i%9)+'-1'+(i%9),club:true,comm:true},'ejemplo');c.example=true;
   if(i<7)c.cmpSocio={num:100+i,cat:i%2?'familiar':'individual',hasta:i===5||i===6?addDays(hoy,-20-i):addDays(hoy,10+i*3),activo:true,cuota:i%2?2600000:1800000};c.prov='Salta';c.loc=i%3?'Salta':'La Caldera';return c;});
  /* propietarios (subalquiler) */
  E.prop=[{id:'pr1',nombre:'Familia Paz (ejemplo)',cust:soc[0].id,uni:['C02','P10'],pct:70},{id:'pr2',nombre:'Inversora Sol del Valle (ejemplo)',cust:'',uni:['D1','PILETA'],pct:70}];
