@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## V29.36 · Completar con ARCA (CUIT) y heladería en Cafetería (29/12/2026)
+- **Completar con ARCA** (`p90-cuit.js`, sólo Almacén RAVE; demos con `CUI=1`): con el CUIT se cargan razón social, condición frente al IVA y domicilio en la ficha del cliente, en el receptor de la factura y en el proveedor. Sólo completa lo vacío; si algo no coincide, pregunta. Avisa CUIT repetido o inactivo. Hasta activarlo, el botón lo ve sólo el administrador, con los pasos.
+- Función nueva y aparte `supabase/functions/padron` (ws_sr_constancia_inscripcion, mismo certificado) + `55-arca-padron.sql`. La función `arca` que factura no se tocó. **Falta desplegar y autorizar el servicio en ARCA.** Pruebas `padron_test.ts` y `cui1.py`.
+- **Cafetería y heladería** (`gas-j-sabores.js`): cucuruchos, vasitos, potes, copas y milkshakes con sabores para el mozo y el cliente; «Sabores de helado» con «Se terminó»; helado por peso en Vender con el mismo stock que los potes. Prueba `hel1.py`.
+- Carta gastronómica: los botones flotantes ya no tapan «Agregar» en el celular.
+
 ## V29.35 · Listas de precios por grupo de clientes (29/12/2026) — sólo Almacén RAVE
 - `modulos/mayorista/p89-listas.js`: pantalla «Listas de precios» (permiso `price_lists`). Regla general (descuento, recargo o costo + ganancia), redondeo y excepciones por rubro o producto. Se asigna con `customers[].lista`; se guarda en `S.cfg.listas` (sin SQL).
 - Orden: acuerdo del cliente → lista → precio por cantidad; si por cantidad conviene más, paga ese. Respeta el precio mínimo. Demos: `LST=1`. Prueba: `ls1.py` (48).

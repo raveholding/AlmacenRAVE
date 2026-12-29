@@ -45,7 +45,7 @@ const dpLineTot=l=>dpLineUnit(l)*l.qty;
 const dpOrderTot=o=>o.items.reduce((a,l)=>a+dpLineTot(l),0);
 const dpItems=o=>o.items.reduce((a,l)=>a+l.qty,0);
 const dpLineName=l=>{const p=dpP(l.pid);if(!p)return '(plato eliminado)';return (l.h?'½ ':'')+p.name+(p.dp&&p.dp.ind?' (individual)':'');};
-const dpLineDesc=l=>(l.ex||[]).length?'+ '+l.ex.map(e=>(dpP(e)||{name:'?'}).name).join(', '):'';
+const dpLineDesc=l=>{const p=dpP(l.pid),s=p&&p.dp&&p.dp.sab?'Sabores: '+((l.sab||[]).join(', ')||'a elegir'):'';return [s,(l.ex||[]).length?'+ '+l.ex.map(e=>(dpP(e)||{name:'?'}).name).join(', '):''].filter(Boolean).join(' · ');};
 function dpOrigin(o){if(o.tableId){const t=dpT(o.tableId);return t?t.label:o.tableId;}if(o.channel==='pedidosya')return 'PedidosYa '+((o.customer||{}).py||'');if(o.channel==='delivery')return 'Delivery · '+((o.customer||{}).name||'');if(o.channel==='web')return 'Retiro · '+((o.customer||{}).name||'');return 'Mostrador';}
 const dpIsDel=o=>o.channel==='pedidosya'||o.channel==='delivery';
 const dpSessOrders=t=>t&&t.session?G().orders.filter(o=>o.tableId===t.id&&o.sessionId===t.session.id&&o.status!=='cancelado'):[];
@@ -143,19 +143,20 @@ function dpLoteLeft(){const D=G();const b=dpP('dp-bollo');let st=Math.max(0,b?st
 
 /* ---------- API para la carta pública (mismo equipo; los datos son de la demo) ---------- */
 function dpPubProd(p){const i=p.dp&&p.dp.sizes?dpP(p.id+'_i'):null;const agot=isKit(p)?kitStock(p)<=0&&!canOver(p):stockOf(p)<=0&&!canOver(p);
- return{id:p.id,cat:p.rubro,n:p.name,d:p.desc||'',price:p.price/100,ind:i?{id:i.id,price:i.price/100}:null,half:dpHalf(p)?{price:dpHalf(p).price/100,l:dpHalf(p).l}:null,star:!!(p.dp&&p.dp.star),alc:!!(p.dp&&p.dp.alc),art:dpArt(p),agot};}
+ return{id:p.id,cat:p.rubro,n:p.name,d:p.desc||'',price:p.price/100,ind:i?{id:i.id,price:i.price/100}:null,half:dpHalf(p)?{price:dpHalf(p).price/100,l:dpHalf(p).l}:null,star:!!(p.dp&&p.dp.star),alc:!!(p.dp&&p.dp.alc),art:dpArt(p),agot,sab:p.dp&&p.dp.sab&&typeof dpSabs==='function'?{max:p.dp.sab,l:dpSabs().map(x=>({n:x.n,g:x.g,on:x.on!==false}))}:null};}
 function dpPubOrder(o){return{id:o.id,n:o.n,status:o.status,stl:DP_ST[o.status].l,step:DP_ST[o.status].step,eta:o.eta,etaAt:o.etaAt,total:dpOrderTot(o)/100,items:dpItems(o),channel:o.channel,tableId:o.tableId,log:o.log.map(l=>({s:l.s,t:l.t}))};}
 const DP_RL={};
 window.DP_API={
  ctx:mesa=>{const D=G();const t=mesa?dpT(String(mesa).toUpperCase()):null;return{biz:{name:GRX.n||'Mi Pizzería',sub:GRX.n?GRX.sub:'Pizzería de masa madre',dir:S.tenant.address,hours:GRX.hours||'Mar a dom · 19:30 a 00:30',prep:GRX.ferm?'En el horno':'En preparación',eta:GRX.ferm?'sale del horno en':'está listo en',note:GRX.n?'':'Masa madre de 48 a 72 h de maduración en frío, horno a 450 °C. Grande (8 porciones), media grande (4) o individual (4).',sg:GRX.n?GRX.sizes.g:'Grande · 8 porciones',si:GRX.n?GRX.sizes.i:'Individual · 4',sil:GRX.n?GRX.sizes.i.toLowerCase():'indiv.',salon:GRX.salon!==false,acc:(typeof window!=='undefined'&&window.VB_GR_ACC)||''},
   table:t?{id:t.id,label:t.label,sector:t.sector,mozo:dpFirst(dpEmpN(t.mozo)),open:!!t.session,bill:!!(t.session&&t.session.bill),total:dpTableTot(t)/100}:null,
-  cats:DP_CATS.filter(c=>['dp-piz','dp-ent','dp-czn','dp-pos','dp-beb'].includes(c[0])).map(c=>({id:c[0],n:c[1],s:c[3]})),
+  cats:DP_CATS.filter(c=>dpCatVe(c[0])).map(c=>({id:c[0],n:c[1],s:c[3]})),
   prods:S.products.filter(p=>p.active&&p.menu&&p.dp&&!p.dp.ind).map(dpPubProd),extras:S.products.filter(p=>p.active&&p.dp&&p.dp.extra).map(p=>({id:p.id,n:p.name,price:p.price/100})),
-  cart:t?(D.carts[t.id]||[]).map(l=>({pid:l.pid,qty:l.qty,ex:l.ex,note:l.note,h:l.h?1:0})):null,orders:t&&t.session?dpSessOrders(t).map(dpPubOrder):[],
+  cart:t?(D.carts[t.id]||[]).map(l=>({pid:l.pid,qty:l.qty,ex:l.ex,note:l.note,h:l.h?1:0,sab:l.sab||[]})):null,orders:t&&t.session?dpSessOrders(t).map(dpPubOrder):[],
   promo:'10 % off en tu primera visita como socio con BIENVENIDA10',club:{goal:+S.loyalty.goal||8,reward:String(S.loyalty.reward||'')}};},
  orders:ids=>{const D=G();return (ids||[]).map(id=>D.orders.find(o=>o.id===id)).filter(Boolean).map(dpPubOrder);},
  cart:(mesa,lines)=>{const t=dpT(String(mesa||'').toUpperCase());if(!t)return false;const L=dpCleanLines(lines);if(L.length)G().carts[t.id]=L;else delete G().carts[t.id];dpCommit(false);return true;},
  send:o=>{o=o||{};const t=o.mesa?dpT(String(o.mesa).toUpperCase()):null;const L=dpCleanLines(o.lines);if(!L.length)return{ok:false,msg:'El pedido está vacío.'};
+  {const f=L.find(l=>l.sab&&!l.sab.length);if(f)return{ok:false,msg:'Elegí los sabores de «'+dpP(f.pid).name+'» (alguno se terminó).'};}
   /* límites anti-abuso de la carta pública (en la nube los repite el servidor por IP, mesa y comercio) */
   const key=t?t.id:'web',last=DP_RL[key]||0;if(now()-last<15000)return{ok:false,msg:'Esperá unos segundos antes de enviar otro pedido.'};
   if(t&&G().orders.filter(x=>x.tableId===t.id&&x.status==='pend_mozo').length>=3)return{ok:false,msg:'Tenés pedidos esperando al mozo: '+dpFirst(dpEmpN(t.mozo))+' ya viene.'};
@@ -168,4 +169,4 @@ window.DP_API={
  bill:mesa=>{const t=dpT(String(mesa||'').toUpperCase());if(!t||!t.session)return false;t.session.bill=true;dpNotify(t.label+' pidió la cuenta: '+money(dpTableTot(t))+'.',['mozo','caja','admin'],{tableId:t.id});audit('MESA_PIDE_CUENTA',t.label);dpCommit(false);return true;},
  rev:()=>(S.dp&&S.dp.rev)||0};
 function dpCleanLines(lines){return (Array.isArray(lines)?lines:[]).slice(0,30).map(l=>{const p=dpP(l&&l.pid);if(!p||!p.active||!p.dp||p.dp.extra||p.dp.ins||p.dp.bollo)return null;const q=Math.max(1,Math.min(20,parseInt(l.qty,10)||1));
- const ex=(Array.isArray(l.ex)?l.ex:[]).filter(e=>{const x=dpP(e);return x&&x.dp&&x.dp.extra&&x.active;}).slice(0,8);return Object.assign({id:uid(),pid:p.id,qty:q,ex,note:String(l.note||'').replace(/[<>]/g,'').slice(0,60)},l.h&&dpHalf(p)?{h:1}:{});}).filter(Boolean);}
+ const ex=(Array.isArray(l.ex)?l.ex:[]).filter(e=>{const x=dpP(e);return x&&x.dp&&x.dp.extra&&x.active;}).slice(0,8);return Object.assign({id:uid(),pid:p.id,qty:q,ex,note:String(l.note||'').replace(/[<>]/g,'').slice(0,60)},l.h&&dpHalf(p)?{h:1}:{},p.dp.sab&&typeof dpSabOk==='function'?{sab:dpSabOk(l.sab,p.dp.sab)}:{});}).filter(Boolean);}

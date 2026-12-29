@@ -80,12 +80,14 @@ const DP_PROV=[['pv1','Molinos del Valle de Lerma','Harinas','387 421-1100','ven
 const DP_IND=0.55,DP_INDB=0.5; /* la individual usa el 55 % de los ingredientes y medio bollo */
 const dpIndPrice=p=>Math.round(p*.62/100)*100;
 function dpCuit(i){const b='3071'+String(1000000+i*7919).slice(-6);const w=[5,4,3,2,7,6,5,4,3,2];for(let x=0;x<20;x++){const s=b.slice(0,9)+x%10;let t=0;for(let k=0;k<10;k++)t+=w[k]*(+s[k]);let d=11-(t%11);if(d===11)d=0;if(d<10)return s+d;}return '30712345671';}
+/* V29.36 · categorías que ven el mozo y el cliente (la heladería es una más, en Cafetería) */
+const dpCatVe=id=>['dp-piz','dp-ent','dp-czn','dp-hel','dp-pos','dp-beb'].includes(id);
 /* ficha (g, ml o u) → componentes del combo (kg, l o u) */
 function dpKit(f,k,bollo){const L=[];Object.entries(f).forEach(([i,q])=>{const it=DP_INS.find(x=>x[0]===i);if(!it)return;const qq=it[2]==='u'?q*k:q*k/1000;L.push({pid:'in-'+i,qty:Math.round(qq*10000)/10000});});
  if(bollo)L.unshift({pid:'dp-bollo',qty:bollo});return L;}
 function dpCatalog(){const P=[];const ean=i=>typeof soloEan==='function'?soloEan(300+i):'';let n=0;
  DP_DISH.forEach(([id,cat,nm,desc,price,f,bol,art,o])=>{
-  P.push({id,name:nm,sub:o.sizes?GRX.sub.g:'',grupo:'',rubro:cat,price:price*100,cost:0,stock:0,unit:'u',barcode:ean(n++),plu:'',menu:true,active:true,desc,featured:!!o.star,demo:true,kit:dpKit(f,1,bol),dp:{art,sizes:!!o.sizes,alc:!!o.alc,star:!!o.star}});
+  P.push({id,name:nm,sub:o.sizes?GRX.sub.g:'',grupo:'',rubro:cat,price:price*100,cost:0,stock:0,unit:'u',barcode:ean(n++),plu:'',menu:true,active:true,desc,featured:!!o.star,demo:true,kit:dpKit(f,1,bol),dp:{art,sizes:!!o.sizes,alc:!!o.alc,star:!!o.star,sab:o.sab||0}});
   if(o.sizes&&GRX.half)P.push({id:id+'_h',name:nm,sub:'Media',grupo:'',rubro:cat,price:dpHalfPrice(price)*100,cost:0,stock:0,unit:'u',barcode:ean(n++),plu:'',menu:false,active:true,desc,demo:true,posHide:true,kit:dpKit(f,0.5,bol*0.5),dp:{art,of:id,half:1}});
   if(o.sizes)P.push({id:id+'_i',name:nm,sub:GRX.sub.i,grupo:'',rubro:cat,price:dpIndPrice(price)*100,cost:0,stock:0,unit:'u',barcode:ean(n++),plu:'',menu:false,active:true,desc,demo:true,kit:dpKit(f,DP_IND,bol*DP_INDB),dp:{art,of:id,ind:1}});});
  DP_DRINK.forEach(([id,nm,price,cost,st,art,alc])=>P.push({id,name:nm,sub:'',grupo:'',rubro:'dp-beb',price:price*100,cost:cost*100,stock:st,unit:'u',barcode:ean(n++),plu:'',menu:true,active:true,desc:'',demo:true,dp:{art:{dish:art},alc:!!alc}}));

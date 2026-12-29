@@ -6,7 +6,7 @@
    delivery, PedidosYa, fichas, Club, ventas de ejemplo) funciona igual en todos los rubros. Datos inventados, de ejemplo. */
 const GR_KEY=gasRubro(); /* V27.78 · rubro elegido (carpeta /bar/, /parrilla/… o «elegí tu rubro» al abrir) · ver gas-0-base.js */
 const GR_D=(id,cat,nm,desc,price,f,art,o)=>[id,cat,nm,desc,price,f,0,{dish:art},o||{}];
-const GR_LIST=[['restaurante','Restaurante'],['parrilla','Parrilla y bodegón'],['cafeteria','Cafetería'],['bar','Bar y cervecería'],['pizzeria','Pizzería y delivery'],['foodtruck','Food truck y ferias'],['cadena','Cadena multisucursal'],['darkkitchen','Dark kitchen']];
+const GR_LIST=[['restaurante','Restaurante'],['parrilla','Parrilla y bodegón'],['cafeteria','Cafetería y heladería'],['bar','Bar y cervecería'],['pizzeria','Pizzería y delivery'],['foodtruck','Food truck y ferias'],['cadena','Cadena multisucursal'],['darkkitchen','Dark kitchen']];
 /* proveedores de ejemplo comunes (CUIT válidos de ejemplo se generan solos) */
 const GR_PROV=(a)=>a.map((x,i)=>['pv'+(i+1)].concat(x));
 const GR_ALL={
@@ -88,13 +88,14 @@ const GR_ALL={
   pick:'cerveza, gaseosa, agua, vino, limonada, postre, pan, chimichurri, servilleta, bandeja térmica',
   proc:{'dp-piz':['Salar el corte y llevar a brasa fuerte.','Dar vuelta una sola vez y cocinar al punto pedido.','Reposar 2 minutos y servir con chimichurri.'],'dp-ent':['Preparar a la parrilla o al horno.'],'dp-czn':['Freír y servir con la guarnición.'],'dp-pos':['Porcionar y emplatar.'],'dp-beb':['Servir frío.']}},
 
- cafeteria:{n:'Mi Café',legal:'Mi Café (demo de ejemplo)',slogan:'Café de especialidad y panadería · Salta',title:'MI CAFÉ',sub:'Café de especialidad y panadería',
-  pitch:'Granos de **tostado propio**, leche fresca y panadería del día.',hours:'Lun a sáb · 7:30 a 21:00',mail:'micafe',
-  cats:[['dp-piz','Cafetería','#78350f','Café','grid'],['dp-ent','Panadería','#a16207','Panadería','grid'],['dp-czn','Brunch','#92400e','Brunch','grid'],['dp-pos','Pastelería','#9d174d','Pastelería','grid'],['dp-beb','Jugos y bebidas','#1d4ed8','Bebidas','grid'],['dp-adi','Extras','#4d7c0f','Extras','rows']],
+ cafeteria:{n:'Mi Café',legal:'Mi Café (demo de ejemplo)',slogan:'Café de especialidad, panadería y heladería · Salta',title:'MI CAFÉ',sub:'Cafetería, panadería y heladería',
+  pitch:'Granos de **tostado propio**, panadería del día y **helado artesanal** por pote o por peso.',hours:'Lun a sáb · 7:30 a 21:00',mail:'micafe',
+  cats:[['dp-piz','Cafetería','#78350f','Café','grid'],['dp-ent','Panadería','#a16207','Panadería','grid'],['dp-czn','Brunch','#92400e','Brunch','grid'],['dp-hel','Heladería','#0e7490','Helados','grid'],['dp-pos','Pastelería','#9d174d','Pastelería','grid'],['dp-beb','Jugos y bebidas','#1d4ed8','Bebidas','grid'],['dp-adi','Extras','#4d7c0f','Extras','rows']],
   ins:[['cafe','Café de especialidad en grano','kg',28000,'pv1',6,2],['leche','Leche entera','l',1400,'pv2',40,15],['leche_veg','Leche de almendras','l',4800,'pv2',8,3],['crema','Crema de leche','l',5200,'pv2',4,1.5],['cacao','Cacao amargo','kg',14000,'pv3',2,0.8],
    ['te','Té en hebras','kg',30000,'pv3',1.2,0.4],['azucar','Azúcar','kg',1500,'pv3',8,3],['harina_med','Medialuna de manteca','u',450,'pv4',90,30],['harina_pan','Pan de molde de masa madre','kg',4200,'pv4',6,2],['muzza','Queso tybo','kg',9000,'pv2',4,1.5],
    ['jamon','Jamón cocido','kg',12000,'pv5',3,1.2],['palta','Palta','kg',7000,'pv6',4,1.5],['huevo','Huevo de campo','u',280,'pv6',60,20],['quesocrema','Queso crema','kg',9000,'pv2',3,1],['frutas','Frutos rojos','kg',9000,'pv6',3,1],
-   ['naranja','Naranja para exprimir','kg',1500,'pv6',20,8],['limon','Limón','u',260,'pv6',40,15],['hielo','Hielo','kg',500,'pv7',30,10],['ddl','Dulce de leche','kg',6000,'pv2',3,1],['manteca','Manteca','kg',9000,'pv2',3,1]],
+   ['naranja','Naranja para exprimir','kg',1500,'pv6',20,8],['limon','Limón','u',260,'pv6',40,15],['hielo','Hielo','kg',500,'pv7',30,10],['ddl','Dulce de leche','kg',6000,'pv2',3,1],['manteca','Manteca','kg',9000,'pv2',3,1],
+   ['helado','Helado artesanal','kg',9000,'pv2',48,12],['cucu','Cucurucho de barquillo','u',320,'pv3',220,60],['vasito','Vasito con cucharita','u',140,'pv3',300,80],['pote','Pote térmico con tapa','u',420,'pv3',160,40]],
   prov:GR_PROV([['Tostadores del Norte','Café','387 421-1100','ventas@tostadores.example',8400000],['Lácteos La Quebrada','Leches y quesos','387 431-2200','pedidos@laquebrada.example',0],['Almacén Gourmet del Norte','Secos, tés y cacao','387 422-4400','hola@gourmetnorte.example',0],
    ['Panadería El Molino','Panadería','387 415-3300','pedidos@elmolino.example',2650000],['Fiambres de Cafayate','Fiambres','3868 42-1300','fiambres@cafayate.example',0],['Mercado San Miguel · Puesto 14','Frutas y verduras','387 415-3301','puesto14@mercado.example',0],
    ['Hielo Salta','Hielo','387 490-5500','pedidos@hielosalta.example',0],['Distribuidora Norte Bebidas','Gaseosas y aguas','387 424-7700','pedidos@nortebebidas.example',0]]),
@@ -112,6 +113,14 @@ const GR_ALL={
    GR_D('e_fai','dp-ent','Tostado de jamón y queso','En pan de molde de masa madre.',6900,{harina_pan:120,jamon:50,muzza:60,manteca:10},'tostado'),
    GR_D('e_bur','dp-ent','Tostadas con manteca y mermelada','Pan de masa madre.',4200,{harina_pan:100,manteca:15},'tostado'),
    GR_D('c_nap','dp-czn','Avocado toast con huevo','Palta, huevo poché y semillas.',8900,{harina_pan:100,palta:80,huevo:1},'avotoast'),
+   GR_D('h_cuc','dp-hel','Cucurucho','Hasta 2 sabores, en barquillo.',4200,{helado:130,cucu:1},'cucurucho',{sab:2,star:1}),
+   GR_D('h_vas','dp-hel','Vasito','Hasta 2 sabores.',3900,{helado:120,vasito:1},'helado',{sab:2}),
+   GR_D('h_cua','dp-hel','Cuarto kilo','Hasta 3 sabores. Para llevar.',7500,{helado:250,pote:1},'pote',{sab:3}),
+   GR_D('h_med','dp-hel','Medio kilo','Hasta 4 sabores. Para llevar.',13900,{helado:500,pote:1},'pote',{sab:4}),
+   GR_D('h_kil','dp-hel','Kilo','Hasta 4 sabores. Para llevar.',25900,{helado:1000,pote:1},'pote',{sab:4}),
+   GR_D('h_cop','dp-hel','Copa helada','Tres sabores, crema y dulce de leche.',8200,{helado:200,crema:30,ddl:20},'helado',{sab:3}),
+   GR_D('h_mil','dp-hel','Milkshake','Helado batido con leche. Un sabor.',6500,{helado:160,leche:180},'licuado',{sab:1}),
+   GR_D('h_aff','dp-hel','Affogato','Helado de crema americana con un espresso.',5400,{helado:80,cafe:9},'espresso'),
    GR_D('d_tir','dp-pos','Cheesecake de frutos rojos','Porción individual.',6500,{quesocrema:120,frutas:40,harina_pan:20},'torta'),
    GR_D('d_nut','dp-pos','Budín de limón','Húmedo, con glaseado.',3900,{harina_pan:60,huevo:1,limon:1,azucar:30},'budin'),
    GR_D('b_vin','dp-beb','Licuado de frutas','Con leche o agua.',5200,{frutas:150,leche:150},'licuado'),
@@ -124,7 +133,8 @@ const GR_ALL={
   ticket:'¡Gracias por elegir Mi Café! Tu próximo café te espera.',note:'Toma flat white con leche de almendras',
   cocina:['Barista','Pastelería','Ayudante de barra'],puesto:'Barra y pastelería',tasks:['Calibrar el molino y la máquina de espresso','Controlar la temperatura de la heladera de lácteos','Limpieza profunda de la máquina de café'],
   pick:'agua, gaseosa, jugo, licuado, medialunas, pastelería, azúcar, servilleta, porta vasos',
-  proc:{'dp-piz':['Moler al momento y extraer el espresso (25 a 30 s).','Texturizar la leche a 60 °C.','Servir con arte latte.'],'dp-ent':['Calentar y servir.'],'dp-czn':['Tostar el pan y armar el plato.'],'dp-pos':['Porcionar y servir.'],'dp-beb':['Preparar al momento.']}},
+  sab:true,peso:26000,
+  proc:{'dp-hel':['Elegir los sabores que pidió el cliente.','Pesar en la balanza: pote, vasito o cucurucho según el tamaño.','Tapar y rotular los potes para llevar.'],'dp-piz':['Moler al momento y extraer el espresso (25 a 30 s).','Texturizar la leche a 60 °C.','Servir con arte latte.'],'dp-ent':['Calentar y servir.'],'dp-czn':['Tostar el pan y armar el plato.'],'dp-pos':['Porcionar y servir.'],'dp-beb':['Preparar al momento.']}},
 
  bar:{n:'Mi Bar',legal:'Mi Bar (demo de ejemplo)',slogan:'Bar de tragos y cervecería · Salta',title:'MI BAR',sub:'Bar de tragos y cervecería',
   pitch:'Tragos de autor, **cerveza tirada** y algo rico para picar.',hours:'Mar a dom · 19:00 a 03:00',mail:'mibar',
@@ -251,12 +261,12 @@ GR_ALL.cadena=Object.assign({},GR_ALL.foodtruck,{n:'Mi Cadena',legal:'Mi Cadena 
  cocina:['Jefe de cocina','Cocina · plancha','Cocina · freidora'],puesto:'Cocina',tasks:['Revisar que la receta estándar esté igual en todas las sucursales','Controlar la temperatura de cámaras y heladeras','Limpieza profunda de plancha y freidora'],
  branches:[['br_c','Centro','1'],['br_t','Tres Cerritos','2'],['br_p','Paseo Salta','3']]});
 /* V27.81 · demo de Cafetería (como la vieja «Cafetería Salta»): café de especialidad, panadería y pet friendly */
-if(gasSolo()&&GR_ALL.cafeteria)GR_ALL.cafeteria=Object.assign({},GR_ALL.cafeteria,{slogan:'Café de especialidad, panadería y pet friendly · Salta',pitch:'Granos de **tostado propio**, leche fresca y panadería del día. **Pet friendly**: tu mascota es bienvenida.'});
+if(gasSolo()&&GR_ALL.cafeteria)GR_ALL.cafeteria=Object.assign({},GR_ALL.cafeteria,{slogan:'Café de especialidad, heladería y pet friendly · Salta',pitch:'Granos de **tostado propio**, panadería del día y **helado artesanal** por pote o por peso. **Pet friendly**: tu mascota es bienvenida.'});
 const GRX=Object.assign({k:GR_KEY,ferm:GR_KEY==='pizzeria',half:GR_KEY==='pizzeria',salon:true,branches:null,
  sizes:{g:'Grande',m:'Media grande',i:'Individual'},sub:{g:'Grande · 8 porciones',i:'Individual · 4 porciones'},alerg:null},GR_ALL[GR_KEY]||{});
 GRX.list=gasSolo()?null:GR_LIST; /* la demo de Cafetería no ofrece otros rubros */
 /* alérgenos por insumo (nombre del insumo → alérgeno): gluten, lácteos, huevo, pescado, soja, maní */
-GRX.alergOf=id=>{id=String(id||'').replace(/^in-/,'');if(/^harina|bollo|garban|nachos/.test(id))return 'gluten (trigo)';if(/muzza|parm|roque|provo|mascar|burrata|leche$|crema|cheddar|quesocrema|manteca|ddl|helado/.test(id))return 'lácteos';
+GRX.alergOf=id=>{id=String(id||'').replace(/^in-/,'');if(/^harina|bollo|garban|nachos|cucu/.test(id))return 'gluten (trigo)';if(/muzza|parm|roque|provo|mascar|burrata|leche$|crema|cheddar|quesocrema|manteca|ddl|helado/.test(id))return 'lácteos';
  if(id==='huevo')return 'huevo';if(/salmon|langost/.test(id))return 'pescados y mariscos';if(id==='soja')return 'soja';return '';};
 if(GR_ALL[GR_KEY]){const R=GR_ALL[GR_KEY];const put=(A,B)=>{A.splice(0,A.length,...B);};
  put(DP_CATS,R.cats.concat([['dp-ins','Insumos','#57534e','Insumos','rows']]));

@@ -292,6 +292,8 @@ if EX('p83-turnos-wa.js') and 'p6m-omni2.js' in parts and (V=='cliente' or VB2) 
 if EX('p85-asistente-tareas.js') and 'p61-asistente-precios.js' in parts and 'p83-turnos-wa.js' in parts and os.environ.get('TAR')!='0': parts.append('p85-asistente-tareas.js')
 # V29.35 · listas de precios por grupo de clientes: primero Almacén RAVE; en demos con LST=1
 if EX('p89-listas.js') and 'p6b-wholesale.js' in parts and (V=='cliente' or os.environ.get('LST')=='1'): parts.append('p89-listas.js')
+# V29.36 · completar con ARCA (CUIT): primero Almacén RAVE; en demos con CUI=1
+if EX('p90-cuit.js') and (V=='cliente' or os.environ.get('CUI')=='1'): parts.append('p90-cuit.js')
 # V29.34 · dividir la cuenta: sólo rubros con mesas (gastronomía, cafetería y camping)
 if EX('p88-dividir.js') and {'gastro','camping'}&set(c.strip() for c in os.environ.get('DEMO_CAPA','').split(',')): parts.append('p88-dividir.js')
 # V27.77 · CAPAS DE RUBRO (fuente única): DEMO_CAPA=gimnasio,moda … agrega modulos/capas/<capa>/*.js en orden alfabético,

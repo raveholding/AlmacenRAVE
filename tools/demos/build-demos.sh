@@ -61,7 +61,7 @@ gastro restaurante; for k in parrilla cafeteria bar pizzeria foodtruck cadena da
 exit 0; fi
 if [ "$2" = "cafeteria" ]; then mk cafeteria
 KINI_LOGO="$H/cafeteria.svg" KINI_LOGO_TICKET="$H/cafeteria-ticket.svg" KINI_C1='#242220' KINI_C2='#c8874a' KINI_C3='#7a4b1f' DEMO_ID=vb-demo.cafeteria PUBLIC_URL=https://raveholding.github.io/vb-demo.cafeteria/ \
- DEMO_NOMBRE="Cafetería Demo" DEMO_SLOGAN="Café de especialidad, panadería y pet friendly · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=cafe DEMO_FIJO=1 DEMO_CAPA=gastro \
+ DEMO_NOMBRE="Cafetería y Heladería Demo" DEMO_SLOGAN="Café de especialidad, heladería y pet friendly · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=cafe DEMO_FIJO=1 DEMO_CAPA=gastro \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/cafeteria/index.html" | tail -1
 exit 0; fi
 # V27.81 · Salud y Estética desde la fuente única: núcleo de Almacén RAVE + capa fuente/modulos/capas/salud (motor de turnos:
