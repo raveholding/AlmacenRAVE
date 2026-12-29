@@ -55,7 +55,7 @@ const ivaIt=pid=>{const p=prod(pid);return p&&p.iva!=null&&[0,10.5,21,27].includ
 function commitSale(method,arca,channel,lines,opts){
  opts=opts||{};
  const sess=openSess();if(!sess)return{err:'No hay caja abierta.'};lines=lines||pos.lines;if(!lines.length)return{err:'La operación está vacía.'};
- for(const l of lines){const p=prod(l.pid);if(!p||!p.active)return{err:'Producto no disponible.'};if(isKit(p)&&kitComps(p).length!==p.kit.length)return{err:'Al combo «'+p.name+'» le falta un artículo que ya no existe: revisalo en Inventario.'};if(isKit(p)&&!Number.isInteger(l.qty))return{err:'Los combos se venden por unidad entera.'};}
+ for(const l of lines){const p=prod(l.pid);if(!p||!p.active)return{err:'Producto no disponible.'};if(isKit(p)&&kitComps(p).length!==p.kit.length)return{err:'Al combo «'+p.name+'» le falta un artículo que ya no existe: revisalo en Inventario.'};if(isKit(p)&&!Number.isInteger(l.qty)&&!l.part)return{err:'Los combos se venden por unidad entera.'};}
  /* V26.14: los combos se abren en sus artículos: se descuenta cada uno (nunca el combo) */
  const need=kitNeed(lines);
  for(const pid in need){const p=prod(pid);if(!p)return{err:'Producto no disponible.'};if(!canOver(p)&&need[pid]>p.stock+1e-9)return{err:'Sin stock suficiente de '+p.name+' (hay '+p.stock+'). Este producto exige stock.'};}

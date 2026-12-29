@@ -1,0 +1,14 @@
+/* ===== V29.34 · Gastronomía y Cafetería: dividir la cuenta de una mesa o de un pedido sin mesa (mostrador, barra, retiro) =====
+   Usa el motor común DIV (p88). Lo cobrado queda en la visita de la mesa (session.split) o en el pedido (split). */
+(function(){if(typeof isGastroBuild!=='function'||!isGastroBuild()||!window.DIV)return;
+window.dpCuenta=(t,o)=>{const L=t?dpSessOrders(t).filter(x=>!x.paid):o&&!o.paid?[o]:[],h=t?t.session:o;return{label:t?t.label:dpOrigin(o)+' #'+o.n,guests:t&&t.session?t.session.guests:2,lines:()=>dpLines(L),st:c=>h?h.split||(c?h.split={}:null):null,
+ manda:(l,tx)=>{pos.lines=l;pos.sel=l.length-1;pos.dpSrc={t:t?t.id:'',sess:t&&t.session?t.session.id:'',orders:L.map(x=>x.id),o:t?'':o.id,part:1,label:(t?t.label:dpOrigin(o))+' · '+tx};audit('MESA_A_COBRO',pos.dpSrc.label+' · '+money(DIV.suma(l)));go('vender');setTimeout(()=>{try{posCart();A.cobrar();}catch(e){}},180);}};};
+window.dpFalta=t=>{const c=dpCuenta(t);return DIV.parts(c).length?DIV.falta(c):null;};
+A.dpDividir=(el,op)=>{if(!dpCan('sell'))return toast('Cobrar lo hace caja (o administración).',1);const t=el.dataset.t?dpT(el.dataset.t):null,o=el.dataset.o?dpO(el.dataset.o):null;if(t&&!t.session||!t&&!o)return toast('No hay nada para cobrar.',1);
+ if(t&&dpSessOrders(t).some(x=>['pend_mozo','pend_caja'].includes(x.status)))return toast('Hay comandas sin confirmar en '+t.label+': confirmalas o cancelalas antes de cobrar.',1);return DIV.abrir(dpCuenta(t,o),op);};
+/* asistente: «dividí la mesa 4 entre 3» · «¿cuánto paga cada uno en la mesa 4 si son 3?» */
+if(typeof asisReg==='function'){const N=q=>(typeof VOZ!=='undefined'?VOZ.num(q):dpNorm(q)).replace(/ , /g,' ').trim();
+ asisReg({id:'gastro.dividir',desc:'Dividir la cuenta de una mesa',example:'dividí la mesa 4 entre 3',perm:'sell',match:raw=>{const t=N(raw);if(!/\b(?:divid\w*|separ\w*|part\w* la cuenta)\b|\bcada uno\b/.test(t)||!/\b(?:mesa|barra|banqueta|exterior) \d+/.test(t))return null;const r=t.replace(/\b(?:mesa|barra|banqueta|exterior) \d+/,''),m=r.match(/\b(?:entre|en|para|son|somos)\s+(\d+)\b/)||r.match(/\b(\d+)\s+(?:partes|personas|pagan)\b/);return{t,n:m?Math.max(2,Math.min(30,+m[1])):0};},
+  run:p=>{const t=dpFindTable(p.t);if(!t)return{state:'rechazado',msg:'No encontré esa mesa.'};if(!t.session)return{state:'ejecutado',msg:t.label+' está libre.'};const c=dpCuenta(t),f=DIV.falta(c);if(!f)return{state:'ejecutado',msg:t.label+' no tiene nada para cobrar.'};const n=p.n||t.session.guests||2;setTimeout(()=>A.dpDividir({dataset:{t:t.id}},{n}),50);return{state:'ejecutado',msg:t.label+': faltan '+money(f)+'. Entre '+n+', cada uno paga '+money(Math.round(f/n/100)*100)+'.'};}});
+ const _i=assistInterpret;assistInterpret=function(raw){if(asisOn()&&!(AS.pending&&AS.pending.type==='confirm')){const a=ACTIONS.get('gastro.dividir'),m=a.match(raw);if(m)return{act:a,params:m,text:raw};}return _i.apply(this,arguments);};}
+})();

@@ -122,9 +122,13 @@ A.dpCobrar=el=>{if(!dpCan('sell'))return toast('Cobrar lo hace caja (o administr
  const os=t?dpSessOrders(t).filter(x=>!x.paid):o?[o]:[];if(!os.length)return toast('No hay nada para cobrar.',1);
  if(os.some(x=>['pend_mozo','pend_caja'].includes(x.status))&&t)return toast('Hay comandas sin confirmar en '+t.label+': confirmalas o cancelalas antes de cobrar.',1);
  if(pos.lines.length&&!pos.dpSrc)return toast('Hay una venta en curso en Vender: terminala o borrala primero.',1);
+ const cta=window.DIV&&typeof dpCuenta==='function'?dpCuenta(t,o):null,div=cta&&DIV.parts(cta).length; /* V29.34: si ya pagaron una parte, se cobra lo que falta */
+ if(div&&!DIV.resto(cta).length){const D=DIV.parts(cta).pop();os.forEach(x=>{x.paid=true;x.saleId=D.sale;});if(t)t.session=null;dpCommit();return toast('La cuenta ya estaba completa: quedó cerrada.');}
+ if(div)return cta.manda(DIV.resto(cta).map(l=>Number.isInteger(l.qty)?l:Object.assign(l,{part:1})),'lo que falta');
  pos.lines=dpLines(os);pos.sel=pos.lines.length-1;pos.dpSrc={t:t?t.id:'',sess:t&&t.session?t.session.id:'',orders:os.map(x=>x.id),label:t?t.label:dpOrigin(o)};
  audit('MESA_A_COBRO',pos.dpSrc.label+' · '+money(os.reduce((a,x)=>a+dpOrderTot(x),0)));go('vender');setTimeout(()=>{try{if(typeof posCart==='function')posCart();A.cobrar();}catch(e){}},180);};
-if(isGastroBuild()){const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.dpSrc&&lines===pos.lines?pos.dpSrc:null;const r=_cs.apply(this,arguments);
+if(isGastroBuild()){const _cs=commitSale;commitSale=function(method,arca,channel,lines,opts){const src=pos.dpSrc&&lines===pos.lines?pos.dpSrc:null,fo=src&&src.part?DIV.foto():null;const r=_cs.apply(this,arguments);
+ if(src&&src.part&&r&&!r.err){const t=src.t?dpT(src.t):null,o=src.o?dpO(src.o):null;if((!t||t.session&&t.session.id===src.sess)&&(t||o)){const f=DIV.anota(dpCuenta(t,o),r.sale,fo);if(!f){r.sale.dpRef=src.label;pos.dpSrc=null;dpCommit(true);if(f===false)DIV.sigue(()=>A.dpDividir({dataset:t?{t:t.id}:{o:o.id}}));return r;}}}
  if(src&&r&&!r.err){const D=G();src.orders.forEach(id=>{const o=dpO(id);if(o){o.paid=true;o.saleId=r.sale.id;if(o.status!=='cancelado'&&o.status!=='entregado'&&!o.tableId)dpLog(o,'entregado','Caja');}});
   if(src.t){const t=dpT(src.t);if(t&&t.session&&t.session.id===src.sess){audit('MESA_CERRADA',t.label+' · venta '+r.sale.n);t.session=null;delete D.carts[t.id];}}
   r.sale.dpRef=src.label;pos.dpSrc=null;dpCommit(true);}
