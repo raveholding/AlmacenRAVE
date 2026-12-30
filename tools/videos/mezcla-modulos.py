@@ -27,6 +27,8 @@ for k in sys.argv[1:] or T0:
         if j%2==0:pon(golpe,a,.17)
         pon(tic,a+b/2,.05,.3 if j%2 else -.3);f=A[int(a/(4*b))%4];z=T(.35);pon(np.sin(2*np.pi*f[(j*3)%4]*2*z)*np.exp(-z*9)*np.minimum(1,z/.005),a,.030,.4 if j%2 else -.4);a+=b;j+=1
     for c in C:pon(sw(),max(0,c-.2),.10)
+    if k=='cobros': # el aviso de la transferencia aprobada
+        for d,f in((0,1047),(.15,1319),(.3,1568)):pon(ding(f),C[0]+(C[1]-C[0])*.58+.1+d,.09)
     for i,f in enumerate((523,659,784,1046)):pon(ding(f),fin+.35+i*.05,.045)
     e=np.sqrt(np.maximum(0,fil(voz**2,4,'lp',1)));du=1-.5*np.clip(e/.05,0,1)
     m=fx*du[:,None]*1.5+voz[:,None]*1.5;m*=np.minimum(1,(30-t)/.7)[:,None];m*=.84/np.abs(m).max();sf.write(f'/tmp/tts/mz_{k}.wav',m,sr);print(k,'ok')
