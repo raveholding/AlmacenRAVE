@@ -2,6 +2,7 @@
    Muelas de juicio, implante y hueso: hechos por nosotros. Es un modelo general para explicar: no es la boca del paciente ni sirve para diagnosticar. */
 import * as T from 'three';
 import {IDX,BIN} from './datos.js';
+import * as SC from './escaneo.js';
 const COL={c:0xb50d14,r:0x1d4fd8,i:0xf59e0b,h:0x16a34a},CARAS=['O','V','L','M','D'];
 const ALTO={1:[0,10.2,8.8,9.8,8.4,8,7.4,7,6.6],0:[0,8.6,9,10.4,8.6,8.2,7.6,7.2,6.8]};
 const lerp=(a,b,t)=>a+(b-a)*t,sat=x=>Math.max(0,Math.min(1,x)),suave=x=>{x=sat(x);return x*x*(3-2*x);},tramo=(t,a,b)=>suave((t-a)/(b-a));
@@ -70,6 +71,16 @@ function recorte(g,lim){const s=g.toNonIndexed(),p=s.attributes.position,o=[];co
 function bloque(){const G=new T.Group(),f=(r0,r1,y0,y1,c,ci,a)=>{const m=conCorte(new T.MeshStandardMaterial({color:c,roughness:a||.75}),ci,!a);const P=[[0,y0]];P.push([r0-.6,y0],[r0,y0+.6],[r1,y1-.6],[r1-.6,y1],[0,y1]);const g=torno(P,72);g.scale(1.12,1,1.3);return new T.Mesh(g,m);};
  const hu=f(8.2,7.8,-14.5,-.05,0xe9d3ac,0xdcb98a);const en=f(8.0,7.1,0,2.4,0xd9777f,0xb9525d,.4);G.add(hu,en);return G;}
 
+/* escaneo de ejemplo para la demo: sale del modelo, con un diente que falta y otros corridos (no es de una persona) */
+function escaneoEjemplo(){const L=leer(),o={};for(const[a,q,e]of[['sup','1','gs'],['inf','4','gi']]){const P=[],C=[],I=[];const suma=(g,fn,col,id)=>{const n=P.length/3,pr=fn(g);for(let j=0;j<g.p.length/4;j++){const v=[g.p[j*4],g.p[j*4+1],g.p[j*4+2]];pr(v);const s=.55+.45*Math.min(1,g.p[j*4+3]*1.3),z=.03*Math.sin(v[0]*7.1+v[2]*5.3);P.push(v[0]+z,v[1],v[2]+z);col.forEach(x=>C.push(x*s));}for(let j=0;j<g.i.length;j+=3){const t=[g.i[j],g.i[j+1],g.i[j+2]];if(id&&t.every(k=>P[(n+k)*3+1]*(a==='sup'?1:-1)>9.5))continue;if(!id&&t.every(k=>Math.abs(P[(n+k)*3+1]-lim)<.06))continue;I.push(n+t[0],n+t[1],n+t[2]);}};
+  const lim=a==='sup'?17:-14;suma(L[e],()=>v=>{v[1]=a==='sup'?Math.min(lim,v[1]):Math.max(lim,v[1]);},[.62,.2,.2]);for(let n=1;n<=7;n++)for(const d of[0,1]){const pz=(q==='1'?(d?2:1):(d?3:4))*10+n;if(pz===36)continue;const g=d?espejo(L[q+n]):L[q+n];let cx=0,cz=0,m=g.p.length/4;for(let j=0;j<g.p.length;j+=4){cx+=g.p[j]/m;cz+=g.p[j+2]/m;}const w={11:.22,21:-.1,12:-.3,41:.5,42:-.35,31:-.28,43:.2}[pz]||0,dz={12:-1.1,41:.9,31:-.7}[pz]||0,co=Math.cos(w),se=Math.sin(w);suma(g,()=>v=>{const x=v[0]-cx,z=v[2]-cz;v[0]=cx+co*x+se*z;v[2]=cz-se*x+co*z+dz;v[1]=Math.max(-10.5,Math.min(10.5,v[1]));},[.82,.74,.56],1);}
+  o[a]=SC.guardar({p:Float32Array.from(P),i:Uint32Array.from(I),c:Uint8Array.from(C,x=>Math.min(255,x*255))});}
+ return{m:o,t:{e:[[1,0,0],[0,1,0],[0,0,1]],o:[0,0,0]}};}
+/* archivos del escáner → mallas livianas y su acomodo. prev: lo que ya estaba cargado (la otra arcada usa las mismas coordenadas) */
+async function importar(files,arc,prev){const N={},L=[...files];for(const f of L){let a=(L.length>1&&SC.arcada(f.name))||arc||SC.arcada(f.name)||'sup';if(N[a])a=a==='sup'?'inf':'sup';const b=await SC.abrir(f);await new Promise(r=>setTimeout(r,20));N[a]=SC.guardar(SC.alivianar(b,110000));N[a].n=f.name;}
+ const m=Object.assign({},prev&&prev.m,N),dos=N.sup&&N.inf,t=prev&&prev.t&&!dos&&Object.keys(prev.m).some(k=>!N[k])?prev.t:SC.acomodar(Object.fromEntries(Object.entries(m).map(([k,x])=>[k,SC.leerMalla(x)])));return{m,t};}
+export const escaneo={importar,ejemplo:escaneoEjemplo,girar:SC.girar,arcada:SC.arcada,_:SC};
+
 /* ---------- escena ---------- */
 export function crear(el,op={}){
  const lento=(navigator.hardwareConcurrency||8)<=4&&/Android/i.test(navigator.userAgent);
@@ -91,6 +102,10 @@ export function crear(el,op={}){
  const st={ab:0,abO:op.abierta??.35,enc:1,encO:1,sel:'',modo:'boca',az:0,azO:0,el:.06,elO:.06,di:190,diO:190,c:new T.Vector3(0,-1,0),cO:new T.Vector3(0,-1,0),t:0,tO:0,jug:false,vel:1,gira:op.gira!==false,odo:{},imp:{},vivo:true,sucio:true,zoom:1};
  const VISTA={frente:[0,.06,190],derecha:[-1.25,.05,185],izquierda:[1.25,.05,185],arriba:[0,-1.25,172],abajo:[0,1.3,165]};
 
+ /* boca del paciente (escaneo) */
+ const pac=new T.Group(),pS=new T.Group(),pI=new T.Group();pac.add(pS,pI);pac.visible=false;E.add(pac);pI.position.copy(EJE);let hayE=false;
+ function escan(d){for(const g of[pS,pI])while(g.children.length){const c=g.children[0];c.geometry.dispose();c.material.dispose();g.remove(c);}hayE=!!(d&&d.m&&(d.m.sup||d.m.inf));if(hayE)for(const[k,g]of[['sup',pS],['inf',pI]])if(d.m[k]){const m=new T.Mesh(SC.geoMalla(d.m[k],d.t),new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.48,clearcoat:.3,clearcoatRoughness:.35,side:T.DoubleSide,envMapIntensity:.62}));if(g===pI)m.position.sub(EJE);g.add(m);}st.sucio=true;}
+
  /* implante de cerca */
  let IM=null,BL=bloque(),plano=new T.Plane(new T.Vector3(0,0,-1),.02);
  function armarCerca(id){while(cerca.children.length)cerca.remove(cerca.children[0]);const m=P[id];IM=implante(m.geometry,m.userData.info,m.userData.sup);cerca.add(IM,BL);corte(st.corte!==false);}
@@ -104,9 +119,9 @@ export function crear(el,op={}){
    const h=o.t==='ext'?[.55,.01,.015,.66]:o.t==='cor'?[1,.86,.55,.38]:[0,0,0,0];u.uH.value.set(...h);const im=o.t==='imp';impBoca(id,im);P[id].visible=!(o.t==='aus'||im);}st.sucio=true;}
 
  function mundo(id){const m=P[id],f=m.userData.info;return m.localToWorld(new T.Vector3(f.cx,(f.punta+f.borde)/2,f.cz));}
- function foco(id){st.sel=id||'';if(id){sup.visible=inf.visible=true;}for(const k in P)P[k].material.userData.u.uS.value=k===id?1:0;if(id){boca.updateMatrixWorld(true);const f=P[id].userData.info,n=+id[1];st.cO.copy(mundo(id)).multiplyScalar(.82);st.azO=Math.atan2(f.fuera[0],f.fuera[1])*(n>5?.86:.95);st.elO=P[id].userData.sup?-.16:.36;st.diO=92;st.gira=false;}st.sucio=true;}
- function vista(k){const v=VISTA[k]||VISTA.frente;[st.azO,st.elO,st.diO]=v;st.cO.set(0,k==='arriba'?8:k==='abajo'?-10:-1,k==='arriba'||k==='abajo'?-4:0);sup.visible=k!=='abajo';inf.visible=k!=='arriba';st.vista=k;st.zoom=1;st.gira=false;for(const q in P)P[q].material.userData.u.uS.value=0;st.sel='';st.sucio=true;}
- function modo(k,id){st.modo=k;if(k==='implante'){armarCerca(id||st.sel||'36');cerca.visible=true;boca.visible=false;st.azO=.3;st.az=.9;st.elO=.1;st.el=.32;st.zoom=1;st.t=st.tO=0;}else{cerca.visible=false;boca.visible=true;st.jug=false;}st.sucio=true;}
+ function foco(id){st.sel=id||'';if(id){sup.visible=inf.visible=true;st.vista='';}for(const k in P)P[k].material.userData.u.uS.value=k===id?1:0;if(id){boca.updateMatrixWorld(true);const f=P[id].userData.info,n=+id[1];st.cO.copy(mundo(id)).multiplyScalar(.82);st.azO=Math.atan2(f.fuera[0],f.fuera[1])*(n>5?.86:.95);st.elO=P[id].userData.sup?-.16:.36;st.diO=92;st.gira=false;}st.sucio=true;}
+ function vista(k){const v=VISTA[k]||VISTA.frente;[st.azO,st.elO,st.diO]=v;st.cO.set(0,k==='arriba'?8:k==='abajo'?-10:-1,k==='arriba'||k==='abajo'?-4:0);sup.visible=pS.visible=k!=='abajo';inf.visible=pI.visible=k!=='arriba';st.vista=k;st.zoom=1;st.gira=false;for(const q in P)P[q].material.userData.u.uS.value=0;st.sel='';st.sucio=true;}
+ function modo(k,id){st.modo=k;pac.visible=k==='paciente';if(k==='paciente'){cerca.visible=boca.visible=false;st.jug=false;foco('');vista('frente');return;}if(k==='implante'){st.imId=id||st.sel||'36';armarCerca(st.imId);cerca.visible=true;boca.visible=false;st.azO=.3;st.az=.9;st.elO=.1;st.el=.32;st.zoom=1;st.t=st.tO=0;}else{cerca.visible=false;boca.visible=true;st.jug=false;}st.sucio=true;}
 
  /* control propio: arrastrar gira, pellizco o rueda acerca, toque elige */
  const pt=new Map();let mov=0,pz=0;const cv=r.domElement;
@@ -124,10 +139,13 @@ export function crear(el,op={}){
   if(st.jug){st.t=Math.min(1,st.t+dt/9*st.vel);if(st.t>=1){st.jug=false;}op.alAvanzar&&op.alAvanzar(st.t,st.jug);}
   const d=[st.ab-st.abO,st.enc-st.encO,st.az-st.azO,st.el-st.elO,(st.di-st.diO)/100,st.c.distanceTo(st.cO)/50];const quieta=!st.sucio&&!st.jug&&d.every(x=>Math.abs(x)<.0008);if(quieta&&t-ult<400)return;ult=t;st.sucio=false;
   st.ab=lerp(st.ab,st.abO,k);st.enc=lerp(st.enc,st.encO,k);st.az=lerp(st.az,st.azO,k);st.el=lerp(st.el,st.elO,k);st.di=lerp(st.di,st.diO,k);st.c.lerp(st.cO,k);
-  inf.rotation.x=.02+st.ab*.42;mE.opacity=st.enc;if(st.rz!==st.enc){st.rz=st.enc;for(const k in P)P[k].material.userData.u.uR.value=st.enc;}mE.depthWrite=st.enc>.9;const fw=Math.max(1,1.2/cam.aspect);let D=st.di*fw/st.zoom,C=st.c;
+  inf.rotation.x=.02+st.ab*.42;pI.rotation.x=st.ab*.42;mE.opacity=st.enc;if(st.rz!==st.enc){st.rz=st.enc;for(const k in P)P[k].material.userData.u.uR.value=st.enc;}mE.depthWrite=st.enc>.9;const fw=Math.max(1,1.2/cam.aspect);let D=st.di*fw/st.zoom,C=st.c;
   if(st.modo==='implante'&&IM){const R=IM.userData.R,pr=pose(st.t,R,1);const z=tramo(st.t,.02,.62),y=lerp(12.5,-2.4,z)-tramo(st.t,.8,1)*.6;C=new T.Vector3(0,y,0);D=lerp(134,66,z)*Math.max(1,.8/cam.aspect)/st.zoom;st.paso=st.t<.37?0:st.t<.53?1:st.t<.82?2:3;st.vueltas=pr[2]*5;}
   cam.position.set(C.x+Math.sin(st.az)*Math.cos(st.el)*D,C.y+Math.sin(st.el)*D,C.z+Math.cos(st.az)*Math.cos(st.el)*D);cam.lookAt(C);r.render(E,cam);}
  requestAnimationFrame(cuadro);pintar(op.odo||{});
- return{pintar,foco,vista,modo,corte,acercar,abrir:v=>{st.abO=v;st.sucio=true;},encia:v=>{st.encO=v;st.sucio=true;},jugar:on=>{if(on&&st.t>=1)st.t=0;st.jug=on;st.sucio=true;},ir:t=>{st.t=t;st.jug=false;st.sucio=true;},estado:st,piezas:P,foto:()=>{r.render(E,cam);return cv.toDataURL('image/jpeg',.9);},
+ /* pantalla del paciente: copia lo que muestra la del profesional */
+ const resumen=()=>({modo:st.modo,sel:st.sel,vista:st.vista||'',az:st.azO,el:st.elO,di:st.diO,c:st.cO.toArray(),ab:st.abO,enc:st.encO,zoom:st.zoom,odo:JSON.stringify(st.odo),im:st.imId||'',corte:st.corte!==false,t:st.t,jug:st.jug});let sg={};
+ function seguir(o){st.gira=false;if(o.odo!==sg.odo)pintar(JSON.parse(o.odo));if(o.modo!==sg.modo||(o.modo==='implante'&&o.im!==sg.im))modo(o.modo,o.im);if(o.corte!==sg.corte&&o.modo==='implante')corte(o.corte);if(o.sel!==st.sel)for(const k in P)P[k].material.userData.u.uS.value=k===o.sel?1:0;st.sel=o.sel;sup.visible=pS.visible=o.vista!=='abajo';inf.visible=pI.visible=o.vista!=='arriba';st.azO=o.az;st.elO=o.el;st.diO=o.di;st.cO.fromArray(o.c);st.abO=o.ab;st.encO=o.enc;st.zoom=o.zoom;st.jug=o.jug;if(Math.abs(o.t-st.t)>(o.jug?.06:.0005))st.t=o.t;st.sucio=true;sg=o;}
+ return{resumen,seguir,escaneo:escan,hayEscaneo:()=>hayE,pintar,foco,vista,modo,corte,acercar,abrir:v=>{st.abO=v;st.sucio=true;},encia:v=>{st.encO=v;st.sucio=true;},jugar:on=>{if(on&&st.t>=1)st.t=0;st.jug=on;st.sucio=true;},ir:t=>{st.t=t;st.jug=false;st.sucio=true;},estado:st,piezas:P,foto:()=>{r.render(E,cam);return cv.toDataURL('image/jpeg',.9);},
   cerrar(){st.vivo=false;ro.disconnect();E.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose&&o.material.dispose();});r.dispose();r.forceContextLoss&&r.forceContextLoss();cv.remove();}};
 }

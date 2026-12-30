@@ -215,6 +215,7 @@ function hceOpen(cid,tab){ensureMed();const c=custOf(cid);if(!c)return;const h=h
   if(a==='res'){const d=h.docs.find(x=>x.id===b.dataset.id);if(d){d.pend=false;audit('HCE_RESULTADO',nm(c)+' · '+d.txt);save();hceOpen(cid);}}
   if(a==='cons'){h.cons.push({d:td(),txt:RK()==='odonto'?'Consentimiento para tratamiento odontológico':'Consentimiento informado y uso de datos de salud (Ley 26.529)'});audit('HCE_CONSENTIMIENTO',nm(c));save();hceOpen(cid);}
   if(a==='odoMode'){window._odm=b.dataset.m;$$('[data-hc=odoMode]',w).forEach(x=>x.classList.toggle('gold',x===b));}
+  if(a==='b3'){MDB3.modal(cid);}
   if(a==='odoPlan'){odoPlan(c,h);}});
  w.addEventListener('click',e=>{const f=e.target.closest('[data-pz]');if(!f)return;odoClick(h,f.dataset.pz,f.dataset.f,w);save();});
  const fi=w.querySelector('#ad-f');if(fi)fi.addEventListener('change',()=>{const fl=fi.files&&fi.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(1600,im.width),hh=Math.round(im.height*W/im.width);const cv=document.createElement('canvas');cv.width=W;cv.height=hh;cv.getContext('2d').drawImage(im,0,0,W,hh);h.adj=h.adj.concat([{d:td(),n:val('ad-n').trim()||fl.name,u:cv.toDataURL('image/jpeg',.8)}]).slice(-8);audit('HCE_ADJUNTO',nm(c));save();hceOpen(cid);};im.src=rd.result;};rd.readAsDataURL(fl);});}
@@ -241,7 +242,7 @@ function odoHTML(h){const s=34,g=6;const U=[18,17,16,15,14,13,12,11,21,22,23,24,
 function odoPie(h,svg){const m=window._odm||'c';const btn=(k,l)=>`<button type="button" class="btn sm ${m===k?'gold':''}" data-hc="odoMode" data-m="${k}">${l}</button>`;
  const ind=Object.keys(h.odo).filter(pz=>Object.values(h.odo[pz].f).includes('i')||h.odo[pz].t==='ext').length;
  return`<p class="sm mut">Elegí qué marcar y tocá la cara de la pieza (o el número para la pieza entera). Rojo y azul son preexistencias; naranja, lo indicado; verde, lo realizado.</p><div class="row" style="gap:.3rem;flex-wrap:wrap;margin-bottom:.4rem">${btn('c','🔴 Caries')}${btn('r','🔵 Restauración')}${btn('i','🟠 Indicada')}${btn('h','🟢 Realizada')}${btn('aus','✖ Ausente')}${btn('ext','✖ Extracción indicada')}${btn('x','Borrar')}</div>${svg}
- <div class="row" style="gap:.4rem;align-items:center;margin-top:.4rem"><span class="sm">${ind} pieza(s) con prestaciones indicadas</span><button type="button" class="btn sm gold" data-hc="odoPlan" ${ind?'':'disabled'}>Pasar lo indicado al plan y presupuesto</button></div>`;}
+ <div class="row" style="gap:.4rem;align-items:center;margin-top:.4rem"><span class="sm">${ind} pieza(s) con prestaciones indicadas</span><button type="button" class="btn sm gold" data-hc="odoPlan" ${ind?'':'disabled'}>Pasar lo indicado al plan y presupuesto</button>${window.MDB3?'<button type="button" class="btn sm" data-hc="b3">🦷 Ver en 3D</button>':''}</div>`;}
 function odoClick(h,pz,f,w){const m=window._odm||'c';const o=h.odo[pz]=h.odo[pz]||{f:{},t:''};
  if(f==='T'||m==='aus'||m==='ext'){o.t=m==='aus'||m==='ext'?(o.t===m?'':m):m==='x'?'':o.t;if(m==='x')o.f={};}else{if(m==='x')delete o.f[f];else o.f[f]=m;}
  audit('ODONTOGRAMA','pieza '+pz+(f!=='T'?' cara '+f:'')+' · '+m);const c=Object.keys(H()).find(k=>H()[k]===h);if(c)hceOpen(c,'odo');}

@@ -92,6 +92,9 @@ if [ "$2" = "medicina" ]; then mk medicina
 KINI_LOGO="$H/medicina.svg" KINI_LOGO_TICKET="$H/medicina-ticket.svg" KINI_C1='#242220' KINI_C2='#0e7490' KINI_C3='#0b5f76' DEMO_ID=vb-demo.medicina PUBLIC_URL=https://raveholding.github.io/vb-demo.medicina/ \
  DEMO_NOMBRE="Centro Médico Demo" DEMO_SLOGAN="Consultorios médicos, odontológicos y centros multiprofesionales · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=salud DEMO_RUBRO=medicina DEMO_FIJO=1 DEMO_CAPA=salud,medicina \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/medicina/index.html" | tail -1
+# Boca 3D (Odontología): motor aparte, se baja al abrirlo. La página lo carga de su mismo sitio (script-src 'self').
+cp "$H/../../fuente/modulos/capas/medicina/archivos/boca3d.js" "$OUT/medicina/boca3d.js"
+sed -i "s/script-src 'unsafe-inline';/script-src 'self' 'unsafe-inline';/" "$OUT/medicina/index.html"
 exit 0; fi
 # V27.82 · Taller mecánico + lubricentro y Servicio técnico desde la fuente única: núcleo + capa servicios (órdenes de trabajo,
 # presupuestos aprobados por el cliente, estados con aviso por WhatsApp, seguimiento web por número de orden, repuestos con stock,
