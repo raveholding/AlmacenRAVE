@@ -1,10 +1,10 @@
 /* Funciones nuevas de Vincular Business 1.0 · conexión con el sistema de la ONG.
-   Se activan en las copias armadas con build_cliente.py (Medicinal Terps). En Cannabismática quedan apagadas hasta que el dueño lo pida
-   (para encenderlas ahí: CM.db.cfg.vbx = {} o quitar la condición de abajo).
+   Encendidas en Cannabismática y en las copias armadas con build_cliente.py (Medicinal Terps): las ONG van siempre iguales (2026-12-30).
+   Cada una se apaga en Módulos (CM.db.cfg.vbx).
    Los recordatorios son TAREAS con fecha (colección «tareas», la de siempre): sin SQL nuevo. No cambia ningún dato anterior. */
 (function (g) {
 'use strict';
-var CM = g.CM, d = document; if (!CM || !g.VBExtra || !CM.dispensaST || !(g.VB_CLIENTE || CM.vbxPrueba)) return;
+var CM = g.CM, d = document; if (!CM || !g.VBExtra || !CM.dispensaST) return;
 var VBV = '1.0', esc = CM.esc, can = function (m, n) { return !CM.can || CM.can(m, n); }, ap = function (m) { return !!(CM.modApagado && CM.modApagado(m)); }, ve = function (m, n) { return !ap(m) && can(m, n || 'ver'); };
 var on = function (k) { var c = CM.db && CM.db.cfg && CM.db.cfg.vbx; return !(c && c[k] === false); };
 var nom = function (dni) { var p = CM.paciente(dni); return p ? String(p.nombre).replace(/\s*\((ficticio|ficticia|ejemplo)\)/i, '') : 'Paciente'; }, un = function (u) { return u === 'g' ? 'Gr.' : u === 'u' ? 'Und.' : u || ''; }, hh = function (ts) { var x = new Date(ts); return isNaN(x) ? '' : String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
