@@ -1,0 +1,1 @@
+/tmp/t3/node_modules/.bin/esbuild src/boca3d.js --bundle --minify --format=iife --global-name=BOCA3D --target=es2020 --charset=utf8 --legal-comments=none --outfile=boca3d.js --banner:js='/* Boca 3D · Vincular Business · dientes y encías: BodyParts3D, © The Database Center for Life Science, CC BY 4.0, adaptados · motor: three.js (MIT) */'
