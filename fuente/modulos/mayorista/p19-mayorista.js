@@ -41,7 +41,7 @@ if(typeof pushAll==='function'){const _pa=pushAll;pushAll=async function(){if(!v
 
 /* ---------- utilidades ---------- */
 const vbArr=k=>S[k]||(S[k]=[]);
-const vbSeq=(k,pre,w)=>{S[k]=(S[k]||0)+1;return pre+String(S[k]).padStart(w||5,'0');};
+let vbSeq=(k,pre,w)=>{S[k]=(S[k]||0)+1;return pre+String(S[k]).padStart(w||5,'0');};
 const VB_OPEN=['pendiente','armado','parcial'];
 function vbLinePrice(p,qty,cust){if(typeof priceResolve==='function'&&typeof wsOn==='function'&&wsOn()){const r=priceResolve(p,qty,{cust,chan:'mayorista'});return{amt:r.amt!==undefined?r.amt:Math.round(r.price*qty),price:r.price,why:r.why,tr:r.tr,rule:r.rule,lst:r.list};}
  return{amt:Math.round(p.price*qty),price:p.price,why:'precio de venta'};}

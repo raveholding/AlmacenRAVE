@@ -15,13 +15,16 @@ H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/cli}"; SOLO="$2"; R="$3"; M="
 export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1 LST=1 EXT=cheques,sorteos,dolar,remito-cai,zebra
 export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline
+# Con nube: NUBE_URL y NUBE_KEY (clave PUBLICABLE del proyecto) y elegir UN cliente. Nace sin ejemplos y con ingreso por correo y clave.
+if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un cliente"; exit 1; }; export DEMO_NUBE=1 SUPABASE_URL="$NUBE_URL" SUPABASE_KEY="$NUBE_KEY" MUESTRA=0 EJ=0; fi
 uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"
-  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" PUBLIC_URL="https://raveholding.github.io/$k/" \
+  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" RAVE_SLUG="${NUBE_SLUG:-$(echo "$4" | tr "A-Z " "a-z-")}" PUBLIC_URL="https://raveholding.github.io/$k/" \
     DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_MUESTRA="${MUESTRA:-1}" DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
     python3 build.py kini "$OUT/$k/index.html" | tail -1 )
   d="$OUT/$k"; T="$(mktemp -d)"
   python3 "$M/vb_post.py" "$d" >/dev/null
   cp "$M/vb_comercio.py" "$M/vb_comercio.js" "$T/"; cp "$H/$k-comercio-cfg.js" "$T/vb_comercio_cfg.js"; python3 "$T/vb_comercio.py" "$d/index.html" >/dev/null; rm -rf "$T"
+  if [ -n "$NUBE_URL" ]; then python3 "$H/nube-post.py" "$d/index.html"; elif [ "$k" = membranassalta ]; then python3 "$H/sin-demo.py" "$d/index.html"; fi
   python3 -c "import sys;p=sys.argv[1];s=open(p,encoding='utf8').read();s=s.replace('<title>'+sys.argv[2]+' · Demo</title>','<title>'+sys.argv[2]+' · Sistema</title>',1);open(p,'w',encoding='utf8').write(s)" "$d/index.html" "$4"
   if [ -n "$R" ] && [ -d "$R/$k/.git" ]; then cp "$d"/index.html "$d"/sw.js "$d"/app*.png "$d"/*.webmanifest "$R/$k/"; touch "$R/$k/.nojekyll"; fi
   echo "OK $k $(wc -c < "$d/index.html")"; }

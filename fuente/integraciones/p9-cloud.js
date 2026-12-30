@@ -398,9 +398,13 @@ function startTimers(){clearInterval(cl.timer);cl.timer=setInterval(()=>cloudSyn
  window.addEventListener('online',()=>cloudSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync();});
  const bump=()=>{cl.lastAct=Date.now();};['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,bump,{passive:true}));bump();
  clearInterval(cl.idle);cl.idle=setInterval(()=>{if(cl.ready&&Date.now()-cl.lastAct>30*60000)A.logout();},30000);}
+/* antes de la PRIMERA bajada: habilita las colecciones de los módulos (pedidos, depósitos, agenda…). Antes se habilitaban recién al subir y una
+   computadora nueva pasaba de largo lo que ya estaba guardado de esas colecciones. */
+async function colsNube(){let v;try{v=+(await rpc('vb_version',{}))||0;}catch(e){if(e.net)throw e;return;}
+ if(v>=30&&typeof vb30Enable==='function')vb30Enable();if(v>=31&&typeof vb31Enable==='function')vb31Enable();if(v>=34&&typeof vb34Enable==='function')vb34Enable();if(v>=36&&typeof vb36Enable==='function')vb36Enable();if(v>=38&&typeof vb38Enable==='function')vb38Enable();}
 async function cloudSync(force){if(!cl.ready||cl.busy||!CLOUD.on)return;cl.busy=true;cloudBadge();
  try{
-  if(!cl.cursor)await pullAll();
+  if(!cl.cursor){await colsNube();await pullAll();}
   await pushAll();await pullAll();
   cl.lastOk=Date.now();cl.lastErr='';cl.online=true;
   if(cl.rol==='admin')autoPublish();

@@ -253,6 +253,12 @@ function kiniBase(d){
   {id:'k-s2',caja:2,regId:'r2',regName:'Caja 2',branchId:'',openedBy:'Mostrador (ejemplo)',openedAt:t,opening:10000000,closedAt:0},
   {id:'k-sp',caja:3,regId:'rp',regName:'Caja principal',branchId:'',openedBy:'ADMIN',openedAt:t,opening:80000000,closedAt:0}];
  return d;}
+/* sistema real con nube: queda la configuración (categorías, sucursales, cajas, depósitos, permisos, tareas y textos) y se va TODO lo de ejemplo */
+function kiniLimpio(d){Object.keys(d).forEach(k=>{if(Array.isArray(d[k])&&!['rubros','branches','registers','puestos','tasks'].includes(k))d[k]=[];});
+ d.seq={};d.arqDraft={};d.tenant=Object.assign({},d.tenant,{cuit:'',iva:'',legal:d.tenant.name,ig:'',fb:''});if(/ejemplo/i.test(d.tenant.address||''))d.tenant.address='';if(/ejemplo/i.test(d.tenant.phone||''))d.tenant.phone='';
+ const m=d.menu;if(m){if(m.promo&&/ejemplo/i.test(JSON.stringify(m.promo)))m.promo={on:false,es:'',en:''};m.wifi={on:false,ssid:'',pass:'',example:false};m.social=[];}
+ d.loyalty=Object.assign({},d.loyalty,{reward:'',ledger:[],usedOtp:{}});
+ const c=d.cfg;if(c.wholesale){c.wholesale.example=false;c.wholesale.seeded=1;}['comboSeeded','kiniSeeded','distriSeeded','emptyStart'].forEach(k=>{c[k]=1;});c.disVacio=1;c.vbfTv0=1;return d;}
 /* historial de ejemplo de la distribuidora (reemplaza al del almacén): ventas minoristas y mayoristas por presentación,
    algunas a cuenta corriente de los comercios. Marcadas «demo»: no tocan stock ni caja. */
 function kiniExtras(){if(!isKiniBuild())return;
