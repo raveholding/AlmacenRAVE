@@ -16,7 +16,7 @@ const M={
  pitch:'Impermeabilización en **Urquiza 1111**; ferretería y construcción en **Parque La Vega**. Hacé tu pedido y te confirmamos stock y entrega por WhatsApp.',
  promo:'**Palet de membrana con precio especial** y cuenta corriente para clientes habituales (ejemplo).',
  levels:[{id:'c',name:'Caja'},{id:'p',name:'Palet'}],
- ben:[['📍','Dos sucursales','Urquiza 1111 y Parque La Vega'],['🧻','Por unidad y por palet','Precio por cantidad'],['🚚','Atención y distribución','En Salta Capital'],['💳','Cuenta corriente','Para clientes habituales']],
+ ben:[['📍','Dos sucursales','Urquiza 1111 y Parque La Vega'],['📦','Por unidad y por palet','Precio por cantidad'],['🚚','Atención y distribución','En Salta Capital'],['💳','Cuenta corriente','Para clientes habituales']],
  cats:[cat('m-asf','Membranas asfálticas','#334155'),cat('m-liq','Membranas líquidas','#0d9488'),cat('m-pin','Pinturas e impermeabilizantes','#2563eb'),
   cat('m-sel','Selladores y masillas','#7c3aed'),cat('m-imp','Imprimación','#92400e'),cat('m-acc','Accesorios y herramientas','#64748b')],
  /* [id, nombre, presentación, categoría, $ por unidad, stock, [[nivel, unidades, $ por unidad]]] */
