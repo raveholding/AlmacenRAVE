@@ -81,6 +81,9 @@ with sync_playwright() as p:
     a.wait_for_timeout(36000)  # más de 30 s: la computadora nueva no puede apoyarse en la relectura de lo reciente
     n=equipo('equipo nuevo');n.fill('#cl-em','dueno@prueba.test');n.fill('#cl-pw','Clave-Larga-Dueno');n.click('#cl-go');n.wait_for_selector('#panel:not([hidden])',timeout=20000);n.wait_for_timeout(3000);cola(n);chk(n.evaluate('[S.sordr.length,S.remitos.length,S.tdep.length].join()')=='2,1,1','y también pedidos, remitos y traslados viejos');chk(n.evaluate(q)=='85,62,23,190,50,140' and n.evaluate("custById('cli1').name")=='Corralón Real','una computadora nueva baja todo '+n.evaluate(q))
     p3=n.evaluate(ped);chk(p3 not in(p1,p2),f'y sigue la numeración {p3}')
+    # 8b · lista del proveedor con nube: 600 artículos llegan a los demás equipos
+    z=a.evaluate("()=>{const D=[];for(let i=0;i<600;i++)D.push(['P'+i,'Artículo de lista '+i,String(1000+i)]);const M={code:0,desc:1,cost:2,ean:-1,rub:-1},o={sup:'n:prov',supN:'Prov',iva:'0',desc:'',cur:'ars',pv:'margen',pct:40,rd:0,rub:'m-asf',nuevos:true};const r=LPROV.aplicar(LPROV.evaluar(D,M,o,false),o,new Set(),new Set(),'x.xlsx');return r.err||r.nu}");dos(a,sup)
+    chk(z==600 and sup.evaluate("[S.products.length,(S.products.find(p=>(p.cprov||[]).some(c=>c.c==='P599'))||{}).cost].join()")=='602,159900',f'la lista cargada llega a los otros equipos ({z})')
     # 9 · privacidad y permisos en el servidor
     d=sql("select string_agg(datos::text,' ') from public.registros where coleccion in ('clientes','pedv')");chk('Corralón Real' not in d and '__pii' in d,'los datos del cliente viajan cifrados')
     chk(prev.evaluate("can('config')||can('void')||can('view_cost')")==False and dep.evaluate("can('config')")==False,'preventista y depósito sin permisos de dueño')

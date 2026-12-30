@@ -1,0 +1,1 @@
+pdf.js 3.11.174 (Mozilla, Apache 2.0), sin modificar. Lee el texto de los PDF en el equipo (p101-lista-proveedor.js). Se usa con isEvalSupported:false y sólo getTextContent.

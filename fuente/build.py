@@ -331,6 +331,8 @@ if EX('p72-avisos.js') and (V=='cliente' or VB2 or 'p7f-mpaviso.js' in parts): p
 if 'p7f-mpaviso.js' in parts and EX('p73-transferencias.js'): parts.append('p73-transferencias.js')
 # V29.0 · Productos → «Recuperar fotos» (sólo con nube)
 if EX('p74-fotos.js') and V=='cliente': parts.append('p74-fotos.js')
+# 30/12/2026 · Cargar la lista del proveedor (Excel o PDF): Almacén RAVE, clientes con nube y donde se pida con LPR=1. El lector de PDF (pdf.js) va adentro, comprimido.
+LPR=EX('p101-lista-proveedor.js') and 'p17-gestion.js' in parts and (V=='cliente' or NUBE or os.environ.get('LPR')=='1') and os.environ.get('LPR')!='0'
 # V29.1 · Vender → «Consultar precio» sin pasar por el ticket
 if EX('p75-consulta.js') and (V=='cliente' or VB2): parts.append('p75-consulta.js')
 # V29.2 · producto vinculado con compras. Aprobado por el dueño el 27/12: también en las demos (NPC=0 lo apaga)
@@ -344,6 +346,8 @@ if (V=='cliente' or os.environ.get('PRD')=='1') and EX('p78-producto-rapido.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 if DEMO and VB2 and EX('p99-ejemplos.js') and os.environ.get('EJ')!='0': parts.append('p99-ejemplos.js')  # V29.42 · ejemplos de las funciones nuevas
+if LPR:
+    parts.append('p101-lista-proveedor.js');vbj+='const VB_PDFJS=[%s];\n'%','.join('"%s"'%base64.b64encode(open('assets/pdfjs/'+f,'rb').read()).decode() for f in ('pdf.worker.min.js.gz','pdf.min.js.gz'))
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

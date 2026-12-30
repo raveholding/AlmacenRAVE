@@ -87,7 +87,7 @@ reg('impex','Importar / Exportar','file','impex',()=>`<h1>Importar / Exportar to
  ()=>{$('#im-f').addEventListener('change',impLoad);},'Datos');
 A.impTpl=()=>{const e=val('im-e');if(IMP[e]&&IMP[e].tpl)return download('plantilla-'+e+'.csv',toCSV(IMP[e].tpl,[IMP[e].ej]),'text/csv;charset=utf-8');download('plantilla-'+e+'.csv',toCSV(TPL[e],e==='productos'?[['Ejemplo','Almacén',1500,1000,10,'und','779000000','no']]:[['Ejemplo',2500,'Mostrador','1234']]),'text/csv;charset=utf-8');};
 /* lector de .xlsx sin librerías: zip + XML (DecompressionStream del navegador) */
-async function xlsxRows(buf){
+async function xlsxRows(buf,hoja){
  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}
  if(e<0)throw new Error('El archivo no es un .xlsx válido.');
@@ -105,7 +105,7 @@ async function xlsxRows(buf){
  const xml=t=>new DOMParser().parseFromString(t,'application/xml');
  const wbT=await get('xl/workbook.xml');if(!wbT)throw new Error('El archivo no es un .xlsx válido.');
  let sheetPath='xl/worksheets/sheet1.xml';
- try{const wb=xml(wbT),sh=wb.getElementsByTagName('sheet')[0];const rid=sh&&(sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+ try{const wb=xml(wbT),sh=wb.getElementsByTagName('sheet')[+hoja||0];xlsxRows.hojas=Array.from(wb.getElementsByTagName('sheet')).map(x=>x.getAttribute('name')||'Hoja');const rid=sh&&(sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
   const relT=await get('xl/_rels/workbook.xml.rels');if(rid&&relT){for(const r of xml(relT).getElementsByTagName('Relationship')){if(r.getAttribute('Id')===rid){let t=r.getAttribute('Target')||'';t=t.replace(/^\//,'');sheetPath=t.startsWith('xl/')?t:'xl/'+t;}}}}catch(x){}
  const shT=await get(sheetPath);if(!shT)throw new Error('No se encontró la primera hoja del Excel.');
  const ss=[];const ssT=await get('xl/sharedStrings.xml');

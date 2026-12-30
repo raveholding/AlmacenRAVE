@@ -13,7 +13,7 @@ set -e
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/cli}"; SOLO="$2"; R="$3"; M="${VBM:-/home/claude/vb-demo-mostrador/tools}"
 # lo aprobado en las demos (29/12/2026), con lo de distribuidora: listas, cheques, dólares, remito R y Zebra
 export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1 LST=1 EXT=cheques,sorteos,dolar,remito-cai,zebra
-export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
+export LPR=1 RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline
 # Con nube: NUBE_URL y NUBE_KEY (clave PUBLICABLE del proyecto) y elegir UN cliente. Nace sin ejemplos y con ingreso por correo y clave.
 if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un cliente"; exit 1; }; export DEMO_NUBE=1 SUPABASE_URL="$NUBE_URL" SUPABASE_KEY="$NUBE_KEY" MUESTRA=0 EJ=0; fi
