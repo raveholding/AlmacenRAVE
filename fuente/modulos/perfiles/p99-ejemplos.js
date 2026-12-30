@@ -40,9 +40,9 @@ function produccion(I){if(!window.PROD||PROD.Rs().length||!SCREENS.produccion)re
  if(!O.length)return;save();O.slice(0,2).forEach((r,i)=>{if(!i&&PROD.need(r,r.rinde).every(x=>!x.falta)){const h=PROD.hacer(r,r.rinde,r.rinde,{costo:!(prod(r.pid).cost>0)});if(h.t)I.push(h.t.id);}const t=PROD.tarea(r,r.rinde*(i?3:2),Date.parse(k(i+1)+'T09:00:00-03:00'));I.push(t.id);});}
 function propinas(){if(typeof dpTips!=='function'||!SCREENS.dppropinas||dpTips().length)return;const E=(typeof dpMozosEj==='function'?dpMozosEj():(S.employees||[]).filter(e=>/moz|camar|sal[oó]n/i.test([e.role,e.puesto,e.cargo].join(' ')))).slice(0,3),X=E.length?E:(S.employees||[]).slice(0,3);if(!X.length)return;
  [[0,1,'Mesa 4',350000,1],[0,3,'Mesa 7',520000,0],[1,2,'Mesa 2',280000,1],[1,5,'Mesa 10',760000,0],[2,2,'Mesa 5',410000,1],[0,26,'Mesa 3',300000,1],[1,28,'Mesa 9',640000,1]].forEach(([e,h,mesa,amt,ef])=>{const m=X[e%X.length],ts=now()-h*36e5;dpTips().push({id:uid(),ts,mesa,mozo:m.id,amt,ef:!!ef,paid:ef?ts:0,sale:'',by:'Ejemplo'});});save();}
-function carga(){if(!user||!S||!S.cfg||!Array.isArray(S.products)||!S.products.length)return;const q=clave();if(S.cfg.ejNew===q)return;T(limpia);S.cfg.ejNew=q;const I=[];[cheques,sorteos,dolar,listas,produccion,propinas].forEach(f=>T(()=>f(I)));S.cfg.ejIds=I;save();}
+function carga(){if(!user||!S||!S.cfg||S.cfg.emptyStart||!Array.isArray(S.products)||!S.products.length)return;const q=clave();if(S.cfg.ejNew===q)return;T(limpia);S.cfg.ejNew=q;const I=[];[cheques,sorteos,dolar,listas,produccion,propinas].forEach(f=>T(()=>f(I)));S.cfg.ejIds=I;save();}
 window.VB_EJ={carga,clave};
 const _r=route;route=function(){T(carga);return _r.apply(this,arguments);};
 /* el ingreso no siempre pasa por route: se controla también solo */
-setInterval(()=>{if(!user||!S||!S.cfg||S.cfg.ejNew===clave())return;T(carga);if(['cheques','sorteos','dolar','listas','produccion','dppropinas','resumen'].includes(curScreen)&&!document.querySelector('#modal-root .ov'))T(rerender);},700);
+setInterval(()=>{if(!user||!S||!S.cfg||S.cfg.emptyStart||S.cfg.ejNew===clave())return;T(carga);if(['cheques','sorteos','dolar','listas','produccion','dppropinas','resumen'].includes(curScreen)&&!document.querySelector('#modal-root .ov'))T(rerender);},700);
 })();

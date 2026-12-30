@@ -8,7 +8,7 @@ Sistema de gestión integral para comercios: punto de venta, caja, inventario, c
 
 | | |
 |---|---|
-| Versión de la aplicación | V26.79 · historial completo en [`fuente/docs/CHANGELOG.md`](fuente/docs/CHANGELOG.md) |
+| Versión de la aplicación | **Vincular Business 1.0** · historial completo en [`fuente/docs/CHANGELOG.md`](fuente/docs/CHANGELOG.md) |
 | Versión de la base de datos | 33 (`vb_version()`), migraciones `supabase/01…33` |
 | Pruebas | 846 pruebas SQL + 116 suites de navegador (Playwright) |
 

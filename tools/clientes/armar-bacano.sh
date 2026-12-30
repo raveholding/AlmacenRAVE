@@ -4,6 +4,8 @@
 # Uso: sh tools/clientes/armar-bacano.sh <salida> [repo Bacano]   (con el repo, copia el armado adentro)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; d="${1:-/tmp/cli/bacano}"; R="$2"; M="${VBM:-/home/claude/vb-demo-mostrador/tools}"
+# lo aprobado en las demos (29/12/2026): calendario, informes, permisos por rol, producto en pestañas, motivo de tickets sin cobrar, etc.
+export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1 EXT=sorteos
 export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 rm -rf "$d"; mkdir -p "$d"
 ( cd "$H/../../fuente" && KINI_LOGO="$H/bacano.jpg" KINI_LOGO_TICKET="$H/bacano-ticket.png" KINI_C1='#242220' KINI_C2='#d3263a' KINI_C3='#a81d2e' DEMO_ID=bacano PUBLIC_URL=https://raveholding.github.io/Bacano/ \

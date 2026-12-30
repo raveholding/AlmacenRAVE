@@ -205,6 +205,7 @@ if(typeof showLogin==='function'){const sl=showLogin;showLogin=function(){const 
 A.disEmpezar=()=>confirmBox('Empezar con mis datos','Se borran los productos, clientes, proveedores, ventas, pedidos, remitos, repartos, cajas y movimientos de ejemplo de este navegador. Quedan la configuración, los usuarios, las categorías y las listas de precios. No se puede deshacer (para volver a los ejemplos: «Reiniciar» en el ingreso).',
  ()=>{['products','customers','sales','sessions','movs','closures','suppliers','pOrders','receipts','supLedger','transfers','transferEvents','payDetails','coupons','plans','agreements','creditOv','creditUse','punches','members',
    'sordr','remitos','acopios','avisos','cambios','counts','dstk','evid','tdep','visits','envios','rutas'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[];});
+  S.ctasks=[];['sorteos','recetas'].forEach(k=>{S.cfg[k]=[];});if(S.cfg.usd)S.cfg.usd=null;S.cfg.listas=(S.cfg.listas||[]).filter(l=>!/\(ejemplo\)$/.test(l.name));S.cfg.ejIds=null;
   S.seq={};S.employees=[];S.users.forEach(u=>{delete u.empId;});try{const rc=typeof repCfg==='function'&&repCfg();if(rc){rc.reps=[];}}catch(e){}
   S.tenant.legal='';S.cfg.emptyStart=1;S.cfg.disVacio=now();if(S.loyalty)S.loyalty.ledger=[];
   audit('DATOS_PROPIOS','se borraron los datos de ejemplo para empezar con los datos del negocio');save();try{pos.lines=[];}catch(e){}try{if(typeof pubReload==='function')pubReload();}catch(e){}rerender();

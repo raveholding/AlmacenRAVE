@@ -418,7 +418,7 @@ A.emptyDemo=()=>confirmBox('Borrar todo y empezar vacío','Se borran productos, 
   const tipo=()=>S&&S.cfg&&S.cfg.demoTodo?'todo':(typeof chanCur==='function'?chanCur():'both');
   /* V27.78 · una capa de rubro (fuente/modulos/capas) suma sus pantallas al molde con window.VB_CAPA_PANTALLAS */
   const lista=()=>{const x=T[tipo()];if(!x||!x.p)return null;const L=new Set(x.p);(window.VB_CAPA_PANTALLAS||[]).forEach(k=>L.add(k));return L;};
-  const planDe=k=>{const x=T[k]||T.both;S.cfg.plan=x.plan;if(typeof GI_MODS!=='undefined'&&typeof giInPlan==='function'){const c=giCfg();GI_MODS.forEach(m=>{if(VB_MODS.includes(m.k))delete c[m.k];else c[m.k]=giInPlan(m.plan)?1:0;});}};
+  const planDe=k=>{const x=T[k]||T.both;S.cfg.plan=x.plan;if(typeof GI_MODS!=='undefined'&&typeof giInPlan==='function'){const c=giCfg();GI_MODS.forEach(m=>{if(VB_MODS.includes(m.k))delete c[m.k];else c[m.k]=giInPlan(m.plan)?1:0;});/* la toma de inventario viene desde Crecer: cuenta el plan real de la demo, no el del molde */if(D.plan&&D.plan!=='esencial'&&giMod('count'))c.count=1;}};
   const aplicar=(k,rub)=>{if(!T[k])return;S.cfg.demoTodo=k==='todo';if(rub!==undefined)S.cfg.demoRubro=rub;const ch=k==='todo'?'both':k;
    const W=Object.assign({},S.cfg.wholesale||{});W.on=ch!=='min';W.only=ch==='may';S.cfg.wholesale=W;planDe(k);
    audit('DEMO_MODELO',T[k].t+(S.cfg.demoRubro?' · '+S.cfg.demoRubro:'')+' · plan '+S.cfg.plan);save();rerender();toast('Modelo de negocio: '+T[k].t+'. Menú y módulos actualizados.');};

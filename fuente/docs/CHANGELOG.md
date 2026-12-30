@@ -6,6 +6,12 @@ Funciona sin internet y sincroniza con la nube (Supabase) cuando hay conexión. 
 
 
 
+## Vincular Business 1.0 (29/12/2026)
+La numeración empieza de nuevo: es la primera versión comercial completa. De acá en más, 1.1 es una mejora nueva y 1.0.1 una corrección. Lo de abajo (V26 a V29.42) queda como historia interna de la construcción.
+- Configuración muestra «Vincular Business 1.0» y la fecha de la última actualización (`VB_VERSION` en p2-core).
+- Bacano, Membranas Salta y Repuestos T quedan al día con las demos: calendario, informes, permisos por rol, producto en pestañas, motivo de tickets sin cobrar, descuento por renglón y sorteos; los dos distribuidores suman listas, cheques, dólares, remito R y Zebra. «Empezar con mis datos» también borra los ejemplos nuevos.
+- Corregido: Bacano y las demos sin venta mayorista conservan la toma de inventario (viene desde Crecer).
+
 ## V29.42 · Demos con ejemplos de las funciones nuevas (29/12/2026)
 - `modulos/perfiles/p99-ejemplos.js` (sólo demos): cheques, sorteos, dólares, listas, producción y propinas con datos de muestra según el rubro. Una vez por rubro y sólo donde no hay nada; también para quien ya había abierto la demo.
 - Corregido: Mayorista y Distribuidora habían perdido «Listas de precios» al armar la V29.41.

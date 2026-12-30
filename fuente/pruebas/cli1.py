@@ -83,7 +83,7 @@ with sync_playwright() as p:
             chk(n>=5,'la tienda online encuentra repuestos por modelo (ybr 125 → %d)'%n)
             entrar(pg,URL)
         # Empezar con mis datos
-        ev("go('config')");pg.wait_for_timeout(600)
+        ev("giCfg().motivo_ticket=0;document.querySelectorAll('#modal-root .ov').forEach(x=>x.remove());go('config')");pg.wait_for_timeout(600) # el aviso de ticket sin cobrar se prueba en mt1
         if pg.locator('#ux-secnav .ux-chip',has_text='Negocio').count(): pg.locator('#ux-secnav .ux-chip',has_text='Negocio').first.click();pg.wait_for_timeout(400)
         chk(pg.locator('#dis-card [data-act=disEmpezar]').is_visible(),'Configuración ofrece «Empezar con mis datos» (Configuración → Negocio)')
         pg.locator('#dis-card [data-act=disEmpezar]').click();pg.wait_for_timeout(300)
