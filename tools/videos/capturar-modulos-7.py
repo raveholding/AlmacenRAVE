@@ -1,0 +1,3 @@
+from cap import *
+with sync_playwright() as pw:
+    b=pw.chromium.launch(args=['--no-proxy-server','--lang=es-AR']);p=P(b,'mostrador');p.e("S.holds=[]");p.e("(()=>{const x=S.products.find(p=>/Café molido/.test(p.name));x.price=702000;go('vender');pos.lines=[];A.padd({dataset:{id:x.id}})})()");p.w(500);p.e("(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Listo'&&e.offsetParent);b&&b.click()})()");p.w(400);p.e("(()=>{const e=[...document.querySelectorAll('#view *')].filter(e=>/^Café molido/.test(e.textContent.trim())&&!e.children.length).pop();scrollBy({top:e.getBoundingClientRect().top-300,behavior:'instant'})})()");p.sh('prC0');p.fin();b.close()

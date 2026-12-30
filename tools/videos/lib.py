@@ -13,7 +13,7 @@ CSS=css()
 def abrir(b,d,w,h,s,tema='light',movil=False,entrar=True,arch='index.html#acceso'):
     cx=b.new_context(viewport={'width':w,'height':h},device_scale_factor=s,has_touch=movil,is_mobile=movil,locale='es-AR',timezone_id='America/Argentina/Salta')
     cx.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=CSS,headers={'Access-Control-Allow-Origin':'*'}))
-    p=cx.new_page();p.clock.install(time=HORA);p.goto(f'file:///home/claude/{d}/{arch}',wait_until='domcontentloaded');p.wait_for_timeout(2800);p.evaluate(X)
+    p=cx.new_page();p.clock.install(time=HORA);p.goto((__import__('os').environ.get('BASE') or 'file:///home/claude/../../tmp/d2')+'/'+d.split('/')[-1]+'/'+arch,wait_until='domcontentloaded');p.wait_for_timeout(2800);p.evaluate(X)
     if entrar:
         if 'rubro=' in arch:p.evaluate("location.hash='#acceso'");p.wait_for_timeout(1200)
         p.evaluate("document.querySelector('#login .lg-qs button').click()");p.wait_for_timeout(2500);p.evaluate(X)
