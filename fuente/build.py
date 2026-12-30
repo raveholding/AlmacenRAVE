@@ -333,6 +333,7 @@ if EX('p77-permisos.js') and (V=='cliente' or os.environ.get('PRM')=='1'): parts
 if EX('p76-producto-compra.js') and os.environ.get('NPC')!='0' and 'p27-preventistas.js' in parts and 'p4d-compras-ui.js' in parts: parts.append('p76-producto-compra.js')
 if (V=='cliente' or os.environ.get('PRD')=='1') and EX('p78-producto-rapido.js') and 'p76-producto-compra.js' in parts: # V29.8 · primero Almacén RAVE
     parts.append('p78-producto-rapido.js');parts.append('p79-ventanas.js')
+    if EX('p100-ordenar-productos.js') and (V=='cliente' or os.environ.get('ORD')=='1'): parts.append('p100-ordenar-productos.js')  # primero Almacén RAVE; en demos con ORD=1
     _of=' '.join('https://%s.%s.org'%(a,b) for b in('openfoodfacts','openbeautyfacts','openproductsfacts') for a in('world','images','static'))
     head=head.replace('connect-src ','connect-src '+_of+' ',1)
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.

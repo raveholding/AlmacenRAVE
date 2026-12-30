@@ -29,7 +29,7 @@ function unir(p,o,modo){if(!canDelItems())return'Sólo el administrador une prod
 function unirCon(p,o){const ps=+p.stock||0,os=+o.stock||0;const w=modal('Unir productos repetidos',`<p>Queda <b>${esc(pfull(p))}</b> con los códigos de los dos. <b>${esc(pfull(o))}</b> se archiva: sus ventas anteriores no cambian.</p>
  ${p.price!==o.price?`<p class="warnbox">Tienen precios distintos: ${money(p.price)} y ${money(o.price)}. Queda ${money(p.price)}.</p>`:''}<label class="chk"><input type="radio" name="un-s" value="queda" checked> Dejar el stock como está (${esc(numAR(ps,3))})</label><label class="chk"><input type="radio" name="un-s" value="suma"> Sumar los dos (${esc(numAR(Math.round((ps+os)*1000)/1000,3))})</label>`,
  {okText:'Unir',onOk:w=>{const e=unir(p,o,w.querySelector('[name=un-s]:checked').value);if(e)return w._err(e),false;$$('#modal-root .ov').forEach(x=>x!==w&&x.querySelector('#pm-n')&&x.remove());toast('Unidos: «'+p.name+'» se lee con todos los códigos.');rerender();}});return w;}
-A.prkUnir=(p,o)=>unirCon(p,o);
+A.prkUnir=(p,o)=>unirCon(p,o);PRK.unir=unir;
 
 /* ---------- 2 · fotos ---------- */
 const OFF=['openfoodfacts','openbeautyfacts','openproductsfacts'],NOM={openfoodfacts:'Open Food Facts',openbeautyfacts:'Open Beauty Facts',openproductsfacts:'Open Products Facts'};
@@ -47,6 +47,8 @@ async function autoFoto(w,code){if(!foOn())return;const s=w.querySelector('#pm-i
  const u=x&&[x.p.image_front_url,x.p.image_url].find(urlOk);if(tieneFoto(w)||w._sinAuto)return;if(!u)return est('No hay foto para este código. Tocá «Foto de Google», copiá la imagen y volvé: se pega sola.');
  try{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}),b=await r.blob();if(!r.ok||!/^image\//.test(b.type)||b.size>5e6)throw 0;const o=URL.createObjectURL(b),im=await new Promise((a,e)=>{const i=new Image();i.onload=()=>a(i);i.onerror=e;i.src=o;});const d=chica(im);URL.revokeObjectURL(o);if(!d)throw 0;if(!document.body.contains(w)||w._cod!==code||tieneFoto(w)||w._sinAuto)return;
   ponFoto(w,d,'Foto puesta sola ('+NOM[x.h]+'). Si no te gusta, cambiala o quitala.',{fuente:x.h,licencia:'CC BY-SA',autor:NOM[x.h]+' (colaboradores)',url:u});}catch(e){est('No se pudo bajar la foto. Probá con «Foto de Google».');}}
+/* la foto de un código, ya achicada: la usa «Ordenar productos» */
+PRK.fotoDe=async code=>{const x=await ficha(code),u=x&&[x.p.image_front_url,x.p.image_url].find(urlOk);if(!u)return null;try{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}),b=await r.blob();if(!r.ok||!/^image\//.test(b.type)||b.size>5e6)return null;const o=URL.createObjectURL(b),im=await new Promise((a,e)=>{const i=new Image();i.onload=()=>a(i);i.onerror=e;i.src=o;});const d=chica(im);URL.revokeObjectURL(o);return d?{d,src:{fuente:x.h,licencia:'CC BY-SA',autor:NOM[x.h]+' (colaboradores)',url:u}}:null;}catch(e){return null;}};
 /* Google: al volver a la ventana se pega sola la imagen copiada (sólo si es otra que la que había antes de salir) */
 const firma=async b=>{const a=new Uint8Array(await b.arrayBuffer());let h=a.length;for(let i=0;i<a.length;i+=Math.max(1,a.length>>9))h=(h*31+a[i])>>>0;return h;};
 async function copiada(){if(!navigator.clipboard||!navigator.clipboard.read)return null;for(const it of await navigator.clipboard.read()){const t=it.types.find(y=>/^image\//.test(y));if(t)return it.getType(t);}return null;}
