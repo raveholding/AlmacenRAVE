@@ -28,7 +28,7 @@ with sync_playwright() as p:
         qs=None
         pg.goto(URL+'#acceso');pg.wait_for_timeout(2200)
         qs=ev("[...document.querySelectorAll('#login .lg-qs button span')].map(s=>s.textContent)")
-        chk(qs==['Dueño','Administración','Preventista','Depósito','Reparto'],'ingreso con un toque: %s'%qs)
+        chk([x for x in qs if x!='Supervisor']==['Dueño','Administración','Preventista','Depósito','Reparto'],'ingreso con un toque: %s'%qs)
         pg.locator('#login .lg-qs button').first.click();pg.wait_for_timeout(2000)
         chk(ev("user&&user.role==='admin'"),'entra el Dueño')
         t=ev("({n:S.tenant.name,pv:S.cfg.provDef,np:S.products.length,ej:S.products.every(p=>p.example),cl:S.customers.length,cej:S.customers.every(c=>/ejemplo/.test(c.name)),provs:[...new Set(S.customers.map(c=>c.prov))],ci:!!SCREENS.centro,push:!!(S.cfg.mods&&S.cfg.mods.push),plan:S.cfg.plan})")
@@ -89,7 +89,7 @@ with sync_playwright() as p:
         pg.locator('#dis-card [data-act=disEmpezar]').click();pg.wait_for_timeout(300)
         pg.locator('.ov button',has_text='Borrar ejemplos').last.click();pg.wait_for_timeout(800)
         e=ev("({p:S.products.length,c:S.customers.length,s:S.sales.length,u:S.users.length,o:(S.sordr||[]).length,cats:S.rubros.filter(r=>r.kind==='rubro').length,pv:S.cfg.provDef})")
-        chk(e['p']==0 and e['c']==0 and e['s']==0 and e['o']==0 and e['u']==5 and e['cats']>=6 and e['pv']==prov,'sin ejemplos: quedan usuarios, categorías y provincia (%s)'%e)
+        chk(e['p']==0 and e['c']==0 and e['s']==0 and e['o']==0 and e['u'] in(5,6) and e['cats']>=6 and e['pv']==prov,'sin ejemplos: quedan usuarios, categorías y provincia (%s)'%e)
         chk(not errs,'sin errores JS (%s)'%errs[:3])
         ctx.close()
         # celular 390 px

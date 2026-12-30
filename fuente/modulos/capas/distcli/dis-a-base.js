@@ -183,6 +183,8 @@ function base(d){const DD=window.RAVE_DEMO||{};
  d.roles.preventista=['presale','orders','sell','customers'];d.roles.deposito=['orders','depots','count','stockpile','tasks','purchases'];d.roles.repartidor=['reparto_drive'];
  d.users=[{id:'u1',name:'Dueño',role:'admin',pin:'1234',active:true},{id:'u2',name:'Administración',role:'supervisor',pin:'1111',active:true,empId:'e1'},
   {id:'u-prev',name:'Preventista',role:'preventista',pin:'5555',active:true,empId:'e2'},{id:'u-dep',name:'Depósito',role:'deposito',pin:'4444',active:true,empId:'e3'},{id:'u5',name:'Reparto',role:'repartidor',pin:'3333',active:true,empId:'e4'}];
+ /* Membranas Salta: Supervisor aparte de Administración (pedido del 30/12). Los dos usan el puesto «supervisor» del sistema: mismos permisos, también con la nube */
+ if(!MOTO){d.puestos.splice(1,0,{id:'pu_sup',name:'Supervisión',parent:'pu_soc',holders:''});d.employees.push({id:'e5',name:'Supervisor (ejemplo)',puestoId:'pu_sup',rate:250000,pin:'7152',active:true,dept:'Supervisión',cargo:'Supervisor'});d.users.splice(1,0,{id:'u-sup',name:'Supervisor',role:'supervisor',pin:'2222',active:true,empId:'e5'});}
  return d;}
 {const o=kiniBase;kiniBase=function(d){const r=o.apply(this,arguments);try{base(d);}catch(e){console.warn('disBase',e&&e.message);}return r;};}
 /* proveedores con compras a cuenta corriente y después la cartera, pedidos, preventa y reparto de ejemplo (demoDistriSeed del núcleo) */
@@ -192,13 +194,13 @@ kiniSeedAsync=async function(){if(!S||!S.cfg||S.cfg.kiniSeeded)return;S.cfg.kini
    items:X.recibos.filter(([id])=>prod(id)).map(([id,q])=>({producto_id:id,cantidad:q,precio_costo:Math.round(prod(id).cost/100)}))});
  }catch(e){console.warn('disSeed',e&&e.message);}
  user=prev;audit('DEMO_EJEMPLOS',X.nombre+': proveedores y compra de ejemplo');save();try{demoDistriSeed();}catch(e){console.warn('distri',e&&e.message);}};
-try{if(typeof ROLES_LBL==='object'){ROLES_LBL.deposito='Depósito';ROLES_LBL.preventista='Preventista';ROLES_LBL.supervisor='Administración';ROLES_LBL.repartidor='Reparto';ROLES_LBL.admin='Dueño';}}catch(e){}
+try{if(typeof ROLES_LBL==='object'){ROLES_LBL.deposito='Depósito';ROLES_LBL.preventista='Preventista';ROLES_LBL.supervisor=MOTO?'Administración':'Supervisor';ROLES_LBL.repartidor='Reparto';ROLES_LBL.admin='Dueño';}}catch(e){}
 /* ---------- ingreso con un toque (sin nube): Dueño, Administración, Preventista, Depósito y Reparto ---------- */
 const DESC={admin:'Dueño: administra y configura todo',supervisor:'Caja, cuentas corrientes, compras y precios',preventista:'Cartera, pedidos y cobranza en la calle',deposito:'Armado de pedidos, remitos y stock',repartidor:'Su hoja de ruta y las entregas'};
 if(typeof showLogin==='function'){const sl=showLogin;showLogin=function(){const r=sl.apply(this,arguments);try{const L=document.getElementById('login');const qs=L&&L.querySelector('.lg-qs');if(!qs||qs.dataset.dis)return r;qs.dataset.dis='1';
   const t=L.querySelector('.lg-quick>b');if(t)t.textContent='Elegí tu usuario';const n=L.querySelector('.lg-qn');if(n)n.textContent='Entrás con un toque mientras no esté conectada la nube; después cada uno entra con su usuario y clave.';
   qs.innerHTML='';(S.users||[]).filter(u=>u.active!==false&&DESC[u.role]).forEach((u,i)=>{const b=document.createElement('button');b.type='button';if(!i)b.className='pri';b.dataset.lgu=u.id;b.dataset.pin=u.pin||'';
-   b.innerHTML='<span>'+VBR.esc(u.name)+'</span><small>'+VBR.esc(DESC[u.role])+'</small>';
+   b.innerHTML='<span>'+VBR.esc(u.name)+'</span><small>'+VBR.esc(u.id==='u-sup'?'Controla las dos sucursales: cajas, stock y autorizaciones':DESC[u.role])+'</small>';
    b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';qs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);});
  }catch(e){console.warn('disLogin',e&&e.message);}return r;};}
 /* ---------- Empezar con mis datos: borra TODOS los ejemplos y deja la configuración, los usuarios y las categorías ---------- */
@@ -218,5 +220,6 @@ A.disEmpezar=()=>confirmBox('Empezar con mis datos','Se borran los productos, cl
 (function(){if(typeof isDisBuild!=='function'||!isDisBuild())return;
 const st=document.createElement('style');st.textContent='#top .demo-b{font-size:0!important}#top .demo-b::after{content:"DATOS DE EJEMPLO";font-size:11px}html.dis-vacio #top .demo-b{display:none!important}'
  /* paleta del cliente: «Vender» del Resumen y el círculo del usuario van con su color, no en dorado */
+ +'html:not([data-theme=dark]) .th-seg button[aria-pressed=true],html:not([data-theme=dark]) .th-seg button[aria-pressed=true] span{color:#fff!important}'
  +'html:not([data-theme=dark]) #qa-grid button.pri{background:color-mix(in srgb,var(--gold) 84%,#000)!important;border-color:transparent!important;color:#fff!important}html:not([data-theme=dark]) #qa-grid button.pri small,html:not([data-theme=dark]) #qa-grid button.pri b{color:#fff!important}#side .bp-av{background:var(--gold)!important;color:#fff!important}';(document.head||document.documentElement).appendChild(st);
 setInterval(()=>{try{document.documentElement.classList.toggle('dis-vacio',!!(S&&S.cfg&&S.cfg.disVacio));}catch(e){}},800);})();

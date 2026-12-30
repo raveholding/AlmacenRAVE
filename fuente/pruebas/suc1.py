@@ -46,5 +46,13 @@ with sync_playwright() as p:
         e("go('cajasx')");pg.wait_for_timeout(600);z=e("SCREENS.cajasx.render()");chk('Caja La Vega' in z and 'Principal Urquiza' in z,'cajas por sucursal')
         e("A.disEmpezar()");pg.locator('.mf [data-m=ok]').last.click();pg.wait_for_timeout(900);chk(e("[S.products.length,S.cfg.sucWeb.length,S.registers.length,S.cfg.depots.length].join()")=='0,2,4,2','«Empezar con mis datos» deja las sucursales y las cajas')
         cx.close()
+        # Supervisor
+        cx=b.new_context(viewport={'width':w,'height':h});cx.route('**/*',lambda r:r.continue_() if r.request.url[:5] in('file:','data:','blob:') else r.abort());pg=cx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+        pg.goto(U+'#acceso');pg.wait_for_timeout(2500);pg.screenshot(path=f'/tmp/suc_l_{w}.png');chk(pg.locator('#login .lg-qs button span').all_inner_texts()==['Dueño','Supervisor','Administración','Preventista','Depósito','Reparto'],'ingreso con el Supervisor')
+        pg.locator('#login .lg-qs button',has_text='Supervisor').click();pg.wait_for_timeout(2500);e=pg.evaluate
+        chk(e("[user.id,ROLES_LBL[user.role]].join()")=='u-sup,Supervisor','entra el Supervisor')
+        chk(e("['sell','close_cash','edit_products','void','price_lists','customers','purchases','depots','orders','reparto'].every(can)&&!can('config')"),'supervisa cajas, stock, precios y pedidos; no toca la configuración')
+        F=e("async()=>{const o=[];for(const k of ['vender','inventario','clientes','control','cierres','listas','proveedores','pedidosv','reparto','depositos']){go(k);await new Promise(r=>setTimeout(r,350));if(curScreen!==k)o.push(k+'→'+curScreen)}return o}");chk(not F,'abre sus pantallas %s'%F);pg.wait_for_timeout(400);pg.screenshot(path=f'/tmp/suc_s_{w}.png')
+        cx.close()
     b.close()
 chk(not errs,'sin errores '+str(errs[:3]));print(sum(res),'/',len(res))
