@@ -36,12 +36,12 @@ const foto=p=>({id:p.id,name:p.name,barcode:p.barcode||'',codes:p.codes||[],stoc
 /* muchos cambios juntos se guardan una sola vez */
 function junto(f){const a=save,b=typeof pubRefresh==='function'?pubRefresh:null;save=()=>{};if(b)pubRefresh=()=>{};try{f();}finally{save=a;if(b)pubRefresh=b;}save();if(b)pubRefresh();}
 /* ---------- fotos ---------- */
-let corre=0;
-async function fotos(w){if(corre)return;corre=1;const e=w.querySelector('#or-fe'),V=ventas(),L=vivos().filter(p=>!prodImg(p)&&!p.imgOff&&(ean(p.barcode)||PRK.codX(p).some(k=>ean(k.c)))).sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0)).slice(0,60);let n=0,i=0;
+let corre=0;const KF='rave.ord.sinfoto',sinF=()=>{try{const L=JSON.parse(localStorage.getItem(KF)||'[]');return Array.isArray(L)?L:[];}catch(e){return[];}};
+async function fotos(w){if(corre)return;corre=1;const e=w.querySelector('#or-fe'),V=ventas(),ya=new Set(sinF()),T=vivos().filter(p=>!prodImg(p)&&!p.imgOff&&(ean(p.barcode)||PRK.codX(p).some(k=>ean(k.c)))).sort((a,b)=>(V.get(b.id)||0)-(V.get(a.id)||0)),Q=T.filter(p=>!ya.has(p.id)),L=(Q.length?Q:(ya.clear(),T)).slice(0,60);let n=0,i=0,mal=0,seg=0;
  try{for(const p of L){if(!document.body.contains(w))break;if(navigator.onLine===false){e.textContent='Se cortó internet. Quedaron guardadas '+n+' fotos.';return;}e.textContent='Buscando '+(++i)+' de '+L.length+' · encontradas '+n+'…';
-   const c=ean(p.barcode)?p.barcode:PRK.codX(p).find(k=>ean(k.c)).c;const r=await PRK.fotoDe(c);if(r&&!p.img&&!p.imgOff&&!p.archived){p.img=r.d;p.imgTs=Date.now();if(r.src)p.imgSrc=r.src;audit('FOTO_PRODUCTO',p.name+' · foto nueva (por código)');n++;save();}await new Promise(r=>setTimeout(r,700));}
-  e.innerHTML='<b>Listo:</b> '+n+(n===1?' foto nueva':' fotos nuevas')+' sobre '+L.length+' buscadas. Miralas en Productos: si alguna no corresponde, se quita desde el producto.';if(curScreen==='inventario')rerender();}
- finally{corre=0;}}
+   const c=ean(p.barcode)?p.barcode:PRK.codX(p).find(k=>ean(k.c)).c;let r=null;try{r=await PRK.fotoDe(c);seg=0;if(!r)ya.add(p.id);}catch(x){mal++;if(++seg>=5){e.textContent='El catálogo no responde ahora. Quedaron guardadas '+n+' fotos. Probá más tarde.';return;}}if(r&&!p.img&&!p.imgOff&&!p.archived){p.img=r.d;p.imgTs=Date.now();if(r.src)p.imgSrc=r.src;audit('FOTO_PRODUCTO',p.name+' · foto nueva (por código)');n++;save();}await new Promise(r=>setTimeout(r,700));}
+  e.innerHTML='<b>Listo:</b> '+n+(n===1?' foto nueva':' fotos nuevas')+' sobre '+L.length+' buscadas.'+(mal?' En '+mal+' el catálogo no respondió.':'')+' Tocá de nuevo para buscar en los siguientes. Miralas en Productos: si alguna no corresponde, se quita desde el producto.';if(curScreen==='inventario')rerender();}
+ finally{corre=0;try{localStorage.setItem(KF,JSON.stringify([...ya].slice(-4000)));}catch(x){}}}
 /* ---------- ventana ---------- */
 const fila=(p,V)=>`<b>${esc(pfull(p))}</b><small>${money(p.price)} · código ${esc(p.barcode||'sin código')} · stock ${esc(numAR(+p.stock||0,3))} · ${V.get(p.id)||0} ventas${prodImg(p)?' · con foto':''}</small>`;
 let vista='rep';
