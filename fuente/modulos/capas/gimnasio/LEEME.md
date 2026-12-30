@@ -1,4 +1,4 @@
-# Capa GIMNASIO · fuente única del Sistema VB (V27.78)
+# Capa GIMNASIO · fuente única del Sistema VB
 
 La demo de gimnasios (VB-Demo-Gim.Club) ya no es una copia aparte del sistema: sale del **núcleo de Almacén RAVE** (perfil `kini`
 de las demos + `RAVE_DEMO`) y esta capa agrega sólo lo propio del rubro. Estética, barra lateral, barra superior, tipografía,
@@ -31,7 +31,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | `gym-69-mapa-visor.js` | Visor del **Mapa del local**: 2D con grilla y 3D isométrico propio (Canvas, sin librerías ni CDN), arrastrar con imán, pellizcar/zoom, girar la vista, aviso de superposición. El mismo archivo lo usa `socio.html` como `mapa-visor.js` (lo copia `build-demos.sh`) |
 | `gym-70-mapa.js` | **Mapa del local** (pantalla `gmapa`, barra «Canchas y lockers» o «Mapa del local»): plano en `S.gym.mapa.plano` (grid · zonas · elementos, versionado, Exportar/Importar JSON, Versiones), editor 2D (imán 0,5/1 m, girar 45°/90°, tamaño, deshacer/rehacer), ejemplo por rubro rotulado «ejemplo», estado de máquinas leído de Máquinas, QR/NFC con etiquetas A4, permisos, auditoría, casilla en Rubro y módulos, plano compacto en el enlace del socio |
 | `gym-capa.json` | Orígenes extra para `frame-src` (videos de YouTube, Twitch, Kick) |
-| `archivos/` | App del socio (`socio.html`, manifiesto, íconos), `menu.html`, generador del portero (`gym_gen_portero.py` + bases; desde V28.2 no se usa en las demos: se ofrece aparte, `PORTERO=1`), web del gimnasio y configuración del módulo de comercio (`gym-comercio-cfg.js`) |
+| `archivos/` | App del socio (`socio.html`, manifiesto, íconos), `menu.html`, generador del portero (`gym_gen_portero.py` + bases; desde el 25/12/2026 no se usa en las demos: se ofrece aparte, `PORTERO=1`), web del gimnasio y configuración del módulo de comercio (`gym-comercio-cfg.js`) |
 
 ## Inventario: qué es del gimnasio y qué usa del núcleo
 
@@ -42,7 +42,7 @@ La carpeta `face/` (modelos del reconocimiento facial del portero, ~8 MB) no est
 | Cuotas familiares, hermanos, cuenta familiar | Capa (Academias, gym-20) |
 | Packs y créditos de clases | Capa (gym-11) |
 | Check-in / control de acceso (QR, QR dinámico, NFC, documento, aforo) | Capa (gym-10/11); lector NFC USB y huella con el modo demostración del núcleo (p7d/p7e) |
-| Portero digital de la puerta | Fuera del sistema desde V28.2: se ofrece como servicio aparte |
+| Portero digital de la puerta | Fuera del sistema desde el 25/12/2026: se ofrece como servicio aparte |
 | Portero: huella y rostro del socio | `archivos/gym-portero-bio.js`, apagado de fábrica. La puerta abre sólo por `gxPasa()` (valida la cuota). Prueba: `fuente/pruebas/portgym1.py` |
 | Clases, reservas con cupo, lista de espera, asistencia | Capa (gym-10/11) |
 | WOD y marcas de atletas | Capa (gym-11, gym-12) |

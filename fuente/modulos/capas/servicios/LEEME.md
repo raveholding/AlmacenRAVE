@@ -1,4 +1,4 @@
-# Capa SERVICIOS · Taller + Lubricentro y Servicio técnico · fuente única del Sistema VB (V27.82)
+# Capa SERVICIOS · Taller + Lubricentro y Servicio técnico · fuente única del Sistema VB
 
 Una sola capa para los negocios que trabajan con **órdenes de trabajo** sobre un bien del cliente. Con `DEMO_CATALOGO=taller` arma la demo
 **Taller** (vb-demo-taller: taller mecánico, lubricentro, taller + lubricentro y gomería); con `DEMO_CATALOGO=servtec` la demo

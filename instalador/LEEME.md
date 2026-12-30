@@ -1,4 +1,4 @@
-# Instalador de Windows · Almacén RAVE (V26.30)
+# Instalador de Windows · Almacén RAVE
 
 **Archivos:** `AlmacenRAVE-Instalador-64bits.exe` (Windows 10/11 de 64 bits, el habitual) y `AlmacenRAVE-Instalador-32bits.exe` (Windows 10 de 32 bits). Windows 7/8 no tienen soporte. Huellas SHA-256 en `SHA256SUMS.txt`.
 

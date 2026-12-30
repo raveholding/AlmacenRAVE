@@ -1,4 +1,4 @@
-# Capa RUBRO · piezas comunes de las capas nuevas (V27.83)
+# Capa RUBRO · piezas comunes de las capas nuevas
 
 Se apila **antes** de la capa del rubro: `DEMO_CAPA=rubro,estacionamiento` (también `camping` y `corralon`). Sola no hace nada.
 

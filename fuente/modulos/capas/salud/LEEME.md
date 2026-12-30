@@ -1,4 +1,4 @@
-# Capa SALUD · fuente única del Sistema VB (V27.81)
+# Capa SALUD · fuente única del Sistema VB
 
 La demo **Salud y Estética** (vb-demo-salud.estetica) ya no es una copia aparte (la vieja compilación perfil `barber` + `patch_bc.py` /
 `bc_brand.py`): sale del **núcleo de Almacén RAVE** (perfil `kini` + `RAVE_DEMO`) y esta capa agrega el motor de turnos. Barra lateral
@@ -24,7 +24,7 @@ Si se cambia la web (`turnero.html` / `archivos/turnero-kit.js`): `python3 tools
 | `sal-c-pro.js` | Limpieza entre turnos, exposición, equipos compartidos, contraindicaciones que bloquean «Empezar», firma, insumos por servicio y costos, gift cards con QR, «Mi día», confirmaciones 24/48 h y reseñas |
 | `sal-d-turnero-doc.js` | **Generado** por `tools/demos/sal_turnero.py` desde `turnero.html` + `archivos/turnero-kit.js` |
 | `sal-e-turnero.js` | El turnero como web pública (`buildPubDoc`): reservar en 4 pasos, servicios, equipo, productos por sucursal, Club |
-| `sal-h-asistente.js` | El asistente responde sobre seguimientos, consentimientos sin firmar, señas, paquetes y turnos sin confirmar, y arma el WhatsApp de cada caso (V29.27). Prueba: `salas1.py` |
+| `sal-h-asistente.js` | El asistente responde sobre seguimientos, consentimientos sin firmar, señas, paquetes y turnos sin confirmar, y arma el WhatsApp de cada caso. Prueba: `salas1.py` |
 | `sal-z-demo.js` | Integración: datos sobre `kiniBase/kiniExtras/kiniSeedAsync`, `VB_CAPA_PANTALLAS`, sección «Agenda y turnos», servicios sin stock en Vender, ingreso con un toque (encargado, profesional, recepción), acento del rubro sobre el naranja #FF841A, celular sin desbordes |
 | `archivos/` | Pie fiscal de ejemplo (`sal-comercio-cfg.js`) |
 

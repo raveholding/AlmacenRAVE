@@ -1,4 +1,4 @@
-# Capa DISTCLI · sistemas de clientes distribuidores (V27.84)
+# Capa DISTCLI · sistemas de clientes distribuidores
 
 Arma, desde la fuente única, los sistemas de **clientes reales** que trabajan como distribuidora (molde Distribuidora: preventa,
 pedidos, reparto, cuentas corrientes, listas de precios y filtro de clientes por provincia/localidad).

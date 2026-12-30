@@ -1,4 +1,4 @@
-# Lector de huellas en el Sistema VB (V27.60)
+# Lector de huellas en el Sistema VB
 
 Qué es: el lector ZKTeco ZK9500 que ya funciona en Cannabismática, disponible en todas las demos del Sistema VB.
 Sirve para: fichar al personal, identificar clientes en el cobro y la búsqueda (☝ Huella), y reconocer pacientes, socios, alumnos o quien retira una dispensa o hace un trámite.

@@ -1,4 +1,4 @@
-# Capa MEDICINA · fuente única del Sistema VB (V27.82)
+# Capa MEDICINA · fuente única del Sistema VB
 
 Demo **Medicina** (repo vb-demo.medicina): consultorio médico, odontológico, centro médico multiprofesional, kinesiología y psicología.
 Sale del **núcleo de Almacén RAVE** + la **capa salud** (motor de turnos, turnero web, Hoy en el local, liquidación, stock, campañas,
@@ -35,11 +35,11 @@ Cambio en la capa salud: `sal-b` no renombra a los clientes/pacientes reales (`c
 cobertura, alergia, evolución, odontograma y plan → receta → cobro del copago de OSDE en Vender → prestación a presentar → liquidación;
 5 rubros con su acento, sin naranja, sin push, celular 390 px, sin errores JS) y `python3 fuente/pruebas/vb2c.py <url>`.
 
-## V29.11 (28/12/2026)
+## Cambios del 28/12/2026
 - Una sola liquidación: «Médicos y liquidación» (`mdliq`, pestañas Liquidación y Producción). `bcbarb` queda oculta y su enlace lleva ahí. Las prestaciones, la producción y «Mis números» usan los mismos datos.
 - Módulos sin repetidos por `window.VB_CAPA_JUNTAR` (lo lee p71): Sala de espera + Consultorios hoy; Planes de tratamiento + Presupuestos.
 - Sin propinas, sin descuentos del Club sobre el copago; cobertura al 100 % cierra el turno sin cobro y queda para presentar. IPS y PAMI en el nomenclador de ejemplo.
 - Recetas y órdenes: rotuladas como copia; la válida se emite en una plataforma registrada (ReNaPDiS).
 
-## V29.12 · Manos libres (`med-b-voz.js`)
+## Manos libres (`med-b-voz.js`)
 El profesional habla mientras atiende y se arma un borrador: odontograma, evolución, signos, presupuesto (con precio propio), recetas/órdenes (copia), próximo turno. Nada entra en la historia clínica sin tocar «Firmar y guardar». Pantalla aparte para el paciente, sin datos clínicos. Reglas locales, sin costo; el audio lo transcribe el navegador (Chrome/Edge, con internet). `VOZ` (números, fechas, horas) no conoce el rubro: reutilizable. Prueba: `fuente/pruebas/voz1.py`.

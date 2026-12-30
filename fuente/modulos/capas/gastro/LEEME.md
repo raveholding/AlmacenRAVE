@@ -1,4 +1,4 @@
-# Capa GASTRO · fuente única del Sistema VB (V27.81)
+# Capa GASTRO · fuente única del Sistema VB
 
 Las demos **Gastronomía** (vb-demo-gastronomia, 8 rubros) y **Cafetería** (vb-demo.cafeteria) ya no son copias aparte (la vieja
 compilación perfil `pizza` + `dp_brand.py` / `vb_rubros.py`): salen del **núcleo de Almacén RAVE** (perfil `kini` de las demos +

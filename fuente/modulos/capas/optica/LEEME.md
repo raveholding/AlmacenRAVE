@@ -1,4 +1,4 @@
-# Capa ÓPTICA · fuente única del Sistema VB (V27.79)
+# Capa ÓPTICA · fuente única del Sistema VB
 
 Va con la capa `moda`: `DEMO_CAPA=optica,moda DEMO_CATALOGO=optica` (esta capa se carga ANTES y registra su rubro en
 `window.MODA_RUBROS`; la tienda, las variantes, el checkout, TikTok y los canales son los de `moda`). Estética de Almacén RAVE.

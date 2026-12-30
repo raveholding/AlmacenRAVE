@@ -1,4 +1,4 @@
-# Capa MODA · fuente única del Sistema VB (V27.79)
+# Capa MODA · fuente única del Sistema VB
 
 Las demos **Ropa y Accesorios** (VB-Demo-Ropa.Accesorios) y **Bazar** (VB-Demo-Bazar) — y, con la capa `optica`, **Ópticas** —
 ya no son copias aparte (la vieja compilación `newlook` + `patch_ur.py` / `patch_ape.py` / `patch_bazar.py`): salen del
@@ -28,7 +28,7 @@ Si se cambia algo de la tienda (`archivos/`), regenerar: `python3 archivos/moda_
 | `moda-12-pub.js` | Lo que la tienda lee del sistema (talles por modelo, avatar, avisos de reposición) sobre `pubCatalog` |
 | `moda-13-ejemplos.js` | Historial de ventas de ejemplo, pedidos online en cada etapa, proveedores, compras y órdenes de producción |
 | `moda-20-pantallas.js` | Probador y looks, Talles y stock (matriz, traspasos, mermas, toma de inventario), Pedidos online (tablero, devoluciones), Talleres y producción, Tablero del negocio, Cliente 360 y promos, Diseño de la tienda |
-| `moda-25-prendas.js` | **Cargar y etiquetar** (V29.26, sólo Ropa): prenda, talle, color, estado y precio; código EAN-13 interno y etiqueta con el talle en grande (rollo o A4); prendas únicas de feria con días sin vender y rebaja en bloque; consignación por persona; carga por voz. Prueba: `prendas1.py` |
+| `moda-25-prendas.js` | **Cargar y etiquetar** (sólo Ropa): prenda, talle, color, estado y precio; código EAN-13 interno y etiqueta con el talle en grande (rollo o A4); prendas únicas de feria con días sin vender y rebaja en bloque; consignación por persona; carga por voz. Prueba: `prendas1.py` |
 | `moda-30-canales.js` | Todas las ventas, Ventas por canal, Cobros y medios de pago, Envíos y tarifas, Andreani, Correo Argentino, Ruleta, Aplicaciones, Campañas, Mensajes de redes, Instagram/Facebook, Google Shopping, ChatGPT Ads, TikTok, Pinterest, WhatsApp, Marketplaces, Fotos y video, Checkout y cobros online |
 | `moda-40-tienda.js` | **Generado** por `archivos/moda_armar_tienda.py`: tienda del rubro (`moda-tienda.css/js`), frente y checkout (`moda-frente.js`) y textos de portada (`moda-cfg-<rubro>.js`) |
 | `moda-60-demo.js` | Integración: datos sobre `kiniBase/kiniExtras/kiniSeedAsync`, tienda dentro del menú público (`buildPubDoc`), entradas del rubro en las secciones de la barra de Almacén RAVE, «¿Qué querés hacer?», módulos en `GI_MODS`, Resumen sin PedidosYa, estilos SÓLO de piezas propias |
