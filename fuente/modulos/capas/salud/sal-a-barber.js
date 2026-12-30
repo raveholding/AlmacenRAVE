@@ -585,3 +585,10 @@ if(isBarberBuild()){
  setInterval(()=>{try{if(!$('#panel')||$('#panel').hidden)return;if(['bchoy','bcagenda'].includes(curScreen)&&!$$('#modal-root .ov').length&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rerender();}catch(e){}},60000);
 }
 if(typeof window!=='undefined')window.__bcReady=1;
+/* 1.0 · los turnos en el calendario: quien atiende ve los suyos, paciente por paciente; recepción y administración, un resumen por profesional */
+(window.CAL_EXTRA=window.CAL_EXTRA||[]).push((a,b,p)=>{if(!scrOk('bcagenda')&&!(user&&user.empId))return;const yo=user&&user.role==='barbero'?user.empId:'',R={};
+ G().turnos.forEach(t=>{if(t.day<a||t.day>b||t.st==='cancel'||t.st==='novino')return;if(yo){if(t.barb===yo)p(t.day,'turno',t.name||'Turno',(t.svcs||[]).map(i=>(prod(i)||{}).name).filter(Boolean).join(' + '),{h:bcHM(t.t),done:t.st==='hecho',go:'bcdia'});return;}
+  const k=t.day+'|'+t.barb,x=R[k]=R[k]||{k:t.day,e:t.barb,n:0,h:0,f:t.t,l:0};x.n++;if(t.st==='hecho')x.h++;x.f=Math.min(x.f,t.t);x.l=Math.max(x.l,t.t+(t.dur||0));});
+ Object.values(R).forEach(x=>p(x.k,'turno',(bcEmp(x.e)||{}).name||'Sin asignar',x.n+(x.n===1?' turno':' turnos')+', de '+bcHM(x.f)+' a '+bcHM(x.l),{done:x.h===x.n,go:'bcagenda'}));});
+/* un consultorio o una estética no venden alcohol ni tabaco: en las demos no figura en Legales */
+if(typeof window!=='undefined'&&window.RAVE_DEMO&&!window.RAVE_DEMO.cli)setInterval(()=>{try{if(S&&S.cfg&&S.cfg.restricted!==false)S.cfg.restricted=false;}catch(e){}},1500);
