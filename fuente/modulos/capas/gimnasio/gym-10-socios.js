@@ -7,8 +7,8 @@
    Gimnasio › Acceso · Socios · Membresías · Clases · Rutinas · Máquinas  (nc: Entrenamiento › Alumnos · Agenda · Programas · Planes · Asistencia · Equipamiento).
    Reglas Sistema VB: nada se simula como cobro real; el ingreso con huella usa el lector ZKTeco (p7e-huella), con consentimiento y revisión legal;
    WhatsApp asistido (wa.me, lo envía una persona); auditoría encadenada en cada acción que toca dinero o permisos. */
-/* Fuente única: la capa se activa en la demo armada con DEMO_CATALOGO=gimnasio (perfil kini + RAVE_DEMO). El perfil «nc» (entrenador personal) queda para su propio sistema. */
-function GYM_PROF(){const D=typeof window!=='undefined'&&window.RAVE_DEMO;if(D&&D.catalogo==='gimnasio')return 'gym';return (typeof window!=='undefined'&&window.RAVE_BUILD&&window.RAVE_BUILD.profile==='nc')?'nc':'';}
+/* Fuente única: la capa se activa en la demo armada con DEMO_CATALOGO=gimnasio (perfil kini + RAVE_DEMO). Con la capa «nc» (DEMO_CAPA=gimnasio,nc) es Movimiento Inteligente, el sistema de un entrenador personal. */
+function GYM_PROF(){const D=typeof window!=='undefined'&&window.RAVE_DEMO;if(D&&D.catalogo==='gimnasio')return ((window.RAVE_BUILD||{}).capas||[]).includes('nc')?'nc':'gym';return (typeof window!=='undefined'&&window.RAVE_BUILD&&window.RAVE_BUILD.profile==='nc')?'nc':'';}
 function isGymBuild(){const p=GYM_PROF();return p==='gym'||p==='nc';}
 const isNC=()=>GYM_PROF()==='nc';
 const GW=()=>(!isNC()&&window.gwVert)?window.gwVert():isNC()?{s:'alumno',ss:'alumnos',S:'Alumno',SS:'Alumnos',g:'Entrenamiento',m:'plan',M:'Plan',MM:'Planes'}:{s:'socio',ss:'socios',S:'Socio',SS:'Socios',g:'Gimnasio',m:'membresía',M:'Membresía',MM:'Membresías'};

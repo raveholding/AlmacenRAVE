@@ -47,7 +47,7 @@ if(typeof kiniBase==='function'){const o=kiniBase;kiniBase=function(d){const r=o
   (d.products||[]).forEach(p=>{if(p.img||!/^(gm-)/.test(p.rubro||''))return;const m=ICP.find(x=>x[0].test(p.name));p.img=imgOf(col(p.rubro),m?m[1]:(ICO[p.rubro]||'🏋️'));});}catch(e){}return r;};}
 
 /* ingreso: el usuario Entrenador (rutinas, mediciones y máquinas) también se elige con un toque */
-if(typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r=o.apply(this,arguments);try{const L=document.getElementById('login'),qs=L&&L.querySelector('.lg-qs');const u=(S.users||[]).find(x=>x.role==='entrenador');
+if(!isNC()&&typeof showLogin==='function'){const o=showLogin;showLogin=function(){const r=o.apply(this,arguments);try{const L=document.getElementById('login'),qs=L&&L.querySelector('.lg-qs');const u=(S.users||[]).find(x=>x.role==='entrenador');
   if(qs&&u&&!qs.querySelector('[data-lgu="'+u.id+'"]')){const b=document.createElement('button');b.type='button';b.dataset.lgu=u.id;b.dataset.pin=u.pin||'';b.innerHTML='<span>'+esc(u.name)+'</span><small>Socios, clases, rutinas y máquinas</small>';
    b.addEventListener('click',()=>{const lu=L.querySelector('#lu'),lp=L.querySelector('#lp');if(lu)lu.value=u.id;if(lp)lp.value=u.pin||'';L.querySelectorAll('[data-lgu]').forEach(x=>x.classList.toggle('on',x===b));A.login();});qs.appendChild(b);}}catch(e){}return r;};}
 
@@ -79,7 +79,7 @@ function aplicar(v){const run=()=>{const t0=window.toast;let tq=false;try{if(typ
   document.body.appendChild(box);try{box.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}box.remove();nombrar(v);if(tq)toast=t0;};
  put(v);if(listo())run();else{let n=0;const t=setInterval(()=>{if(listo()||++n>60){clearInterval(t);if(listo())run();}},250);}}
 /* después de «Reiniciar demo» la base vuelve a «todos»: se reaplica el rubro elegido */
-{let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();try{const p=S.gym.pro||{};if(v&&p.vert!==v)aplicar(v);}catch(e){}},300);}
+if(!isNC()){let n=0;const t=setInterval(()=>{if(++n>80)return clearInterval(t);if(!listo())return;clearInterval(t);const v=get();try{const p=S.gym.pro||{};if(v&&p.vert!==v)aplicar(v);}catch(e){}},300);}
 function cerrar(){const o=document.getElementById('vbr-ov');if(o)o.remove();document.documentElement.classList.remove('vbr-open');}
 function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get();
  const o=document.createElement('div');o.id='vbr-ov';o.className='vbr-gym';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','vbr-t');
@@ -92,13 +92,13 @@ function abrir(puede){if(document.getElementById('vbr-ov'))return;const cur=get(
 window.vbRubroElegir=window.vbGymRubro=()=>abrir(true);
 if(typeof A==='object')A.vbRubro=()=>abrir(true);
 /* ingreso: «Cambiar rubro» al lado de «Reiniciar demo» */
-setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🏋️ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
+if(!isNC())setInterval(()=>{const box=document.querySelector('.vb-rst-login');if(box&&!box.querySelector('.vbr-btn')){const b=document.createElement('button');b.type='button';b.className='vb-rst vbr-btn';b.textContent='🏋️ Cambiar rubro';b.onclick=()=>abrir(true);box.appendChild(b);}},1200);
 /* Configuración: tarjeta «Rubro de la demo» arriba (además de «Rubro y módulos» del gimnasio) */
 function rubroCard(){const it=IT.find(x=>x[0]===get())||IT[IT.length-1];
  return`<div class="card" id="vbr-card"><h3>Rubro de la demo</h3><p class="sm mut">La demo está armada como <b>${esc(it[2])}</b>: el menú, la web y la app del socio muestran lo de ese rubro. Los socios, la caja y las ventas no se tocan.</p><button class="btn gold" data-act="vbRubro">Cambiar rubro</button></div>`;}
-{let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;return h+rubroCard();};}return r;};}
+if(!isNC()){let hecho=false;const _rt=route;route=function(){const r=_rt.apply(this,arguments);if(!hecho&&typeof SCREENS==='object'&&SCREENS.config){hecho=true;const o=SCREENS.config.render;SCREENS.config.render=function(){const h=o.apply(this,arguments);if(typeof h!=='string')return h;return h+rubroCard();};}return r;};}
 /* primera vez: se pregunta antes de usar la demo */
-const primera=()=>{if(!get()&&!document.getElementById('vbr-ov'))abrir(false);};
+const primera=()=>{if(!isNC()&&!get()&&!document.getElementById('vbr-ov'))abrir(false);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(primera,300));else setTimeout(primera,300);
 
 /* ---------- 4 · tema: el gimnasio arranca en oscuro (como la demo anterior); después se respeta lo que elija cada equipo ---------- */
