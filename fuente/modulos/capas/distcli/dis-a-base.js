@@ -11,12 +11,12 @@ const cat=(id,name,color)=>({id,name,color,mNom:name,mTitle:name,layout:'rows',a
 /* ---------- Membranas Salta ---------- */
 const M={
  nombre:'Membranas Salta',prov:'Salta',loc:'Salta',acc:'#0d9488',
- tenant:{legal:'Membranas Salta (razón social de ejemplo)',address:'Dirección de ejemplo, Salta Capital',phone:'(0387) 400-0000 (ejemplo)'},
- slogan:'Distribuidor de membranas e impermeabilización · Salta y todo el NOA',
- pitch:'Pedí membranas, pinturas y selladores **por rollo, balde o palet**: te confirmamos stock, precio por cantidad y **entrega en todo el NOA** por WhatsApp.',
+ tenant:{legal:'Membranas Salta (razón social a completar)',address:'Urquiza 1111, Salta Capital',phone:'(0387) 421-1169'},
+ slogan:'Impermeabilización y construcción · Salta Capital',
+ pitch:'Impermeabilización en **Urquiza 1111**; ferretería y construcción en **Parque La Vega**. Hacé tu pedido y te confirmamos stock y entrega por WhatsApp.',
  promo:'**Palet de membrana con precio especial** y cuenta corriente para clientes habituales (ejemplo).',
  levels:[{id:'c',name:'Caja'},{id:'p',name:'Palet'}],
- ben:[['🧻','Por rollo y por palet','Precio por cantidad'],['🧑‍💼','Preventista','Visitamos tu corralón o pinturería'],['🚚','Entrega en el NOA','Reparto propio por zona'],['💳','Cuenta corriente','Para clientes habituales']],
+ ben:[['📍','Dos sucursales','Urquiza 1111 y Parque La Vega'],['🧻','Por unidad y por palet','Precio por cantidad'],['🚚','Atención y distribución','En Salta Capital'],['💳','Cuenta corriente','Para clientes habituales']],
  cats:[cat('m-asf','Membranas asfálticas','#334155'),cat('m-liq','Membranas líquidas','#0d9488'),cat('m-pin','Pinturas e impermeabilizantes','#2563eb'),
   cat('m-sel','Selladores y masillas','#7c3aed'),cat('m-imp','Imprimación','#92400e'),cat('m-acc','Accesorios y herramientas','#64748b')],
  /* [id, nombre, presentación, categoría, $ por unidad, stock, [[nivel, unidades, $ por unidad]]] */
@@ -75,7 +75,7 @@ const M={
   ['Materiales Cafayate (ejemplo)','33289372100','Güemes 210','Salta','Cafayate'],['Corralón Andino (ejemplo)','27562848156','Belgrano 900','Jujuy','San Salvador de Jujuy'],
   ['Pinturería Perico (ejemplo)','20583133691','Av. Libertad 77','Jujuy','Perico'],['Techos Tucumán (ejemplo)','30575982294','Av. Mate de Luna 2100','Tucumán','San Miguel de Tucumán'],
   ['Corralón Santiago (ejemplo)','27269159516','Av. Belgrano Sur 600','Santiago del Estero','Santiago del Estero'],['Materiales del Valle (ejemplo)','33583328772','Sarmiento 300','Catamarca','San Fernando del Valle de Catamarca']],
- origen:{lat:-24.7859,lng:-65.4117,dir:'Depósito · dirección de ejemplo, Salta Capital'}};
+ origen:{lat:-24.7859,lng:-65.4117,dir:'Urquiza 1111, Salta Capital'}};
 /* ---------- Repuestos T (motos) ----------
    [id, artículo, presentación/marca, categoría, $, stock, código de fábrica, código alternativo, compatibles [[marca, modelo]…], presentaciones] */
 const CUB=[['Honda','Wave 110 S'],['Motomel','Blitz 110'],['Gilera','Smash 110'],['Corven','Energy 110'],['Zanella','ZB 110'],['Keller','Crono 110'],['Yamaha','Crypton 110']];
@@ -166,9 +166,9 @@ const _kc=kiniCustomers;kiniCustomers=function(){const t0=now()-30*86400000;retu
  addr:'Dirección de ejemplo, '+loc,prov,loc,example:true}));};
 function base(d){const DD=window.RAVE_DEMO||{};
  d.tenant=Object.assign({},d.tenant,{name:X.nombre,slogan:X.slogan,wa:'5493874484132'},X.tenant);
- d.menu=Object.assign({},d.menu,{title:X.nombre.toUpperCase(),sub:{es:X.slogan,en:X.slogan},pitch:{es:X.pitch,en:X.pitch},promo:{on:true,es:X.promo,en:X.promo},footer:{es:X.nombre+' · sistema de Vincular Business',en:X.nombre}});
+ d.menu=Object.assign({},d.menu,{title:X.nombre.toUpperCase(),sub:{es:X.slogan,en:X.slogan},pitch:{es:X.pitch,en:X.pitch},promo:{on:true,es:X.promo,en:X.promo},footer:{es:X.nombre+' · sistema de Vincular Business',en:X.nombre}},MOTO?{}:{mapQuery:'Membranas Salta, Urquiza 1111, Salta',mapUrl:'https://www.google.com/maps/search/?api=1&query=Membranas+Salta+Urquiza+1111+Salta'});
  d.cfg.wholesale=Object.assign({},d.cfg.wholesale||{},{on:true,example:false,allowClub:false,seeded:1,levels:X.levels});
- d.cfg.provDef=X.prov;d.cfg.demoRubro=MOTO?'Repuestos de motos':'Membranas e impermeabilización';d.cfg.disCli=DD.catalogo;
+ d.cfg.provDef=X.prov;d.cfg.demoRubro=MOTO?'Repuestos de motos':'Impermeabilización y construcción';d.cfg.disCli=DD.catalogo;
  const keep=d.rubros.filter(r=>r.kind!=='rubro');
  d.rubros=X.cats.map(c=>Object.assign({owner:'',reparte:false,kind:'rubro',mHint:'',active:true},c)).concat(keep);
  d.products=catalogo();

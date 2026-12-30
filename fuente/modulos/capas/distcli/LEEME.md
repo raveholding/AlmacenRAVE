@@ -11,3 +11,4 @@ pedidos, reparto, cuentas corrientes, listas de precios y filtro de clientes por
 - La tienda online es el frente de `p52-vb-frente` con el tema `membranas` / `motos`.
 - Todo lo cargado es de EJEMPLO (rótulo «(ejemplo)»). Sin nube todavía: modo local como las demos.
 - Armado: `sh tools/clientes/armar-clientes.sh <salida>`; pruebas: `python3 fuente/pruebas/cli1.py`.
+- `dis-c-sucursales.js` (sólo Membranas Salta): dos sucursales en la web, cajas y depósitos por sucursal, y su formulario en Configuración. Prueba: `python3 fuente/pruebas/suc1.py <armado>`.

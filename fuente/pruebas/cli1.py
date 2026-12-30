@@ -33,7 +33,7 @@ with sync_playwright() as p:
         chk(ev("user&&user.role==='admin'"),'entra el Dueño')
         t=ev("({n:S.tenant.name,pv:S.cfg.provDef,np:S.products.length,ej:S.products.every(p=>p.example),cl:S.customers.length,cej:S.customers.every(c=>/ejemplo/.test(c.name)),provs:[...new Set(S.customers.map(c=>c.prov))],ci:!!SCREENS.centro,push:!!(S.cfg.mods&&S.cfg.mods.push),plan:S.cfg.plan})")
         chk(t['n']==('Repuestos T' if moto else 'Membranas Salta') and t['pv']==prov,'nombre comercial y provincia por defecto (%s · %s)'%(t['n'],t['pv']))
-        chk(30<=t['np']<=60 and t['ej'],'catálogo inicial de ejemplo del rubro (%d artículos)'%t['np'])
+        chk(30<=t['np']<=80 and t['ej'],'catálogo inicial de ejemplo del rubro (%d artículos)'%t['np'])
         chk(t['cl']>=12 and t['cej'] and len(t['provs'])>=4,'clientes de ejemplo en varias provincias del NOA (%d · %s)'%(t['cl'],t['provs']))
         chk(not t['ci'] and not t['push'] and t['plan']=='pro','sin Centro Inteligente, sin push, plan Pro')
         # alta de cliente: provincia por defecto + localidad, y filtro

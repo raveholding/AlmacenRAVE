@@ -25,5 +25,5 @@ uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$
   python3 -c "import sys;p=sys.argv[1];s=open(p,encoding='utf8').read();s=s.replace('<title>'+sys.argv[2]+' · Demo</title>','<title>'+sys.argv[2]+' · Sistema</title>',1);open(p,'w',encoding='utf8').write(s)" "$d/index.html" "$4"
   if [ -n "$R" ] && [ -d "$R/$k/.git" ]; then cp "$d"/index.html "$d"/sw.js "$d"/app*.png "$d"/*.webmanifest "$R/$k/"; touch "$R/$k/.nojekyll"; fi
   echo "OK $k $(wc -c < "$d/index.html")"; }
-uno membranassalta '#14b8a6' '#0d9488' 'Membranas Salta' 'Distribuidor de membranas e impermeabilización · Salta y todo el NOA' membranas
+uno membranassalta '#14b8a6' '#0d9488' 'Membranas Salta' 'Impermeabilización y construcción · Salta Capital' membranas
 uno repuestost '#ef4444' '#dc2626' 'Repuestos T' 'Distribuidor de repuestos de motos · Tucumán y todo el NOA' motos
