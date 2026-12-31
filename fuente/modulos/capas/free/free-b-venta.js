@@ -72,7 +72,7 @@ function entrar(){['#pub','#login'].forEach(q=>{const e=$(q);if(e)e.hidden=true;
  const u=S.users[0];if(u.pin&&!FREE.unlocked){$('#panel').hidden=true;return pedirPin();}
  sacar();user=u;if(/^#panel/.test(location.hash))showPanel(location.hash.split('/')[1]||'inicio');else location.hash='#panel/'+homeScreen();enviarContacto();if(!FREE._av){FREE._av=1;alEntrar();}}
 FREE.entrar=entrar;showMenu=function(){entrar();};showLogin=function(){entrar();};
-FREE.listo=()=>{window.name='';entrar();};
+FREE.listo=()=>{window.name='';try{themeApply();}catch(e){}entrar();};
 A.logout=()=>{if(!S.users[0].pin)return go('frcfg');user=null;FREE.unlocked=false;location.hash='#acceso';entrar();};A.frBloq=A.logout;
 function trabado(){capa(`<div class="fr-c card" style="max-width:520px">${MARCA}<h2>No pudimos abrir tus datos</h2><p>Están guardados y no se tocaron. Suele pasar cuando el sistema quedó abierto en otra ventana: cerrá las demás y volvé a intentar.</p><button class="btn gold" onclick="location.reload()">Volver a intentar</button></div>`);}
 function bienvenida(){const L=capa(`<div class="fr-c card"><div class="row" style="flex-wrap:nowrap;gap:.8rem">${MARCA}<div><h2 style="margin:0">Bienvenido a VB Punto de Venta</h2><span class="tag ok">Edición gratuita</span></div></div>
