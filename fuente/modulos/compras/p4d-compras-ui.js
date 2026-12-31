@@ -78,7 +78,7 @@ function cmpEnsure(force){if(CMP.mode()==='local'){cmpS.loadedAt=now();return;}
  if(cmpS.loading||(!force&&cmpS.loadedAt&&now()-cmpS.loadedAt<20000))return;cmpS.loading=true;cmpS.err='';
  CMP.load().then(()=>{cmpS.loadedAt=now();},e=>{cmpS.err=(e&&e.message)||'error';}).finally(()=>{cmpS.loading=false;
   if(curScreen==='proveedores'&&cmpS.tab!=='remito'&&!document.querySelector('#modal-root .ov'))cmpRepaint();});}
-function cmpRepaint(){if(curScreen!=='proveedores'||$('#panel').hidden)return;$('#view').innerHTML=cmpRender();cmpAfter(true);}
+function cmpRepaint(){if(curScreen!=='proveedores'||$('#panel').hidden)return;$('#view').innerHTML=cmpRender();if(typeof uxTabs==='function'){const t=uxTabs('proveedores');if(t)$('#view').insertAdjacentHTML('afterbegin',t);}cmpAfter(true);}
 async function cmpAfterOp(){cmpS.loadedAt=now();cmpRepaint();}
 
 /* ---------- pantalla ---------- */

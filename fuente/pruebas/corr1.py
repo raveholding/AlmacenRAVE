@@ -32,7 +32,7 @@ with sync_playwright() as p:
     chk('Supervisor' in qs and 'Vendedor' in qs and 'Depósito' in qs,'supervisor, vendedor y depósito con un toque, sin clave')
     pg.locator('#login .lg-qs button',has_text='ADMIN').first.click();pg.wait_for_timeout(1800)
     if ev("!!document.getElementById('vbg-ov')&&!document.getElementById('vbg-ov').hidden"):pg.locator('#vbg-ov [data-v=ok]').click();pg.wait_for_timeout(300)
-    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id)")
+    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].flatMap(a=>UX_GROUPS[a.dataset.ux]?uxGroupItems(a.dataset.ux).map(x=>x[0]):[a.dataset.id])")  # las pestañas de cada entrada también cuentan
     SCR=['corrcalc','corrent','corrcta','corrstock','corrprecios','presup','acopios','depositos']
     chk(all(k in side for k in SCR),'pantallas del corralón (y Presupuestos, Acopios y Depósitos) en la barra %s'%[k for k in SCR if k not in side])
     chk('push' not in side and not ev("scrOk('push')"),'sin notificaciones push')

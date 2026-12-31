@@ -176,7 +176,7 @@ A.lpDeshacer=el=>{const w=el.closest('.ov');confirmBox('Deshacer la carga','Vuel
 A.lpAbrir=abrir;
 window.LPROV={num,xlsRows,pdfLineas,pdfFilas,preparar,evaluar,aplicar,cab,mapear,llave};
 /* accesos: Productos y stock · Precios y etiquetas (reemplaza el pegado como primera opción) · Proveedores */
-const BT='<button class="btn" data-act="lpAbrir">📄 Cargar lista</button>',puede=()=>can('edit_products')&&can('view_cost');
+const BT='<button class="btn" data-act="lpAbrir">📄 Cargar lista</button>',lpOn=typeof vbMod==='function'?vbMod('lista_prov','Cargar la lista del proveedor','Subí el Excel o PDF del proveedor y actualizá costos y precios, con vista previa y deshacer.',{scr:'inventario'}):()=>true,puede=()=>lpOn()&&can('edit_products')&&can('view_cost');
 if(SCREENS.inventario){const _r=SCREENS.inventario.render;SCREENS.inventario.render=function(){const h=_r.apply(this,arguments);if(typeof h!=='string'||!puede())return h;const k='<button class="btn gold" data-act="pedit" data-id="">';return h.includes(k)?h.replace(k,BT+k):h;};}
 if(SCREENS.precios){const _r=SCREENS.precios.render;SCREENS.precios.render=function(){const h=_r.apply(this,arguments),k='<h3 style="margin-top:0">Lista del proveedor</h3>';return typeof h==='string'&&puede()&&h.includes(k)?h.replace(k,k+'<p><button class="btn gold" data-act="lpAbrir">📄 Cargar desde Excel o PDF</button></p><p class="sm mut">También podés pegarla:</p>'):h;};}
 if(SCREENS.proveedores){const _r=SCREENS.proveedores.render;SCREENS.proveedores.render=function(){const h=_r.apply(this,arguments);if(typeof h!=='string'||!puede()||h.includes('lpAbrir'))return h;const i=h.indexOf('</h1>');return i<0?h:h.slice(0,i+5)+BT+h.slice(i+5);};}

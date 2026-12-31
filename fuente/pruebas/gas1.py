@@ -31,7 +31,7 @@ with sync_playwright() as p:
     pg.locator('#login .lg-qs button',has_text='ADMIN').first.click();pg.wait_for_timeout(1800)
     chk(ev("curScreen")=='inicio','al entrar se abre el Resumen')
     chk(ev("typeof SCREENS.centro==='undefined'||!scrOk('centro')"),'sin Centro Inteligente')
-    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id)")
+    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].flatMap(a=>UX_GROUPS[a.dataset.ux]?uxGroupItems(a.dataset.ux).map(x=>x[0]):[a.dataset.id])")  # las pestañas de cada entrada también cuentan
     chk('push' in side and ev("scrOk('push')"),'notificaciones push presentes (rubro gastronómico)')
     chk('menuadmin' in side and 'legal' in side,'«Menú y web» con Menú público y Legales')
     rub=ev("gasRubro()");salon=ev("GRX.salon!==false");ferm=ev("!!GRX.ferm")

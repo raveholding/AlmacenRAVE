@@ -348,6 +348,10 @@ if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 if DEMO and VB2 and EX('p99-ejemplos.js') and os.environ.get('EJ')!='0': parts.append('p99-ejemplos.js')  # V29.42 · ejemplos de las funciones nuevas
 if LPR:
     parts.append('p101-lista-proveedor.js');vbj+='const VB_PDFJS=[%s];\n'%','.join('"%s"'%base64.b64encode(open('assets/pdfjs/'+f,'rb').read()).decode() for f in ('pdf.worker.min.js.gz','pdf.min.js.gz'))
+# 30/12/2026 · Sucursales (cada una con su caja y su depósito) y menú ordenado con todo por interruptor: Almacén RAVE, demos y clientes. Siempre al final.
+if (V=='cliente' or VB2) and 'p17-gestion.js' in parts:
+    if 'p21-stock.js' in parts and 'p3c-cash.js' in parts and os.environ.get('SUC')!='0': parts.append('p103-sucursales.js')
+    if os.environ.get('MNU')!='0': parts.append('p102-menu-ordenado.js')
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

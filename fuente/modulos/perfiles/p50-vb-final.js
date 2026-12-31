@@ -7,7 +7,7 @@
    2) Planes iguales a la web: Base · Crecer · Pro · Total (las claves internas siguen siendo esencial/mayorista/total y se suma pro).
       Módulos sólo Pro y Total: Portero y seguridad (opcional), Estudio de diseño y Cartelera TV,
       Notificaciones push y Finanzas (con Contabilidad). En Base y Crecer no aparecen en el menú y se ven en «Módulos» bloqueados.
-   3) Funciones opcionales (Configuración → Funciones): cada una se prende o apaga y queda en Auditoría. */
+   3) Funciones opcionales (se prenden en Módulos): cada una se prende o apaga y queda en Auditoría. */
 (function(){
 const D=(typeof window!=='undefined'&&(window.RAVE_DEMO||window.VBF_DEMO))||null;if(!D)return;
 const g=window;
@@ -61,6 +61,7 @@ const FX=[
  ['huella','Lector de huellas digitales','Fichar al personal e identificar clientes con la huella (en esta demo, simulado).',()=>!!(S.cfg.huella&&S.cfg.huella.on),v=>{S.cfg.huella=Object.assign({},S.cfg.huella||{},{on:!!v});}]];
 const fxVis=f=>{if(['pos_hold','price_hist','price_bulk','kiosk'].includes(f[0]))return typeof giMod==='function'&&!!giMod(f[0])&&enPlan(giMod(f[0]).plan);
  if(f[0]==='huella')return typeof VBHuella!=='undefined';return true;};
+g.VBF_FXL=()=>fxAll().filter(fxVis);
 function sw(on,attrs){return`<button type="button" class="vbf-sw${on?' on':''}" role="switch" aria-checked="${on?'true':'false'}" ${attrs}></button>`;}
 const fxAll=()=>FX.concat(Array.isArray(g.VBF_FX)?g.VBF_FX:[]);
 function fxCard(){if(!user||user.role!=='admin')return'';const L=fxAll().filter(fxVis);
@@ -73,7 +74,7 @@ A.vbfFx=el=>{if(!user||user.role!=='admin')return toast('Sólo el administrador 
 function cobroMods(){if(!user||user.role!=='admin')return'';return FX.slice(0,3).map(f=>{let on=false;try{on=!!f[3]();}catch(e){}
  return`<div class="vbm-row"><button class="vbm-sw ${on?'on':''}" data-act="vbfFx" data-k="${f[0]}" role="switch" aria-checked="${on}" aria-label="${esc(f[1])}"></button><span class="sp"><b>${esc(f[1])}</b><br><span class="sm mut">${esc(f[2])}</span></span></div>`;}).join('');}
 /* fiado apagado: no se ofrece al cobrar ni se puede elegir */
-if(typeof A.fpay==='function'){const o=A.fpay;A.fpay=function(el){if(el&&el.dataset&&el.dataset.m==='fiado'&&!fiadoOn())return toast('El fiado y la cuenta corriente están apagados (Configuración → Funciones).',1);return o.apply(this,arguments);};}
+if(typeof A.fpay==='function'){const o=A.fpay;A.fpay=function(el){if(el&&el.dataset&&el.dataset.m==='fiado'&&!fiadoOn())return toast('El fiado y la cuenta corriente están apagados (se prenden en Módulos).',1);return o.apply(this,arguments);};}
 if(typeof A.cobrar==='function'){const o=A.cobrar;A.cobrar=function(){try{if(!fiadoOn()&&typeof pos==='object'&&pos.method==='fiado')pos.method='efectivo';}catch(e){}return o.apply(this,arguments);};}
 
 /* ---------- Módulos Pro y Total (pantalla Módulos) ---------- */

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     chk('Recepción' in qs and ('Odontólogo' in qs or 'odontólogo' in qs.lower()),'recepción y profesional se eligen con un toque')
     pg.locator('#login .lg-qs button',has_text='ADMIN').first.click();pg.wait_for_timeout(1800)
     chk(ev("user&&user.role")=='admin','entra el administrador sin clave')
-    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id)")
+    side=ev("[...document.querySelectorAll('#side a[data-act=nav]')].flatMap(a=>UX_GROUPS[a.dataset.ux]?uxGroupItems(a.dataset.ux).map(x=>x[0]):[a.dataset.id])")  # las pestañas de cada entrada también cuentan
     chk('push' not in side and not ev("scrOk('push')"),'sin notificaciones push')
     chk(ev("typeof SCREENS.centro==='undefined'||!scrOk('centro')"),'sin Centro Inteligente')
     chk('menuadmin' in side and 'legal' in side,'«Menú y web» con Menú público y Legales')

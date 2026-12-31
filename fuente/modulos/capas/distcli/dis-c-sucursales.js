@@ -6,7 +6,6 @@
    Datos en S.cfg.sucWeb (lista) y S.cfg.sucCat ({categoría:[sucursales]}). Una categoría sin asignar se ve en las dos. */
 (function(){if(typeof isDisBuild!=='function'||!isDisBuild()||window.RAVE_DEMO.catalogo!=='membranas')return;
 const E=s=>VBR.esc(s),U='urq',V='veg';
-(window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('cajasx');   /* con dos sucursales, «Cajas y sucursales» va en el menú */
 const SUC=()=>[
  {id:U,ic:'🏠',n:'Casa Central',lugar:'Urquiza 1111',esp:'Especialistas en impermeabilización',btn:'Comprar impermeabilizantes',tag:'Unidad especializada en impermeabilización',dir:'Urquiza 1111, Salta Capital',tel:'(0387) 421-1169',wa:'',
   items:['Membranas asfálticas con aluminio','Membranas geotextiles y alto tránsito','Membranas líquidas y poliuretánicas','Pinturas, imprimaciones y selladores','Asesoramiento técnico y coordinación de obras']},
@@ -36,14 +35,7 @@ const r10=x=>Math.round(x/10)*10;
 }catch(e){console.warn('disSuc',e&&e.message);}return r;};}
 const lista=()=>(S&&S.cfg&&S.cfg.sucWeb)||[];
 const catDe=id=>{const a=((S.cfg||{}).sucCat||{})[id];return a&&a.length?a:lista().map(s=>s.id);};
-/* este equipo descuenta del depósito de la sucursal cuya caja está usando */
-function alinear(){try{if(!user||!S.cfg||!S.cfg.sucWeb||typeof openSess!=='function')return;const s=openSess(),b=s&&s.branchId;if(b&&dpCur()!==b&&dpList().some(d=>d.id===b))dpSetCur(b);}catch(e){}}
-{const _s=save;save=function(){alinear();return _s.apply(this,arguments);};}
-/* mover mercadería de una sucursal a la otra: sólo el Dueño (30/12). Lo puede habilitar para otro puesto en Usuarios y permisos. Recibir lo enviado
-   sigue abierto a Depósito y Supervisor. La plata entre sucursales ya pide la autorización del Dueño (p3f, xfReasons). */
-PERMS.mover_suc='Mover stock entre sucursales';
-if(typeof dpSend==='function'){const _d=dpSend;dpSend=function(){if(!can('mover_suc'))return{err:'Sólo el Dueño mueve stock entre sucursales (o quien él habilite en Usuarios y permisos).'};return _d.apply(this,arguments);};
- const _n=A.dpSendNew;A.dpSendNew=function(){if(!can('mover_suc'))return toast('Sólo el Dueño mueve stock entre sucursales. Pedíselo desde acá: anotá qué hace falta en «Reposición».',1);return _n.apply(this,arguments);};}
+/* caja ↔ depósito, permiso para mover stock y aviso: comunes a todo el sistema (modulos/inventario/p103-sucursales.js) */
 /* lo que lee el frente de la tienda */
 window.VBF_SUC=()=>{const L=lista();if(L.length<2)return null;const R={},M={};(S.rubros||[]).forEach(r=>{if(r.kind==='rubro'){const c=catDe(r.id);[r.name,r.mTitle,r.mNom].forEach(n=>{if(n)R[n]=c;});M[r.id]=c;}});
  const PS={};S.products.forEach(p=>{PS[p.id]=M[p.rubro]||L.map(s=>s.id);});return{L:L.map(s=>Object.assign({},s,{wa:String(s.wa||'').replace(/\D/g,'')})),cat:R,prod:PS};};

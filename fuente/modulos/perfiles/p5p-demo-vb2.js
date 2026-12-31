@@ -96,7 +96,7 @@ const volvio=(()=>{try{const v=window.name==='vb2-tienda';if(v)window.name='';re
 if((volvio||/[?&]rubro=/.test(location.search))&&/^#acceso/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{try{dispatchEvent(new HashChangeEvent('hashchange'));}catch(e){}},0);}catch(e){}}
 /* ---------- 2) sin Centro Inteligente ---------- */
 /* scrOk es const: se fija el «show» de cada pantalla y se bloquea para que otra capa no lo vuelva a cambiar */
-const fija=(k,v)=>{try{const s=typeof SCREENS==='object'&&SCREENS[k];if(!s||s.__vb2)return;s.__vb2=1;const f=()=>v;Object.defineProperty(s,'show',{get:()=>f,set:()=>{},configurable:true});}catch(e){}};
+const fija=(k,v)=>{try{const s=typeof SCREENS==='object'&&SCREENS[k];if(!s||s.__vb2)return;s.__vb2=1;const f=()=>v&&!(window.VB_APAGADA&&window.VB_APAGADA(k));Object.defineProperty(s,'show',{get:()=>f,set:()=>{},configurable:true});}catch(e){}};
 fija('centro',false);fija('launch',false);   /* V27.86: Launch pad no va en ninguna demo */
 const PUSH_OK=(B.capas||[]).some(c=>/^(gastro|gastronomia|cafe|cafeteria|heladeria)$/.test(c));
 if(!PUSH_OK)fija('push',false);
