@@ -91,15 +91,20 @@ async function vozDiag(err){const q=VOZ_UA();let mic='';if(q.app)return'Estás d
  return'El permiso está bien, pero este navegador no dio la voz. Usá Chrome o Edge.';}
 function asisOir(hold){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!asCfg().voice)return toast(SR?'La voz está apagada: se prende en Configuración → Asistente.':'Este navegador no reconoce voz. Usá Chrome o Edge.',1);
  try{speechSynthesis.cancel();}catch(e){}
- try{const r=asRec=new SR();r.lang='es-AR';r.interimResults=true;r.continuous=!!hold;r.maxAlternatives=1;let fin='',conf=1,err='';
-  r.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){fin+=' '+x[0].transcript;if(x[0].confidence>0)conf=Math.min(conf,x[0].confidence);}else it+=x[0].transcript;}const i=$('#as-i');if(i)i.value=(fin+' '+it).trim();};
+ try{const r=asRec=new SR();r.lang='es-AR';r.interimResults=true;r.continuous=!!hold;r.maxAlternatives=5;let fin='',conf=1,err='',alt=null,nf=0;const auto=!!ASIS.auto;ASIS.auto=false;
+  r.onresult=ev=>{let it='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){fin+=' '+x[0].transcript;nf++;alt=nf===1?[...x].map(y=>y.transcript):null;if(x[0].confidence>0)conf=Math.min(conf,x[0].confidence);}else it+=x[0].transcript;}const i=$('#as-i');if(i)i.value=(fin+' '+it).trim();};
   r.onerror=ev=>{err=ev.error||'error';};
-  r.onend=()=>{AS.listening=false;ASIS.hold=false;const i=$('#as-i');const t=(fin.trim()||(i&&i.value)||'').trim();if(i)i.value='';
-   if(t&&conf>=.4&&t.length>1)return asRun(t,'voice');
+  r.onend=()=>{AS.listening=false;ASIS.hold=false;const i=$('#as-i');let t=(fin.trim()||(i&&i.value)||'').trim();if(i)i.value='';
+   /* el dictado da varias versiones: se queda con la que el asistente entiende */if(alt&&alt.length>1&&window.asElige)t=(asElige(alt.map(y=>String(y).trim()).filter(Boolean))||t).trim();
+   if(t&&(conf>=.4||window.asEntiende&&asEntiende(t)>=2)&&(t.length>1||/\d/.test(t)))return asRun(t,'voice');
+   if(auto&&(!err||err==='no-speech'||err==='aborted'))return asPaint();
    const m=err==='not-allowed'||err==='service-not-allowed'?'El micrófono está bloqueado. Permitilo en el candado de la barra del navegador.':err==='network'?'Para hablar hace falta internet. Podés escribir.':'No te escuché bien. ¿Me lo repetís?';if(err&&err!=='no-speech'&&err!=='aborted'){vozDiag(err).then(x=>{asPush('a',x,'');asPaint();});return;}asPush('a',m,'');if(!err||err==='no-speech')asSay(m);asPaint();};
   AS.open=true;ASIS.tab='hablar';AS.listening=true;ASIS.hold=!!hold;asPaint();r.start();}catch(e){AS.listening=false;asPush('a','El micrófono no está disponible. Usá texto.','');asPaint();}}
 document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='KeyV'&&user&&asisOn()&&!$('#panel').hidden){e.preventDefault();if(!e.repeat&&!AS.listening)asisOir(true);}},true);
 document.addEventListener('keyup',e=>{if(ASIS.hold&&(e.code==='KeyV'||e.key==='Alt')){e.preventDefault();ASIS.hold=false;setTimeout(()=>{try{asRec&&asRec.stop();}catch(x){}},250);}},true);
+
+/* si preguntó algo y le hablaron, vuelve a escuchar solo cuando termina de leer (una vez; si no se habla, se queda callado) */
+function asisOtra(){const k=AS.pending&&AS.pending.key,t0=Date.now();const ver=()=>{if(!AS.open||AS.listening||!AS.pending||AS.pending.key!==k||document.querySelector('#modal-root .ov')||document.hidden)return;let h=false;try{h=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){}if(h&&Date.now()-t0<45000)return void setTimeout(ver,300);const i=$('#as-i');if(i&&i.value)return;ASIS.auto=true;asisOir(false);};setTimeout(ver,500);}
 
 /* ---------- preguntas nuevas (reglas gratis) ---------- */
 const asisLista=(L,vac)=>({state:'ejecutado',msg:L.length?L.slice(0,4).map(a=>'• '+ASN.avisoTxt(a)).join('\n')+(L.length>4?'\n… y '+(L.length-4)+' más en la pestaña Avisos.':''):vac});
@@ -134,11 +139,11 @@ async function asisIA(raw,origin){const r=await hreq('/functions/v1/asistente',{
  const p=ASN.partir(r.texto);if(!ASIS.pub&&p.cmd){const it=assistInterpret(p.cmd);if(it&&it.act&&it.act.risk!=='critical'){const x=assistHandle(p.cmd,'ia');if(x)return Object.assign({},x,{msg:(x.state==='rechazado'?'':'Entendí «'+p.cmd+'».\n')+x.msg});}}
  return{state:'',msg:p.texto||'No tengo una respuesta con los datos que hay.',ia:1};}
 {const _r=asRun;asRun=function(raw,origin){if(!asisOn())return _r.apply(this,arguments);raw=String(raw||'').slice(0,300).trim();if(!raw||AS.busy)return;asPush('u',raw);ASIS.tab='hablar';
- const fin=r=>{AS.busy=false;if(r){asPush('a',r.msg,r.state,r.go);AS.log[AS.log.length-1].ia=r.ia;ASIS.hist.push({u:raw,a:String(r.msg).slice(0,300)});if(['ejecutado','borrador','pendiente de sincronización'].includes(r.state))AS.lastSummary=r.msg;asSay(r.msg);}asPaint();const i=$('#as-i');i&&i.focus();};
+ const fin=r=>{AS.busy=false;if(r){asPush('a',r.msg,r.state,r.go);AS.log[AS.log.length-1].ia=r.ia;ASIS.hist.push({u:raw,a:String(r.msg).slice(0,300)});if(['ejecutado','borrador','pendiente de sincronización'].includes(r.state))AS.lastSummary=r.msg;asSay(r.msg);}asPaint();const i=$('#as-i');i&&i.focus();if(origin==='voice'&&r&&AS.pending&&['pregunta','confirmar'].includes(r.state))asisOtra();};
  let r=null,libre=false;
  try{if(ASIS.pub){const x=ASN.publico(raw,Object.assign(asisPub(),{productos:asisCat()}));libre=!x.ok;r={state:'',msg:x.msg};}
   else{const it=assistInterpret(raw);libre=!(it&&it.act);r=libre?asisProd(raw):assistHandle(raw,origin);
-   if(!r)r={state:'',msg:'No entendí eso y no hice nada. Probá con «qué tengo que hacer hoy», «qué hay que pedir» o «ayuda».'};else if(libre&&r.state)libre=false;}}
+   if(!r)r={state:'',msg:window.asNoEntendi?asNoEntendi(raw):'No entendí eso y no hice nada. Probá con «qué tengo que hacer hoy», «qué hay que pedir» o «ayuda».'};else if(libre&&r.state)libre=false;}}
  catch(e){r={state:'fallido',msg:'Hubo un error interno del asistente; no se guardó nada.'};}
  if(!libre||!ASIS.ia||!asisNube()||!cl.online)return fin(r);
  AS.busy=true;asPaint();asisIA(raw,origin).then(fin,e=>fin(Object.assign({},r,{msg:e&&e.status===429?'Llegamos al tope de consultas con IA de hoy. '+r.msg:r.msg})));};}
@@ -148,7 +153,7 @@ asBtn=function(){return assistOn()?`<button class="btn sm" id="as-open" data-act
 {const _p=asPaint;asPaint=function(){if(!user||!asisOn()){const d=$('#as-dock');if(d)d.classList.remove('asis');return _p.apply(this,arguments);}
  const d=asDock();const show=AS.open&&!$('#panel').hidden;d.hidden=!show;d.classList.add('asis');const ob=$('#as-open');if(ob)ob.setAttribute('aria-expanded',String(!!show));if(!show)return;
  const voz=asCfg().voice&&asSpeechOK(),L=ASIS.av,H=ASIS.tab==='hablar',ini=$('#as-i')?$('#as-i').value:'';
- const chips=ASIS.pub?['¿A qué hora abren?','¿Cómo puedo pagar?','¿Tienen promos?']:asisGest()?['Qué tengo que hacer hoy','Qué hay que pedir','Cuánto vendimos hoy','Qué combo armo']:['Qué tengo que hacer hoy','Qué hay que pedir','Qué se vence'];
+ const chips=ASIS.pub?['¿A qué hora abren?','¿Cómo puedo pagar?','¿Tienen promos?']:asisGest()?[...(window.ASPR&&uxVis('presup')?['Armame un presupuesto']:[]),'Qué tengo que hacer hoy','Qué hay que pedir','Cuánto vendimos hoy','Qué combo armo']:[...(window.ASPR&&uxVis('presup')?['Armame un presupuesto']:[]),'Qué tengo que hacer hoy','Qué hay que pedir','Qué se vence'];
  d.innerHTML=`<div class="as-h"><b>${ASIS.pub?'Asistente · como cliente':'Asistente'}</b><span class="tag sm" id="as-st" role="status">${AS.listening?'🎙 Te escucho…':AS.busy?'Pensando…':'Listo'}</span>${window.speechSynthesis?`<button class="btn sm" data-act="asisMudo" aria-pressed="${!!asCfg().tts}" aria-label="${asCfg().tts?'Dejar de leer en voz alta':'Leer en voz alta'}" title="${asCfg().tts?'Lee en voz alta':'No lee en voz alta'}">${asCfg().tts?'🔊':'🔇'}</button>`:''}<button class="btn sm" data-act="asClose" aria-label="Cerrar asistente">✕</button></div>
  <div class="asis-tabs" role="tablist"><button role="tab" aria-selected="${H}" class="${H?'on':''}" data-act="asisTab" data-t="hablar">Hablar</button><button role="tab" aria-selected="${!H}" class="${H?'':'on'}" data-act="asisTab" data-t="avisos">Avisos${L.length?' ('+L.length+')':''}</button></div>
  ${H?`<div class="as-log" id="as-log" aria-live="polite" tabindex="0">${AS.log.length?AS.log.map(m=>`<div class="as-m ${m.who}"><span class="as-w">${m.who==='u'?(ASIS.pub?'Cliente':'Vos'):'Asistente'}${m.ia?' · IA':''}${m.state&&!['ejecutado','pregunta','confirmar'].includes(m.state)?` · <span class="tag ${m.state==='rechazado'||m.state==='fallido'?'bad':'warn'}">${esc(m.state)}</span>`:''}</span><div>${esc(m.t).replace(/\n/g,'<br>')}</div>${m.go?`<button class="btn sm gold" data-act="asGo" data-id="${esc(m.go)}">Ir a «${esc((SCREENS[m.go]||{}).t||m.go)}»</button>`:''}</div>`).join(''):`<p class="sm mut">${ASIS.pub?'Preguntá como si fueras un cliente. Sólo ve productos publicados, precios, horarios y pagos.':'Preguntame por stock, precios, ventas o qué conviene hacer hoy.'}</p>`}</div>

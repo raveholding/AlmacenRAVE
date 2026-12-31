@@ -17,11 +17,11 @@ const NAME=/^(cliente|nombre( y apellido)?|apellido y nombre|proveedor|empleado|
 const PHONE=/whatsapp|celular|tel[eé]fono/i;
 const txt=e=>(e&&e.textContent||'').replace(/\s+/g,' ').trim();
 const ico={
- f:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>',
- c:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
- d:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ f:'<em class="vbt-e" aria-hidden="true">🎚️</em>',
+ c:'<em class="vbt-e" aria-hidden="true">🗂️</em>',
+ d:'<em class="vbt-e" aria-hidden="true">📅</em>',
  w:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>'};
-const css=`.vbt-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-left:auto}
+const css=`.vbt-e{font-style:normal;font-size:16px;line-height:1;display:inline-grid;place-items:center;min-width:18px}.vbt-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-left:auto}
 .vbt-bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .8rem}
 .vbt-bar.vbt-own .vbt-tools{margin-left:0}
 .vbt-b{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.88rem;font-weight:600;min-height:44px!important;padding:.45rem .85rem;border-radius:10px;border:1px solid var(--line,#e6e0d6);background:var(--card,#fff);color:inherit;cursor:pointer;white-space:nowrap}

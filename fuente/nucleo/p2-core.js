@@ -8,7 +8,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cajaDe=s=>typeof cl!=='undefined'&&cl&&cl.ready&&!s.regName&&s.openedBy?'Caja de '+String(s.openedBy).trim().split(/\s+/)[0]:'Caja '+(s.regName?String(s.regName).replace(/^caja /i,''):S.tenant.caja);
 const seqDe=(L,pre,loc)=>(L||[]).reduce((a,x)=>{const n=x&&typeof x.n==='string'&&x.n.startsWith(pre)?+x.n.slice(pre.length):0;return n>a?n:a;},+loc||0);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const restrOn=()=>!(typeof S!=='undefined'&&S&&S.cfg&&S.cfg.restricted===false); /* V26.63: venta restringida por edad (alcohol/tabaco) */
+/* 31/12/2026: si nadie lo eligió, en las demos y clientes nuevos sólo se activa cuando de verdad se vende alcohol o tabaco (no en un corralón o un taller). En Almacén RAVE, igual que siempre */
+const RESTR_RX=/\b(?:cervezas?|vinos?|fernet|whisk\w+|vodkas?|gin|aperitivos?|licor\w*|ron|champ\w+|espumantes?|sidras?|malbec|tequila|cigarr\w+|tabacos?|vapes?|vapeador\w*)\b/i;let restrK='',restrV=true;
+const restrOn=()=>{if(typeof S==='undefined'||!S||!S.cfg)return true;if(S.cfg.restricted===false)return false;if(S.cfg.restricted===true||IS_CLIENT||!Array.isArray(S.products)||!S.products.length)return true;const k=S.products.length+'|'+(S.rubros||[]).length;if(k!==restrK){restrK=k;restrV=(S.rubros||[]).some(r=>RESTR_RX.test(r.name||''))||S.products.some(p=>!p.archived&&RESTR_RX.test(p.name||''));}return restrV;}; /* V26.63: venta restringida por edad (alcohol/tabaco) */
 const now=()=>window.__now?window.__now():Date.now();
 const A={}; // acciones (data-act)
 

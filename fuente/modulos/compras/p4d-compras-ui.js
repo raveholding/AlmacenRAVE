@@ -85,7 +85,7 @@ async function cmpAfterOp(){cmpS.loadedAt=now();cmpRepaint();}
 function cmpKpis(){const deuda=cmpDeuda(),fav=cmpAFavor(),pend=cmpPend();const nDeb=cmpArr('suppliers').filter(s=>s.saldo>0).length;
  const pendTot=pend.reduce((a,o)=>a+o.total,0);const act=cmpArr('suppliers').filter(s=>s.activo!==false).length;
  return `<div class="grid g3 cmp-kpis" role="group" aria-label="Indicadores de compras">
-  <div class="cmp-card kpi"><span>Total deuda a proveedores</span><b class="${deuda>0?'neg':''}" id="k-deuda">${money(deuda)}</b><small class="mut">${nDeb} proveedor${nDeb===1?'':'es'} con saldo${fav>0?' · a favor '+money(fav):''}</small></div>
+  <div class="cmp-card kpi"><span>Total deuda a proveedores</span><b class="${deuda>0?'neg':''}" id="k-deuda" style="font-size:clamp(1.05rem,4.6vw,1.75rem);white-space:nowrap">${money(deuda)}</b><small class="mut">${nDeb} proveedor${nDeb===1?'':'es'} con saldo${fav>0?' · a favor '+money(fav):''}</small></div>
   <div class="cmp-card kpi"><span>Órdenes pendientes de recepción</span><b id="k-pend">${pend.length}</b><small class="mut">${pend.length?'Por '+money(pendTot)+' · esperando mercadería':'No hay órdenes esperando mercadería'}</small></div>
   <div class="cmp-card kpi"><span>Proveedores activos</span><b>${act}</b><small class="mut">${cmpArr('receipts').length} ingreso${cmpArr('receipts').length===1?'':'s'} de mercadería cargado${cmpArr('receipts').length===1?'':'s'}</small></div></div>`;}
 function cmpTabs(){const T=[['prov','Proveedores'],['oc','Órdenes de compra'],['remito','Carga de remito'],['cuenta','Cuenta corriente']];

@@ -12,9 +12,8 @@
    los vuelve a subir. */
 
 /* ---------- 1) Íconos ---------- */
-const VB_IC={edit:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
- del:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
- undo:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'};
+/* 31/12/2026: íconos de color, los mismos del resto del sistema */
+const VB_IC=Object.fromEntries(Object.entries({edit:'✏️',del:'🗑️',undo:'🔄'}).map(([k,e])=>[k,'<span class="vb-ie" aria-hidden="true" style="font-size:16px;line-height:1;display:inline-grid;place-items:center">'+e+'</span>']));
 /* botón de fila estándar: vbBtn('edit','regEdit',id,'Editar caja') */
 const vbBtn=(k,act,id,lbl,extra)=>`<button type="button" class="vb-ib vb-${k}" data-act="${act}" data-id="${esc(id)}" title="${esc(lbl)}" aria-label="${esc(lbl)}" ${extra||''}>${VB_IC[k]}</button>`;
 

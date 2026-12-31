@@ -297,6 +297,8 @@ if EX('p81-habla.js'): parts.append('p81-habla.js')
 if EX('p83-turnos-wa.js') and 'p6m-omni2.js' in parts and (V=='cliente' or VB2) and os.environ.get('TWA')!='0': parts.append('p82-turnos-nucleo.js');parts.append('p83-turnos-wa.js')
 # V29.22 · el asistente hace tareas del rubro (turnos, deudas, inactivos, WhatsApp, merma). TAR=0 lo saca.
 if EX('p85-asistente-tareas.js') and 'p61-asistente-precios.js' in parts and 'p83-turnos-wa.js' in parts and os.environ.get('TAR')!='0': parts.append('p85-asistente-tareas.js')
+# 31/12/2026 · el asistente arma presupuestos hablando y entiende mejor. APR=0 lo saca.
+if 'p85-asistente-tareas.js' in parts and EX('p108-asistente-presupuesto.js') and os.environ.get('APR')!='0': parts.append('p108-asistente-presupuesto.js')
 # V29.35 · listas de precios por grupo de clientes: primero Almacén RAVE; en demos con LST=1
 if EX('p89-listas.js') and 'p6b-wholesale.js' in parts and (V=='cliente' or os.environ.get('LST')=='1'): parts.append('p89-listas.js')
 # V29.36 · completar con ARCA (CUIT): primero Almacén RAVE; en demos con CUI=1
