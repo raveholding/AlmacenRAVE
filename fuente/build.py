@@ -353,7 +353,7 @@ if (V=='cliente' or VB2) and 'p17-gestion.js' in parts:
     if 'p21-stock.js' in parts and 'p3c-cash.js' in parts and os.environ.get('SUC')!='0': parts.append('p103-sucursales.js')
     # billeteras y bancos, movimientos y pagos con su ticket, consumo propio al costo
     if 'p3m-payacc.js' in parts and 'p7e-fin2.js' in parts and os.environ.get('MVP')!='0': parts+=['p106-consumo.js','p104-billeteras.js','p105-movimientos.js']
-    if os.environ.get('MNU')!='0': parts.append('p102-menu-ordenado.js')
+    if os.environ.get('MNU')!='0': parts+=['p102-menu-ordenado.js','p107-corto.js']
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

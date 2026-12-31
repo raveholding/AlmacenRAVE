@@ -37,9 +37,10 @@ const UX_SEC_OF={inicio:'Resumen',centro:'Resumen',pedidos:'Operación comercial
 const UX_TITLE={inventario:'Stock e inventario',pedidos:'PedidosYa',presup:'Presupuestos',proveedores:'Proveedores',mermas:'Mermas y devoluciones'};
 const uxSecName=k=>k==='Clientes'?(IS_CLIENT?'Clientes y Club RAVE':'Clientes y fidelidad'):k==='Menú y web'?'Web y marketing':k;
 const uxSecOf=(k,secOf)=>{if(UX_SEC_OF[k])return UX_SEC_OF[k];const n=secOf[k]||'Otros';return n==='Operación'?'Operación comercial':n==='Clientes y fidelización'?'Clientes':UX_SEC_ORDER.includes(n)?n:(n||'Otros');};
-const uxFold=()=>{try{return JSON.parse(localStorage.getItem('rave.sidefold')||'[]');}catch(e){return[];}};
-A.uxSec=el=>{const k=el.dataset.s;let f=uxFold();f=f.includes(k)?f.filter(x=>x!==k):f.concat(k);try{localStorage.setItem('rave.sidefold',JSON.stringify(f));}catch(e){}
- el.setAttribute('aria-expanded',!f.includes(k));const b=el.nextElementSibling;if(b)b.hidden=f.includes(k);};
+/* 30/12/2026 · un tema abierto por vez: el de la pantalla en uso, o el que se toque. Así el menú entra entero. */
+let uxAbre=null,uxAbreIn='';
+A.uxSec=el=>{const k=el.dataset.s;const ab=el.getAttribute('aria-expanded')!=='true';uxAbre=ab?k:'';
+ $$('#side button.ux-sec').forEach(x=>{const v=ab&&x===el;x.setAttribute('aria-expanded',v);const b=x.nextElementSibling;if(b&&b.classList.contains('ux-sec-b'))b.hidden=!v;});};
 function uxSideHTML(nav,id,secOf){uxLast=uxBadges();const comp=uxCompact();const seen=new Set();const ents=[];
  for(const [k,s] of nav){if(comp&&!UX_COMPACT_OK.includes(k))continue;const g=uxGroupOf(k);let key=k,title=UX_TITLE[k]||s.t,icon=s.icon,target=k,on=k===id;
   if(g){if(seen.has(g))continue;seen.add(g);const items=uxGroupItems(g).filter(([i])=>!comp||UX_COMPACT_OK.includes(i));if(!items.length)continue;key=g;title=UX_GROUPS[g].t();icon=UX_GROUPS[g].icon;
@@ -48,10 +49,10 @@ function uxSideHTML(nav,id,secOf){uxLast=uxBadges();const comp=uxCompact();const
  const pos=ents.find(e=>e.k==='vender');let h='';
  if(pos)h+=`<a data-act="nav" data-id="vender" data-ux="vender" class="ux-pos-btn${pos.on?' on':''}" tabindex="0" role="link" aria-keyshortcuts="F1">${ico('cart')}<span class="sp">Vender POS</span><kbd class="ux-kbd" aria-hidden="true">F1</kbd><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge('vender'))}</span></a>`;
  const rest=ents.filter(e=>e.k!=='vender').sort((a,b)=>{const x=UX_SEC_ORDER.indexOf(a.sec),y=UX_SEC_ORDER.indexOf(b.sec);return ((x<0?98:x)-(y<0?98:y))||(a.i-b.i);});
- const fold=uxFold();let cur=null;
+ const act=(rest.find(e=>e.on)||{}).sec||'';if(act!==uxAbreIn){uxAbreIn=act;uxAbre=null;}const pocos=rest.length<=8,cta=x=>rest.filter(e=>e.sec===x).length;let cur=null;
  const close=()=>{if(cur!==null)h+='</div>';};
- for(const e of rest){if(e.sec!==cur){close();cur=e.sec;const open=!fold.includes(cur)||rest.some(x=>x.sec===cur&&x.on);const nm=uxSecName(cur);const sid='uxs-'+cur.replace(/[^a-z]/gi,'');
-   if(cur==='Resumen'||cur==='Mostrador'){h+='<div class="ux-sec-b ux-sec-top">';}else
+ for(const e of rest){if(e.sec!==cur){close();cur=e.sec;const open=pocos||(uxAbre===null?cur===act:cur===uxAbre);const nm=uxSecName(cur);const sid='uxs-'+cur.replace(/[^a-z]/gi,'');
+   if(cur==='Resumen'||cur==='Mostrador'){h+='<div class="ux-sec-b ux-sec-top">';}else if(!pocos&&cta(cur)===1){h+=`<div class="ux-sec-b ux-sec-solo" data-s="${esc(cur)}">`;}else
    h+=`<button type="button" class="ux-sec" data-act="uxSec" data-s="${esc(cur)}" aria-expanded="${open}" aria-controls="${sid}"><span class="sp">${esc(nm)}</span><span class="ux-chev" aria-hidden="true">▾</span></button><div class="ux-sec-b" id="${sid}" ${open?'':'hidden'}>`;}
   h+=`<a data-act="nav" data-id="${e.target}" data-ux="${e.key}" class="${e.on?'on':''}" tabindex="0" role="link">${ico(e.icon)}<span class="sp">${esc(e.title)}</span><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge(e.key))}</span></a>`;}
  close();

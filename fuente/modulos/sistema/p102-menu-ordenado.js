@@ -14,7 +14,8 @@ const uno=(g,t)=>()=>{const L=uxGroupItems(g).filter(([i])=>!hijo(i));return L.l
 
 /* ---------- 1 · grupos del menú: [clave, título, ícono, sección, pantallas en orden] ---------- */
 const GRUPOS=()=>[
- ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
+ ['resumen',null,'home','Resumen',[['inicio','Resumen'],['informes','Informes'],['centro','Centro Inteligente'],['launch','Todas las pantallas']]],
+ ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['billeteras','Billeteras y bancos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
  ['presup','Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['eventos','Eventos']]],
  ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas y consumo'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
  ['salon',null,'list',null,[['dpsalon','Salón'],['dppropinas','Propinas']]],
@@ -95,7 +96,7 @@ const DE={pos_hold:'v',consulta_precio:'v',bonif:'v',nc_parcial:'v',dividir:'v',
  orders:'r',presale:'r',gps:'r',remito_cai:'r',club_plus:'c',pipeline:'c',wa_orders:'c',b2b:'c',sorteos:'c',turnos_wa:'c',cheques:'f',informes:'f',hr_vales:'e',asistia:'x',calendario:'x',heladeria:'z',plano_mesas:'z',qr_cuenta:'z',propinas:'z'};
 const FXDE={paydetail:'v',payadj:'v',fiado:'v',huella:'e'};
 /* no se apagan (sin esto el sistema no anda) o ya dependen de otro interruptor */
-const FIJAS=['vender','caja','cajasx','arqueo','cierres','contar','inventario','clientes','inicio','roles','auditoria','config','modulos','nube','copias','dispositivos','portal','vbconsola','monedero','fidplus','precios','pvcli','pvped','pvlisto','ur_chat'];
+const FIJAS=['vender','caja','cajasx','billeteras','arqueo','cierres','contar','inventario','clientes','inicio','roles','auditoria','config','modulos','nube','copias','dispositivos','portal','vbconsola','monedero','fidplus','precios','pvcli','pvped','pvlisto','ur_chat'];
 const DENTRO={mo_redes:SUB.integ,mo_envios:['ur_envios','ur_andreani','ur_correo'],mo_mkt:['ur_mkt','ur_ruleta'],mo_chk:['ur_chk'],mo_talles:['probador','prendas'],mo_taller:['taller']};
 const libre=()=>!D||!!(D.fijo&&(D.cli||(S&&S.cfg&&S.cfg.plan===D.plan)));
 const planOk=p=>giInPlan(p)||libre();

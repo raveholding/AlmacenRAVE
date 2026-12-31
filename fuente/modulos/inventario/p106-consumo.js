@@ -25,14 +25,14 @@ return{ve,on,grupos,registrar,anular,anulado,costo,limpio};})();
 window.CP=CP;
 if(CP.ve){
 const cpRest=()=>{pos.lines.forEach(l=>{if(l.cp0){l.price=l.cp0.price;l.list=l.cp0.list;if(!l.cp0.man)delete l.man;delete l.cp0;}});pos.cpq='';};
-{const o=posCart;posCart=function(){if(!pos.lines.length)pos.cpq='';const r=o.apply(this,arguments);try{const c=document.getElementById('pcart');if(!c||!pos.lines.length||!CP.ve())return r;
+{const o=posCart;posCart=function(){if(!pos.lines.length)pos.cpq='';const r=o.apply(this,arguments);try{const c=document.getElementById('pcart');if(!c||!CP.ve())return r;
  if(pos.cpq){c.insertAdjacentHTML('afterbegin',`<div class="okbox row" id="cp-av" style="flex-wrap:wrap;gap:.5rem"><span class="sp">A precio de costo para <b>${esc(pos.cpq)}</b></span><button class="btn sm" data-act="cpNo">Volver al precio normal</button></div>`);return r;}
  const b=c.querySelector('[data-act=cobrar]');if(b&&!c.querySelector('[data-act=cpAbrir]'))b.insertAdjacentHTML('afterend','<button class="btn" style="width:100%;margin-top:.4rem" data-act="cpAbrir">🏠 Consumo propio (al costo)</button>');}catch(e){}return r;};}
 A.cpNo=()=>{cpRest();posCart();toast('Volvieron los precios normales');};
 /* si se agrega otro artículo mientras está a costo, también va a costo */
 {const o=A.padd;A.padd=function(){const r=o.apply(this,arguments);if(pos.cpq)cpCosto();return r;};}
 function cpCosto(){pos.lines.forEach(l=>{if(l.cp0)return;const p=prod(l.pid),c=p?CP.costo(p):0;if(!(c>0))return;l.cp0={price:l.price,list:l.list,man:l.man};l.price=c;l.list=c;l.man=1;});posCart();}
-A.cpAbrir=()=>{if(!CP.ve())return toast('No tenés permiso para registrar consumo propio.',1);if(!pos.lines.length)return;if(pos.quote)return toast('Primero desvinculá el presupuesto.',1);const L=pos.lines,T=L.reduce((a,l)=>a+Math.round(l.qty*CP.costo(prod(l.pid))),0),sc=L.filter(l=>!(CP.costo(prod(l.pid))>0));
+A.cpAbrir=()=>{if(!CP.ve())return toast('No tenés permiso para registrar consumo propio.',1);if(!pos.lines.length)return toast('Cargá primero los productos que se llevan y después tocá «Consumo propio».',1);if(pos.quote)return toast('Primero desvinculá el presupuesto.',1);const L=pos.lines,T=L.reduce((a,l)=>a+Math.round(l.qty*CP.costo(prod(l.pid))),0),sc=L.filter(l=>!(CP.costo(prod(l.pid))>0));
  const E=(S.employees||[]).filter(e=>e.active!==false&&!e.deleted),vale=typeof giOn==='function'&&giOn('hr_vales')&&can('staff')&&E.length;const N=[...new Set([...(S.rubros||[]).map(r=>r.owner).filter(Boolean),...E.map(e=>e.name),user.name])];
  const w=modal('Consumo propio',`<div class="tw"><table data-nosort><thead><tr><th>Artículo</th><th class="r">Cantidad</th><th class="r">Costo</th><th class="r">Total</th></tr></thead><tbody>${L.map(l=>{const c=CP.costo(prod(l.pid));return`<tr><td>${esc(l.name)}</td><td class="r">${numAR(l.qty,3)}</td><td class="r">${c>0?money(c):'<span class="tag warn">sin costo</span>'}</td><td class="r">${money(Math.round(l.qty*c))}</td></tr>`;}).join('')}</tbody><tfoot><tr><th colspan="3">Total al costo</th><th class="r">${money(T)}</th></tr></tfoot></table></div>
  ${sc.length?`<p class="warnbox sm">${sc.length===1?'Un artículo no tiene':sc.length+' artículos no tienen'} costo cargado: baja el stock, pero queda en $ 0.</p>`:''}

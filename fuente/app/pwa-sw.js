@@ -4,9 +4,9 @@
    Página: primero la red (para tener siempre la última versión) y, sin señal, la copia guardada. */
 const C='svb-app-__NS__|__VER__';
 const PRE=['./','./app.webmanifest?i=2','./club.webmanifest?i=2','./app-192.png','./app-512.png','./app-512m.png','./app-180.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PRE)).catch(()=>{}).then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PRE.map(x=>new Request(x,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&(n.startsWith('svb-app-__NS__|')||/^svb-app-\d/.test(n))).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;let u;try{u=new URL(r.url);}catch(x){return;}if(u.origin!==location.origin)return;
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;let u;try{u=new URL(r.url);}catch(x){return;}if(u.origin!==location.origin||u.searchParams.has('t'))return; /* ?t= · consulta de versión: siempre a la red */
  if(r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html')){
   const net=fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('./',cp));}return res;});
   const off=()=>new Response('<!doctype html><meta charset=utf-8><title>Sin conexión</title><p style="font-family:sans-serif;padding:2rem">Sin conexión y sin copia guardada todavía. Abrí la app una vez con internet.</p>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
