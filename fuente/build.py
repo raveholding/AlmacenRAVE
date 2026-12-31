@@ -55,7 +55,7 @@ DB_ID=build['db']
 if ENTREGA:
     assert DEMO and DEMO['real'],'DEMO_ENTREGA necesita DEMO_ID y DEMO_REAL=1'
     build['db']='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-local-v1';DEMO['entrega']=True
-    if os.environ.get('DEMO_GOOGLE'): DEMO['google']=os.environ['DEMO_GOOGLE']
+if DEMO and os.environ.get('DEMO_GOOGLE'): DEMO['google']=os.environ['DEMO_GOOGLE']
 if NUBE: build.update(variant='cliente',nube=1,db='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v1');DEMO['nube']=True;DEMO['muestra']=False
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
 # V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular
@@ -301,7 +301,7 @@ if EX('p84-motivo-ticket.js') and 'p70-control.js' in parts and (V=='cliente' or
 # V29.33 · calendario con botón arriba (Alt + A) e informes por producto, cliente y vendedor: primero Almacén RAVE; en demos con CAL=1
 if EX('p86-calendario.js') and (V=='cliente' or os.environ.get('CAL')=='1'): parts.append('p86-calendario.js');parts.append('p87-informes.js')
 # 31/12/2026 · ingreso y ficha de Vincular Business en sistemas entregados sin nube
-if ENTREGA and EX('p106-acceso-local.js'): parts.append('p106-acceso-local.js')
+if (ENTREGA or {'free','nc'}&set(build['capas'])) and EX('p106-acceso-local.js'): parts.append('p106-acceso-local.js')
 # V29.13 · habla (p81, compartido) y Turnos por WhatsApp (p82 núcleo + p83 sistema), antes de las capas. TWA=0 lo saca.
 if EX('p81-habla.js'): parts.append('p81-habla.js')
 if EX('p83-turnos-wa.js') and 'p6m-omni2.js' in parts and (V=='cliente' or VB2) and os.environ.get('TWA')!='0': parts.append('p82-turnos-nucleo.js');parts.append('p83-turnos-wa.js')

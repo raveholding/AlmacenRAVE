@@ -3,7 +3,7 @@
    · Nace vacío (nunca carga ejemplos) y NUNCA borra datos: DEMO_REAL=1 y, si el navegador no contesta, no guarda encima.
    · Trae solo lo que el comercio ya tenía cargado en la versión anterior (base «vb-puntodeventa»), sin tocar el original.
    · Lo propio de esta edición vive en S.cfg.free. */
-const FREE={ver:'2.0',web:/^https?:$/.test(location.protocol),wa:'5493874484132',sitio:'https://www.vincularbusiness.com.ar/',ok:false,unlocked:false};
+const FREE={ver:'2.1',web:/^https?:$/.test(location.protocol),wa:'5493874484132',sitio:'https://www.vincularbusiness.com.ar/',ok:false};
 const fcfg=()=>{const c=S.cfg||(S.cfg={});return c.free||(c.free={});};
 (function(){
 FREE.hash=/access_token=/.test(location.hash)?location.hash.slice(1):'';if(FREE.hash)history.replaceState(null,'',location.pathname+location.search);

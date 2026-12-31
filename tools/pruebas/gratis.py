@@ -35,7 +35,7 @@ try:
   c.route('**/*',ruta);g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
   g.goto(U+'/old/index.html');g.wait_for_timeout(900);V=g.evaluate(VIEJO);g.evaluate("localStorage.setItem('vb-nube-sess',JSON.stringify({access_token:'t',refresh_token:'r',exp:Date.now()+36e5,user:{id:'u1',email:'m@x.com'}}))");g.wait_for_timeout(500)
   g.goto(U+'/gratis/index.html');g.wait_for_timeout(3500)
-  ok('pide el PIN de antes',g.query_selector('#fr-pin') is not None);g.fill('#fr-pin','1111');g.click('#pgo');ok('PIN malo no entra',g.evaluate("!user"));g.fill('#fr-pin','4321');g.click('#pgo');g.wait_for_timeout(900)
+  ok('pide el PIN de antes',g.query_selector('#va-pin') is not None);g.screenshot(path='/tmp/N-ingreso.png');g.fill('#va-pin','1111');g.click('[data-va]');g.wait_for_timeout(200);ok('PIN malo no entra',g.evaluate("!user"));g.fill('#va-pin','4321');g.click('[data-va]');g.wait_for_timeout(900)
   ok('avisa que se pasó todo','Pasamos todo' in g.inner_text('#modal-root'));g.evaluate("FREE.cerrar()")
   q=lambda s:g.evaluate(s)
   ok('productos',q("[S.products.length,prod('p1').stock,prod('p2').stock,prod('p2').unit,prod('p1').barcode,prod('p3').active,stockMin(prod('p1')),rubName(prod('p2').rubro),prod('p1').featured].join()")=='3,20,3.5,kg,7790001,false,4,Fiambres,true',q("JSON.stringify(S.products)"))
@@ -76,7 +76,7 @@ try:
   if i:
    i.fill(str(ef//100));g.wait_for_timeout(300);g.evaluate("A.arqClose()");g.wait_for_timeout(400);g.evaluate("document.querySelector('#modal-root [data-m=ok]').click()");g.wait_for_timeout(700);ok('cierra la caja sin diferencia',q("[S.closures.length,S.closures[1]&&S.closures[1].data.diff,!!openSess()].join()")=='2,0,false',q("JSON.stringify(S.closures[1]&&S.closures[1].data.diff)"))
   # recarga: sigue todo, no vuelve a migrar
-  g.wait_for_timeout(500);n=q("S.sales.length");g.reload();g.wait_for_timeout(3000);g.fill('#fr-pin','4321');g.click('#pgo');g.wait_for_timeout(700);ok('al recargar no se pierde ni se duplica',q("S.sales.length")==n==7,[q("S.sales.length"),n]);ok('no repite el aviso de renovación','Pasamos todo' not in g.inner_text('#modal-root'))
+  g.wait_for_timeout(500);n=q("S.sales.length");g.reload();g.wait_for_timeout(3000);g.fill('#va-pin','4321');g.click('[data-va]');g.wait_for_timeout(700);ok('al recargar no se pierde ni se duplica',q("S.sales.length")==n==7,[q("S.sales.length"),n]);ok('no repite el aviso de renovación','Pasamos todo' not in g.inner_text('#modal-root'))
   # copia y restaurar
   with g.expect_download() as d:g.evaluate("A.frCopia()")
   f='/tmp/copia.vbpv';d.value.save_as(f);j=json.load(open(f));ok('copia .vbpv',j['app']=='vb-puntodeventa' and len(j['state']['sales'])==7)
@@ -92,6 +92,19 @@ try:
    if w>392:ok('ancho '+s,False,w)
   # respaldo viejo desde la nube
   ok('lee un respaldo viejo de la nube',h.evaluate("(o)=>{const n=FREE.leerCopia({app:'vb-puntodeventa',state:o});return n.sales.length}",vj['state'])==5)
+  # cuenta nueva: mismo ingreso que todo Vincular Business
+  c3=b.new_context(viewport={'width':1366,'height':860});c3.route('**/*',ruta);k=c3.new_page();k.on('pageerror',lambda e:E.append('n:'+str(e)[:300]));k.goto(U+'/gratis/index.html');k.wait_for_timeout(3200)
+  k.fill('#w1','Almacén Nuevo');k.fill('#w4','Rosa Díaz');k.fill('#w3','387 4555666');k.check('#wok');k.click('#wgo');k.wait_for_timeout(700);ok('después del negocio pide crear la cuenta, con el nombre puesto',k.input_value('#va-n')=='Rosa' and k.input_value('#va-a')=='Díaz' and k.evaluate('!user'))
+  k.fill('#va-m','rosa@x.com');k.fill('#va-p','clave larga 1');k.click('[data-act=vaCrear]');k.wait_for_timeout(900);cod=k.inner_text('#en-cod');k.click('[data-act=vaSigue]');k.wait_for_timeout(400);k.screenshot(path='/tmp/N-elegir.png');k.click('[data-k=pin]');k.fill('#va-p1','2468');k.fill('#va-p2','2468');k.click('[data-va]');k.wait_for_timeout(1500);ok('entra con su cuenta',k.evaluate("user&&user.mail")=='rosa@x.com' and k.evaluate("curScreen")=='inicio',k.evaluate("location.hash+curScreen"))
+  k.screenshot(path='/tmp/N-barra.png');sd=k.inner_text('#side');ok('barra con los temas de Vincular Business',all(x in sd for x in('Ventas y caja','Productos y stock','Clientes y fidelidad','Informes y web','Sistema','Mejorar sistema')),sd)
+  ok('cada opción de la barra abre',k.evaluate("[...document.querySelectorAll('#side a[data-act=nav]')].map(a=>a.dataset.id).every(i=>{location.hash='#panel/'+i;showPanel(i);return curScreen===i})"))
+  k.evaluate("document.querySelector('#side [data-k=presup]').click()");k.wait_for_timeout(300);ok('con candado muestra el plan','VB Base' in k.inner_text('#modal-root'));k.evaluate("FREE.cerrar()")
+  k.reload();k.wait_for_timeout(3000);ok('al volver pide ingresar',k.query_selector('#va-pin') is not None and k.evaluate('!user'));ok('tema con la luna',k.evaluate("!!document.querySelector('#login .bp-th img[alt=\"🌓\"]')"),k.evaluate("document.querySelector('#login .lg-util').innerHTML")[:300]);t0=k.evaluate("document.documentElement.dataset.theme");k.click('#login .bp-th');k.wait_for_timeout(200);ok('la luna cambia el tema',k.evaluate("document.documentElement.dataset.theme")!=t0);k.screenshot(path='/tmp/N-osc.png')
+  k.evaluate("location.hash='#panel/caja'");k.wait_for_timeout(500);ok('sin ingresar no se ve ninguna pantalla',k.evaluate("!user&&document.querySelector('#panel').hidden"))
+  k.click('[data-act=vaOlvide]');k.fill('#va-m','rosa@x.com');k.fill('#va-k',cod);k.fill('#va-p','otra clave 2');k.click('[data-va]');k.wait_for_timeout(700);k.click('[data-act=vaSigue]');k.wait_for_timeout(300);k.click('[data-k=mail]');k.wait_for_timeout(800);ok('recupera con su código',k.evaluate("!!user"))
+  # quien lo usaba sin PIN entra igual y se le ofrece la cuenta
+  k.evaluate("(()=>{S.users=[{id:'u-adm',name:'Rosa Díaz',role:'admin',pin:''}];const f=fcfg();delete f.cuenta;delete f.setup.nuevo;save();Object.keys(localStorage).filter(x=>/vb-acceso/.test(x)).forEach(x=>localStorage.removeItem(x))})()");k.wait_for_timeout(500);k.reload();k.wait_for_timeout(4500);ok('sin PIN de antes: entra directo y ofrece la cuenta',k.evaluate("!!user") and k.query_selector('#fu-p') is not None)
+  k.fill('#fu-m','rosa@x.com');k.fill('#fu-p','clave larga 3');k.evaluate("[...document.querySelectorAll('#modal-root [data-m=ok]')].pop().click()");k.wait_for_timeout(900);ok('al completarla da el código',k.query_selector('#va-rec') is not None);k.reload();k.wait_for_timeout(3000);ok('y desde ahí pide ingresar',k.evaluate('!user') and k.query_selector('#va-p') is not None)
   ok('sin errores de página',not E,E)
 finally: srv.kill()
 print(sum(R),'/',len(R));sys.exit(0 if all(R) else 1)
