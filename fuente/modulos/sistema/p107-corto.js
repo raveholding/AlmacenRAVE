@@ -31,6 +31,14 @@ document.addEventListener('input',e=>{if(e.target.id==='ux-sec-q')setTimeout(ple
 /* un botón de otra pantalla que lleva a una tarjeta la encuentra abierta */
 {const o=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{abre(this);}catch(e){}return o.apply(this,arguments);};}
 
+/* menú: lo que se abre (o la pantalla en uso) queda a la vista, sin mover la página */
+function aVista(){const s=document.getElementById('side');if(!s||!s.offsetHeight)return;const h=s.querySelector('.ux-sec[aria-expanded=true]'),on=s.querySelector('a[data-ux].on'),b=h&&h.nextElementSibling,p=s.querySelector('.bp-foot');if(!h&&!on)return;
+ let c=(h||on).parentElement;while(c&&c!==s&&!/auto|scroll/.test(getComputedStyle(c).overflowY))c=c.parentElement;c=c||s;const piso=Math.min(c.getBoundingClientRect().bottom,p?p.getBoundingClientRect().top:1e9)-6,techo=c.getBoundingClientRect().top+6;
+ const r=(b&&b.offsetHeight?b:on||h).getBoundingClientRect(),t=(h||on).getBoundingClientRect().top;const baja=r.bottom-piso;if(baja>0)c.scrollTop+=Math.min(baja,t-techo);}
+{const o=A.uxSec;A.uxSec=function(){const r=o.apply(this,arguments);try{aVista();}catch(e){}return r;};}
+{const s=document.getElementById('side');if(s)s.addEventListener('pointerenter',()=>setTimeout(()=>{try{aVista();}catch(e){}},330));}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#burger,#vb-tab'))setTimeout(()=>{try{aVista();}catch(x){}},40);});
+
 /* ---------- 2 · Resumen corto ---------- */
 const KM='rave.resumen.mas',mas=()=>{try{return localStorage.getItem(KM)==='1';}catch(e){return false;}};
 function corto(v){if(curScreen!=='inicio'){v.classList.remove('rs-corto');return;}const t=v.querySelector(':scope>.ux-today');if(!t||!t.nextElementSibling)return;v.classList.toggle('rs-corto',!mas());
@@ -76,6 +84,10 @@ html:not(.mp-auto) #side .ux-sec-b:not(.ux-sec-solo):not(.ux-sec-top),html.mp-au
 #side .ux-sec-b:not(.ux-sec-solo):not(.ux-sec-top) a[data-ux]{padding-left:.5rem!important}
 #side a[data-ux].on:not(.ux-pos-btn){background:color-mix(in srgb,var(--gold) 18%,transparent)!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--gold)!important}
 @media(max-width:1599px){.ux-tabs .vbk-btn{font-size:0;gap:0;min-width:40px;padding:.3rem .55rem;justify-content:center}.ux-tabs .vbk-btn kbd{display:none}.ux-tabs .vbk-btn .hc-n{font-size:.7rem}}
+/* aviso del tema: con número cuando está cerrado; en la franja de íconos alcanza el punto */
+#side .ux-sec[aria-expanded=true]>.ux-sb,html.mp-auto #side:not(.mp-ab) .ux-sb{display:none!important}#side .ux-sb{flex:none}#side .ux-sec{padding-right:.45rem;gap:.55rem}#side .ux-sec>.sp{margin-left:.1rem}#view .ux-ki{display:grid!important;place-items:center!important;padding:0!important;line-height:1!important}#view .ux-ki>*{margin:0!important}#side .ux-sec:has(.ux-sb>*) .ux-chev{margin-left:0}
+/* celular: los botones flotantes y los avisos no tapan la barra de abajo ni el menú abierto */
+@media(max-width:900px){body:has(#vb-tab:not([hidden])) .f2-q{right:68px;bottom:calc(81px + env(safe-area-inset-bottom));z-index:24}body:has(#vb-tab:not([hidden])) #toast{bottom:calc(84px + env(safe-area-inset-bottom))}body:has(#vb-tab:not([hidden])):has(.f2-q) #toast{bottom:calc(144px + env(safe-area-inset-bottom))}body:has(#vb-ov:not([hidden])) :is(.f2-q,#tr-fab){display:none!important}}
 /* los dibujos negros (personas, anteojos) se aclaran donde el fondo es oscuro */
 #vb-tab img.fe[alt^="👥"],html[data-theme=dark] img.fe[alt^="👥"],html[data-theme=dark] img.fe[alt^="👤"],html[data-theme=dark] img.fe[alt^="👓"],html[data-theme=dark] img.fe[alt^="🕶"]{filter:invert(1) hue-rotate(180deg) brightness(1.15)}
 .vbk-btn .ux-bi{display:inline-flex}.vbk-btn img.fe,#panel #top .hc-ic img.fe{width:20px!important;height:20px!important}

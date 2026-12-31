@@ -26,6 +26,8 @@ function uxBadges(){const b={};const t=now();
  try{if(typeof quotes==='function'){const n=quotes().filter(q=>qtState(q)==='vigente'&&q.exp-t<2*864e5).length;if(n)b.presup={n,c:'amber',t:n+' presupuesto(s) por vencer'};}}catch(e){}
  return b;}
 function uxBadgeHTML(x){return x?`<span class="ux-bd ${x.c}${x.pulse?' pulse':''}" title="${esc(x.t)}" aria-label="${esc(x.t)}">${x.n>99?'99+':x.n}</span>`:'';}
+/* aviso de un tema cerrado: el más importante de lo que tiene adentro */
+function uxSecBadge(ks){const L=ks.map(uxEntryBadge).filter(Boolean);return L.find(x=>x.pulse)||L.find(x=>/red|bad/.test(x.c||''))||L[0]||null;}
 function uxEntryBadge(k){const B=uxLast;const g=UX_GROUPS[k];if(!g)return B[k];
  const L=g.items.map(([i])=>B[i]).filter(Boolean);if(!L.length)return null;const n=L.reduce((a,x)=>a+x.n,0);return{n,c:L.some(x=>x.c==='red')?'red':'amber',pulse:L.some(x=>x.pulse),t:L.map(x=>x.t).join(' · ')};}
 /* barra lateral: agrupa, filtra en modo mostrador y agrega avisos y atajos */
@@ -46,6 +48,9 @@ function uxSideHTML(nav,id,secOf){uxLast=uxBadges();const comp=uxCompact();const
   if(g){if(seen.has(g))continue;seen.add(g);const items=uxGroupItems(g).filter(([i])=>!comp||UX_COMPACT_OK.includes(i));if(!items.length)continue;key=g;title=UX_GROUPS[g].t();icon=UX_GROUPS[g].icon;
    target=items.some(([i])=>i===id)?id:items[0][0];on=items.some(([i])=>i===id);}
   ents.push({k,key,title,icon,target,on,sec:comp?'Mostrador':uxSecOf(k,secOf),i:ents.length});}
+ /* 31/12/2026 · un tema con una sola entrada que adentro tiene varias pantallas (Finanzas) se abre como los demás: cada pantalla es un renglón */
+ if(!comp){const n={};ents.forEach(e=>{if(e.k!=='vender')n[e.sec]=(n[e.sec]||0)+1;});for(let i=ents.length-1;i>=0;i--){const e=ents[i];if(e.k==='vender'||e.sec==='Resumen'||n[e.sec]!==1||!UX_GROUPS[e.key])continue;const I=uxGroupItems(e.key);if(I.length<2)continue;
+  ents.splice(i,1,...I.map(([k,t],j)=>({k,key:k,title:t,icon:(SCREENS[k]||{}).icon||e.icon,target:k,on:k===id,sec:e.sec,i:e.i+j/100})));}}
  const pos=ents.find(e=>e.k==='vender');let h='';
  if(pos)h+=`<a data-act="nav" data-id="vender" data-ux="vender" class="ux-pos-btn${pos.on?' on':''}" tabindex="0" role="link" aria-keyshortcuts="F1">${ico('cart')}<span class="sp">Vender POS</span><kbd class="ux-kbd" aria-hidden="true">F1</kbd><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge('vender'))}</span></a>`;
  const rest=ents.filter(e=>e.k!=='vender').sort((a,b)=>{const x=UX_SEC_ORDER.indexOf(a.sec),y=UX_SEC_ORDER.indexOf(b.sec);return ((x<0?98:x)-(y<0?98:y))||(a.i-b.i);});
@@ -53,12 +58,13 @@ function uxSideHTML(nav,id,secOf){uxLast=uxBadges();const comp=uxCompact();const
  const close=()=>{if(cur!==null)h+='</div>';};
  for(const e of rest){if(e.sec!==cur){close();cur=e.sec;const open=pocos||(uxAbre===null?cur===act:cur===uxAbre);const nm=uxSecName(cur);const sid='uxs-'+cur.replace(/[^a-z]/gi,'');
    if(cur==='Resumen'||cur==='Mostrador'){h+='<div class="ux-sec-b ux-sec-top">';}else if(!pocos&&cta(cur)===1){h+=`<div class="ux-sec-b ux-sec-solo" data-s="${esc(cur)}">`;}else
-   h+=`<button type="button" class="ux-sec" data-act="uxSec" data-s="${esc(cur)}" aria-expanded="${open}" aria-controls="${sid}"><span class="sp">${esc(nm)}</span><span class="ux-chev" aria-hidden="true">▾</span></button><div class="ux-sec-b" id="${sid}" ${open?'':'hidden'}>`;}
+   h+=`<button type="button" class="ux-sec" data-act="uxSec" data-s="${esc(cur)}" aria-expanded="${open}" aria-controls="${sid}"><span class="sp">${esc(nm)}</span><span class="ux-bdw ux-sb" data-ks="${rest.filter(x=>x.sec===cur).map(x=>x.key).join(',')}">${uxBadgeHTML(uxSecBadge(rest.filter(x=>x.sec===cur).map(x=>x.key)))}</span><span class="ux-chev" aria-hidden="true">▾</span></button><div class="ux-sec-b" id="${sid}" ${open?'':'hidden'}>`;}
   h+=`<a data-act="nav" data-id="${e.target}" data-ux="${e.key}" class="${e.on?'on':''}" tabindex="0" role="link">${ico(e.icon)}<span class="sp">${esc(e.title)}</span><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge(e.key))}</span></a>`;}
  close();
  if(comp)h+=`<div class="sm" style="padding:.5rem .7rem;color:#a99f8f">Modo mostrador: se ven sólo las tareas del mostrador. Buscá cualquier otra cosa con <b>Ctrl + K</b>.</div>`;
  return h;}
 setInterval(()=>{try{if(!user||!$('#side')||$('#panel').hidden)return;const B=uxBadges();if(JSON.stringify(B)===JSON.stringify(uxLast))return;uxLast=B;
+ $$('#side .ux-sb').forEach(w=>{w.innerHTML=uxBadgeHTML(uxSecBadge(w.dataset.ks.split(',')));});
  $$('#side a[data-ux]').forEach(a=>{const w=a.querySelector('.ux-bdw');if(w)w.innerHTML=uxBadgeHTML(uxEntryBadge(a.dataset.ux));});}catch(e){}},5000);
 /* pestañas arriba de cada pantalla agrupada */
 function uxTabs(id){const g=uxGroupOf(id);if(!g)return'';const items=uxGroupItems(g).filter(([i])=>!uxCompact()||UX_COMPACT_OK.includes(i));if(items.length<2)return'';

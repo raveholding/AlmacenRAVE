@@ -25,6 +25,13 @@ with sync_playwright() as p:
     g.fill('#ux-sec-q','telegram');g.wait_for_timeout(300);chk(e("[...document.querySelectorAll('#view .card.pl-c')].some(c=>c.offsetHeight>100&&/Telegram/i.test(c.innerText))"),'el buscador muestra la opción abierta')
     e("go('fidplus')");g.wait_for_timeout(400);x=e("()=>[...document.querySelectorAll('#view input')].length");e("[...document.querySelectorAll('#view .btn.gold')].find(b=>/Guardar niveles/.test(b.textContent)).click()");g.wait_for_timeout(300);chk(x>10 and not errs,'guardar funciona con tarjetas cerradas')
     e("go('inicio')");g.wait_for_timeout(300);h0=e("document.querySelector('#view').scrollHeight");g.click('#rs-mas');h1=e("document.querySelector('#view').scrollHeight");chk(h1>h0+300,'«Ver más indicadores» los muestra')
+    # Finanzas se abre como los demás temas, con sus cuatro funciones
+    e("()=>{['cheques','informes'].forEach(k=>giSetMod(k,true));['finanzas','contable'].forEach(k=>VB_FUNCION.poner(k,true));go('modulos')}");g.wait_for_timeout(500)
+    g.mouse.move(30,300);g.wait_for_timeout(700);chk(e("()=>{const a=document.querySelector('#side a.on').getBoundingClientRect(),p=document.querySelector('#side .bp-foot').getBoundingClientRect();return a.bottom<=p.top+1}"),'al abrir el menú, la pantalla en uso queda a la vista')
+    g.locator('#side .ux-sec[data-s=Finanzas]').click();g.wait_for_timeout(300);z=e("()=>{const b=document.querySelector('#side .ux-sec[data-s=Finanzas]').nextElementSibling,p=document.querySelector('#side .bp-foot').getBoundingClientRect().top;return[[...b.querySelectorAll('a')].map(a=>a.dataset.ux).join(),[...b.querySelectorAll('a')].every(a=>a.getBoundingClientRect().bottom<=p+1)]}");chk(z==['finanzas,cheques,contable,informes',True],f'Finanzas: cuatro funciones a la vista {z}')
+    for k in('finanzas','cheques','contable','informes'):
+        e("k=>go(k)",k);g.wait_for_timeout(350);chk(e("k=>curScreen===k&&document.querySelectorAll('#side a.on').length===1&&document.querySelector('#side a.on').dataset.ux===k&&document.querySelectorAll('.ux-tabs a').length>=4",k),f'Finanzas → {k}')
+    g.mouse.move(900,400)
     # versión nueva
     e("VB_ACT.mira()");g.wait_for_timeout(500);chk(g.locator('#act-b').count()==0,'con la última versión no avisa')
     v=e("RAVE_BUILD.ver");open(SW,'w',encoding='utf8').write(sw.replace(v,'2099-01-01 00:00 UTC'));e("VB_ACT.mira()");g.wait_for_timeout(600);chk(g.locator('#act-b').is_visible(),'si hay una versión nueva, avisa');g.screenshot(path='/tmp/cor_act.png')
@@ -35,6 +42,8 @@ with sync_playwright() as p:
     g.set_viewport_size({'width':390,'height':844})
     for k in('config','billeteras','inicio','roles'):
         e("k=>{if(user)go(k)}",k);g.wait_for_timeout(300);chk(e("document.documentElement.scrollWidth")<=392,f'celular {k}: sin desborde')
+    e("go('finanzas')");g.wait_for_timeout(500);e("toast('x')");R="q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.top,r.bottom]}";tab=e(R,'#vb-tab')[0];mv=e(R,'.f2-q');to=e(R,'#toast');chk(mv[1]<=tab and to[1]<=mv[0],f'celular: «+ Movimiento» y los avisos no tapan la barra {mv} {to} {tab}')
+    g.click('#burger');g.wait_for_timeout(400);chk(not g.locator('.f2-q').is_visible(),'con el menú abierto no hay botones encima')
     b.close()
   finally:open(SW,'w',encoding='utf8').write(sw)
 chk(not errs,f'sin errores {errs[:3]}');print(f'{sum(res)}/{len(res)}');sys.exit(0 if all(res) else 1)

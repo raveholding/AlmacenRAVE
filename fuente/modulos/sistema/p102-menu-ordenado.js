@@ -14,7 +14,7 @@ const uno=(g,t)=>()=>{const L=uxGroupItems(g).filter(([i])=>!hijo(i));return L.l
 
 /* ---------- 1 · grupos del menú: [clave, título, ícono, sección, pantallas en orden] ---------- */
 const GRUPOS=()=>[
- ['resumen',null,'home','Resumen',[['inicio','Resumen'],['informes','Informes'],['centro','Centro Inteligente'],['launch','Todas las pantallas']]],
+ ['resumen',null,'home','Resumen',[['inicio','Resumen'],['centro','Centro Inteligente'],['launch','Todas las pantallas']]],
  ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['billeteras','Billeteras y bancos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
  ['presup','Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['eventos','Eventos']]],
  ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas y consumo'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
@@ -22,7 +22,7 @@ const GRUPOS=()=>[
  ['precios',null,'list','Productos y stock',[['precios','Precios'],['listas','Listas de precios'],['etiquetas','Etiquetas']].concat(dolarEn()==='precios'?[['dolar','Costos en dólares']]:[])],
  ['prov','Compras y proveedores','truck','Productos y stock',[['proveedores','Proveedores'],['repesc','Comprar con el celular']].concat(dolarEn()==='prov'?[['dolar','Costos en dólares']]:[])],
  ['club',null,'users','Clientes',[['clientes','Clientes'],['fidel','Sellos'],['fidplus','Niveles y cumpleaños'],['monedero','Monedero'],['cupones','Cupones y membresías'],['sorteos','Sorteos'],['push','Avisos al celular']]],
- ['finanzas','Finanzas','cash','Finanzas',[['finanzas','Finanzas'],['cheques','Cheques'],['contable','Contabilidad']]],
+ ['finanzas','Finanzas','cash','Finanzas',[['finanzas','Panorama'],['cheques','Cheques'],['contable','Contabilidad'],['informes','Informes de ventas']]],
  ['equipo','Personal','users','Equipo',[['personal','Fichaje'],['rrhh','Recursos Humanos'],['vales','Vales y adelantos']]],
  ['web',null,'globe','Menú y web',[['menuadmin','Productos y secciones'],['legal','Textos legales']]],
  ['marketing','Carteles y TV','list','Menú y web',[['estudio','Estudio de diseño'],['cartelera','Cartelera TV']]],

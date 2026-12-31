@@ -25,7 +25,7 @@ with sync_playwright() as p:
           const on=[...document.querySelectorAll('#side a[data-ux].on')];if(on.length!==1)E.push(k+' marcada en '+on.length+' entradas');
           const gr=Object.keys(UX_GROUPS).filter(x=>UX_GROUPS[x].items.some(i=>i[0]===k));if(gr.length>1&&!gr.includes('gym'))E.push(k+' en '+gr);
           if(gr.length&&uxGroupItems(gr[0]).length>1&&!document.querySelector('#view .ux-tabs a.on'))E.push(k+' sin pestaña');}
-          const T=[...document.querySelectorAll('#side a[data-ux] .sp')].map(x=>x.textContent);T.forEach((t,i)=>{if(T.indexOf(t)!==i)E.push('repetido '+t)});if(document.querySelectorAll('#side a[data-ux]').length>27)E.push('menú largo');return E}""")
+          const T=[...document.querySelectorAll('#side a[data-ux] .sp')].map(x=>x.textContent);T.forEach((t,i)=>{if(T.indexOf(t)!==i)E.push('repetido '+t)});if([...document.querySelectorAll('#side a[data-ux],#side button.ux-sec')].filter(x=>x.offsetParent).length>20)E.push('menú largo');return E}""")
         ok(not r,f'{d}: {r}')
         # módulos: todos los renglones prenden y apagan
         r=g.evaluate("""async()=>{const E=[],W=()=>new Promise(r=>setTimeout(r,25));const F=()=>Object.values(VB_FUNCION.temas()).flat(),L=F(),ks=L.map(r=>r.k);ks.forEach((k,i)=>{if(ks.indexOf(k)!==i)E.push('repetido '+k)});
