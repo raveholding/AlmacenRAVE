@@ -55,6 +55,7 @@ DB_ID=build['db']
 if ENTREGA:
     assert DEMO and DEMO['real'],'DEMO_ENTREGA necesita DEMO_ID y DEMO_REAL=1'
     build['db']='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-local-v1';DEMO['entrega']=True
+    if os.environ.get('DEMO_GOOGLE'): DEMO['google']=os.environ['DEMO_GOOGLE']
 if NUBE: build.update(variant='cliente',nube=1,db='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v1');DEMO['nube']=True;DEMO['muestra']=False
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
 # V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular
@@ -80,9 +81,10 @@ function mirar(){if(!vacia()){N=0;return;}if(++N<2){setTimeout(mirar,1500);retur
  d.querySelector('small').textContent='Detalle: '+(window.__vbErr||'sin respuesta del navegador')+' · '+B.ver;d.querySelector('button').onclick=reabrir;document.body.appendChild(d);}
 function ini(){setTimeout(mirar,7000);}if(document.readyState==='complete')ini();else addEventListener('load',ini);})();"""
 if V=='demo' and not REAL: cfg=cfg.replace('</script>',VIGIA+'</script>',1)
-if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro','entrega')},ensure_ascii=False),1)
+if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro','entrega','google')},ensure_ascii=False),1)
 head=B('p1-head.html')
 head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org"+((" http://127.0.0.1:*" if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') else " http://127.0.0.1:52181"))).replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
+if DEMO and DEMO.get('google'): head=head.replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' https://accounts.google.com/gsi/client",1).replace('connect-src ','connect-src https://accounts.google.com/gsi/ ',1).replace("frame-src 'self'","frame-src 'self' https://accounts.google.com/gsi/",1).replace("style-src 'unsafe-inline'","style-src 'unsafe-inline' https://accounts.google.com/gsi/style",1)
 if V=='cliente':
     # SEO del menú público (V26.33): título, descripción, dirección canónica y datos del local para buscadores.
     # Reemplaza en Google la dirección vieja (raveholding.github.io/menu-rave) por la actual.
@@ -298,6 +300,8 @@ if EX('p70-control.js') and (V=='cliente' or VB2) and os.environ.get('CTL')!='0'
 if EX('p84-motivo-ticket.js') and 'p70-control.js' in parts and (V=='cliente' or os.environ.get('MTV')=='1'): parts.append('p84-motivo-ticket.js')   # V29.17 · motivo obligatorio y detalle: primero Almacén RAVE
 # V29.33 · calendario con botón arriba (Alt + A) e informes por producto, cliente y vendedor: primero Almacén RAVE; en demos con CAL=1
 if EX('p86-calendario.js') and (V=='cliente' or os.environ.get('CAL')=='1'): parts.append('p86-calendario.js');parts.append('p87-informes.js')
+# 31/12/2026 · ingreso y ficha de Vincular Business en sistemas entregados sin nube
+if ENTREGA and EX('p106-acceso-local.js'): parts.append('p106-acceso-local.js')
 # V29.13 · habla (p81, compartido) y Turnos por WhatsApp (p82 núcleo + p83 sistema), antes de las capas. TWA=0 lo saca.
 if EX('p81-habla.js'): parts.append('p81-habla.js')
 if EX('p83-turnos-wa.js') and 'p6m-omni2.js' in parts and (V=='cliente' or VB2) and os.environ.get('TWA')!='0': parts.append('p82-turnos-nucleo.js');parts.append('p83-turnos-wa.js')
