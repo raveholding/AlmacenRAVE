@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0F0F11;font-family:Poppins,sans-serif;color:#F4F4F5}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 85% 12%,#C59B2738,transparent 70%),radial-gradient(900px 800px at 5% 92%,#C59B2722,transparent 70%)}
+.c{position:absolute;left:0;right:0;opacity:0}h1{font-weight:700;font-size:104px;line-height:1.08;letter-spacing:-3px}i{font-style:normal;color:#E0B23A}
+.b{position:absolute;padding:26px 36px;border-radius:34px;font-size:42px;font-weight:500;background:#232327;opacity:0}.b.m{background:#C59B27;color:#121214;font-weight:600}
+.t{top:165px;text-align:center;padding:0 60px;font-weight:700;font-size:74px;line-height:1.12;letter-spacing:-2px}
+#ph{position:absolute;left:180px;top:330px;width:720px;height:1455px;border-radius:64px;border:10px solid #2c2c31;background:#0F0F11;overflow:hidden;box-shadow:0 40px 120px #000a,0 0 120px #C59B2722;opacity:0}
+#ph img{position:absolute;inset:0;width:100%;opacity:0}
+#tap{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;background:#fff5;border:5px solid #fff;opacity:0}
+.pop{position:absolute;background:#C59B27;color:#121214;font-weight:700;border-radius:28px;padding:18px 32px;font-size:44px;opacity:0;box-shadow:0 20px 60px #000b;white-space:nowrap}
+#fin{text-align:center}#fin img{width:620px}#fin h1{font-size:96px;margin-top:40px}.cta{display:inline-block;margin-top:52px;background:#C59B27;color:#121214;border-radius:32px;padding:30px 54px;font-size:52px;font-weight:700}
+#fin p{font-size:40px;margin-top:40px;font-weight:500}#fin small{display:block;color:#A1A1AA;font-size:27px;line-height:1.45;margin:34px 130px 0}
+</style><div id=bg></div>
+<div class=b id=b1 style="left:80px;top:330px">Che, somos 20 el sábado 🎂</div><div class=b id=b2 style="left:80px;top:460px">¿Alcanza con 2 pizzas?</div><div class="b m" id=b3 style="right:80px;top:590px">Ni idea… ¿y para tomar?</div>
+<div class=c id=h style="top:860px;padding:0 80px"><h1>Son 20.<br><i>¿Cuántas pizzas comprás?</i></h1></div>
+<div id=ph></div><div id=tap></div>
+<div class=pop id=pp style="left:90px;top:790px;transform-origin:0 50%">20 personas</div><div class=pop id=pq style="right:70px;top:480px">$ 6.575 por persona</div>
+<div class=c id=fin style="top:250px"><img src="s/rave-logo.webp"><h1>Calculá gratis.<br><i>Ni de más,<br>ni de menos.</i></h1><div class=cta>🎉 Armá tu evento</div><p>Entrá desde el link del perfil<br><b>@rave_licoreria</b> · Urquiza 1052, Salta</p><small>Cantidades y precios estimados, al 31/12/2026: pueden cambiar. El comercio confirma el pedido.</small></div>
+<script>
+const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-cl(x),3),inn=(t,a,d=.45)=>ez((t-a)/d),out=(t,b,d=.3)=>1-cl((t-b)/d);
+const F=[['g0',3.8],['g1',6.2],['t0',8.6],['t1',10.6],['q0',12.8],['q1',14.8],['p0',16.9],['p1',20.6],['c0',24]];
+const TP=/*TAPS*/{};
+const TX=[[3.8,8.6,'Decís <i>cuántos son</i>'],[8.6,12.8,'Elegís <i>qué festejás</i>'],[12.8,16.9,'Sumás <i>lo que querés</i>'],[16.9,20.9,'Te dice <i>cuánto comprar</i>'],[20.9,24.6,'Y lo pedís <i>por WhatsApp</i>']];
+const TT=[['g0',6],['t0',10.4],['q0',14.6],['q1',16.7],['p1',22.8]];
+F.pop();F.forEach(([n])=>{const i=new Image();i.src='s/ev'+n+'.jpg';i.id='f_'+n;$('#ph').append(i)});
+TX.forEach((x,i)=>{const d=document.createElement('div');d.className='c t';d.id='t'+i;d.innerHTML=x[2];document.body.append(d)});
+const END=24.6;
+window.dur=()=>30;window.listo=Promise.all([document.fonts.load('700 50px Poppins'),document.fonts.load('500 50px Poppins'),...[...document.images].map(i=>i.decode())]);
+window.render=(v,t)=>{const S=(e,o,y=0,s=1)=>{e.style.opacity=o;e.style.transform=`translateY(${y}px) scale(${s})`};
+ [['#b1',-1],['#b2',.75],['#b3',1.5]].forEach(([q,a])=>{const k=inn(t,a,.35);S($(q),k*out(t,3.5),(1-k)*40,.9+.1*k)});
+ {const k=t<.1?1:1;S($('#h'),k*out(t,3.5),0)}
+ {const k=inn(t,3.6,.7);S($('#ph'),k*out(t,END-.1),(1-k)*300)}
+ F.forEach(([n,a],i)=>$('#f_'+n).style.opacity=i==0?1:cl((t-a)/.22));
+ TX.forEach(([a,b],i)=>{const k=inn(t,a+.1);S($('#t'+i),k*out(t,b-.15,.2),(1-k)*36)});
+ let on=0;TT.forEach(([n,a])=>{const d=t-a;if(d>-.35&&d<.4&&TP[n]){on=1;const p=TP[n];$('#tap').style.left=(190+p[0]*700)+'px';$('#tap').style.top=(340+p[1]*1435)+'px';S($('#tap'),d<0?cl((d+.35)/.2):1-d/.4,0,d<0?1.25-.45*cl((d+.35)/.35):.8+d*1.6)}});if(!on)$('#tap').style.opacity=0;
+ {const k=inn(t,7);S($('#pp'),k*out(t,8.4,.2),0,.7+.3*k)}{const k=inn(t,18);S($('#pq'),k*out(t,20.4,.2),0,.7+.3*k)}
+ {const k=inn(t,END+.1,.6);S($('#fin'),k,(1-k)*60)}$('.cta').style.transform=`scale(${t>26?1+.025*Math.sin((t-26)*4):1})`};
+</script>
