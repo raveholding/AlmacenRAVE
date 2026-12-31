@@ -161,7 +161,7 @@ function renderMargin(){if(!root)return;const c=parseNum(mg.cost),p=parseNum(mg.
  q('.vbk-cp.price').dataset.val=plain(price);}
 
 /* ---- ventana ---- */
-const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>';
+const ICON='<span class="ux-bi" aria-hidden="true">🧮</span>';
 function build(){style();root=document.createElement('div');root.className='vbk';root.id='vbkalc';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-label','Herramientas de cálculo');
  const key=(k,l,c)=>`<button type="button" class="vbk-k ${c||''}" data-k="${k}">${l}</button>`;
  root.innerHTML=`<div class="vbk-bar"><span aria-hidden="true">${ICON.replace('<svg','<svg width="18" height="18"')}</span><b>Herramientas de cálculo</b><button type="button" class="vbk-x" data-k="close" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">✕</button></div>

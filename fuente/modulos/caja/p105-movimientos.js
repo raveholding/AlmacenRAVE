@@ -85,7 +85,7 @@ reg('billeteras','Billeteras y bancos','list','',()=>`<div class="row" style="fl
 SCREENS.billeteras.show=()=>!!user&&user.role==='admin';
 if(typeof UX_CG==='object'&&UX_CG.config){const g=UX_CG.config.find(x=>x[0]==='Ventas y cobros');if(g)g[1]=new RegExp(g[1].source+'|billetera|bancos','i');}
 if(!NAV.some(x=>x[0]==='billeteras'))NAV.push(['billeteras','Operación']);try{QS_EMO.billeteras='🏦';}catch(e){}
-(window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('movpagos','billeteras');if(!NAV.some(x=>x[0]==='movpagos'))NAV.push(['movpagos','Operación']);try{QS_EMO.movpagos='🔎';}catch(e){}
+(window.VB_CAPA_PANTALLAS=window.VB_CAPA_PANTALLAS||[]).push('movpagos','billeteras');if(!NAV.some(x=>x[0]==='movpagos'))NAV.push(['movpagos','Operación']);try{QS_EMO.movpagos='💳';}catch(e){}
 const st=document.createElement('style');st.textContent=`.mp-f{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-end}.mp-f label{margin-top:0}.mp-f>.sp{min-width:min(260px,100%)}.mp-k{text-align:left;cursor:pointer;font:inherit;color:inherit}.mp-t td{vertical-align:top}.mp-p+.mp-p{margin-top:.4rem}.mp-anu td{opacity:.55;text-decoration:line-through}.mp-anu td:last-child{opacity:1;text-decoration:none}.mp-pago td{background:color-mix(in srgb,#e0a100 9%,transparent)}
 .mp-l{display:grid;gap:.4rem;margin-top:.6rem;max-height:46vh;overflow:auto}.mp-o{display:flex!important;gap:.7rem;align-items:center;border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;margin:0!important;min-height:48px;cursor:pointer;font-weight:400}.mp-o input{flex:none;width:1.15rem;height:1.15rem;min-height:0;margin:0}.mp-o:has(:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}`;document.head.appendChild(st);
 })();

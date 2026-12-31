@@ -40,7 +40,7 @@ html.mp-auto #side:not(.mp-ab) .bp-user,html.mp-auto #side:not(.mp-ab) .mp-pin{j
 #side img.fe[alt^="👥"],#side img.fe[alt^="👤"],#side img.fe[alt^="👓"],#side img.fe[alt^="🕶"]{filter:invert(1) hue-rotate(180deg) brightness(1.15)}
 @media print{html.mp-auto #side{display:none!important}}`;document.head.appendChild(css);
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',IF=PIN+'<path d="M12 17v5M9 3h6l-1 7 4 4H6l4-4z"/></svg>',IP=PIN+'<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>';
-const SEC={'Ventas y caja':'💵','Pedidos y reparto':'🛵','Productos y stock':'📦',Clientes:'⭐',Finanzas:'💰',Equipo:'💼','Menú y web':'🌐',Sistema:'⚙️'};
+const SEC={'Ventas y caja':'💵','Pedidos y reparto':'🛵','Productos y stock':'📦',Clientes:'⭐',Finanzas:'💰',Equipo:'💼','Menú y web':'🌐',Sistema:'⚙️',Gimnasio:'🏋️','Agenda y turnos':'📅'};
 let tO=0,tC=0;const S0=()=>document.getElementById('side');
 const abrir=v=>{const s=S0();if(s)s.classList.toggle('mp-ab',!!v);};
 function pinta(){const s=S0();if(!s||!user)return;const f=fijo();H.classList.toggle('mp-auto',!f);if(f)abrir(false);

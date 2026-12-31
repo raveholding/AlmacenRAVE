@@ -208,7 +208,7 @@ function iconButtons(root){root.querySelectorAll('.btn').forEach(b=>{if(b.datase
 function sideIcons(){const sd=document.getElementById('side');if(!sd)return;
  sd.querySelectorAll('a[data-ux]').forEach(a=>{if(a.dataset.qe)return;const e=EMO[a.dataset.ux]||EMO[a.dataset.id];if(!e)return;a.dataset.qe='1';
   const ic=a.querySelector('svg');const s=document.createElement('span');s.className='qs-e';s.setAttribute('aria-hidden','true');s.textContent=e;if(ic)ic.replaceWith(s);else a.insertBefore(s,a.firstChild);});}
-function tabIcons(root){root.querySelectorAll('.ux-tabs a[data-id]').forEach(a=>{if(a.querySelector('.ux-ti'))return;const e=EMO[a.dataset.id];if(!e)return;
+function tabIcons(root){root.querySelectorAll('.ux-tabs a[data-id]').forEach(a=>{if(a.querySelector('.ux-ti'))return;const e=EMO[a.dataset.id]||(typeof QS_EMO!=='undefined'&&QS_EMO[a.dataset.id]);if(!e)return;
   const s=document.createElement('span');s.className='ux-ti';s.setAttribute('aria-hidden','true');s.textContent=e;a.insertBefore(s,a.firstChild);});}
 function rowActions(root){root.querySelectorAll('.tw table tbody td').forEach(td=>{if(td.dataset.uxa)return;const kids=[...td.children];
   if(kids.length<2||!kids.every(k=>k.matches('.btn,button,a.btn'))){td.dataset.uxa='0';return;}
