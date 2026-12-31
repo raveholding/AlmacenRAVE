@@ -14,9 +14,9 @@ const uno=(g,t)=>()=>{const L=uxGroupItems(g).filter(([i])=>!hijo(i));return L.l
 
 /* ---------- 1 · grupos del menú: [clave, título, ícono, sección, pantallas en orden] ---------- */
 const GRUPOS=()=>[
- ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
+ ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
  ['presup','Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['eventos','Eventos']]],
- ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
+ ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas y consumo'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
  ['salon',null,'list',null,[['dpsalon','Salón'],['dppropinas','Propinas']]],
  ['precios',null,'list','Productos y stock',[['precios','Precios'],['listas','Listas de precios'],['etiquetas','Etiquetas']].concat(dolarEn()==='precios'?[['dolar','Costos en dólares']]:[])],
  ['prov','Compras y proveedores','truck','Productos y stock',[['proveedores','Proveedores'],['repesc','Comprar con el celular']].concat(dolarEn()==='prov'?[['dolar','Costos en dólares']]:[])],
@@ -90,7 +90,7 @@ const CAT=[
  ['impex','Importar y exportar','Pasar productos, clientes y ventas desde o hacia Excel.','x','esencial',['impex']]].filter(c=>has(c[0]));
 const TEMA=[['v','🛒','Vender y caja'],['s','📦','Productos, stock y compras'],['r','🚚','Pedidos y reparto'],['c','⭐','Clientes y Club'],['f','💰','Finanzas'],['e','👥','Equipo'],['w','🌐','Web y marketing'],['z','🏬','Tu rubro'],['x','⚙️','Sistema']];
 /* tema de cada función que ya tenía interruptor */
-const DE={pos_hold:'v',consulta_precio:'v',bonif:'v',nc_parcial:'v',dividir:'v',cuit_arca:'v',control:'v',motivo_ticket:'v',sucursales:'v',
+const DE={pos_hold:'v',consulta_precio:'v',bonif:'v',nc_parcial:'v',dividir:'v',cuit_arca:'v',control:'v',motivo_ticket:'v',sucursales:'v',movpagos:'v',consumo:'s',
  price_hist:'s',price_bulk:'s',labels:'s',kiosk:'s',depots:'s',count:'s',stockpile:'s',repesc:'s',listas:'s',produccion:'s',dolar:'s',zebra:'s',foto_auto:'s',lista_prov:'s',
  orders:'r',presale:'r',gps:'r',remito_cai:'r',club_plus:'c',pipeline:'c',wa_orders:'c',b2b:'c',sorteos:'c',turnos_wa:'c',cheques:'f',informes:'f',hr_vales:'e',asistia:'x',calendario:'x',heladeria:'z',plano_mesas:'z',qr_cuenta:'z',propinas:'z'};
 const FXDE={paydetail:'v',payadj:'v',fiado:'v',huella:'e'};
