@@ -3,7 +3,7 @@
    esas consultas van directo a la red (y el sistema ya trabaja sin conexión con sus datos locales).
    Página: primero la red (para tener siempre la última versión) y, sin señal, la copia guardada. */
 const C='svb-app-__NS__|__VER__';
-const PRE=['./','./app.webmanifest','./club.webmanifest','./app-192.png','./app-512.png','./app-512m.png','./app-180.png'];
+const PRE=['./','./app.webmanifest?i=2','./club.webmanifest?i=2','./app-192.png','./app-512.png','./app-512m.png','./app-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PRE)).catch(()=>{}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&(n.startsWith('svb-app-__NS__|')||/^svb-app-\d/.test(n))).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;let u;try{u=new URL(r.url);}catch(x){return;}if(u.origin!==location.origin)return;

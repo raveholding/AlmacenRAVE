@@ -64,6 +64,6 @@ function escucha(){if(oye){oye.stop();return}if(!SR){toast('Este navegador no es
  r.onresult=e=>{t=[...e.results].map(x=>x[0].transcript).join('');const i=box();if(i)i.value=t};r.onerror=e=>{if(e.error==='not-allowed')toast('Falta el permiso del micrófono en el navegador.')};r.onend=()=>{oye=null;pin('false');if(t.trim()){aiAsk(t);setTimeout(lee,150)}};pin('true');try{r.start()}catch(x){oye=null;pin('false')}}
 new MutationObserver(mic).observe(d.body,{childList:true,subtree:true});mic();
 /* ícono propio para instalarlo */
-[['link','manifest','app.webmanifest'],['link','icon','app-192.png'],['link','apple-touch-icon','app-180.png']].forEach(([t,r,h])=>{if(!d.querySelector('link[rel="'+r+'"]')){const l=d.createElement(t);l.rel=r;l.href=h;d.head.appendChild(l)}});
+[['link','manifest','app.webmanifest?i=2'],['link','icon','app-192.png'],['link','apple-touch-icon','app-180.png']].forEach(([t,r,h])=>{if(!d.querySelector('link[rel="'+r+'"]')){const l=d.createElement(t);l.rel=r;l.href=h;d.head.appendChild(l)}});
 if(d.body.classList.contains('pub'))renderPublic();else if(S.role)render();
 })();

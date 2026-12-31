@@ -16,7 +16,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.ev=e;ap
 window.addEventListener('appinstalled',()=>{APP.ev=null;APP.std=true;try{audit('APP_INSTALADA',appKind()==='club'?'app del Club':'app del sistema');save();}catch(e){}appPaint();toast('App instalada: la encontrás en el inicio del equipo.');});
 if(appWeb()&&'serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{APP.reg=r;}).catch(()=>{});});
 const appKind=()=>/^#(mitarjeta|tarjeta|sello=)/.test(location.hash||'')||(location.search||'').includes('app=club')?'club':'sistema';
-function appManifest(){const m=$('#pwa-man');if(!m)return;const h=appKind()==='club'?'club.webmanifest':'app.webmanifest';if(m.getAttribute('href')!==h)m.setAttribute('href',h);}
+function appManifest(){const m=$('#pwa-man');if(!m)return;const h=appKind()==='club'?'club.webmanifest?i=2':'app.webmanifest?i=2';if(m.getAttribute('href')!==h)m.setAttribute('href',h);}
 window.addEventListener('hashchange',appManifest);appManifest();
 if(appWeb()&&appIOS()&&!document.querySelector('link[rel=apple-touch-icon]')){const l=document.createElement('link');l.rel='apple-touch-icon';l.href='app-180.png';document.head.appendChild(l);} /* ícono del iPhone (sólo publicado) */
 const appCan=()=>!APP.std&&(!!APP.ev||appIOS()||appInApp()||appWeb());
