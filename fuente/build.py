@@ -49,6 +49,12 @@ build={'ver':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:
 if PROFILE: build['profile']=PROFILE
 build['capas']=[c.strip() for c in os.environ.get('DEMO_CAPA','').split(',') if c.strip()]   # V27.80 · las demos saben qué capas de rubro llevan
 if DEMO: build['db']='vb-demo-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v2'
+# DEMO_ENTREGA=1 (31/12/2026): sistema de un cliente ya vendido, sin nube todavía. Nace vacío, con su cuenta, y guarda en su propio espacio (no el de los ejemplos que se probaron antes).
+ENTREGA=os.environ.get('DEMO_ENTREGA')=='1' and not NUBE
+DB_ID=build['db']
+if ENTREGA:
+    assert DEMO and DEMO['real'],'DEMO_ENTREGA necesita DEMO_ID y DEMO_REAL=1'
+    build['db']='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-local-v1';DEMO['entrega']=True
 if NUBE: build.update(variant='cliente',nube=1,db='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v1');DEMO['nube']=True;DEMO['muestra']=False
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
 # V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular
@@ -74,7 +80,7 @@ function mirar(){if(!vacia()){N=0;return;}if(++N<2){setTimeout(mirar,1500);retur
  d.querySelector('small').textContent='Detalle: '+(window.__vbErr||'sin respuesta del navegador')+' · '+B.ver;d.querySelector('button').onclick=reabrir;document.body.appendChild(d);}
 function ini(){setTimeout(mirar,7000);}if(document.readyState==='complete')ini();else addEventListener('load',ini);})();"""
 if V=='demo' and not REAL: cfg=cfg.replace('</script>',VIGIA+'</script>',1)
-if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro')},ensure_ascii=False),1)
+if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro','entrega')},ensure_ascii=False),1)
 head=B('p1-head.html')
 head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org"+((" http://127.0.0.1:*" if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') else " http://127.0.0.1:52181"))).replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
 if V=='cliente':
@@ -377,7 +383,7 @@ if DEMO and DEMO.get('nombre'):
 html=html.replace('<meta name="theme-color" content="#242220">','<meta name="theme-color" content="#242220">\n<link rel="manifest" id="pwa-man" href="app.webmanifest?i=2">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="%s">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'%APPN[1],1)
 html=html.replace("base-uri 'none'","manifest-src 'self'; worker-src 'self'; base-uri 'none'",1)
 # 30/12/2026 · el id del manifiesto se resuelve contra el DOMINIO: cada sistema lleva el suyo (ver tools/identidad-app.py). El de siempre queda sólo para Almacén RAVE.
-def pwa_id(t):return '/?app='+t+('' if build['db']=='rave-almacenrave-v1' else '&de='+build['db'])
+def pwa_id(t):return '/?app='+t+('' if build['db']=='rave-almacenrave-v1' else '&de='+(DB_ID if ENTREGA else build['db']))   # el ícono ya instalado sigue siendo el mismo
 def pwa_files(d):
     from PIL import Image,ImageDraw,ImageFont
     def icon(n,mask=False):

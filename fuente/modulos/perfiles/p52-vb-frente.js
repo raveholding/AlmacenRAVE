@@ -211,7 +211,7 @@ html.vbfx .cp-card{background:var(--cream)!important;border-left-color:var(--fx-
 html.vbfx .cp-card b.cc-code{background:color-mix(in srgb,var(--fx-acc) 18%,var(--card-bg))!important;color:var(--ink)!important}
 html.vbfx #v3-loc{margin:30px 0 0!important}
 html.vbfx #v3-loc .vl-map iframe{background:var(--cream)}
-html.vbfx #v3-loc [class*=wa],html.vbfx #v3-loc .vl-wa{background:var(--card-bg)!important;color:var(--ink)!important}
+html.vbfx #v3-loc [class*=wa],html.vbfx #v3-loc .vl-wa{background:var(--card-bg)!important;color:var(--ink)!important}html.vbfx #v3-loc .vl-wa b,html.vbfx #v3-loc .vl-wa small{color:inherit!important}
 html.vbfx .sheet a[class*=btn],html.vbfx .sheet button[class*=btn]:not(.qty-btn):not(.cat-chip):not(.gr-chip){border-radius:14px!important}
 html.vbfx footer.v3-foot{width:100vw;margin:40px calc(50% - 50vw) 0!important;background:#0B0B0D!important;color:#a1a1aa!important;padding:34px 20px 6px!important;font-family:inherit!important}
 html.vbfx footer.v3-foot>.v3-fb,html.vbfx footer.v3-foot>div:nth-child(2),html.vbfx footer.v3-foot>.v3-arrep,html.vbfx footer.v3-foot>.v3-dev,html.vbfx footer.v3-foot>.v3-vb{display:none!important}
