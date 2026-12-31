@@ -63,7 +63,7 @@ setInterval(()=>{try{asisRonda();}catch(e){}},300000);
 const ASIS_IC={stock:'📦',vto:'⏳',quieto:'🐢',combo:'🎁',fecha:'📅',precio:'🏷️',caja:'💵',deuda:'💳',pend:'🔔',ventas:'📊'};
 const ASIS_TIPOS={stock:'Stock que se termina',vto:'Vencimientos',quieto:'Productos que no se venden',combo:'Combos sugeridos',fecha:'Fechas comerciales',precio:'Precios por debajo del costo',caja:'Caja abierta y diferencias',deuda:'Deudas vencidas',pend:'Pendientes de los módulos',ventas:'Resumen de ventas de ayer'};
 A.asisIr=el=>{const a=ASIS.av.find(x=>x.id===el.dataset.id);if(!a)return;AS.open=false;const p=a.pid&&prod(a.pid);
- if(a.scr==='inventario'&&typeof invF==='object'){invF.q=p?pfull(p):'';invF.low=!p&&a.tipo==='stock';invF.rub='';}go(a.scr);asPaint();};
+ if(a.scr==='inventario'&&typeof invF==='object'){invF.q=p?pfull(p):'';invF.low=!p&&a.tipo==='stock';invF.rub='';}if(a.scr==='finanzas'&&typeof finTab!=='undefined')finTab='hoy';go(a.scr);asPaint();};
 A.asisListo=el=>{const a=ASIS.av.find(x=>x.id===el.dataset.id);if(!a)return;asisMarcar(a.clave,el.dataset.h?+el.dataset.h*36e5:45*864e5);audit('ASISTENTE_AVISO',(el.dataset.h?'pospuesto':'resuelto')+' · '+a.id+' · '+a.t.slice(0,120));save();asisCalc(true);asisCampana();asPaint();};
 A.asisLeer=el=>{const L=el.dataset.id?ASIS.av.filter(x=>x.id===el.dataset.id):ASIS.av.slice(0,4);asisDecir(L.map(a=>a.t+' '+a.a).join('\n')||'No hay avisos.',true);};
 A.asisTab=el=>{ASIS.tab=el.dataset.t;if(ASIS.tab==='avisos')asisCalc(true);asPaint();};

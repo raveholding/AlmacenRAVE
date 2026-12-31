@@ -88,6 +88,8 @@ html:not(.mp-auto) #side .ux-sec-b:not(.ux-sec-solo):not(.ux-sec-top),html.mp-au
 #side .ux-sec[aria-expanded=true]>.ux-sb,html.mp-auto #side:not(.mp-ab) .ux-sb{display:none!important}#side .ux-sb{flex:none}#side .ux-sec{padding-right:.45rem;gap:.55rem}#side .ux-sec>.sp{margin-left:.1rem}#view .ux-ki{display:grid!important;place-items:center!important;padding:0!important;line-height:1!important}#view .ux-ki>*{margin:0!important}#side .ux-sec:has(.ux-sb>*) .ux-chev{margin-left:0}
 /* celular: los botones flotantes y los avisos no tapan la barra de abajo ni el menú abierto */
 @media(max-width:900px){body:has(#vb-tab:not([hidden])) .f2-q{right:68px;bottom:calc(81px + env(safe-area-inset-bottom));z-index:24}body:has(#vb-tab:not([hidden])) #toast{bottom:calc(84px + env(safe-area-inset-bottom))}body:has(#vb-tab:not([hidden])):has(.f2-q) #toast{bottom:calc(144px + env(safe-area-inset-bottom))}body:has(#vb-ov:not([hidden])) :is(.f2-q,#tr-fab){display:none!important}}
+/* aire al final: los botones flotantes nunca tapan el último renglón */
+#view[data-s=movpagos]{padding-bottom:9rem!important}@media(max-width:900px){body:has(#vb-tab:not([hidden])) #view:not([data-s=vender]){padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}}
 /* los dibujos negros (personas, anteojos) se aclaran donde el fondo es oscuro */
 #vb-tab img.fe[alt^="👥"],html[data-theme=dark] img.fe[alt^="👥"],html[data-theme=dark] img.fe[alt^="👤"],html[data-theme=dark] img.fe[alt^="👓"],html[data-theme=dark] img.fe[alt^="🕶"]{filter:invert(1) hue-rotate(180deg) brightness(1.15)}
 .vbk-btn .ux-bi{display:inline-flex}.vbk-btn img.fe,#panel #top .hc-ic img.fe{width:20px!important;height:20px!important}
