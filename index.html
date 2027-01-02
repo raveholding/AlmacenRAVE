@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2027-01-02 14:21 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2027-01-02 15:26 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -1368,7 +1368,7 @@ function uxToday(){const t0=new Date(now());t0.setHours(0,0,0,0);const d0=t0.get
  const hoy=sum(d0,d0+864e5),ayer=sum(dy,d0),pct=ayer>0?Math.round((hoy-ayer)/ayer*1000)/10:null;
  const pya=(S.pya||[]).filter(o=>o.status!=='entregado').length;const qv=(typeof quotes==='function'?quotes():[]).filter(q=>qtState(q)==='vigente').length;
  const pend=S.sales.filter(s=>ok(s)&&s.fiado&&s.pstate&&s.pstate!=='pagada').length;
- const low=S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=stockMin(p)).length;
+ const low=S.products.filter(p=>p.active&&!p.archived&&!p.vbrSvc&&stockOf(p)<=stockMin(p)).length;
  const days=[...Array(7)].map((_,i)=>d0-(6-i)*864e5);const wk=days.map(d=>sum(d,d+864e5)),prev=days.map(d=>sum(d-7*864e5,d-6*864e5));
  const last=S.sales.filter(ok).slice().sort((a,b)=>b.ts-a.ts).slice(0,7);
  const sup=(S.suppliers||[]).filter(x=>(+x.saldo||0)>0).sort((a,b)=>b.saldo-a.saldo).slice(0,5);
@@ -1958,7 +1958,7 @@ const prodStatus=p=>{const v=stockOf(p);return v<0?'neg':(v===0?'zero':(v<=stock
 reg('inventario','Inventario','box','edit_products',()=>{
  const R=S.rubros.filter(r=>r.kind==='rubro');const Q=invQueryParse(invF.q);
  {const a=parseNum(invF.pmin),b=parseNum(invF.pmax);if(a>=0)Q.min=Q.min==null?a:Math.max(Q.min,a);if(b>=0)Q.max=Q.max==null?b:Math.min(Q.max,b);}
- const base=S.products.filter(p=>(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=stockMin(p)));
+ const base=S.products.filter(p=>!(p.oculto&&!invF.q)&&(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=stockMin(p)));
  const L=invSortL(base.filter(p=>!invF.rub||p.rubro===invF.rub));const cv=can('view_cost');
  const cnt=id=>base.filter(p=>p.rubro===id).length;
  const tabs=`<div class="rtabs" role="tablist" aria-label="${RWs(1)}"><button type="button" role="tab" class="rtab ${invF.rub?'':'on'}" data-act="irub" data-id="" aria-selected="${!invF.rub}">Todos <b>${base.length}</b></button>${R.map(r=>`<button type="button" role="tab" class="rtab ${invF.rub===r.id?'on':''}" data-act="irub" data-id="${r.id}" aria-selected="${invF.rub===r.id}" style="--rc:${safeColor(r.color)}"><i class="rdot" style="background:${safeColor(r.color)}"></i>${esc(r.name)} <b>${cnt(r.id)}</b></button>`).join('')}<button type="button" class="rtab add" data-act="rubEdit" data-id="">+ ${RW(1)}</button></div>`;
@@ -23444,7 +23444,8 @@ if(SCREENS.inventario){const _r=SCREENS.inventario.render;SCREENS.inventario.ren
 /* ===== V29.1 · Vender → «🔎 Consultar precio» (Alt + P) =====
    Para decirle el precio a un cliente sin cargar nada en el ticket: se pasa el lector (o se escribe el nombre) y se ve el precio grande.
    No toca el ticket, así que no figura como producto quitado en Control de caja. Queda en Auditoría como «consulta de precio».
-   Si el cliente lo lleva: «Agregar al ticket». El lector puede leer un producto atrás de otro. */
+   Si el cliente lo lleva: «Agregar al ticket». El lector puede leer un producto atrás de otro.
+   2/1/2027 (pedido del dueño): con dos o más consultados queda la lista abajo; se marca cuáles lleva, con su cantidad, y se agregan juntos. */
 const pcOn=typeof vbMod==='function'?vbMod('consulta_precio','Consultar precio en Vender','Ver un precio sin cargarlo en el ticket (Alt + P). No figura como producto quitado.',{scr:'vender'}):()=>true;
 let pcP=null,pcU={id:'',t:0};
 function pcBusca(c){c=String(c||'').trim();if(!c)return{L:[]};let p=S.products.find(x=>x.active&&!x.archived&&x.barcode&&x.barcode===c);if(p)return{p};
@@ -23453,22 +23454,47 @@ function pcBusca(c){c=String(c||'').trim();if(!c)return{L:[]};let p=S.products.f
  const E=typeof scaleLabelParse==='function'?scaleLabelParse(c,typeof scaleLabelsCfg==='function'?scaleLabelsCfg():null,S.cfg.scaleMode||'peso'):null;
  if(E&&!E.err){p=S.products.find(x=>x.active&&x.plu&&String(+x.plu)===E.plu);if(p)return{p,eti:E};}
  if(/^\d{6,}$/.test(c))return{L:[],cod:c};return{L:posFind(c)};}
-function pcFicha(p,k,E){pcP=p;const src=typeof prodImg==='function'?prodImg(p):'',P=typeof wsPres==='function'&&typeof wsOn==='function'&&wsOn()?wsPres(p):[],u=p.unit!=='u'?' / '+unitLbl(p.unit):'';
+function pcFicha(p,k,E){pcP=p;pcAnota(p,E);const src=typeof prodImg==='function'?prodImg(p):'',P=typeof wsPres==='function'&&typeof wsOn==='function'&&wsOn()?wsPres(p):[],u=p.unit!=='u'?' / '+unitLbl(p.unit):'';
  if(pcU.id!==p.id||Date.now()-pcU.t>60000)audit('CONSULTA_PRECIO',pfull(p)+' · '+money(p.price)+u);pcU={id:p.id,t:Date.now()};
  let et='';if(E){const imp=E.mode==='peso'?Math.round(E.kg*p.price):E.priceC;if(imp>0)et=`<p style="margin:.3rem 0">Esta etiqueta: <b>${money(imp)}</b>${E.mode==='peso'?' ('+esc(numAR(E.kg,3))+' '+esc(unitLbl(p.unit))+')':''}</p>`;}
  return`<div class="pc-f">${src?`<img src="${esc(src)}" alt="">`:''}<div class="pc-n">${esc(pfull(p))}</div><div class="pc-p">${money(p.price)}<small>${esc(u)}</small></div>${et}${P.length?`<ul class="pc-u">${P.map(x=>`<li${k&&k.lv===x.lv?' class="on"':''}><span>${esc(wsLvName(x.lv))} × ${esc(numAR(x.qty,3))}</span><b>${money(Math.round(x.unit*x.qty))}</b><span class="sm mut">${money(x.unit)} c/u</span></li>`).join('')}</ul>`:''}<div class="sm mut">Stock: ${esc(stockTxt(p))}</div>
- <button type="button" class="btn" data-pc="add">+ Agregar al ticket</button></div>`;}
+ ${pcL.length<2?'<button type="button" class="btn" data-pc="add">+ Agregar al ticket</button>':''}</div>${pcLista()}`;}
+/* consultados en esta ventana, el último arriba: {id, q: cantidad, si: lo lleva, e: etiqueta de balanza ya leída} */
+let pcL=[];const pcPeso=p=>p.unit==='kg'||p.unit==='l'||(typeof frPorG==='function'&&frPorG(p)>0),pcKg=(p,e)=>e?(e.mode==='peso'?e.kg:Math.round(e.priceC/p.price*1000)/1000):0;
+function pcAnota(p,E){const i=pcL.findIndex(x=>x.id===p.id&&!x.e===!E),x=i>=0?pcL.splice(i,1)[0]:{id:p.id,q:1,si:false};if(E)x.e=E;pcL.unshift(x);if(pcL.length>30)pcL.length=30;}
+function pcLista(){if(pcL.length<2)return'';return`<div class="pc-m"><div class="pc-h"><b>Consultados: ${pcL.length}</b><span class="sm mut">Marcá los que lleva</span></div><ul>${pcL.map((x,i)=>{const p=prod(x.id);if(!p)return'';const w=pcPeso(p),n=esc(pfull(p));
+  return`<li class="${x.si?'on':''}"><button type="button" class="pc-s" data-pc="si" data-i="${i}" aria-pressed="${x.si}"><i aria-hidden="true">${x.si?'✓':''}</i><span class="sp">${n}</span><b>${money(p.price)}${p.unit!=='u'?'<small> / '+esc(unitLbl(p.unit))+'</small>':''}</b></button>${x.si?(w?`<span class="pc-w sm mut">${x.e?esc(numAR(pcKg(p,x.e),3))+' '+esc(unitLbl(p.unit)):'Te pregunta cuánto'}</span>`:`<span class="pc-c"><button type="button" data-pc="men" data-i="${i}" aria-label="Uno menos de ${n}">−</button><input class="pc-q" data-i="${i}" inputmode="numeric" autocomplete="off" value="${x.q}" aria-label="Cantidad de ${n}"><button type="button" data-pc="mas" data-i="${i}" aria-label="Uno más de ${n}">+</button></span>`):''}<button type="button" class="pc-x" data-pc="saca" data-i="${i}" aria-label="Sacar ${n} de la lista">✕</button></li>`;}).join('')}</ul>${pcPie()}</div>`;}
+function pcPie(){const E=pcL.filter(x=>x.si&&prod(x.id)),t=E.reduce((a,x)=>{const p=prod(x.id);return a+(pcPeso(p)?Math.round(pcKg(p,x.e)*p.price):p.price*x.q);},0),f=E.some(x=>pcPeso(prod(x.id))&&!x.e);
+ return`<button type="button" class="btn gold pc-go" data-pc="varios" ${E.length?'':'disabled'}>${E.length?`+ Agregar ${E.length===1?'1 artículo':E.length+' artículos'} · ${money(t).replace(/ /g,'\u00a0')}${f?' + lo que se pesa':''}`:'Elegí cuáles van al ticket'}</button>`;}
+/* los que van por unidad entran con su cantidad; los de peso preguntan cuánto, de a uno */
+function pcAlTicket(E){if(curScreen!=='vender')go('vender');const P=[];let n=0;
+ for(const x of E){const p=prod(x.id);if(!p)continue;if(pcPeso(p)){P.push(x);continue;}const a=qtyIn(p.id);A.padd({dataset:{id:p.id}});if(qtyIn(p.id)<=a)continue;n++;const i=pos.sel,L=pos.lines[i];if(x.q>1&&L&&L.pid===p.id)lineEdit(i,'qty',String(L.qty+x.q-1));}
+ const sig=()=>{const x=P.shift();if(!x){setTimeout(()=>{if(curScreen==='vender'&&!$('#modal-root .ov')&&!matchMedia('(pointer:coarse)').matches){const s=$('#psearch');if(s)s.focus();}},160);return;}
+  const p=prod(x.id),kg=pcKg(p,x.e);if(kg>0&&typeof frAdd==='function'){frAdd(p,kg,'etiqueta de balanza');return sig();}
+  A.padd({dataset:{id:p.id}});const t=setInterval(()=>{if(!$('#modal-root .ov')){clearInterval(t);sig();}},200);};
+ sig();return n;}
 let pcCam=null;function pcCamStop(){if(!pcCam)return;clearInterval(pcCam.t);try{pcCam.s&&pcCam.s.getTracks().forEach(t=>t.stop());}catch(e){}pcCam=null;}
-A.pcAbrir=()=>{if(!pcOn()||!user||!can('sell')||$('#modal-root .ov'))return;pcP=null;const cam=typeof esCan==='function'&&esCan();
- const w=modal('Consultar precio',`<p class="sm mut" style="margin-top:0">Pasá el lector o escribí el nombre. No se carga en el ticket.</p><div class="row" style="gap:.5rem;flex-wrap:nowrap"><input id="pc-q" class="sp" style="min-width:0" autocomplete="off" placeholder="Código o nombre" aria-label="Código o nombre del producto">${cam?'<button type="button" class="btn" data-pc="cam" aria-label="Leer con la cámara" title="Leer con la cámara">📷</button>':''}</div><div id="pc-c"></div><div id="pc-r" aria-live="polite"></div>`,{noCancel:true,okText:'Cerrar'});
+A.pcAbrir=()=>{if(!pcOn()||!user||!can('sell')||$('#modal-root .ov'))return;pcP=null;pcL=[];const cam=typeof esCan==='function'&&esCan();
+ const w=modal('Consultar precio',`<p class="sm mut" style="margin-top:0">Pasá el lector o escribí el nombre, uno o varios. No se carga en el ticket hasta que elijas.</p><div class="row" style="gap:.5rem;flex-wrap:nowrap"><input id="pc-q" class="sp" style="min-width:0" autocomplete="off" placeholder="Código o nombre" aria-label="Código o nombre del producto">${cam?'<button type="button" class="btn" data-pc="cam" aria-label="Leer con la cámara" title="Leer con la cámara">📷</button>':''}</div><div id="pc-c"></div><div id="pc-r" aria-live="polite"></div>`,{noCancel:true,okText:'Cerrar'});
  const q=w.querySelector('#pc-q'),r=w.querySelector('#pc-r');let tm=0;
- const lista=L=>{pcP=null;r.innerHTML=L.length?`<div class="pc-l">${L.slice(0,12).map(p=>`<button type="button" class="btn" data-pc="ver" data-id="${esc(p.id)}"><span class="sp">${esc(pfull(p))}</span><b>${money(p.price)}</b></button>`).join('')}</div>${L.length>12?`<p class="sm mut">Hay ${L.length-12} más: escribí otra palabra.</p>`:''}`:'<p class="mut">No encontré ningún producto.</p>';};
- const busca=(t,fin)=>{const x=pcBusca(t);if(x.p){r.innerHTML=pcFicha(x.p,x.k,x.eti);q.select();return true;}if(x.cod){pcP=null;r.innerHTML=`<p class="mut">El código <b>${esc(x.cod)}</b> no está cargado.</p>`;if(fin)q.select();return false;}
+ const lista=L=>{pcP=null;r.innerHTML=(L.length?`<div class="pc-l">${L.slice(0,12).map(p=>`<button type="button" class="btn" data-pc="ver" data-id="${esc(p.id)}"><span class="sp">${esc(pfull(p))}</span><b>${money(p.price)}</b></button>`).join('')}</div>${L.length>12?`<p class="sm mut">Hay ${L.length-12} más: escribí otra palabra.</p>`:''}`:'<p class="mut">No encontré ningún producto.</p>')+pcLista();};
+ const pinta=()=>{const m=r.querySelector('.pc-m');if(!m)return;const y=m.querySelector('ul').scrollTop;if(pcL.length>1){m.outerHTML=pcLista();const u=r.querySelector('.pc-m ul');if(u)u.scrollTop=y;}else{const p=pcL[0]&&prod(pcL[0].id);r.innerHTML=p?pcFicha(p,null,pcL[0].e):'';}};
+ const pie=()=>{const b=r.querySelector('.pc-go');if(b)b.outerHTML=pcPie();},toca=matchMedia('(pointer:coarse)').matches;
+ const busca=(t,fin)=>{const x=pcBusca(t);if(x.p){r.innerHTML=pcFicha(x.p,x.k,x.eti);q.select();return true;}if(x.cod){pcP=null;r.innerHTML=`<p class="mut">El código <b>${esc(x.cod)}</b> no está cargado.</p>`+pcLista();if(fin)q.select();return false;}
   if(fin&&x.L.length===1){r.innerHTML=pcFicha(x.L[0]);q.select();return true;}lista(x.L);return false;};
  const suma=()=>{const p=pcP;if(!p)return;w.remove();pcCamStop();if(curScreen!=='vender')go('vender');A.padd({dataset:{id:p.id}});};
- q.addEventListener('input',()=>{clearTimeout(tm);const t=q.value.trim();if(!t){r.innerHTML='';pcP=null;return;}tm=setTimeout(()=>{if(t.length>1&&!/^\d{4,}$/.test(t))busca(t,false);},220);});
+ q.addEventListener('input',()=>{clearTimeout(tm);const t=q.value.trim();if(!t){r.innerHTML=pcLista();pcP=null;return;}tm=setTimeout(()=>{if(t.length>1&&!/^\d{4,}$/.test(t))busca(t,false);},220);});
  q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();e.stopPropagation();clearTimeout(tm);const t=q.value.trim();if(t)busca(t,true);});
- w.addEventListener('click',async e=>{const b=e.target.closest('[data-pc]');if(!b)return;const k=b.dataset.pc;if(k==='add')return suma();if(k==='ver'){const p=prod(b.dataset.id);if(p){r.innerHTML=pcFicha(p);q.focus();q.select();}return;}
+ /* cantidad de cada uno; si el lector escribe acá un código, se consulta ese producto y la cantidad queda como estaba */
+ r.addEventListener('input',e=>{const c=e.target;if(!c.classList.contains('pc-q'))return;const x=pcL[+c.dataset.i],v=+c.value;if(x&&Number.isInteger(v)&&v>=1&&v<=999){x.q=v;pie();}});
+ r.addEventListener('focusout',e=>{const c=e.target;if(c.classList&&c.classList.contains('pc-q')){const x=pcL[+c.dataset.i];if(x)c.value=x.q;}});
+ r.addEventListener('focusin',e=>{const c=e.target;if(c.classList&&c.classList.contains('pc-q')){const x=pcL[+c.dataset.i];c.dataset.q0=x?x.q:1;}});
+ r.addEventListener('keydown',e=>{const c=e.target;if(e.key!=='Enter'||!c.classList.contains('pc-q'))return;e.preventDefault();e.stopPropagation();const v=c.value.trim();if(/^\d{6,}$/.test(v)){const x=pcL[+c.dataset.i];if(x)x.q=+c.dataset.q0||1;q.focus();q.value=v;busca(v,true);return;}q.focus();q.select();});
+ w.addEventListener('click',async e=>{const b=e.target.closest('[data-pc]');if(!b)return;const k=b.dataset.pc;if(k==='add')return suma();const x=pcL[+b.dataset.i];
+  if(k==='varios'){const E=pcL.filter(y=>y.si);if(!E.length)return;w.remove();pcCamStop();pcAlTicket(E);return;}
+  if(k==='si'&&x){x.si=!x.si;pinta();const c=x.si&&!toca&&r.querySelector('.pc-q[data-i="'+b.dataset.i+'"]');if(c){c.focus();c.select();}else if(!toca)q.focus();return;}
+  if((k==='mas'||k==='men')&&x){x.q=Math.max(1,Math.min(999,x.q+(k==='mas'?1:-1)));const c=r.querySelector('.pc-q[data-i="'+b.dataset.i+'"]');if(c)c.value=x.q;pie();return;}
+  if(k==='saca'&&x){pcL.splice(+b.dataset.i,1);pinta();if(!toca)q.focus();return;}if(k==='ver'){const p=prod(b.dataset.id);if(p){r.innerHTML=pcFicha(p);q.focus();q.select();}return;}
   if(k==='cam'){const c=w.querySelector('#pc-c');if(pcCam){pcCamStop();c.innerHTML='';return;}c.innerHTML='<div class="es-cam" style="max-height:30vh;margin-top:.5rem"><video playsinline muted autoplay></video><div class="es-line" aria-hidden="true"></div></div>';const v=c.querySelector('video'),o=pcCam={t:0,s:null};
    try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});if(pcCam!==o){s.getTracks().forEach(t=>t.stop());return;}o.s=s;v.srcObject=s;await v.play().catch(()=>{});
     let fm=ES_FMT;try{const sp=await BarcodeDetector.getSupportedFormats();fm=ES_FMT.filter(f=>sp.includes(f));if(!fm.length)fm=ES_FMT;}catch(x){}const bd=new BarcodeDetector({formats:fm});let ult='',nada=0,oc=false;
@@ -23482,6 +23508,9 @@ function pcBtn(){const s=$('#psearch');if(!pcOn()){const x=$('#pc-btn');if(x)x.r
 {const _s=showPanel;showPanel=function(){const r=_s.apply(this,arguments);try{if(curScreen==='vender'&&can('sell'))pcBtn();}catch(e){}return r;};}
 (function(){const s=document.createElement('style');s.id='pc-css';s.textContent=`#pc-btn{min-height:46px;white-space:nowrap}.pc-f{text-align:center;padding:.8rem 0 .2rem}.pc-f img{width:120px;height:120px;object-fit:contain;border-radius:12px;background:#fff}.pc-n{font-weight:700;font-size:1.1rem;margin:.4rem 0 .1rem}.pc-p{font-size:clamp(2.4rem,9vw,3.4rem);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.pc-p small{font-size:1.1rem;font-weight:600;color:var(--mut)}.pc-f .btn{margin-top:.8rem;min-height:46px}
 .pc-u{list-style:none;margin:.5rem 0;padding:0}.pc-u li{display:flex;gap:.7rem;justify-content:space-between;align-items:center;padding:.35rem .6rem;border-bottom:1px solid var(--line)}.pc-u .on{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:8px}.pc-l{display:flex;flex-direction:column;gap:.35rem;margin-top:.6rem;max-height:46vh;overflow:auto}.pc-l .btn{display:flex;justify-content:space-between;gap:.8rem;text-align:left;width:100%;min-height:46px;white-space:normal;flex:none}
+.pc-m{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem;text-align:left}.pc-h{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin-bottom:.4rem}.pc-m ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem;max-height:34vh;overflow:auto}.pc-m li{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 2px}.pc-m li.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.pc-s{flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:.6rem;min-height:46px;padding:4px 8px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}.pc-s .sp{min-width:0;overflow-wrap:anywhere}.pc-s b{white-space:nowrap}.pc-s i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal;font-weight:800;line-height:1}.on>.pc-s i{background:var(--gold);border-color:var(--gold);color:#1b1712}
+.pc-c{display:flex;gap:3px;align-items:center}.pc-x{margin-left:auto}.pc-c button,.pc-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:1.15rem;cursor:pointer}.pc-c input{width:54px;height:40px;text-align:center;font-weight:700;padding:0 2px}.pc-x{border-color:transparent;color:var(--mut);font-size:1rem}.pc-w{padding:0 .4rem}.pc-go{width:100%;min-height:50px;margin-top:.6rem;white-space:normal}.pc-f:has(+.pc-m){padding-top:.5rem}.pc-f:has(+.pc-m) img{width:72px;height:72px}.pc-f:has(+.pc-m) .pc-p{font-size:clamp(2rem,7vw,2.6rem)}
 @media(max-width:820px){#pc-btn{flex:1 1 100%;min-height:50px}}`;document.head.appendChild(s);})();
 
 /* ===== V29.6 · Permisos por rol: por grupos, con buscador (la tabla completa sigue disponible) =====
@@ -24576,7 +24605,7 @@ const uno=(g,t)=>()=>{const L=uxGroupItems(g).filter(([i])=>!hijo(i));return L.l
 const GRUPOS=()=>[
  ['resumen',null,'home','Resumen',[['inicio','Resumen'],['centro','Centro Inteligente'],['launch','Todas las pantallas']]],
  ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['billeteras','Billeteras y bancos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
- ['presup','Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['eventos','Eventos']]],
+ ['presup',has('obras')?'Presupuestos y obras':'Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['obras','Obras'],['corrcalc','Calculadora'],['eventos','Eventos']]],
  ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas y consumo'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
  ['salon',null,'list',null,[['dpsalon','Salón'],['dppropinas','Propinas']]],
  ['precios',null,'list','Productos y stock',[['precios','Precios'],['listas','Listas de precios'],['etiquetas','Etiquetas']].concat(dolarEn()==='precios'?[['dolar','Costos en dólares']]:[])],
