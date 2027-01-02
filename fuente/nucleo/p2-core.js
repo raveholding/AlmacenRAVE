@@ -50,7 +50,8 @@ const fDay=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-
 const fPar=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const fDT=new Intl.DateTimeFormat('es-AR',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
 const fHM=new Intl.DateTimeFormat('es-AR',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
-const dkey=ts=>fDay.format(ts);
+/* 2/1/2027 · el día de una fecha se recuerda por cuarto de hora (ninguna zona horaria cambia de día en el medio): los tableros lo piden cientos de miles de veces */
+let DKC=new Map();const dkey=ts=>{if(typeof ts!=='number'||!isFinite(ts))return fDay.format(ts);const k=Math.floor(ts/9e5);let v=DKC.get(k);if(v===undefined){if(DKC.size>6e4)DKC=new Map();v=fDay.format(ts);DKC.set(k,v);}return v;};
 const lparts=ts=>{const p={};fPar.formatToParts(ts).forEach(x=>p[x.type]=x.value);return{dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),h:(+p.hour)%24,m:+p.minute};};
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const dmy=k=>{const [y,m,d]=k.split('-');return (+d)+'/'+(+m)+'/'+y.slice(2);};

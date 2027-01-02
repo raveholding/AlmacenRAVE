@@ -1,6 +1,9 @@
 /* ===== Venta (POS) · barra de teclas F arriba, cobro con cliente, cupón y fiado ===== */
 const pos={lines:[],method:'efectivo',arca:false,rcp:null,sel:-1,q:'',rub:'',cust:'',coupon:'',stamp:'',recv:'',mix:false,pays:[],ck:''};
-const prod=id=>S.products.find(p=>p.id===id);
+/* 2/1/2027 · busca el producto por índice (con 4.000 productos, recorrer la lista en cada renglón se notaba). Siempre comprueba que sea ese:
+   si la lista cambió, vuelve a buscar como antes y rehace el índice. */
+let PIX={L:null,n:-1,m:null};const prod=id=>{const L=S.products;if(PIX.L===L&&PIX.n===L.length){const i=PIX.m.get(id);if(i!==undefined&&L[i]&&L[i].id===id)return L[i];return L.find(p=>p.id===id);}
+ const m=new Map();for(let i=0;i<L.length;i++){const p=L[i];if(p&&!m.has(p.id))m.set(p.id,i);}PIX={L,n:L.length,m};const i=m.get(id);return i===undefined?undefined:L[i];};
 /* V26.50 · después de sumar un artículo el cursor vuelve a «Buscar artículo» con el texto seleccionado
    (escribir reemplaza la búsqueda; si no, la lista queda igual para seguir sumando). No en celulares/tablets táctiles
    (abriría el teclado en pantalla tapando el ticket) ni con una ventana abierta. */

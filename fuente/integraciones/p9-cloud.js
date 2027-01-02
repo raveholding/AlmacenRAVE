@@ -13,8 +13,8 @@ const cl={ses:null,uid:'',email:'',rol:'',nombre:'',comercio:null,slug:'',dek:nu
  online:false,busy:false,lastOk:0,lastErr:'',pending:0,timer:null,adopted:false,clubPriv:null,pubSnap:null,team:[],cajaNo:0,ready:false,recoveryShown:false,loaded:false};
 const te=new TextEncoder(),td=new TextDecoder();
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
-const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{if(typeof u.toBase64==='function')return u.toBase64();let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>{if(typeof Uint8Array.fromBase64==='function'){try{return Uint8Array.fromBase64(s);}catch(e){}}const t=atob(s),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u;};
 const ALF='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function genCode(n,group){let o='';const r=rnd(n);for(let i=0;i<n;i++){o+=ALF[r[i]%ALF.length];if(group&&(i+1)%group===0&&i<n-1)o+='-';}return o;}
 const normCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -55,7 +55,9 @@ async function hreq(path,o={}){const h={apikey:CLOUD.key,'Content-Type':'applica
  if(r.status===502||r.status===503||r.status===504){if(r.status===502&&j&&typeof j==='object'&&j.etapa)throw new ApiErr(String(j.error||'ARCA no respondió'),502,j);if(!o.fn)cl.online=false;throw new NetErr();}
  if(!r.ok){const m=(j&&(j.message||j.msg||j.error_description||j.error))||('Error '+r.status);throw new ApiErr(typeof m==='string'?m:'Error '+r.status,r.status,j);}
  return j;}
-const rpc=(fn,args,o)=>hreq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{},...(o||{})});
+const rpcNube=(fn,args,o)=>hreq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{},...(o||{})});
+/* la versión de la base la preguntan varios módulos seguidos al entrar: se contesta con una sola consulta (20 s) */
+let vbVer=null,vbVerT=0;const rpc=(fn,args,o)=>{if(fn!=='vb_version'||o)return rpcNube(fn,args,o);if(vbVer&&Date.now()-vbVerT<20000)return vbVer;vbVerT=Date.now();const p=vbVer=rpcNube(fn,args);p.catch(()=>{if(vbVer===p)vbVer=null;});return p;};
 const sel=(q)=>hreq('/rest/v1/'+q);
 async function accessToken(){const s=cl.ses;if(!s)return'';
  if(s.exp-60000>Date.now())return s.access;
@@ -153,9 +155,19 @@ function cfgWire(id){switch(id){
  case'integ':{const x=JSON.parse(JSON.stringify(S.integ));return x;}
  case'legal':return JSON.parse(JSON.stringify(S.legal));
  case'payadj':return JSON.parse(JSON.stringify(S.payadj||{on:false,stack:false,rules:{}}));}return null;}
+/* 2/1/2027 · velocidad: con 50.000 registros, volver a calcular la huella de todo en cada pantalla y en cada guardado congelaba el sistema.
+   Se recuerda la huella de cada registro y sólo se recalcula si su contenido cambió (se compara el texto completo; la foto, aparte). Da lo mismo que antes. */
+let HUELLAS=new WeakMap();
+const wireDe=(col,it)=>{const w=stripOf(col,it);if(col.c==='clientes')w.pfp=custPfp(it);return w;};
+function huellaDe(col,it){if(col.c==='clientes')return cyrb(canon(wireDe(col,it)));
+ let t,foto;if(typeof it.img==='string'){foto=it.img;const{img,...r}=it;t=JSON.stringify(r);}else t=JSON.stringify(it);
+ const m=HUELLAS.get(it);if(m&&m.c===col.c&&m.t===t&&m.f===foto)return m.h;
+ const h=cyrb(canon(stripOf(col,it)));HUELLAS.set(it,{c:col.c,t,f:foto,h});return h;}
+class Reg{constructor(col,id,it){this.col=col;this.c=col.c;this.id=id;this.it=it;}get w(){return wireDe(this.col,this.it);}get h(){return huellaDe(this.col,this.it);}}
+const huellaReg=r=>r instanceof Reg?r.h:cyrb(canon(r.w));
 /* todo lo que hoy existe en este equipo, en el formato que viaja */
 function collectAll(){const out=[];
- for(const col of COLS){const arr=S[col.key]||[];for(const it of arr){if(!it)continue;const id=col.synth?col.synth(it):it.id;if(!id||String(id).length>80)continue;const w=stripOf(col,it);if(col.c==='clientes')w.pfp=custPfp(it);out.push({c:col.c,id:String(id),w,col});}}
+ for(const col of COLS){const arr=S[col.key]||[];for(const it of arr){if(!it)continue;const id=col.synth?col.synth(it):it.id;if(!id||String(id).length>80)continue;out.push(new Reg(col,String(id),it));}}
  for(const e of S.audit)out.push({c:'audit',id:e.id,w:Object.assign({dev:cl.dev},e)});
  for(const e of S.loyalty.ledger)out.push({c:'sellos',id:e.id,w:e});
  for(const [k,ts] of Object.entries(S.loyalty.usedOtp||{}))if(k.length<=80)out.push({c:'otp',id:k,w:{ts}});
@@ -176,7 +188,7 @@ function outSum(pid){return cl.outStock.reduce((a,m)=>a+(m.pid===pid?m.d:0),0);}
 function queueStock(){for(const p of S.products){if(!p||!p.id)continue;const b=cl.base[p.id]===undefined?0:cl.base[p.id];const d=r3((+p.stock||0)-b);
   if(Math.abs(d)>=0.0005){cl.outStock.push({id:cl.dev+'-'+(++cl.snum),pid:p.id,d});cl.base[p.id]=r3(b+d);}}}
 async function pushAll(){queueStock();const all=collectAll();const seen=new Set(),ch=[];
- for(const it of all){const key=it.c+'|'+it.id;seen.add(key);const h=cyrb(canon(it.w));if(cl.fp[key]!==h)ch.push({it,key,h});}
+ for(const it of all){const key=it.c+'|'+it.id;seen.add(key);const h=huellaReg(it);if(cl.fp[key]!==h)ch.push({it:{c:it.c,id:it.id,w:it.w,raw:it.raw},key,h});} /* la copia que viaja se toma junto con su huella */
  for(const key of Object.keys(cl.fp)){if(seen.has(key))continue;const c=key.split('|')[0];if(DELC.has(c))ch.push({key,del:1,c,id:key.slice(c.length+1)});else delete cl.fp[key];}
  const rk=x=>{const c=x.it?x.it.c:x.c;return (c==='prod'||c==='rubros')?0:(c==='ctransf'?2:(c==='ctev'?3:(c==='cdet'?4:1)));};ch.sort((a,b)=>rk(a)-rk(b));
  let sent=0;
@@ -192,7 +204,7 @@ async function pushAll(){queueStock();const all=collectAll();const seen=new Set(
   const r=await rpc('sincronizar',{p_comercio:cl.comercio.id,p_dispositivo:cl.dev,p_cambios:ready.map(m=>({c:'smov',id:m.id,d:{pid:m.pid,d:m.d,dev:cl.dev}}))});
   const bad=new Map((r.rechazos||[]).map(z=>[z.id,z.motivo]));ready.forEach(m=>{if(bad.has(m.id))noteReject('smov|'+m.id,bad.get(m.id)+' ('+m.pid+')');});
   const ids=new Set(ready.map(m=>m.id));cl.outStock=cl.outStock.filter(m=>!ids.has(m.id));sent+=ready.length;await cloudMetaSave();}
- return sent;}
+ if(sent)cl.sucio=true;cl.nPend=cl.outStock.length;return sent;}
 function noteReject(key,m){cl.rejects.push({key,m,ts:now()});if(cl.rejects.length>60)cl.rejects.shift();}
 /* ---------- bajar cambios ---------- */
 const arrOf=col=>{if(!Array.isArray(S[col.key]))S[col.key]=[];return S[col.key];};
@@ -236,23 +248,25 @@ async function pullAll(){let from=cl.cursor?new Date(Date.parse(cl.cursor)-30000
  for(let page=0;page<200;page++){const rows=await rpc('bajar',{p_comercio:cl.comercio.id,p_desde:from,p_limite:500});
   for(const r of rows){try{await applyRec(r);}catch(e){console.warn('applyRec',r.coleccion,r.id,e);}if(!max||r.actualizado>max)max=r.actualizado;}
   total+=rows.length;if(rows.length<500)break;from=rows[rows.length-1].actualizado;first=false;}
- fixUses();cl.cursor=max;await cloudMetaSave();return total;}
+ if(total){fixUses();cl.sucio=true;}if(total||max!==cl.cursor){cl.cursor=max;await cloudMetaSave();}return total;}
 /* ---------- estado local cifrado ---------- */
 async function cloudLoadState(){const st=await kvGet('state');if(st&&st.enc&&st.cid===cl.comercio.id){try{const o=await openJ(st,cl.dek,'state|'+cl.comercio.id);if(o&&o.v===3)return mergeDefaults(o);}catch(e){}}return null;}
-let persistT;
-async function cloudPersistNow(){if(!cl.ready||!cl.dek)return;try{const box=await sealJ(JSON.parse(JSON.stringify(S)),cl.dek,'state|'+cl.comercio.id);box.enc=1;box.cid=cl.comercio.id;await kvPut('state',box);}catch(e){console.warn('persist',e);}}
-const cloudHook={persist(){clearTimeout(persistT);persistT=setTimeout(cloudPersistNow,1200);cloudTouch();}};
-let touchT;function cloudTouch(){if(!cl.ready)return;clearTimeout(touchT);touchT=setTimeout(()=>cloudSync(),1500);cloudBadge();}
+let persistT,persistDesde=0;
+async function cloudPersistNow(){if(!cl.ready||!cl.dek)return;cl.sucio=false;cl.persAt=Date.now();persistDesde=0;try{const cid=cl.comercio.id,box=await sealJ(S,cl.dek,'state|'+cid);box.enc=1;box.cid=cid;if(!await kvPut('state',box))cl.sucio=true;}catch(e){cl.sucio=true;console.warn('persist',e);}}
+const cloudHook={persist(){cl.sucio=true;const t=Date.now();if(!persistDesde)persistDesde=t;clearTimeout(persistT); /* varios cambios seguidos se guardan juntos, pero nunca se espera más de 1,5 s: si se corta la luz, la venta ya está en el equipo */persistT=setTimeout(cloudPersistNow,Math.max(0,Math.min(1200,persistDesde+1500-t)));cloudTouch();}};
+let touchT;function cloudTouch(){if(!cl.ready)return;clearTimeout(touchT);touchT=setTimeout(()=>cloudSync(),1500);pendLuego();}
+/* cuántos faltan subir se cuenta aparte, cuando el equipo está libre: nunca frena una venta ni un cambio de pantalla */
+let pendT=null;function pendLuego(){if(pendT)return;pendT=setTimeout(()=>{const f=()=>{pendT=null;if(!cl.ready||cl.busy)return;try{cl.nPend=pendingCount();}catch(e){}cloudBadge();};typeof requestIdleCallback==='function'?requestIdleCallback(f,{timeout:4000}):f();},900);}
 /* estado en blanco para un equipo que se une a un comercio que ya tiene datos */
 function blankState(){const d=DEF();d.rubros=[];d.products=[];d.employees=[];d.puestos=[];d.tasks=[];d.plans=[];d.coupons=[];d.users=[];d.customers=[];return d;}
 /* ---------- ingreso ---------- */
 function cloudBadge(){const el=document.getElementById('cloudtag');if(!el)return;if(!cl.ready){el.textContent='';return;}
- let n=0;try{n=pendingCount();}catch(e){}
+ const n=cl.nPend||0;
  if(!cl.online||cl.lastErr==='Sin conexión'){el.className='tag warn';el.textContent='☁ Sin conexión'+(n?' · '+n+' por subir':'');}
  else if(cl.busy){el.className='tag';el.textContent='☁ Sincronizando…';}
  else if(cl.lastErr){el.className='tag bad';el.textContent='☁ Error: '+cl.lastErr.slice(0,40);}
  else{el.className='tag ok';el.textContent='☁ Al día'+(n?' · '+n+' por subir':'');}}
-function pendingCount(){let n=cl.outStock.length;for(const it of collectAll())if(cl.fp[it.c+'|'+it.id]!==cyrb(canon(it.w)))n++;return n;}
+function pendingCount(){let n=cl.outStock.length;for(const it of collectAll())if(cl.fp[it.c+'|'+it.id]!==huellaReg(it))n++;return n;}
 async function cloudBoot(){
  const leido=await kvLeer('cloud'),meta=leido.v,cp=meta&&meta.dev?null:eqCopia();
  cl.sinLeer=!leido.ok;
@@ -292,7 +306,7 @@ const mailOk=s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)&&s.length<=120;
 function errTxt(e){if(e&&e.net)return'No hay conexión con la nube. Probá de nuevo cuando vuelva internet.';const m=String((e&&e.message)||e||'');
  if(/invalid login|Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/already registered|already been registered/i.test(m))return'Ese correo ya tiene cuenta: usá "Ingresar".';
  if(/rate limit|too many/i.test(m))return'Demasiados intentos: esperá unos minutos.';return m;}
-A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;
+A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;if(mode==='ingresar')lgPaso('Ingresando…');
  try{
   if(mode==='ayuda')return; /* V26.59: la clave se le pide al administrador del comercio, no al soporte del desarrollador */
   const email=val('cl-em').trim().toLowerCase(),pass=val('cl-pw');
@@ -304,7 +318,7 @@ A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;
   if(!r.ok)return lerr('Te mandamos un correo para confirmar la cuenta. Confirmala y volvé a "Ingresar".');
   if(mode==='crear'){const nm=val('cl-nm').trim();if(nm.length<2)return lerr('Escribí el nombre del comercio.');await cloudSignInFlow(email,pass,{newCommerce:{nombre:nm,codigo:code}});}
   else await cloudSignInFlow(email,pass,{inviteCode:code,already:true});
- }catch(e){lerr(errTxt(e));}finally{el.disabled=false;}};
+ }catch(e){lerr(errTxt(e));}finally{el.disabled=false;if(el.dataset&&el.dataset.t0){el.textContent=el.dataset.t0;delete el.dataset.t0;}}};
 /* V26.47 · número de caja ocupado: explica por qué (cada navegador/equipo reserva su número para que los tickets no se repitan),
    muestra qué cajas están en uso, por quién y su último ingreso, y propone el primer número libre */
 /* V27.91 / V28.4 · el número del equipo se asigna solo, siempre: el cartel trababa el ingreso. Para recuperar un número está
@@ -382,20 +396,28 @@ async function cloudSignInFlow(email,pass,opts){
  if(opts.remember&&!offline)await googleRemember(cl.uid,raw);
  const m2=cl.meta&&cl.meta.comercio&&cl.meta.comercio.id===cl.comercio.id&&cl.meta.uid===cl.uid?cl.meta:null;
  cl.fp=m2?(m2.fp||{}):{};cl.base=m2?(m2.base||{}):{};cl.outStock=m2?(m2.outStock||[]):[];cl.cursor=m2?(m2.cursor||null):null;cl.rejects=m2?(m2.rejects||[]):[];cl.pubHash=m2?(m2.pubHash||''):'';
- let st=await cloudLoadState();
+ lgPaso('Abriendo tus datos…');let st=await cloudLoadState();
  if(!st){S=created?DEF():blankState();S.users=[];cl.fp={};cl.base={};cl.outStock=[];cl.cursor=null;if(created){S.tenant.legal=cl.comercio.nombre;S.tenant.name=cl.comercio.nombre.slice(0,24);S.customers=[];}}
  else{S=st;S.users=[];}
- cl.ready=true;user={id:cl.uid,name:cl.nombre,role:cl.rol};
+ HUELLAS=new WeakMap();cl.nPend=0;cl.ready=true;user={id:cl.uid,name:cl.nombre,role:cl.rol};
  if(!st){const c=eqCopia();if(c&&c.dev===cl.dev&&c.cid===cl.comercio.id&&c.caja>=1&&c.caja<=99)S.tenant.caja=c.caja;}
  try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});}catch(e){} /* que el navegador no borre los datos del sistema por falta de espacio */
  if(!offline){let ok=true;for(let i=0;i<5&&ok;i++){try{ok=!(await rpc('registrar_caja',{p_comercio:cl.comercio.id,p_nro:+S.tenant.caja||1,p_disp:cl.dev,p_nombre:cl.nombre}));}catch(e){ok=false;break;}
    if(ok){const n=(await cajaNroSolo())||await askCajaNro(+S.tenant.caja||1);if(!n){break;}S.tenant.caja=Math.min(99,Math.max(1,parseInt(n,10)||1));}}}
  await cloudMetaSave();
- audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
  startTimers();
- if(!offline){try{await cloudSync(true);}catch(e){}await cajasViejas();await cajaCompacta();if(cl.rol==='admin')await ensureClubKey();}
- await cloudPersistNow();
- location.hash='#panel/inicio';route();}
+ /* 2/1/2027 · el ingreso espera sólo lo que hace falta para trabajar bien: subir lo pendiente y traer precios, cajas y permisos al día.
+    El número de caja se acomoda antes de abrir sólo si este equipo puede cambiarlo; lo demás sigue solo, con la pantalla ya abierta. */
+ let luego=null;
+ if(!offline){lgPaso('Trayendo lo último…');try{await cloudSync(true,!!st);}catch(e){}
+  audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));if(cl.passReset){cl.passReset=false;setTimeout(()=>toast('Listo: tu contraseña nueva quedó guardada.'),600);}
+  const mueve=(+S.tenant.caja||1)>1;if(mueve){await cajasViejas();await cajaCompacta();}
+  luego=async()=>{if(!cl.ready)return;if(!mueve)await cajasViejas();if(cl.rol==='admin')await ensureClubKey();await cloudSync(true);};}
+ else audit('LOGIN','ingreso a la nube'+(offline?' (sin conexión)':'')+(cl.passReset?' · eligió su contraseña nueva (clave temporal)':''));
+ location.hash='#panel/inicio';route();cl.sucio=true;
+ setTimeout(async()=>{try{await cloudPersistNow();if(luego)await luego();}catch(e){}},400);}
+/* el botón cuenta en qué está, para que la espera se entienda */
+const lgPaso=t=>{const b=document.getElementById('cl-go');if(b&&b.disabled){if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent=t;}};
 function startTimers(){clearInterval(cl.timer);cl.timer=setInterval(()=>cloudSync(),15000);
  window.addEventListener('online',()=>cloudSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync();});
  const bump=()=>{cl.lastAct=Date.now();};['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,bump,{passive:true}));bump();
@@ -404,22 +426,23 @@ function startTimers(){clearInterval(cl.timer);cl.timer=setInterval(()=>cloudSyn
    computadora nueva pasaba de largo lo que ya estaba guardado de esas colecciones. */
 async function colsNube(){let v;try{v=+(await rpc('vb_version',{}))||0;}catch(e){if(e.net)throw e;return;}
  if(v>=30&&typeof vb30Enable==='function')vb30Enable();if(v>=31&&typeof vb31Enable==='function')vb31Enable();if(v>=34&&typeof vb34Enable==='function')vb34Enable();if(v>=36&&typeof vb36Enable==='function')vb36Enable();if(v>=38&&typeof vb38Enable==='function')vb38Enable();}
-async function cloudSync(force){if(!cl.ready||cl.busy||!CLOUD.on)return;cl.busy=true;cloudBadge();
+async function cloudSync(force,corto){if(!cl.ready||cl.busy||!CLOUD.on)return; /* corto: al entrar, sólo subir y bajar; el resto sigue con la pantalla ya abierta */cl.busy=true;cloudBadge();
  try{
   if(!cl.cursor){await colsNube();await pullAll();}
   await pushAll();await pullAll();
   cl.lastOk=Date.now();cl.lastErr='';cl.online=true;
+  if(corto)return;
   if(cl.rol==='admin')autoPublish();
   if(Date.now()-(cl.lastAltas||0)>20000){cl.lastAltas=Date.now();try{await importAltas();}catch(e){}}
   if(typeof crmImport==='function'){try{await crmImport();}catch(e){}}
   if(typeof arcaTick==='function'){try{await arcaTick();}catch(e){}}
-  await cloudMetaSave();await cloudPersistNow();
+  await cloudMetaSave();if(cl.sucio||Date.now()-(cl.persAt||0)>120000)await cloudPersistNow();
  }catch(e){
   if(e.net)cl.lastErr='Sin conexión';
   else if(e.status===403&&/no sos miembro/i.test(String(e.message))){cl.lastErr='Tu acceso fue quitado';cl.revoked=true;setTimeout(()=>{if(cl.revoked)A.logout();},800);}
   else if(e.status===401||e.status===403&&/JWT/i.test(String(e.message))){cl.lastErr='Reconectá la nube (Nube → Reconectar)';}
   else cl.lastErr=String(e.message||'error').slice(0,100);
- }finally{cl.busy=false;cloudBadge();refreshIfIdle();}}
+ }finally{cl.busy=false;if(cl.lastErr)pendLuego();cloudBadge();refreshIfIdle();}}
 /* si cambió algo que vino de otro equipo y nadie está escribiendo, se refresca la pantalla */
 let lastShown='';function refreshIfIdle(){try{if($('#panel').hidden||document.querySelector('#modal-root .ov'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
  if(['vender','caja'].includes(curScreen))return;const sig=cyrb(canon([S.products.length,S.sales.length,S.movs.length,S.customers.length,S.sessions.length,S.closures.length,S.products.reduce((x,p)=>x+(+p.stock||0),0)]));
