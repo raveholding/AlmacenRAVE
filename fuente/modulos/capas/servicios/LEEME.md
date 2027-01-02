@@ -50,3 +50,5 @@ o «Acceso del equipo» con usuarios sin clave (ADMIN, jefe de taller/técnico, 
 ## Pruebas
 
 `python3 fuente/pruebas/tal1.py <url>`, `python3 fuente/pruebas/stec1.py <url>` (st1.py ya era la prueba de la tienda) y `python3 fuente/pruebas/vb2c.py <url>`.
+
+**Papeles (2/1/2027).** Recepción, orden, presupuesto, constancia de entrega y presupuesto de mostrador salen con el mismo diseño que SebaChavez Car Service, sin publicidad del sistema; el ticket tampoco la lleva y Configuración no muestra la versión. Prueba: `node fuente/pruebas/srvpap1.js <salida>/taller/index.html` (también con `serviciotecnico`).
