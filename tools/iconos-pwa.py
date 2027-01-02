@@ -19,7 +19,10 @@ def cuerpo_vb(s):
     tam=min(92 if len(L)==1 else 66,*(424*1/ancho(t,1) for t in L));alto=tam*1.04*len(L);m=2.75 if len(L)==1 else 2.45
     hs=88*m;y0=(512-(hs+34+alto*.86))/2
     # el símbolo mide de x=1 a 121 y de y=3 a 87 en el logo original
-    iso=f'<g transform="translate({256-61*m:.1f} {y0-3*m:.1f}) scale({m})"><path d="M8 20 L38 80 L68 20" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"><path d="M82 18a22 22 0 0 1 0 26"/><path d="M97 7a40 40 0 0 1 0 48"/></g></g>'
+    if 'M8 20' in s:   # logo de un cliente armado con el símbolo anterior (Repuestos T): queda como está
+        iso=f'<g transform="translate({256-61*m:.1f} {y0-3*m:.1f}) scale({m})"><path d="M8 20 L38 80 L68 20" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"><path d="M82 18a22 22 0 0 1 0 26"/><path d="M97 7a40 40 0 0 1 0 48"/></g></g>'
+    else:   # logo final de Vincular Business (2/1/2027)
+        n=hs/117;iso=f'<g transform="translate({256-99.5*n:.1f} {y0-35*n:.1f}) scale({n:.4f})"><path d="M38 62L76 140L114 62" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"><path d="M134.41 55.55A45 45 0 0 1 134.41 108.45"/><path d="M152.20 42.62A67 67 0 0 1 152.20 121.38"/></g></g>'
     y=y0+hs+34+tam*.74
     tx=''.join(f'<text x="256" y="{y+i*tam*1.04:.1f}" font-family="Liberation Sans,Arial" font-weight="700" font-size="{tam:.1f}" fill="#fff" text-anchor="middle">{t}</text>' for i,t in enumerate(L))
     return iso.replace('url(#g)',mez(ac,'#ffffff',.14))+tx,ac
@@ -49,6 +52,6 @@ if __name__=='__main__':
         guarda(sys.argv[3],foto(sys.argv[2],'#888888',float(sys.argv[5]) if len(sys.argv)>5 else .9,fondo=sys.argv[4]));sys.exit()
     for f in sorted(glob.glob(H+'/demos/*.svg')+glob.glob(H+'/clientes/*.svg')):
         k=os.path.basename(f)[:-4]
-        if k.endswith('-ticket'):continue
+        if k.endswith('-ticket') or k=='gratis':continue   # gratis: lleva el ícono de Vincular Business solo, sin nombre
         s=open(f,encoding='utf8').read();guarda(k,svg(*(cuerpo_gym(s) if k=='gimnasio' else cuerpo_vb(s))))
     guarda('ropa-logo',foto(H+'/demos/ropa-logo.png','#C9A24A',.86,nit=True))

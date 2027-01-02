@@ -78,7 +78,7 @@ function ocultar(){for(const k in SCREENS){const s=SCREENS[k];if(s._fr)continue;
 /* ---------- ingreso ---------- */
 const capa=h=>{let L=$('#fr-in');if(!L){L=document.createElement('div');L.id='fr-in';L.className='fr';document.body.appendChild(L);}L.innerHTML=h;return L;};
 const sacar=()=>{const L=$('#fr-in');if(L)L.remove();};
-const MARCA='<svg viewBox="0 0 96 96" width="48" height="48" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#000"/><g transform="translate(16.4 23) scale(.62)"><path d="M8 20 L38 80 L68 20" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#FF7A1A" stroke-width="8" stroke-linecap="round"><path d="M82 18a22 22 0 0 1 0 26"/><path d="M97 7a40 40 0 0 1 0 48"/></g></g></svg>';
+const MARCA='<svg viewBox="0 0 96 96" width="48" height="48" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#000"/><g transform="translate(8.3 10.6) scale(.4)"><path d="M38 62L76 140L114 62" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#FF7A1A" stroke-width="12" stroke-linecap="round"><path d="M134.41 55.55A45 45 0 0 1 134.41 108.45"/><path d="M152.20 42.62A67 67 0 0 1 152.20 121.38"/></g></g></svg>';
 function entrar(){['#pub','#login'].forEach(q=>{const e=$(q);if(e)e.hidden=true;});const tp=document.getElementById('vb2-tapa');if(tp)tp.remove();
  if(!FREE.ok)return;if(FREE.bloq)return trabado();if(!(fcfg().setup||{}).done){$('#panel').hidden=true;return bienvenida();}
  /* mismo ingreso que todo Vincular Business (p106). Quien ya usaba el sistema sin PIN entra igual y se le ofrece crear su ingreso: nunca queda afuera. */
