@@ -98,10 +98,10 @@ const FXDE={paydetail:'v',payadj:'v',fiado:'v',huella:'e'};
 /* no se apagan (sin esto el sistema no anda) o ya dependen de otro interruptor */
 const FIJAS=['vender','caja','cajasx','billeteras','arqueo','cierres','contar','inventario','clientes','inicio','roles','auditoria','config','modulos','nube','copias','dispositivos','portal','vbconsola','monedero','fidplus','precios','pvcli','pvped','pvlisto','ur_chat'];
 const DENTRO={mo_redes:SUB.integ,mo_envios:['ur_envios','ur_andreani','ur_correo'],mo_mkt:['ur_mkt','ur_ruleta'],mo_chk:['ur_chk'],mo_talles:['probador','prendas'],mo_taller:['taller']};
-const libre=()=>!D||!!(D.fijo&&(D.cli||(S&&S.cfg&&S.cfg.plan===D.plan)));
-const planOk=p=>giInPlan(p)||libre();
+const libre=()=>!window.VB_PLAN_P&&(!D||!!(D.fijo&&(D.cli||(S&&S.cfg&&S.cfg.plan===D.plan))));
+const planOk=(p,k)=>{const f=vbFuera(k);return f===null?giInPlan(p)||libre():!f;};
 const DUE={};CAT.forEach(c=>c[5].forEach(id=>{DUE[id]=c;}));
-const apagada=id=>{const c=DUE[id];return m0()['s_'+(c?c[0]:id)]===0||!!(c&&!planOk(c[4]));};
+const apagada=id=>{const c=DUE[id];return m0()['s_'+(c?c[0]:id)]===0||!!(c&&!planOk(c[4],c[0]));};
 window.VB_APAGADA=apagada;
 /* «ver» propio de cada pantalla, antes del interruptor */
 const VER={};
@@ -117,7 +117,7 @@ function rubro(){const ya=new Set(FIJAS);CAT.forEach(c=>c[5].forEach(i=>ya.add(i
  return[...new Set(NAV.map(x=>x[0]))].filter(id=>has(id)&&!ya.has(id)&&(visto(id)||m0()['s_'+id]===0));}
 const estado=c=>m0()['s_'+c[0]]!==0&&(!c[6]||c[6].on())&&(visto(c[0])||c[5].some(visto));
 function poner(k,v){if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';const c=DUE[k]&&DUE[k][0]===k?DUE[k]:null;if(!c&&(!has(k)||FIJAS.includes(k)))return'Función inexistente.';
- if(v&&c&&!planOk(c[4]))return'«'+c[1]+'» viene con '+GI_PLANS[c[4]].t+'.';
+ if(v&&c&&!planOk(c[4],c[0]))return'«'+c[1]+'» '+(giInPlan(c[4])?'no está entre los módulos contratados.':'viene con '+GI_PLANS[c[4]].t+'.');
  const M=S.cfg.mods||(S.cfg.mods={});M['s_'+k]=v?1:0;if(c&&c[6])c[6].poner(!!v);audit('MODULO_'+(v?'ACTIVADO':'DESACTIVADO'),c?c[1]:(SCREENS[k].t||k));ord();save();return'';}
 window.VB_FUNCION={poner,estado:k=>{const c=CAT.find(x=>x[0]===k);return c?estado(c):m0()['s_'+k]!==0;},temas:()=>filas()};
 A.mnMod=el=>{const k=el.dataset.k,on=el.dataset.on==='1',c=DUE[k],t=c?c[1]:(SCREENS[k]||{}).t||k;const f=()=>{const e=poner(k,on);if(e)return toast(e,1);toast(t+(on?': prendido':': apagado'));rerender();};
@@ -133,13 +133,13 @@ function filas(){vbModIni();if(window.VB_SUC_CUADRA)window.VB_SUC_CUADRA();const
  GI_MODS.forEach(m=>{const ok=giModOk(m),s=m.scr&&VER[m.scr]&&!FIJAS.includes(m.scr)?m.scr:'';let on=giOn(m.k);
   if(s&&!DUE[s]&&ok){if(!visto(s)&&on)on=false;if(!on&&giOn(m.k)&&!veria(s))return;}
   add(DE[m.k]||'z',{k:m.k,t:m.t,d:m.d,on,ok,plan:m.plan,act:'giMod',scr:m.scr,dep:m.dep});});
- CAT.forEach(c=>{const ok=planOk(c[4]);if(ok&&!veria(c[0])&&m0()['s_'+c[0]]===undefined&&!(c[6]&&!c[6].on()))return;if(!IS_CLIENT&&!(D&&D.cli)&&NODEMO.includes(c[0]))return;
+ CAT.forEach(c=>{const ok=planOk(c[4],c[0]);if(ok&&!veria(c[0])&&m0()['s_'+c[0]]===undefined&&!(c[6]&&!c[6].on()))return;if(!IS_CLIENT&&!(D&&D.cli)&&NODEMO.includes(c[0]))return;
   add(c[3],{k:c[0],t:c[1],d:c[2],on:ok&&estado(c),ok,plan:c[4],act:'mnMod',scr:c[0]});});
  rubro().forEach(id=>add('z',{k:id,t:SCREENS[id].t,d:'Pantalla «'+SCREENS[id].t+'».',on:m0()['s_'+id]!==0,ok:true,plan:'esencial',act:'mnMod',scr:id}));
  return o;}
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function fila(r){const ok=r.ok!==false,mas=r.plan&&!giInPlan(r.plan);
- return`<div class="vbm-row ${ok?'':'lock'}" data-mod="${esc(r.k)}" data-b="${esc(norm(r.t+' '+r.d))}"><button class="vbm-sw ${r.on?'on':''}" ${ok?'':'disabled'} data-act="${r.act}" data-k="${esc(r.k)}" data-on="${r.on?0:1}" role="switch" aria-checked="${!!r.on}" aria-label="${esc(r.t)}"></button><span class="sp"><b>${esc(r.t)}</b>${mas?` <span class="tag">${ok?'':'🔒 '}${esc(GI_PLANS[r.plan].t)}</span>`:''}<br><span class="sm mut">${esc(r.d)}${r.dep&&r.dep.length?' Necesita: '+r.dep.map(x=>esc((giMod(x)||{}).t||x)).join(', ')+'.':''}</span></span>${r.on&&r.scr&&has(r.scr)&&uxVis(r.scr)?`<button class="btn sm" data-act="nav" data-id="${r.scr}">Abrir</button>`:''}</div>`;}
+ return`<div class="vbm-row ${ok?'':'lock'}" data-mod="${esc(r.k)}" data-b="${esc(norm(r.t+' '+r.d))}"><button class="vbm-sw ${r.on?'on':''}" ${ok?'':'disabled'} data-act="${r.act}" data-k="${esc(r.k)}" data-on="${r.on?0:1}" role="switch" aria-checked="${!!r.on}" aria-label="${esc(r.t)}"></button><span class="sp"><b>${esc(r.t)}</b>${mas?` <span class="tag">${ok?'':'🔒 '}${esc(GI_PLANS[r.plan].t)}</span>`:ok?'':' <span class="tag">🔒 No contratado</span>'}<br><span class="sm mut">${esc(r.d)}${r.dep&&r.dep.length?' Necesita: '+r.dep.map(x=>esc((giMod(x)||{}).t||x)).join(', ')+'.':''}</span></span>${r.on&&r.scr&&has(r.scr)&&uxVis(r.scr)?`<button class="btn sm" data-act="nav" data-id="${r.scr}">Abrir</button>`:''}</div>`;}
 function lista(){const F=filas();let n=0,p=0;const H=TEMA.map(([z,ic,t])=>{const L=F[z];if(!L.length)return'';const e=L.filter(r=>r.on).length;n+=L.length;p+=e;
   return`<details class="mn-g" data-z="${z}" ${ab.has(z)?'open':''}><summary><span aria-hidden="true">${ic}</span><b class="sp">${t}</b><span class="sm mut">${e} de ${L.length}<span class="mn-p"> prendidos</span></span></summary><div class="vbm-list">${L.map(fila).join('')}</div></details>`;}).join('');
  return`<h3 style="margin-top:0">Módulos del sistema</h3><p class="sm mut">Prendé sólo lo que usás. Apagar algo lo saca del menú y no borra datos. Cada cambio queda en Auditoría.</p>

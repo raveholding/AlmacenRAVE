@@ -29,15 +29,17 @@ const GI_NEXT=[['Circuito pedido → armado → remito → factura → recibo','
 const GI_PLANS={esencial:{t:'VB Base',d:'Vender, caja y su control, stock, compras, clientes con sellos y cupones, fiado, ARCA, informes y calendario.'},mayorista:{t:'VB Crecer',d:'Base + 1 módulo a elección (Club completo, equipo, logística, tienda online o tu rubro), listas de precios, costos en dólares, producción y toma de inventario.'},pro:{t:'VB Pro',d:'Base + 3 módulos a elección, Finanzas con cartera de cheques, estudio de diseño, cartelera TV y turnos automáticos por WhatsApp.'},total:{t:'VB Total',d:'Todo el sistema: además asistente de voz e IA, contabilidad completa y bots, con prioridad en soporte.'}};
 const GI_PORD=['esencial','mayorista','pro','total'];
 function giCfg(){const c=S.cfg.mods||(S.cfg.mods={});return c;}
-const giPlan=()=>GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
+/* Plan cargado en el portal (p108-plan-portal.js): si llegó, manda sobre el del armado. vbFuera: true = no contratado · false = sumado aparte · null = según el plan */
+const vbFuera=k=>typeof window.VB_PLAN_FUERA==='function'?window.VB_PLAN_FUERA(k):null;
+const giPlan=()=>GI_PORD.includes(window.VB_PLAN_P)?window.VB_PLAN_P:GI_PORD.includes(S.cfg.plan)?S.cfg.plan:'total';
 const giInPlan=pl=>GI_PORD.indexOf(pl||'esencial')<=GI_PORD.indexOf(giPlan());
 const giMod=k=>GI_MODS.find(m=>m.k===k);
 const VB_MODS=[];
 /* V29.40 · en las demos (sin tocar la vista previa de planes) lo nuevo se puede probar aunque venga con un plan más alto; Módulos lo aclara */
 const VB_LIBRES=['contable','turnos_wa'];
 /* también en el sistema de un cliente que ya los tiene: un cambio de planes no le quita nada */
-const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(D&&D.fijo&&(D.cli||(!IS_CLIENT&&S.cfg.plan===D.plan))&&(VB_MODS.includes(k)||VB_LIBRES.includes(k)));};
-const giModOk=m=>giInPlan(m.plan)||vbLibre(m.k);
+const vbLibre=k=>{const D=window.RAVE_DEMO;return !!(!window.VB_PLAN_P&&D&&D.fijo&&(D.cli||(!IS_CLIENT&&S.cfg.plan===D.plan))&&(VB_MODS.includes(k)||VB_LIBRES.includes(k)));};
+const giModOk=m=>{const f=vbFuera(m.k);return f===null?giInPlan(m.plan)||vbLibre(m.k):!f;};
 const giOn=k=>{const m=giMod(k);return !!(m&&giCfg()[k]&&giModOk(m));};
 /* V29.39 · interruptor para una función: aparece en Módulos y arranca prendida (si el comercio nunca la tocó). Devuelve cómo saber si está
    prendida. Apagarla la saca de la vista; los datos quedan guardados. o={plan,scr,dep} */

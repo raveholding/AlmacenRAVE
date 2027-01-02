@@ -20,6 +20,8 @@ if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un
 # Entregado sin nube (31/12/2026): ENTREGA=1 y elegir UN cliente. Nace vacío, el dueño crea su cuenta y una versión nueva nunca borra lo cargado.
 # Membranas Salta ya está entregado: se arma SIEMPRE así mientras no tenga la nube.
 if [ -z "$NUBE_URL" ] && [ "$SOLO" = membranassalta ] && [ "$ENTREGA" != 0 ]; then ENTREGA=1; fi
+# Los módulos siguen el plan cargado en el portal (id del cliente ahí)
+[ "$SOLO" = membranassalta ] && export DEMO_PLAN_ID=c-membranassalta
 [ "$ENTREGA" = 1 ] && export DEMO_ENTREGA=1 DEMO_REAL=1 DEMO_CLIENTE=1 EJ=0 CUI=0 TWA=0
 if [ -z "$SOLO" ]; then for c in membranassalta repuestost; do sh "$0" "$OUT" $c $R; done; exit 0; fi
 uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"

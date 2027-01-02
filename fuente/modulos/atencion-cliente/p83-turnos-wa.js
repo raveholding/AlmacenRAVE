@@ -7,7 +7,7 @@
    Clientes: APAGADO hasta que el administrador lo encienda. Demos: encendido. */
 const TW_DEF={ant:60,dias:14,max:2,canc:120,conf:'conf',fer:true,cerr:'',svcs:'Turno, 30'};
 const twC=()=>Object.assign({},TW_DEF,(S.cfg&&S.cfg.tw)||{});
-const twPlan=()=>{try{return giInPlan('pro')||vbLibre('turnos_wa');}catch(e){return true;}};
+const twPlan=()=>{try{const f=vbFuera('turnos_wa');if(f!==null)return !f;return giInPlan('pro')||vbLibre('turnos_wa');}catch(e){return true;}};
 const twOn=()=>{const c=(S.cfg&&S.cfg.tw)||{};if(!twPlan())return false;return c.on===undefined?!IS_CLIENT&&!!twAg():!!c.on;};
 const twSal=()=>{try{return typeof cl!=='undefined'&&cl.comercio&&cl.comercio.id||S.tenant.name;}catch(e){return'vb';}};
 const twK=tel=>TWN.clave(tel,twSal());

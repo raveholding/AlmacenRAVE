@@ -56,6 +56,8 @@ if ENTREGA:
     assert DEMO and DEMO['real'],'DEMO_ENTREGA necesita DEMO_ID y DEMO_REAL=1'
     build['db']='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-local-v1';DEMO['entrega']=True
 if DEMO and os.environ.get('DEMO_GOOGLE'): DEMO['google']=os.environ['DEMO_GOOGLE']
+# DEMO_PLAN_ID=<id del cliente en el portal>: los módulos siguen solos el plan cargado ahí (p108-plan-portal.js)
+if DEMO and os.environ.get('DEMO_PLAN_ID'): DEMO['planId']=re.sub(r'[^A-Za-z0-9_-]','',os.environ['DEMO_PLAN_ID'])
 if NUBE: build.update(variant='cliente',nube=1,db='vb-cli-'+re.sub(r'[^a-z0-9]+','-',DEMO['id'].lower())+'-v1');DEMO['nube']=True;DEMO['muestra']=False
 cfg='<script>window.RAVE_BUILD=%s;window.RAVE_CLOUD=%s;</script>\n'%(json.dumps(build),json.dumps({'url':url,'key':key,'slug':slug}))
 # V27.6 aislar: cada demo usa sus propios nombres de datos, canales y caché del celular
@@ -81,7 +83,7 @@ function mirar(){if(!vacia()){N=0;return;}if(++N<2){setTimeout(mirar,1500);retur
  d.querySelector('small').textContent='Detalle: '+(window.__vbErr||'sin respuesta del navegador')+' · '+B.ver;d.querySelector('button').onclick=reabrir;document.body.appendChild(d);}
 function ini(){setTimeout(mirar,7000);}if(document.readyState==='complete')ini();else addEventListener('load',ini);})();"""
 if V=='demo' and not REAL: cfg=cfg.replace('</script>',VIGIA+'</script>',1)
-if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro','entrega','google')},ensure_ascii=False),1)
+if DEMO: cfg=cfg.replace('</script>','window.RAVE_DEMO=%s;</script>'%json.dumps({k:DEMO.get(k,False) for k in ('real','nube','nombre','slogan','canal','mods','plan','pantallas','catalogo','fijo','cli','muestra','extras','rubro','entrega','google','planId')},ensure_ascii=False),1)
 head=B('p1-head.html')
 head=head.replace("connect-src 'none'","connect-src "+((url+' ') if url else '')+"https://ntfy.sh https://nominatim.openstreetmap.org https://router.project-osrm.org"+((" http://127.0.0.1:*" if (V=='cliente' or os.environ.get('HU')=='1') and EX('p44-huella.js') else " http://127.0.0.1:52181"))).replace("img-src data: blob:","img-src 'self' data: blob: https://ntfy.sh https://tile.openstreetmap.org https://*.basemaps.cartocdn.com")  # V27.19: mapa CARTO y ruteo OSRM de la Torre de Control · V26.68: portero SeguridadRave (avisos por ntfy y foto del timbre)
 if DEMO and DEMO.get('google'): head=head.replace("script-src 'unsafe-inline'","script-src 'unsafe-inline' https://accounts.google.com/gsi/client",1).replace('connect-src ','connect-src https://accounts.google.com/gsi/ ',1).replace("frame-src 'self'","frame-src 'self' https://accounts.google.com/gsi/",1).replace("style-src 'unsafe-inline'","style-src 'unsafe-inline' https://accounts.google.com/gsi/style",1)
@@ -366,6 +368,8 @@ if (V=='cliente' or VB2) and 'p17-gestion.js' in parts:
     # billeteras y bancos, movimientos y pagos con su ticket, consumo propio al costo
     if 'p3m-payacc.js' in parts and 'p7e-fin2.js' in parts and os.environ.get('MVP')!='0': parts+=['p106-consumo.js','p104-billeteras.js','p105-movimientos.js']
     if os.environ.get('MNU')!='0': parts+=['p102-menu-ordenado.js','p107-corto.js']
+    if DEMO and DEMO.get('planId'):
+        parts.append('p108-plan-portal.js');head=head.replace('connect-src ','connect-src https://firestore.googleapis.com ',1)
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:
