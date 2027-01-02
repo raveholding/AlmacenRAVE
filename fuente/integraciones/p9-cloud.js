@@ -301,7 +301,7 @@ function cloudLogin(msg){const L=$('#login');L.hidden=false;
  L.innerHTML=loginHtml(loginMode,msg);
  const go=()=>A.cloudGo($('#cl-go'));L.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go();}));}
 A.cloudMode=el=>{loginMode=el.dataset.mode;cloudLogin();};
-const lerr=m=>{const e=$('#lerr');if(e)e.textContent=m||'';};
+const lerr=m=>{const e=$('#lerr');if(e){e.textContent=m||'';e.style.color='';}},lok=m=>{lerr(m);const e=$('#lerr');if(e)e.style.color='var(--ok,#15803d)';};
 const mailOk=s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)&&s.length<=120;
 function errTxt(e){if(e&&e.net)return'No hay conexión con la nube. Probá de nuevo cuando vuelva internet.';const m=String((e&&e.message)||e||'');
  if(/invalid login|Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/already registered|already been registered/i.test(m))return'Ese correo ya tiene cuenta: usá "Ingresar".';
@@ -364,7 +364,7 @@ async function cloudSignInFlow(email,pass,opts){
   mem=await cloudFetchMember();
   if(!mem&&opts.inviteCode){const r=await rpc('aceptar_invitacion',{p_huella:sha256(normCode(opts.inviteCode))});if(!r.ok)throw new Error(r.error||'El código no es correcto.');mem=await cloudFetchMember();}
   if(!mem&&opts.newCommerce){const r=await rpc('crear_comercio',{p_nombre:opts.newCommerce.nombre,p_rubro:'comercio',p_codigo:opts.newCommerce.codigo});if(!r.ok)throw new Error(r.error||'No se pudo crear el comercio.');created=true;mem=await cloudFetchMember();}
-  if(!mem)throw new Error('Tu cuenta todavía no pertenece a ningún comercio. Usá "Crear comercio" (con el código de Rave) o "Tengo invitación".');
+  if(!mem)throw new Error('Tu cuenta todavía no pertenece a ningún comercio. Abrí el enlace de tu invitación o usá «Tengo invitación».');
   cl.rol=mem.rol;cl.nombre=mem.nombre||email.split('@')[0];cl.comercio={id:mem.comercios.id,nombre:mem.comercios.nombre,slug:mem.comercios.slug};cl.slug=cl.comercio.slug;
   const cid=cl.comercio.id;
   const kr=await sel(`llaves?select=kdf,wrap,temporal&comercio_id=eq.${cid}&usuario_id=eq.${cl.uid}`);
@@ -454,8 +454,8 @@ A.logout=async()=>{if(!CLOUD.on){audit('LOGOUT','');user=null;location.hash='#me
  const cm=cl.comercio;await cloudMetaSave();cl.meta=await kvGet('cloud');
  S=DEF();S.users=[];user=null;loginMode='ingresar';location.hash='#menu';route();};
 A.cloudForgot=async()=>{const email=(val('cl-em')||'').trim().toLowerCase();if(!mailOk(email))return lerr('Escribí tu correo arriba y volvé a tocar "Olvidé mi contraseña".');
- try{await hreq('/auth/v1/recover?redirect_to='+encodeURIComponent(googleRedirectUrl()),{method:'POST',auth:false,body:{email}});}catch(e){if(e.net)return lerr(errTxt(e));}
- lerr('Si el correo está registrado, te mandamos un enlace para elegir otra contraseña (abrilo una sola vez, en este mismo equipo). '+(googleOn?'Más fácil: tocá «Ingresar con Google» con tu Gmail.':'Si no te llega, pedile al administrador de tu comercio que te vuelva a dar acceso (Usuarios y permisos → Equipo).'));};
+ try{await hreq('/auth/v1/recover?redirect_to='+encodeURIComponent(googleRedirectUrl()),{method:'POST',auth:false,body:{email}});}catch(e){if(e.net)return lerr(errTxt(e));if(e.status===429)return lerr('Ya pediste un correo hace poco. Esperá un minuto y probá de nuevo.');if(e.status>=500)return lerr('No pudimos mandar el correo. Probá de nuevo en unos minutos o escribinos por WhatsApp.');}
+ lok('Si el correo está registrado, te mandamos un enlace para elegir otra contraseña (abrilo una sola vez, en este mismo equipo). '+(googleOn?'Más fácil: tocá «Ingresar con Google» con tu Gmail.':'Si no te llega, pedile al administrador de tu comercio que te vuelva a dar acceso (Usuarios y permisos → Equipo).'));};
 A.cloudNewPass=async()=>{const p=val('cl-pw');if(p.length<10)return lerr('La contraseña necesita al menos 10 caracteres.');
  try{cl.ses={access:cl.recoveryToken,refresh:'',exp:Date.now()+3000000};await hreq('/auth/v1/user',{method:'PUT',body:{password:p}});cl.ses=null;cl.recoveryToken=null;loginMode='ingresar';cloudLogin('Contraseña cambiada. Ingresá con la nueva.');}catch(e){lerr(errTxt(e));}};
 /* ---------- llave pública del Club (alta anónima desde el menú, cifrada de punta a punta) ---------- */
@@ -760,6 +760,7 @@ async function googleReturn(g){let rec=null;try{rec=JSON.parse(sessionStorage.ge
   let raw=null;try{raw=await googleRecall(cl.uid);}catch(e){raw=null;}
   let pass='',remember=false;
   if(!raw){const k=await custodiaAbrir(j.user);if(k){raw=k;remember=true;}}
+  if(!raw&&!(await cloudFetchMember()))return fail('La cuenta '+email+' todavía no está asociada a este comercio. Usá el mismo Gmail con el que te invitaron, o abrí el enlace de tu invitación.');
   if(!raw){const r=await googleAskKey(email);if(!r)return fail('Ingreso cancelado.');pass=r.pass;remember=r.remember;}
   await cloudSignInFlow(email,pass,{already:true,rawDek:raw,remember,google:true});audit('LOGIN_GOOGLE','ingreso con Google');
  }catch(e){const m=errTxt(e);fail(/pertenece a ning/.test(m)?'La cuenta de Google que elegiste no está asociada a este comercio. Usá el mismo Gmail con el que te invitaron (o ingresá con correo y contraseña).':(/incorrect|no es correcto|operation-specific|OperationError/i.test(m)?'La clave del sistema no es correcta.':m));}}
