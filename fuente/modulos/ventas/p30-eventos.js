@@ -124,12 +124,15 @@ A.evPrint=()=>{const r=EVR||evRun();if(!r.lines.length)return;audit('EVENTO_COTI
 /* V27.33 · vinculación sugerida por nombre (sólo productos activos, con precio y publicados en el menú) y ajuste de la unidad del producto:
    docena de empanadas, tarta entera, litros por botella o lata, «2 x» o «x 3 und» en promos, six pack, bolsa de hielo en kg. Siempre para revisar. */
 const EV_AUTO=[[/\bpizzas?\b/],[/\bempanadas?\b/],[/\bmiga\b|\bsandw/],[/\btabla\b|\bpicada\b|\bfiambre/],[/\bpapas\b|\bsnacks?\b|\bchizit/],[/\bfinger\b|\bbocadit|\bcanape/],[/\btartas?\b|\bempanadon/],[/\btortas?\b|\balfajor|\bbrownie|\bbudin|\bfacturas\b|\bpostre/],
- [/\bgaseosa|\bcoca\b|\bsprite\b|\bpepsi\b|\bfanta\b|\b7 ?up\b|\bschweppes\b|\bcepita\b|\bjugo\b/],[/\bagua\b/],[/\bcervezas?\b|\blager\b|\bbrul\b|\bcorona\b|\bquilmes\b|\bbrahma\b|\bstella\b|\bheineken\b|\bimperial\b|\bamstel\b/],[/\bvinos?\b|\bmalbec\b|\btinto\b|\bcabernet\b|\bbalbo\b|\btoro\b|\bcolon\b/],
+ [/\bgaseosa|\bcoca\b|\bsprite\b|\bpepsi\b|\bfanta\b|\b7 ?up\b|\bschweppes\b|\bcepita\b|\bjugo\b|\bsecco\b|\bmanaos\b|\bcunnington\b|\bmirinda\b|\bpritty\b|\bpaso de los toros\b/],[/\bagua\b/],[/\bcervezas?\b|\blager\b|\bbrul\b|\bcorona\b|\bquilmes\b|\bbrahma\b|\bstella\b|\bheineken\b|\bimperial\b|\bamstel\b/],[/\bvinos?\b|\bmalbec\b|\btinto\b|\bcabernet\b|\bbalbo\b|\btoro\b|\bcolon\b/],
  [/\bfernet\b|\b1882\b|\bbranca\b/,/\bgancia\b|\bcampari\b|\baperitivo/,/\bgin\b|\bvodka\b|\bsmirnoff\b|\bskyy\b|\bron\b/],[/\bhielo\b/],[/\bvasos?\b/]];
 const EV_ALC=/fernet|1882|branca|gin|vodka|smirnoff|skyy|ron |campari|gancia|jager|whisk|champagne|vino|cerveza|lager|corona|brul|aperitivo|hesperidina|licor/;
 function evLitros(t){t=' '+t+' ';let m=/(\d+(?:[.,]\d+)?)\s*(?:lt|lts|l|litros?)\b/.exec(t);if(m)return +m[1].replace(',','.');m=/\b(\d{3,4})\s*(?:ml|cc)?\b/.exec(t);if(m&&+m[1]>=180&&+m[1]<=2500)return +m[1]/1000;return 0;}
-function evMultiplo(t){let m=/\b(\d)\s*x\s*\$?\s*\d/.exec(t)||/\bx\s*(\d+)\s*und/.exec(t)||/\b(\d)\s*x\b/.exec(t);if(/six ?pack/.test(t))return 6;return m?Math.max(1,Math.min(12,+m[1])):1;}
-function evAjuste(i,t){const n=evMultiplo(t),L=evLitros(t)||0;
+/* cuántas unidades trae lo que se cobra. «2 x $ 7.500» es una promo: sólo son 2 si el precio cargado es el de la promo (2/1/2027); si no, se vende de a una */
+function evMultiplo(t,precio){if(/six ?pack/.test(t))return 6;let m=/\b(\d)\s*x\s*\$?\s*(\d[\d.,]*)/.exec(t);
+ if(m&&!/^\s*(?:lt|lts|l|ml|cc|gr?|kg)\b/.test(t.slice(m.index+m[0].length))){const v=+m[2].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.')*100;if(v>=10000&&precio>0)return Math.abs(v-precio)<=v*0.05?+m[1]:1;}
+ m=/\b(?:caja|fardo|pack)\s*(?:x|de)?\s*(\d+)\b/.exec(t)||/\bx\s*(\d+)\s*(?:und|u|unid|botellas|latas)\b/.exec(t)||/\b(\d+)\s*(?:und|unid|botellas|latas)\b/.exec(t)||/\b(\d)\s*x\b/.exec(t);return m?Math.max(1,Math.min(24,+m[1])):1;}
+function evAjuste(i,t,precio){const n=evMultiplo(t,precio),L=evLitros(t)||0;
  if(i===1)return /media docena/.test(t)?{pp:4/6,mult:1}:/docena/.test(t)?{pp:4/12,mult:1}:{pp:4,mult:6};
  if(i===2)return /docena/.test(t)?{pp:4/12,mult:1}:{pp:4,mult:12};
  if(i===6)return /porci/.test(t)?{pp:1,mult:1}:{pp:0.125,mult:1};
@@ -140,13 +143,32 @@ function evAjuste(i,t){const n=evMultiplo(t),L=evLitros(t)||0;
  if(i===12)return{pp:/\+|combo|promo/.test(t)?0.12:0.1,mult:1};
  if(i===13){const kg=(/(\d+(?:[.,]\d+)?)\s*kg/.exec(t)||[])[1];return{pp:+(0.3/(kg?+kg.replace(',','.'):2)).toFixed(3),mult:1};}
  return null;}
+/* 2/1/2027 · para un evento conviene la botella grande y no la lata, el agua (no la tónica), la botella de vino suelta y el hielo en bolsa */
+const evTonica=t=>/\btonica\b|\bsoda\b/.test(t),evRet=t=>/retornable/.test(t)&&!/no retornable/.test(t);
+function evCuanto(i,p,t){const L=evLitros(t)||0,n=evMultiplo(t,p.price);if(i===13){const kg=+((/(\d+(?:[.,]\d+)?)\s*kg/.exec(t)||[])[1]||'0').replace(',','.');return /promo/.test(t)?0:kg>=2?2:kg?1:0;}
+ if(i===11)return n>1?0:3;const g=L>=2?3:L>=1.5?2:L>=1?1:0;return g?g-(evRet(t)?1:0)+(/\bcola\b|etiqueta negra/.test(t)?0.5:0):0;}
+function evGrandes(i,x,C,N){if(x.g==='sin')C=C.filter(p=>!EV_ALC.test(N(p)));if(i===9)C=C.filter(p=>!evTonica(N(p)));if(i===13)C=C.filter(p=>!/\bvasos?\b/.test(N(p)));if(i===8)C=C.filter(p=>!evTonica(N(p)));if(i===14)C=C.filter(p=>/descart|plastic|polipap|x ?\d{2,3}\b/.test(N(p))&&!/hielo|\+/.test(N(p)));if(i!==8&&i!==9)return C;const G=C.filter(p=>evCuanto(i,p,N(p))>=2);return G.length?G:C;}
+/* una sola vez, con el administrador y la nube al día: corrige lo que vinculó mal la configuración automática. No toca lo que se cambió a mano */
+function evRepara(){const c=evCfg();if(c.rev>=1||!c.items.some(x=>x.pid))return 0;const N=p=>(' '+pfull(p)+' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),H=[];
+ const viejo=(i,t)=>{let m=/\b(\d)\s*x\s*\$?\s*\d/.exec(t)||/\bx\s*(\d+)\s*und/.exec(t)||/\b(\d)\s*x\b/.exec(t);const n=/six ?pack/.test(t)?6:m?Math.max(1,Math.min(12,+m[1])):1,L=evLitros(t);return i===8?0.6/((L||2.25)*n):i===9?0.35/((L||2)*n):i===10?0.95/(/six ?pack/.test(t)?(L||6):(L||0.473)*n):i===11?0.25/((L||0.75)*n):null;};
+ const usa=new Set(c.items.map(x=>x.pid).filter(Boolean)),libres=()=>S.products.filter(p=>p.active&&!p.archived&&p.price>0&&p.id!=='p_envio'&&!usa.has(p.id));
+ const pone=(x,i,p)=>{usa.delete(x.pid);usa.add(p.id);x.pid=p.id;const a=evAjuste(i,N(p),p.price);x.pp=a.pp;x.mult=a.mult;};
+ const bot=()=>libres().filter(p=>p.menu&&stockOf(p)>0&&EV_AUTO[8][0].test(N(p))&&!/\+|\bcombo\b|\bpromo\b/.test(N(p))&&!EV_ALC.test(N(p))&&!evTonica(N(p))&&evCuanto(8,p,N(p))>=2).sort((a,b)=>evCuanto(8,b,N(b))-evCuanto(8,a,N(a))||a.price-b.price)[0];
+ c.items.forEach(x=>{const i=EV_EJ.findIndex(e=>e[2]===x.t),p=x.pid&&prod(x.pid);if(i<0)return;
+  if(p&&i>=8&&i<=11){const t=N(p),v=viejo(i,t);if(v===null||Math.abs(+x.pp-v)>0.002)return; /* lo cambió a mano: no se toca */
+   if((i===8&&evLitros(t)<1)||(i===9&&evTonica(t))){const q=bot();if(q){H.push(p.name+' → '+q.name);if(i===9){x.pid='';const a=evAjuste(8,N(q),q.price);usa.delete(p.id);usa.add(q.id);x.pid=q.id;x.pp=a.pp;x.mult=a.mult;}else pone(x,i,q);}return;}
+   const a=evAjuste(i,t,p.price);if(Math.abs(a.pp-x.pp)>0.002){H.push(p.name+': '+numAR(x.pp,3)+' → '+numAR(a.pp,3)+' por adulto');x.pp=a.pp;x.mult=a.mult;}}
+  else if(!p&&i===13){const q=libres().filter(z=>EV_AUTO[13][0].test(N(z))&&!/\bvasos?\b|\btrago\b|promo|\+/.test(N(z))&&stockOf(z)>0&&evCuanto(13,z,N(z))>0).sort((a,b)=>evCuanto(13,b,N(b))-evCuanto(13,a,N(a))||stockOf(b)-stockOf(a))[0];
+   if(q){pone(x,13,q);if(!q.menu)q.menu=true;H.push('se sumó '+q.name+(q.menu?' (publicado en el menú)':''));}}});
+ c.rev=1;if(H.length)audit('EVENTO_REGLAS','corrección automática · '+H.join(' · ').slice(0,600));save();if(typeof pubRefresh==='function')pubRefresh();return H.length;}
+{const t0=setInterval(()=>{try{if(!cl.ready||cl.busy||!cl.lastOk||Date.now()-cl.lastOk>40000||!user||user.role!=='admin')return;clearInterval(t0);if(evRepara()&&curScreen==='eventos')rerender();}catch(e){clearInterval(t0);console.warn('eventos',e);}},4000);}
 function evAutoLink(c){const P=S.products.filter(p=>p.active&&!p.archived&&p.menu&&p.price>0&&p.id!=='p_envio');const N=p=>(' '+pfull(p)+' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let n=0;const used=new Set(c.items.map(x=>x.pid).filter(Boolean));
  c.items.forEach((x,ix)=>{if(x.pid)return;const base=EV_EJ.findIndex(e=>e[2]===x.t);const i=base>=0?base:-1;if(i<0||!EV_AUTO[i])return;
   const sc=p=>{const t=N(p);const k=EV_AUTO[i].findIndex(re=>re.test(t));if(k<0)return -1;const combo=/\+|\bcombo\b/.test(t);if(i!==12&&combo)return -1;
    return 100-k*20+(i===12&&combo?10:0)+(stockOf(p)>0?5:0)-(i!==12&&/\bpromo\b/.test(t)?3:0);};
   let C=P.filter(p=>!used.has(p.id)&&sc(p)>=0);
-  if(x.g==='sin')C=C.filter(p=>!EV_ALC.test(N(p)));
-  if(!C.length)return;C.sort((a,b)=>sc(b)-sc(a));const p=C[0];const a=evAjuste(i,N(p));x.pid=p.id;used.add(p.id);if(a){x.pp=a.pp;x.mult=a.mult;}x.auto=true;n++;});
+  C=evGrandes(i,x,C,N);
+  if(!C.length)return;const gr=p=>i===8||i===9||i===11||i===13?evCuanto(i,p,N(p)):0;C.sort((a,b)=>sc(b)-sc(a)||gr(b)-gr(a));const p=C[0];const a=evAjuste(i,N(p),p.price);x.pid=p.id;used.add(p.id);if(a){x.pp=a.pp;x.mult=a.mult;}x.auto=true;n++;});
  return n;}
 A.evAuto=()=>{if(!can('config'))return toast('Sin permiso',1);const c=evCfg();A.evCfgRead(true);const n=evAutoLink(c);if(n){c.on=true;c.pub=true;try{save&&save();}catch(e){}}rerender();
  toast(n?'Vinculé '+n+' ítem(s) con tus productos publicados. Quedó encendido para el menú público: tocá «Guardar reglas» y después «Publicar».':'No encontré productos publicados en el menú que coincidan. Elegilos a mano.',n?0:1);};
