@@ -46,7 +46,7 @@ const PLD={Gratis:'Vender, caja con apertura y cierre, productos con foto y stoc
 const GR=[['🛒','1 caja','Vendés con una caja, con lector o tocando el producto.'],['📦','Productos y stock','Con foto automática por código de barras, varios códigos, margen y vencimiento.'],['📒','Fiado y cuentas corrientes','Sabés quién te debe y cobrás sus pagos.'],['💵','Caja con apertura, arqueo y cierre','Abrís, controlás el efectivo y cerrás la caja del día.'],['📊','Reportes básicos','Lo vendido, ticket promedio y lo que tiene poco stock.'],['💾','Tus datos en este equipo','Con copias a mano, o respaldo gratis en la nube si lo activás.']];
 const PRE={Base:'$ 50.000',Crecer:'$ 70.000',Pro:'$ 95.200',Total:'$ 140.000'};
 function telLimpio(x){let d=String(x||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0+/,'');if(d.length>10&&!d.startsWith('54'))d=d.replace(/^(\d{2,4})15(\d{6,8})$/,'$1$2');return d.length>=10&&d.length<=13?d:'';}
-const CTO='https://firestore.googleapis.com/v1/projects/rave-holding/databases/(default)/documents/svb_inbox?key=AIzaSyCIm2QWiHGuMU846qtfoSBdi4j_7tfDedA&documentId=';
+const CTO='https://firestore.googleapis.com/v1/projects/vincular-business-5279e/databases/(default)/documents/svb_inbox?key=AIzaSyA_wrhu1tQfJ1YLPUQW02CRow_W_a2Z48A&documentId=';
 const WEB=FREE.web,NEG=()=>S.tenant.name||'Mi negocio',QUIEN=()=>(S.users[0]||{}).name||'';
 const pitchL=()=>{for(const x of[fcfg().rubro,S.tenant.name]){const t=String(x||'').toLowerCase(),h=t&&RUB.find(z=>z[0].test(t));if(h)return h[1];}return PDEF;},pitch=()=>pitchL().map(x=>`<li>${x}</li>`).join('');
 const fD=t=>dmy(dkey(t)),fDT=t=>fmtDT(t);

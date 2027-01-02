@@ -9,7 +9,7 @@
    · Lo que se gana con el plan nuevo se prende solo, una vez, cuando entra el administrador; después él lo apaga si quiere.
    ===================================================================== */
 (function(){const D=window.RAVE_DEMO||{};if(!D.planId||typeof GI_MODS==='undefined')return;
-const URL_='https://firestore.googleapis.com/v1/projects/rave-holding/databases/(default)/documents/svb_planes/'+D.planId,K='vb-plan-portal';
+const URL_='https://firestore.googleapis.com/v1/projects/vincular-business-5279e/databases/(default)/documents/svb_planes/'+D.planId,K='vb-plan-portal';
 const PL={BASE:'esencial',CRECER:'mayorista',PRO:'pro',TOTAL:'total'};
 /* módulos a elección → funciones del sistema */
 const PAQ={ventas:['club_plus','sorteos','crm','pipeline'],equipo:['personal','rrhh','tareas','hr_vales'],logistica:['reparto','orders','presale','gps','remito_cai','stockpile'],digital:['menuadmin','wa_orders','b2b'],rubro:[]};
