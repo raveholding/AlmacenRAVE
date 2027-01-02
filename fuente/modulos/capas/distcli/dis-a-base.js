@@ -10,14 +10,14 @@ const MOTO=window.RAVE_DEMO.catalogo==='motos';
 const cat=(id,name,color)=>({id,name,color,mNom:name,mTitle:name,layout:'rows',alcohol:false});
 /* ---------- Membranas Salta ---------- */
 const M={
- nombre:'Membranas Salta',prov:'Salta',loc:'Salta',acc:'#0d9488',
+ nombre:'Membranas Salta',prov:'Salta',loc:'Salta',acc:'#FF6B00',
  tenant:{legal:'Membranas Salta (razón social a completar)',address:'Urquiza 1111, Salta Capital',phone:'(0387) 421-1169'},
  slogan:'Impermeabilización y construcción · Salta Capital',
  pitch:'Impermeabilización en **Urquiza 1111**; ferretería y construcción en **Parque La Vega**. Hacé tu pedido y te confirmamos stock y entrega por WhatsApp.',
  promo:'**Palet de membrana con precio especial** y cuenta corriente para clientes habituales (ejemplo).',
  levels:[{id:'c',name:'Caja'},{id:'p',name:'Palet'}],
  ben:[['📍','Dos sucursales','Urquiza 1111 y Parque La Vega'],['📦','Por unidad y por palet','Precio por cantidad'],['🚚','Atención y distribución','En Salta Capital'],['💳','Cuenta corriente','Para clientes habituales']],
- cats:[cat('m-asf','Membranas asfálticas','#334155'),cat('m-liq','Membranas líquidas','#0d9488'),cat('m-pin','Pinturas e impermeabilizantes','#2563eb'),
+ cats:[cat('m-asf','Membranas asfálticas','#334155'),cat('m-liq','Membranas líquidas','#FF6B00'),cat('m-pin','Pinturas e impermeabilizantes','#2563eb'),
   cat('m-sel','Selladores y masillas','#7c3aed'),cat('m-imp','Imprimación','#92400e'),cat('m-acc','Accesorios y herramientas','#64748b')],
  /* [id, nombre, presentación, categoría, $ por unidad, stock, [[nivel, unidades, $ por unidad]]] */
  p:[['ma-3','Membrana asfáltica 3 mm con aluminio','rollo 10 m²','m-asf',72000,140,[['p',25,66500]]],
@@ -150,6 +150,12 @@ const R={
 const FAM_M={CUB,CG,YBR,FZ,XR,TOR,BAJ,BOX,SKUA};
 const X=MOTO?R:M;
 window.DISCLI={X,MOTO,FAM_M};
+/* presupuesto de obra de Membranas Salta: lo que ya dice el suyo; el dueño lo cambia en Obras › Cambiar los textos */
+if(!MOTO)window.OBRA_BASE={sub:'Venta e instalación de productos impermeables para obras',resp:'Luis Herrera',mail:'membranassalta@gmail.com',
+ alc:'El presente presupuesto contempla la venta e instalación de productos impermeabilizantes según las tareas y los materiales detallados. Incluye mano de obra especializada, herramientas y supervisión técnica, salvo que se indique lo contrario.',
+ gar:'Garantía de 12 meses sobre la correcta ejecución de los trabajos realizados, aplicable sólo a los sectores intervenidos. No incluye filtraciones originadas en zonas no tratadas.',
+ herr:'Soplete\nGarrafa\nManguera y regulador\nMatafuego\nEscalera\nArnés y soga de seguridad\nGuantes y calzado de seguridad\nEspátula\nCuchilla\nRodillo y pincel\nBalde\nEscoba y cepillo\nCinta métrica\nBolsas de residuos',
+ tar:'Limpieza y preparación de la superficie|m²\nImprimación sobre parapetos|m²\nImprimación de la superficie|m²\nColocación de membrana 100 % adherida|m²\nPintura aluminizada en costuras|m²\nAplicación de membrana líquida|m²\nSellado de grietas y babetas|ml\nRetiro de membrana existente|m²'};
 window.VB_DISTRI_DEMO={Z:X.Z,LL:X.LL,N:X.N,G:X.G,loc:X.loc,prov:X.prov,origen:X.origen};
 window.VBF_BEN=X.ben;
 /* ---------- catálogo ---------- */

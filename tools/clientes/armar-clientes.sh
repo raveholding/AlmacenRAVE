@@ -27,8 +27,9 @@ if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un
 [ "$ENTREGA" = 1 ] && export DEMO_ENTREGA=1 DEMO_REAL=1 DEMO_CLIENTE=1 EJ=0 CUI=0 TWA=0
 if [ -z "$SOLO" ]; then for c in membranassalta repuestost; do sh "$0" "$OUT" $c $R; done; exit 0; fi
 uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"
-  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" RAVE_SLUG="${NUBE_SLUG:-$(echo "$4" | tr "A-Z " "a-z-")}" PUBLIC_URL="${WEBCLI:-https://raveholding.github.io/$k/}" \
-    DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_MUESTRA="${MUESTRA:-1}" DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
+  L="$H/$k.svg"; LT="$H/$k-ticket.svg"; [ -f "$H/$k.png" ] && { L="$H/$k.png"; LT="$H/$k-ticket.png"; }   # logo del cliente en imagen (Membranas Salta, 2/1/2027)
+  ( cd "$H/../../fuente" && KINI_LOGO="$L" KINI_LOGO_TICKET="$LT" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" RAVE_SLUG="${NUBE_SLUG:-$(echo "$4" | tr "A-Z " "a-z-")}" PUBLIC_URL="${WEBCLI:-https://raveholding.github.io/$k/}" \
+    DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_MUESTRA="${MUESTRA:-1}" DEMO_CAPA="$CAPA" DEMO_MODS="$MODS" \
     python3 build.py kini "$OUT/$k/index.html" | tail -1 )
   d="$OUT/$k"; T="$(mktemp -d)"
   python3 "$M/vb_post.py" "$d" >/dev/null
@@ -37,5 +38,7 @@ uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$
   python3 -c "import sys;p=sys.argv[1];s=open(p,encoding='utf8').read();s=s.replace('<title>'+sys.argv[2]+' · Demo</title>','<title>'+sys.argv[2]+' · Sistema</title>',1);open(p,'w',encoding='utf8').write(s)" "$d/index.html" "$4"
   if [ -n "$R" ] && [ -d "$R/$k/.git" ]; then cp "$d"/index.html "$d"/sw.js "$d"/app*.png "$d"/*.webmanifest "$R/$k/"; touch "$R/$k/.nojekyll"; fi
   echo "OK $k $(wc -c < "$d/index.html")"; }
-uno membranassalta '#14b8a6' '#0d9488' 'Membranas Salta' 'Impermeabilización y construcción · Salta Capital' membranas
+CAPA=rubro,distcli,obras
+uno membranassalta '#FF6B00' '#C74E00' 'Membranas Salta' 'Impermeabilización y construcción · Salta Capital' membranas
+CAPA=rubro,distcli
 uno repuestost '#ef4444' '#dc2626' 'Repuestos T' 'Distribuidor de repuestos de motos · Tucumán y todo el NOA' motos

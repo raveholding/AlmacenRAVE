@@ -8,6 +8,9 @@ try{Object.assign(IC,{moto:'M5 17a3 3 0 1 0 0-.01M19 17a3 3 0 1 0 0-.01M8 17h7l-
 const MIAS=K.MOTO?['motobus']:[];
 V.integrar({sec:K.MOTO?'Repuestos':'Distribución',pantallas:MIAS,extra:[],acento:X.acc,emo:{motobus:'🏍️'},desc:{motobus:'Repuestos por marca y modelo de moto, código de fábrica o alternativo; stock y precio por caja.'},
  nav:[],home:u=>u&&u.role==='preventista'?'preventa':u&&u.role==='deposito'?'pedidosv':u&&u.role==='repartidor'?'copiloto':''});
+/* Membranas Salta (2/1/2027): naranja y negro de su logo. Sobre el naranja va texto negro (contraste 7:1); los textos en color usan un naranja más oscuro. */
+if(!K.MOTO)document.head.appendChild(Object.assign(document.createElement('style'),{id:'dis-marca',textContent:`html html,html{--dis-on:#140800}html:root{--gold-ink:#B84300!important}html[data-theme=dark]:root{--gold-ink:#FF9A4D!important}
+html .lgin,html[data-theme] .lgin{--lg-ac:#FF6B00!important;--lg-ac2:#E85F00!important;--lg-on:#140800!important}html[data-theme=light] .lgin .lg-back,html[data-theme=light] .lgin .lg-link,html[data-theme=light] .lgin button[class*=link]{color:#B84300!important}html .btn.gold,html .fk.gold,html .fk.gold small,html[data-theme=dark] .btn.gold,html[data-theme=dark] .fk.gold,html[data-theme=dark] .fk.gold small,html #side a.on,html #side a.on *,html .ux-pos-btn,html .ux-pos-btn *,html .vb2-rib .vb2-go{color:#140800!important}`}));
 if(!K.MOTO)return;
 const F={marca:'',modelo:'',q:''};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();

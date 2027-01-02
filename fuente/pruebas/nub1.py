@@ -22,10 +22,10 @@ with sync_playwright() as p:
     except Exception:print(a.inner_text('#lerr'),a.evaluate("document.querySelector('#cl-go')&&document.querySelector('#cl-go').outerHTML"),errs);raise
     a.check('#sec-ok');a.click('#modal-root [data-m=ok]');a.wait_for_selector('#panel:not([hidden])',timeout=20000);a.wait_for_timeout(3500);e=a.evaluate
     chk(sql("select slug from public.comercios")=='membranas-salta','dirección corta correcta')
-    z=e("({p:S.products.length,c:S.customers.length,v:S.sales.length,m:S.movs.length,s:S.sessions.length,pv:(S.sordr||[]).length,su:S.suppliers.length,em:S.employees.length,ej:/ejemplo|demo/i.test(JSON.stringify([S.tenant,S.cfg,S.menu,S.rubros,S.branches,S.registers,S.loyalty,S.customers,S.products,S.legal]).replace(/demoRubro|\"example\":false|RAVE_DEMO/g,''))})")
+    z=e("({p:S.products.filter(p=>!p.vbrSvc).length,c:S.customers.length,v:S.sales.length,m:S.movs.length,s:S.sessions.length,pv:(S.sordr||[]).length,su:S.suppliers.length,em:S.employees.length,ej:/ejemplo|demo/i.test(JSON.stringify([S.tenant,S.cfg,S.menu,S.rubros,S.branches,S.registers,S.loyalty,S.customers,S.products,S.legal]).replace(/demoRubro|\"example\":false|RAVE_DEMO/g,''))})")
     chk(all(z[k]==0 for k in('p','c','v','m','s','pv','su','em')),f'nace vacío {z}');chk(not z['ej'],'sin textos de ejemplo en la configuración')
     if z['ej']:print(e("(JSON.stringify([S.tenant,S.cfg,S.menu,S.rubros,S.branches,S.registers,S.loyalty,S.legal]).replace(/demoRubro/g,'').match(/.{50}(ejemplo|demo).{40}/ig)||[]).slice(0,8)"))
-    chk(e("[S.branches.length,S.registers.length,S.cfg.depots.length,S.rubros.filter(r=>r.kind==='rubro').length,giOn('orders'),giOn('depots'),giOn('presale')].join()")=='2,4,2,11,true,true,true','dos sucursales, cuatro cajas, dos depósitos, categorías y módulos')
+    chk(e("[S.branches.length,S.registers.length,S.cfg.depots.length,S.rubros.filter(r=>r.kind==='rubro'&&r.id!=='r-obra').length,giOn('orders'),giOn('depots'),giOn('presale')].join()")=='2,4,2,11,true,true,true','dos sucursales, cuatro cajas, dos depósitos, categorías y módulos')
     a.screenshot(path='/tmp/nub_a.png');chk('DATOS DE EJEMPLO' not in a.inner_text('#top') and not re.search(r'\bdemo\b',a.inner_text('body'),re.I),'ninguna pantalla dice demo')
     # 2 · equipo
     R={'sup':('Sofía','supervisor'),'prev':('Pablo','preventista'),'dep':('Dario','deposito'),'vta':('Marta','mostrador'),'rep':('Raúl','repartidor')};cod={}
@@ -46,7 +46,7 @@ with sync_playwright() as p:
         try:g.wait_for_selector('#panel:not([hidden])',timeout=25000)
         except Exception:print(k,g.inner_text('#login')[-500:])
         g.wait_for_timeout(1800);cola(g);G[k]=g
-        chk(g.evaluate("[user.role,S.products.length,S.branches.length,S.users.length>=1,dpQty('real1','urq'),dpQty('real1','veg')].join()")==f'{R[k][1]},2,2,true,70,30',f"{R[k][0]} ({R[k][1]}) entra y ve lo mismo "+g.evaluate("[user.role,S.products.length,S.branches.length,S.users.length,dpQty('real1','urq'),dpQty('real1','veg')].join()"))
+        chk(g.evaluate("[user.role,S.products.filter(p=>!p.vbrSvc).length,S.branches.length,S.users.length>=1,dpQty('real1','urq'),dpQty('real1','veg')].join()")==f'{R[k][1]},2,2,true,70,30',f"{R[k][0]} ({R[k][1]}) entra y ve lo mismo "+g.evaluate("[user.role,S.products.filter(p=>!p.vbrSvc).length,S.branches.length,S.users.length,dpQty('real1','urq'),dpQty('real1','veg')].join()"))
         g.screenshot(path=f'/tmp/nub_{k}.png')
     cj=[a.evaluate("S.tenant.caja")]+[G[k].evaluate("S.tenant.caja") for k in R];chk(len(set(map(int,cj)))==6,f'cada equipo con su número {cj}')
     e("VB_EQUIPO_NUBE()");a.wait_for_timeout(900);chk(e("pvSellers().map(u=>u.name).join()").count('Pablo')==1 and e("S.users.every(u=>!u.pin)"),'el dueño ve a Pablo como preventista, sin claves: '+e("pvSellers().map(u=>u.name).join()"))
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     p3=n.evaluate(ped);chk(p3 not in(p1,p2),f'y sigue la numeración {p3}')
     # 8b · lista del proveedor con nube: 600 artículos llegan a los demás equipos
     z=a.evaluate("()=>{const D=[];for(let i=0;i<600;i++)D.push(['P'+i,'Artículo de lista '+i,String(1000+i)]);const M={code:0,desc:1,cost:2,ean:-1,rub:-1},o={sup:'n:prov',supN:'Prov',iva:'0',desc:'',cur:'ars',pv:'margen',pct:40,rd:0,rub:'m-asf',nuevos:true};const r=LPROV.aplicar(LPROV.evaluar(D,M,o,false),o,new Set(),new Set(),'x.xlsx');return r.err||r.nu}");dos(a,sup)
-    chk(z==600 and sup.evaluate("[S.products.length,(S.products.find(p=>(p.cprov||[]).some(c=>c.c==='P599'))||{}).cost].join()")=='602,159900',f'la lista cargada llega a los otros equipos ({z})')
+    chk(z==600 and sup.evaluate("[S.products.filter(p=>!p.vbrSvc).length,(S.products.find(p=>(p.cprov||[]).some(c=>c.c==='P599'))||{}).cost].join()")=='602,159900',f'la lista cargada llega a los otros equipos ({z})')
     # 9 · privacidad y permisos en el servidor
     d=sql("select string_agg(datos::text,' ') from public.registros where coleccion in ('clientes','pedv')");chk('Corralón Real' not in d and '__pii' in d,'los datos del cliente viajan cifrados')
     chk(prev.evaluate("can('config')||can('void')||can('view_cost')")==False and dep.evaluate("can('config')")==False,'preventista y depósito sin permisos de dueño')

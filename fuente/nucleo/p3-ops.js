@@ -173,7 +173,7 @@ const prodStatus=p=>{const v=stockOf(p);return v<0?'neg':(v===0?'zero':(v<=stock
 reg('inventario','Inventario','box','edit_products',()=>{
  const R=S.rubros.filter(r=>r.kind==='rubro');const Q=invQueryParse(invF.q);
  {const a=parseNum(invF.pmin),b=parseNum(invF.pmax);if(a>=0)Q.min=Q.min==null?a:Math.max(Q.min,a);if(b>=0)Q.max=Q.max==null?b:Math.min(Q.max,b);}
- const base=S.products.filter(p=>(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=stockMin(p)));
+ const base=S.products.filter(p=>!(p.oculto&&!invF.q)&&(invF.arch?!!p.archived:!p.archived)&&invMatch(p,Q)&&(!invF.low||p.stock<=stockMin(p)));
  const L=invSortL(base.filter(p=>!invF.rub||p.rubro===invF.rub));const cv=can('view_cost');
  const cnt=id=>base.filter(p=>p.rubro===id).length;
  const tabs=`<div class="rtabs" role="tablist" aria-label="${RWs(1)}"><button type="button" role="tab" class="rtab ${invF.rub?'':'on'}" data-act="irub" data-id="" aria-selected="${!invF.rub}">Todos <b>${base.length}</b></button>${R.map(r=>`<button type="button" role="tab" class="rtab ${invF.rub===r.id?'on':''}" data-act="irub" data-id="${r.id}" aria-selected="${invF.rub===r.id}" style="--rc:${safeColor(r.color)}"><i class="rdot" style="background:${safeColor(r.color)}"></i>${esc(r.name)} <b>${cnt(r.id)}</b></button>`).join('')}<button type="button" class="rtab add" data-act="rubEdit" data-id="">+ ${RW(1)}</button></div>`;

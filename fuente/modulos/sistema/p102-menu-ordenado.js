@@ -16,7 +16,7 @@ const uno=(g,t)=>()=>{const L=uxGroupItems(g).filter(([i])=>!hijo(i));return L.l
 const GRUPOS=()=>[
  ['resumen',null,'home','Resumen',[['inicio','Resumen'],['centro','Centro Inteligente'],['launch','Todas las pantallas']]],
  ['caja',null,'cash','Ventas y caja',[['caja','Caja actual'],['movpagos','Movimientos y pagos'],['billeteras','Billeteras y bancos'],['control','Control de caja'],['arqueo','Arqueo / cierre'],['cierres','Historial cerrado'],['cajasx','Cajas y sucursales']]],
- ['presup','Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['eventos','Eventos']]],
+ ['presup',has('obras')?'Presupuestos y obras':'Presupuestos y eventos','list','Ventas y caja',[['presup','Presupuestos'],['obras','Obras'],['corrcalc','Calculadora'],['eventos','Eventos']]],
  ['inventario',null,'box','Productos y stock',[['inventario','Inventario'],['inventariof','Toma de inventario'],['depositos','Depósitos'],['produccion','Producción'],['mermas','Mermas y consumo'],['prendas','Cargar y etiquetar'],['dpfichas','Fichas técnicas'],['dpsabores','Sabores']]],
  ['salon',null,'list',null,[['dpsalon','Salón'],['dppropinas','Propinas']]],
  ['precios',null,'list','Productos y stock',[['precios','Precios'],['listas','Listas de precios'],['etiquetas','Etiquetas']].concat(dolarEn()==='precios'?[['dolar','Costos en dólares']]:[])],

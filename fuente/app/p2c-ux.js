@@ -126,7 +126,7 @@ function uxToday(){const t0=new Date(now());t0.setHours(0,0,0,0);const d0=t0.get
  const hoy=sum(d0,d0+864e5),ayer=sum(dy,d0),pct=ayer>0?Math.round((hoy-ayer)/ayer*1000)/10:null;
  const pya=(S.pya||[]).filter(o=>o.status!=='entregado').length;const qv=(typeof quotes==='function'?quotes():[]).filter(q=>qtState(q)==='vigente').length;
  const pend=S.sales.filter(s=>ok(s)&&s.fiado&&s.pstate&&s.pstate!=='pagada').length;
- const low=S.products.filter(p=>p.active&&!p.archived&&stockOf(p)<=stockMin(p)).length;
+ const low=S.products.filter(p=>p.active&&!p.archived&&!p.vbrSvc&&stockOf(p)<=stockMin(p)).length;
  const days=[...Array(7)].map((_,i)=>d0-(6-i)*864e5);const wk=days.map(d=>sum(d,d+864e5)),prev=days.map(d=>sum(d-7*864e5,d-6*864e5));
  const last=S.sales.filter(ok).slice().sort((a,b)=>b.ts-a.ts).slice(0,7);
  const sup=(S.suppliers||[]).filter(x=>(+x.saldo||0)>0).sort((a,b)=>b.saldo-a.saldo).slice(0,5);
