@@ -6,3 +6,5 @@ Postgres 16 + PostgREST 12.2.3 + `srv.mjs` (archivos, ingreso y cortes de intern
 4. `bash /tmp/rig/run.sh` → `fuente/pruebas/nub1.py` (46 controles).
 
 Armado real: igual que el 3 con la URL y la clave PUBLICABLE del proyecto. `nube-post.py` saca lo simulado de las demos (ventas, movimientos y transferencias).
+
+`fuente/pruebas/inv1.py` (16 controles): invitación en un enlace y recuperación. Es `run.sh` con `inv1.py` en lugar de `nub1.py`.

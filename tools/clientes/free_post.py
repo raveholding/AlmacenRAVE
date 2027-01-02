@@ -16,8 +16,9 @@ c=re.search(r'(http-equiv="Content-Security-Policy" content=")([^"]*)"',s);P=c.g
 of=' '.join('https://%s.%s.org'%(a,b) for b in('openfoodfacts','openbeautyfacts','openproductsfacts') for a in('world','images','static'))
 if modo=='web':
     url,key=sys.argv[3].rstrip('/'),sys.argv[4];assert re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co',url) and key.startswith('sb_publishable_')
-    s=s.replace('__VB_SUPABASE_URL__',url).replace('__VB_SUPABASE_KEY__',key);con="'self' "+url+' https://firestore.googleapis.com '+of
-else: con="'none'"
+    s=s.replace('__VB_SUPABASE_URL__',url).replace('__VB_SUPABASE_KEY__',key);con="'self' "+url+' https://firestore.googleapis.com https://accounts.google.com/gsi/ '+of
+else:
+    con="'none'";s=re.sub(r'"google": "[^"]*"','"google": false',s,count=1)   # desde un archivo de la PC Google no deja ingresar
 P2=re.sub(r'connect-src [^;]*','connect-src '+con,P);s=s.replace(c.group(0),c.group(1)+P2+'"',1)
 if modo=='web':
     rep("fetch('./?t='","fetch('./usar?t='");rep("put('./',r.clone())","put('./usar',r.clone())");rep('Tus datos no se tocan; te va a pedir la clave.','Tus datos no se tocan.')

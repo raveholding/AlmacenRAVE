@@ -370,6 +370,7 @@ if (V=='cliente' or VB2) and 'p17-gestion.js' in parts:
     if os.environ.get('MNU')!='0': parts+=['p102-menu-ordenado.js','p107-corto.js']
     if DEMO and DEMO.get('planId'):
         parts.append('p108-plan-portal.js');head=head.replace('connect-src ','connect-src https://firestore.googleapis.com ',1)
+if url and 'p45-login.js' in parts and 'p64-huella-ficha.js' in parts and EX('p109-invitacion.js'): parts.append('p109-invitacion.js')  # invitación en un enlace y recuperación del ingreso
 html=head+'\n'+vbj+B('build/p0-data.js')+B('build/p0-pub.js')+"const SOCIAL_ICONS_OK=1;\n"+B('build/qr.js')+'\n'+'\n'.join(B(p) for p in parts)+'\n</script>\n</body></html>\n'
 if KINI: html=kini_brand(html)
 if DEMO:

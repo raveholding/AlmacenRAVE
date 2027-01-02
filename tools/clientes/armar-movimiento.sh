@@ -3,6 +3,8 @@
 # Sistema de un cliente SIN NUBE: DEMO_REAL=1 evita que una versión nueva borre sus datos. No quitarlo.
 # Uso: sh tools/clientes/armar-movimiento.sh <salida> [repo MovimientoInteligenteNC]
 set -e
+# «Ingresar con Google» (credencial pública de Vincular Business; proyecto vincular-business-5279e). GOOGLE=0 lo apaga.
+[ "$GOOGLE" = 0 ] || export DEMO_GOOGLE=545253967176-llv88as4mirvnbh0rgdv4flu9m90qddn.apps.googleusercontent.com
 H="$(cd "$(dirname "$0")" && pwd)"; d="${1:-/tmp/cli/movimiento}"; R="$2"; M="${VBM:-/home/claude/vb-demo-mostrador/tools}"
 export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1 EXT=sorteos
 export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1

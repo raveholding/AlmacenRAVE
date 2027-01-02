@@ -21,11 +21,13 @@ if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un
 # Membranas Salta ya está entregado: se arma SIEMPRE así mientras no tenga la nube.
 if [ -z "$NUBE_URL" ] && [ "$SOLO" = membranassalta ] && [ "$ENTREGA" != 0 ]; then ENTREGA=1; fi
 # Los módulos siguen el plan cargado en el portal (id del cliente ahí)
-[ "$SOLO" = membranassalta ] && export DEMO_PLAN_ID=c-membranassalta
+[ "$SOLO" = membranassalta ] && export DEMO_PLAN_ID=c-membranassalta WEBCLI=https://vincularbusiness.github.io/membranas-salta/
+# «Ingresar con Google» en los sistemas entregados sin nube (credencial pública de Vincular Business). GOOGLE=0 lo apaga.
+[ "$ENTREGA" != 1 ] || [ "$GOOGLE" = 0 ] || export DEMO_GOOGLE=545253967176-llv88as4mirvnbh0rgdv4flu9m90qddn.apps.googleusercontent.com
 [ "$ENTREGA" = 1 ] && export DEMO_ENTREGA=1 DEMO_REAL=1 DEMO_CLIENTE=1 EJ=0 CUI=0 TWA=0
 if [ -z "$SOLO" ]; then for c in membranassalta repuestost; do sh "$0" "$OUT" $c $R; done; exit 0; fi
 uno(){ k="$1"; [ -n "$SOLO" ] && [ "$SOLO" != "$k" ] && return 0; rm -rf "$OUT/$k"; mkdir -p "$OUT/$k"
-  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" RAVE_SLUG="${NUBE_SLUG:-$(echo "$4" | tr "A-Z " "a-z-")}" PUBLIC_URL="https://raveholding.github.io/$k/" \
+  ( cd "$H/../../fuente" && KINI_LOGO="$H/$k.svg" KINI_LOGO_TICKET="$H/$k-ticket.svg" KINI_C1='#242220' KINI_C2="$2" KINI_C3="$3" DEMO_ID="$k" RAVE_SLUG="${NUBE_SLUG:-$(echo "$4" | tr "A-Z " "a-z-")}" PUBLIC_URL="${WEBCLI:-https://raveholding.github.io/$k/}" \
     DEMO_NOMBRE="$4" DEMO_SLOGAN="$5" DEMO_CANAL=may DEMO_PLAN=pro DEMO_CATALOGO="$6" DEMO_FIJO=1 DEMO_MUESTRA="${MUESTRA:-1}" DEMO_CAPA=rubro,distcli DEMO_MODS="$MODS" \
     python3 build.py kini "$OUT/$k/index.html" | tail -1 )
   d="$OUT/$k"; T="$(mktemp -d)"
