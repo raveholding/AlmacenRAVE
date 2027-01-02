@@ -73,44 +73,21 @@ async function ofrecerRestaurar(){const b=await cloudState();if(!b||!b.state)ret
 
 /* --- pantallas --- */
 const opt=(l,v)=>l.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
-function form(pre,google){pre=pre||{};const p=pre.pais||'+54';
- fabrir(`<h2>☁️ Creá tu cuenta de respaldo</h2><p class="sm" style="margin-top:-.2rem">Tus ventas e inventario seguros en la nube.</p>
- <form id="nbF" novalidate>
- <label class="f"><span>Nombre y apellido *</span><input id="nbN" autocomplete="name" placeholder="Ej.: Carlos Pérez" value="${esc(pre.name||'')}" ${google&&pre.name?'readonly':''} required></label>
- <label class="f"><span>WhatsApp / celular *</span><div style="display:flex;gap:.4rem"><select id="nbP" style="max-width:7.5rem">${opt(PAISES,p)}</select><input id="nbW" inputmode="numeric" autocomplete="tel-national" placeholder="Ej.: 387 4123456" value="${esc(pre.wa||'')}" required></div></label>
- <label class="f"><span>Correo electrónico *</span><input id="nbE" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(pre.email||'')}" ${google?'readonly':''} required></label>
- <label class="f"><span>Rubro del negocio *</span><select id="nbR"><option value="">Elegí una opción</option>${opt(RUBROS,pre.rubro||'')}</select></label>
- <label style="display:flex;gap:.5rem;align-items:flex-start;margin:.5rem 0;font-size:.88rem"><input type="checkbox" id="nbT" ${pre.terms?'checked':''}> <span>Acepto los <a href="/legal" target="_blank" rel="noopener">términos</a> y la <a href="${LEGAL}" target="_blank" rel="noopener">política de privacidad</a>. *</span></label>
- <label style="display:flex;gap:.5rem;align-items:flex-start;margin:.2rem 0 .6rem;font-size:.88rem"><input type="checkbox" id="nbA" ${pre.partners?'checked':''}> <span>Acepto que Vincular Business comparta mi nombre, WhatsApp, correo y rubro con empresas aliadas para que me envíen ofertas (opcional; lo podés retirar cuando quieras desde esta misma pantalla).</span></label>
- <p class="sm" id="nbErr" style="color:var(--bad,#b42318);min-height:1.2em;margin:.2rem 0"></p>
- <button class="btn gold" style="width:100%" id="nbGo">${google?'Terminar y respaldar datos':'Crear cuenta y respaldar datos'}</button>
- ${google||!GOOGLE?'':'<button type="button" class="btn" style="width:100%;margin-top:.5rem" id="nbG"><b style="color:#4285F4">G</b>&nbsp; Continuar con Google</button>'}
- </form>
- <p class="sm" style="margin-top:.8rem">🔒 Usamos tus datos para guardar tu respaldo y para avisarte novedades y mejoras de Vincular Business. Sólo los compartimos con empresas aliadas si marcás esa opción. <a href="${LEGAL}" target="_blank" rel="noopener">Más info</a></p>
- <div class="row" style="justify-content:flex-end"><button class="btn sm" data-x>Cancelar</button></div>`,m=>{
-  m.querySelector('[data-x]').onclick=close;
-  const g=m.querySelector('#nbG');if(g)g.onclick=()=>{jset(LS_PEND,read(m,true));location.href=NB_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);};
-  m.querySelector('#nbF').onsubmit=async e=>{e.preventDefault();const d=read(m),err=check(d,google);const E=m.querySelector('#nbErr');if(err){E.textContent=err;return;}
-   const b=m.querySelector('#nbGo');b.disabled=true;b.textContent='Un momento…';jset(LS_PEND,d);
-   try{if(google){await alta(d);}else{await api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{m:'POST',auth:false,b:{email:d.email,create_user:true,data:{full_name:d.name}}});codigo(d);}}
-   catch(x){E.textContent=/rate|seconds/i.test(x.message)?'Esperá un minuto antes de pedir otro código.':'No se pudo continuar: '+x.message;b.disabled=false;b.textContent=google?'Terminar y respaldar datos':'Crear cuenta y respaldar datos';}};});}
-function read(m,soft){const v=id=>{const e=m.querySelector(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):'';};
- return{name:v('#nbN'),pais:v('#nbP'),wa:v('#nbW').replace(/\D/g,''),email:v('#nbE').toLowerCase(),rubro:v('#nbR'),terms:v('#nbT'),partners:v('#nbA')};}
 function check(d){if(d.name.length<3||!/\s/.test(d.name))return'Escribí tu nombre y apellido.';
  const full=d.pais.replace('+','')+d.wa;if(d.wa.length<6||full.length<8||full.length>15)return'Revisá el número de WhatsApp (sin 0 ni 15).';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))return'Revisá el correo electrónico.';
  if(!d.rubro)return'Elegí el rubro de tu negocio.';if(!d.terms)return'Para crear la cuenta tenés que aceptar los términos y la privacidad.';return'';}
-function codigo(d){fabrir(`<h2>📩 Revisá tu correo</h2><p>Te mandamos un correo a <b>${esc(d.email)}</b>. Abrilo <b>en este mismo dispositivo</b> y tocá el enlace para confirmar: vas a volver acá con el respaldo activado.</p>
+function codigo(d,env){fabrir(`<h2>📩 Revisá tu correo</h2><p>Te mandamos un correo a <b>${esc(d.email)}</b>. Abrilo <b>en este mismo dispositivo</b> y tocá el enlace para confirmar: vas a volver acá con el respaldo activado.</p>
  <p class="sm">¿No llegó? Mirá en «Spam» o «Promociones». Si el correo trae un código de 6 dígitos, también podés escribirlo acá:</p>
  <label class="f"><span>Código (opcional)</span><input id="nbC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="font-size:1.6rem;letter-spacing:.4em;text-align:center" autofocus></label>
  <p class="sm" id="nbErr" style="color:var(--bad,#b42318);min-height:1.2em"></p>
  <button class="btn gold" style="width:100%" id="nbOk">Confirmar</button>
  <div class="row" style="justify-content:space-between;margin-top:.6rem"><button class="btn sm" id="nbBack">← Corregir datos</button><button class="btn sm" id="nbRe">Reenviar código</button></div>`,m=>{
   const E=m.querySelector('#nbErr'),C=m.querySelector('#nbC');
-  m.querySelector('#nbBack').onclick=()=>form(d);
-  m.querySelector('#nbRe').onclick=async()=>{try{await api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{m:'POST',auth:false,b:{email:d.email,create_user:true}});toast('Código reenviado');}catch(x){E.textContent='Esperá un minuto antes de pedir otro código.';}};
+  m.querySelector('#nbBack').onclick=()=>reingreso();
+  m.querySelector('#nbRe').onclick=async()=>{try{await env(d.email);toast('Código reenviado');}catch(x){E.textContent='Esperá un minuto antes de pedir otro código.';}};
   const ok=async()=>{const t=C.value.replace(/\D/g,'');if(t.length<6){E.textContent='Son 6 dígitos.';return;}
-   try{keep(await api('/auth/v1/verify',{m:'POST',auth:false,b:{type:'email',email:d.email,token:t}}));await alta(d);}
+   try{keep(await api('/auth/v1/verify',{m:'POST',auth:false,b:{type:'email',email:d.email,token:t}}));await vuelve();}
    catch(x){E.textContent=/expired|invalid/i.test(x.message)?'El código no es válido o venció. Pedí otro.':'No se pudo confirmar: '+x.message;}};
   m.querySelector('#nbOk').onclick=ok;C.onkeydown=e=>{if(e.key==='Enter')ok();};});}
 async function alta(d){const u=sess.user||await me();
@@ -131,15 +108,19 @@ function estado(){const N=NBS();fabrir(`<h2>☁️ Respaldo en la nube</h2><p><b
   const al=m.querySelector('#nbAl');al.onchange=async()=>{const v=al.checked;al.disabled=true;try{if(!(await fresh()))throw new Error('volvé a entrar con tu correo');const b={consent_partners:v};if(v)b.consent_at=new Date().toISOString();await api('/rest/v1/free_users?id=eq.'+prof.id,{m:'PATCH',b,h:{Prefer:'return=minimal'}});prof.consent_partners=v;toast(v?'Permiso guardado.':'Listo: ya no compartimos tus datos.');}catch(x){al.checked=!v;toast('No se pudo cambiar: '+x.message);}al.disabled=false;};
   m.querySelector('[data-x]').onclick=close;m.querySelector('[data-now]').onclick=async()=>{await sync('manual');estado();};
   m.querySelector('[data-out]').onclick=()=>{sess=null;prof=null;jset(LS_SESS,null);NBS().on=false;save(false);close();repinta();toast('Sesión cerrada. Tus datos siguen en este dispositivo.');};});}
-function abrir(){if(sess&&prof)return estado();const p=jget(LS_PEND)||{},c=fcfg().contacto||{};form({name:p.name||c.nombre,pais:p.pais,wa:p.wa||String(c.tel||'').replace(/^549?/,''),email:p.email,rubro:p.rubro,terms:p.terms,partners:p.partners});}
+/* 2/1/2027: el respaldo pasó a los planes pagos. Quien ya lo tenía lo sigue usando y puede volver a entrar; no se crean cuentas nuevas. */
+function reingreso(){const p=jget(LS_PEND)||{};fabrir(`<h2>☁️ Entrar a mi respaldo</h2><p class="sm">Para quien ya tenía su cuenta. Escribí el correo que usaste y te mandamos un enlace.</p><label class="f"><span>Correo electrónico</span><input id="nbE" type="email" autocomplete="email" autofocus value="${esc(p.email||'')}"></label><p class="sm" id="nbErr" style="color:var(--bad,#b42318);min-height:1.2em"></p><div class="mf"><button class="btn ghost" data-x>Cancelar</button><button class="btn gold" id="nbGo">Enviar enlace</button></div>`,m=>{const E=m.querySelector('#nbErr'),b=m.querySelector('#nbGo'),env=e=>api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{m:'POST',auth:false,b:{email:e,create_user:false}});
+ b.onclick=async()=>{const e=m.querySelector('#nbE').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){E.textContent='Revisá el correo electrónico.';return;}b.disabled=true;try{await env(e);codigo({email:e},env);}catch(x){b.disabled=false;E.textContent=/rate|seconds/i.test(x.message)?'Esperá un minuto antes de pedir otro enlace.':/signups|not allowed|not found/i.test(x.message)?'Ese correo no tiene una cuenta de respaldo.':'No se pudo continuar: '+x.message;}};});}
+async function vuelve(){await me();await loadProf();if(!prof)throw new Error('Ese correo no tiene una cuenta de respaldo.');if(vacio()&&await ofrecerRestaurar())return;await sync('vuelve');estado();repinta();}
+function abrir(){if(sess&&prof)return estado();return reingreso();}
 window.vbNube=abrir;
 
 /* --- indicador, aviso y configuración --- */
 const repinta=()=>{try{if(user)rerender();}catch(e){}};
-function paint(){const t=document.getElementById('top');if(!t||!user)return;let e=document.getElementById('nbChip');if(!e){e=document.createElement('button');e.id='nbChip';e.type='button';e.className='btn sm';e.onclick=abrir;const s=t.querySelector('.sp');if(s)s.before(e);else t.appendChild(e);}
- const N=NBS(),x=sess&&prof?(busy?'Subiendo…':lastErr?'Sin conexión':'Respaldado '+hace(N.last)):'Respaldar gratis';if(e.dataset.x!==x){e.dataset.x=x;e.textContent='☁️ '+x;}}
+function paint(){const t=document.getElementById('top');if(!t||!user)return;let e=document.getElementById('nbChip');if(!(sess&&prof)&&!NBS().on){if(e)e.remove();return;}if(!e){e=document.createElement('button');e.id='nbChip';e.type='button';e.className='btn sm';e.onclick=abrir;const s=t.querySelector('.sp');if(s)s.before(e);else t.appendChild(e);}
+ const N=NBS(),x=sess&&prof?(busy?'Subiendo…':lastErr?'Sin conexión':'Respaldado '+hace(N.last)):'Volver a entrar al respaldo';if(e.dataset.x!==x){e.dataset.x=x;e.textContent='☁️ '+x;}}
 FREE.nubeOn=()=>!!(sess&&prof&&!lastErr);
-FREE.cfgNube=()=>`<div class="card" id="nbCfg"><h3>☁️ Respaldo gratis en la nube</h3><p class="sm mut">${sess&&prof?'Activo · último respaldo '+hace(NBS().last):'Tus ventas, productos y clientes guardados solos. Si se rompe o cambiás el equipo, los recuperás.'}</p><button class="btn ${sess&&prof?'':'gold'}" data-act="frNube">${sess&&prof?'Ver respaldo':'Activar el respaldo'}</button></div>`;
+FREE.cfgNube=()=>sess&&prof||NBS().on?`<div class="card" id="nbCfg"><h3>☁️ Respaldo en la nube</h3><p class="sm mut">${sess&&prof?'Activo · último respaldo '+hace(NBS().last):'Tenés que volver a entrar con tu correo para que siga guardando.'}</p><button class="btn" data-act="frNube">${sess&&prof?'Ver respaldo':'Entrar'}</button></div>`:FREE.nubeCand('<button class="btn ghost" data-act="frNube">Ya tenía una cuenta</button>');
 {const o=showPanel;showPanel=function(){const r=o.apply(this,arguments);paint();return r;};}
 FREE.alGuardar=()=>soon();
 setInterval(()=>soon(0),5*60*1000);window.addEventListener('online',()=>soon(2000));
@@ -148,8 +129,8 @@ setInterval(()=>soon(0),5*60*1000);window.addEventListener('online',()=>soon(200
 (async function(){for(let i=0;i<200&&!(FREE.ok);i++)await new Promise(r=>setTimeout(r,100));if(FREE.bloq)return;
  const back=fromHash();if(!back)sess=jget(LS_SESS);paint();if(!sess)return;
  try{if(!(await fresh()))return paint();if(back||!sess.user)await me();await loadProf();}catch(e){return paint();}
- if(!prof){const u=sess.user||{},m=u.user_metadata||{},p=jget(LS_PEND)||{};
+ if(!prof){const u=sess.user||{},p=jget(LS_PEND)||{};
   if(p.terms&&p.email&&u.email&&p.email===String(u.email).toLowerCase()&&!check(p)){try{await alta(p);return;}catch(e){}}
-  form({name:m.full_name||m.name||p.name,email:u.email,pais:p.pais,wa:p.wa,rubro:p.rubro,terms:p.terms,partners:p.partners},true);return;}
+  sess=null;jset(LS_SESS,null);paint();return;}
  paint();repinta();if(back&&vacio()&&await ofrecerRestaurar())return;if(back)listo();soon(3000);})();
 })();
