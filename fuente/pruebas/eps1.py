@@ -1,0 +1,40 @@
+# 2/1/2027 · Ficha del producto por peso. Uso: python3 pruebas/eps1.py <carpeta de la demo carniceria>
+import sys,threading,http.server,functools,json
+from playwright.sync_api import sync_playwright
+H=functools.partial(type('Q',(http.server.SimpleHTTPRequestHandler,),{'log_message':lambda *a:0}),directory=sys.argv[1]);sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=sv.serve_forever,daemon=True).start();U=f'http://localhost:{sv.server_port}/index.html'
+R=[];E=[]
+def ok(c,m,x=''):R.append(bool(c));print(('OK   ' if c else 'FALLA ')+m,'' if c else x)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-proxy-server'])
+    for w,h in((1366,860),(390,844)):
+        pg=b.new_context(viewport={'width':w,'height':h},service_workers='block').new_page();pg.set_default_timeout(6000);ev=pg.evaluate;pg.on('pageerror',lambda e:E.append(str(e)[:200]));pg.on('console',lambda m:m.type=='error' and 'peso' in m.text and E.append(m.text[:200]));pg.route('**/*',lambda r:r.continue_() if 'localhost' in r.request.url or r.request.url[:5] in('data:','blob:') else r.abort())
+        pg.goto(U+'#acceso');pg.wait_for_timeout(2500);ev("(document.querySelector('button[data-lgu]')||document.querySelector('[data-act=login]')).click()");pg.wait_for_timeout(3000)
+        cl="document.querySelectorAll('#vbr-ov,#modal-root .ov').forEach(x=>x.remove())";ev(cl+";go('inventario')");pg.wait_for_timeout(900);ev(cl)
+        antes=ev("JSON.stringify(S.products.map(p=>[p.id,p.price,p.plu,p.cost,p.pres]))")
+        ab=lambda i:(ev(cl+f";A.pedit({{dataset:{{id:'{i}'}}}})"),pg.wait_for_timeout(700))
+        ab('c-asado');ok(ev("[...document.querySelectorAll('.pr-tabs [role=tab]')].map(x=>x.textContent.trim().split(' ')[0]).includes('Etiqueta')"),f'{w}: pestaña Etiqueta');ok(pg.locator('#pr-p-d #pm-plu').is_visible() and pg.locator('#pr-p-d #pm-tara').is_visible() and pg.locator('#pr-p-d #pm-vd').is_visible(),'PLU, tara y días en Datos y precio');ok(pg.input_value('#pm-vd')=='4','días de ejemplo');pg.screenshot(path=f'/tmp/ep-{w}-d.png')
+        ok(ev("(()=>{const m=document.querySelector('.dlg.np .mb');return m.scrollWidth-m.clientWidth<=1})()"),'no se corre al costado')
+        ev("document.querySelector('[data-prt=w]').click()");pg.wait_for_timeout(200);t=pg.locator('#pr-p-w').inner_text();ok('Desde cuántos kilos' in t and 'Precio por kilo' in t and 'nidad' not in t,'mayorista en kilos',t);pg.screenshot(path=f'/tmp/ep-{w}-w.png')
+        ev("document.querySelector('[data-prt=e]').click()");pg.wait_for_timeout(400);t=pg.locator('#ep-pv').inner_text();ok('Asado de tira' in t and '1,250 kg' in t and '17.375' in t and 'Envasado' in t and 'Vence' in t,'vista previa completa',t);pg.screenshot(path=f'/tmp/ep-{w}-e.png')
+        ok(ev("vbEan.ean13Valid(document.querySelector('#ep-pv svg').getAttribute('aria-label').split(' ')[1])&&document.querySelector('#ep-pv svg').getAttribute('aria-label')")=='EAN-13 '+ev("vbEan.genScaleEAN13(vbEan?'20':'20','00101',5,1.25)"),'código con PLU y peso')
+        ok(float(ev("document.querySelector('#ep-pv .bc').dataset.mod"))>=.25,'el código se puede leer')
+        pg.fill('#ep-kg','6');pg.wait_for_timeout(150);a=pg.locator('#ep-pv').inner_text();ev("document.querySelector('#ep-may').click()");pg.wait_for_timeout(150);c=pg.locator('#ep-pv').inner_text();ok('83.400' in a and a!=c and '12.930' in c,'escala mayorista según el peso',a+c)
+        ev("document.querySelector('#ep-env').click()");pg.wait_for_timeout(100);ok('Envasado' not in pg.locator('#ep-pv').inner_text(),'sin envasado');pg.fill('#ep-d','Novillo <b>x</b>');pg.select_option('#ep-t','pesog');pg.wait_for_timeout(200);ok('Novillo <b>x</b>' in pg.locator('#ep-pv').inner_text(),'descripción en vivo, sin html');pg.screenshot(path=f'/tmp/ep-{w}-e2.png')
+        ev("document.querySelector('[data-prt=d]').click()");pg.fill('#pm-vd','');ev("document.querySelector('.dlg.np .mf [data-m=ok]').click()");pg.wait_for_timeout(300);ok(pg.locator('.dlg.np').count()==1 and 'vencimiento' in pg.locator('.dlg.np .merr').inner_text() and pg.locator('#pr-p-d').is_visible(),'pide los días si imprime vencimiento')
+        pg.fill('#pm-vd','6');pg.wait_for_timeout(100)
+        ev("(()=>{const i=document.querySelectorAll('[id^=wp-q-]')[0];i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.dlg.np .mf [data-m=ok]').click()})()");pg.wait_for_timeout(300);t=pg.locator('.dlg.np .merr').inner_text();ok('kilos' in t and 'unidades' not in t and pg.locator('#pr-p-w').is_visible(),'error en kilos y en su pestaña',t)
+        ev("(()=>{const i=document.querySelectorAll('[id^=wp-q-]')[0];i.value='5';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.dlg.np .mf [data-m=ok]').click()})()");pg.wait_for_timeout(900);ok(pg.locator('.dlg.np').count()==0,'guarda');e=ev("prod('c-asado').etq");ok(e=={'t':'pesog','d':'Novillo <b>x</b>','env':0,'vto':1,'may':1,'vd':6},'guarda la etiqueta',e)
+        ok(ev("JSON.stringify(S.products.map(p=>[p.id,p.price,p.plu,p.cost,p.pres]))")==antes,'no cambia precios, costos ni PLU')
+        # por unidad: nada cambia
+        ab('c-huevos');ok(pg.locator('#pr-t-e').count()==0 and pg.locator('#pr-p-d .bb-card').count()==0 and pg.locator('#pr-p-k .bb-card').count()==1,'por unidad queda como siempre');ok('Unidades que trae' in ev("document.querySelector('#pr-p-w').textContent"),'mayorista en unidades')
+        pg.select_option('#pm-u','kg');pg.wait_for_timeout(300);ok(pg.locator('#pr-t-e').count()==1 and pg.locator('#pr-p-d .bb-card').count()==1,'al elegir Kg. aparece');pg.select_option('#pm-u','u');pg.wait_for_timeout(300);ok(pg.locator('#pr-t-e').count()==0 and pg.locator('#pr-p-k .bb-card').count()==1 and 'Unidades que trae' in ev("document.querySelector('#pr-p-w').textContent"),'y al volver, se va');ev("document.querySelector('.dlg.np .mf [data-m=ok]').click()");pg.wait_for_timeout(700);ok(ev("prod('c-huevos').etq===undefined"),'un producto por unidad no suma datos')
+        # nuevo
+        ab('');pg.fill('#pm-n','Prueba %d'%w);pg.select_option('#pm-r','c-vac');pg.select_option('#pm-u','kg');pg.fill('#pm-f','10000');ev("document.querySelector('[data-prt=e]').click()");pg.wait_for_timeout(300);ok('PLU' in pg.locator('#ep-av').inner_text(),'avisa si falta el PLU');ev("document.querySelector('[data-prt=d]').click();[...document.querySelectorAll('.bb-plu button')][0].click()");pg.wait_for_timeout(200);ev("document.querySelector('.dlg.np .mf [data-m=ok]').click()");pg.wait_for_timeout(900);ok(ev("(()=>{const x=S.products.find(p=>p.name==='Prueba %d');return x&&x.plu&&x.etq&&x.etq.t==='peso'})()"%w),'producto nuevo por peso con su etiqueta')
+        # vender
+        ev(cl);ev("window.__h='';lbPrintDoc=h=>{window.__h=h}");ab('c-asado');ev("document.querySelector('[data-prt=e]').click()");pg.fill('#ep-kg','0,75');ev("document.querySelector('#ep-pr').click()");pg.wait_for_timeout(300);h2=ev("window.__h");ok('0,750 kg' in h2 and '10.425' in h2 and 'Vence' in h2 and '60mm 60mm' in h2,'imprime con peso, importe, vencimiento y medida justa',h2[-300:])
+        if ev("typeof frModal==='function'"):
+            ev(cl);ev("window.__h='';A.padd({dataset:{id:'c-asado'}})");pg.wait_for_timeout(500);ok('etiqueta' in pg.locator('#bb-tk').inner_text(),'Vender ofrece la etiqueta');pg.fill('#fr-n','750');ev("document.querySelector('#bb-tk').click()");pg.wait_for_timeout(300);ok('0,750 kg' in ev("window.__h"),'y la imprime desde Vender')
+        ev(cl);ok(ev("lbVars(prod('c-asado')).importe===''&&lbVars(prod('c-asado')).peso===''"),'fuera de la balanza no inventa pesos')
+        ok(ev("(()=>{const t=lbFromPreset(LB_PRESETS.find(x=>x.k==='peso'));return lbHTML(t,prod('c-asado'),true).includes('1,250 kg')&&!lbHTML(t,prod('c-asado')).includes('1,250')})()"),'el diseñador muestra un ejemplo y la impresión común no')
+        ev("go('inventario')");pg.wait_for_timeout(600);ok('Por kilo' in pg.locator('#view').inner_text(),'inventario en kilos')
+    print('errores',E[:5]);print(sum(R),'/',len(R))

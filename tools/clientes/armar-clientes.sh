@@ -2,7 +2,7 @@
 # V27.84 · Arma los sistemas de los CLIENTES distribuidores de Vincular Business desde la fuente única (molde Distribuidora:
 # preventa, pedidos, reparto, cuentas corrientes, listas de precios y filtro de clientes por provincia/localidad)
 # + capa fuente/modulos/capas/distcli (catálogo, clientes del NOA, usuarios y «Empezar con mis datos").
-#   membranassalta → Membranas Salta (membranas e impermeabilización, Salta)      https://raveholding.github.io/membranassalta/
+#   membranassalta → Membranas Salta (membranas e impermeabilización, Salta)      https://vincularbusiness.github.io/membranas-salta/ (con su nube)
 #   repuestost     → Repuestos T (repuestos de motos, Tucumán)                     https://raveholding.github.io/repuestost/
 # Sin nube todavía (modo local, como las demos), sin Centro Inteligente, sin notificaciones push, plan Pro, estética de Almacén RAVE.
 # Uso: sh tools/clientes/armar-clientes.sh <salida> [membranassalta|repuestost] [carpeta de repos]
@@ -15,11 +15,11 @@ H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/cli}"; SOLO="$2"; R="$3"; M="
 export PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1 LST=1 EXT=cheques,sorteos,dolar,remito-cai,zebra
 export LPR=1 RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 MODS=pos_hold,price_hist,price_bulk,labels,count,hr_vales,orders,presale,gps,depots,stockpile,wa_orders,b2b,pipeline
+# Membranas Salta tiene su nube desde el 2/1/2027 (clave pública): se arma siempre con ella. ENTREGA=1 la arma sin nube.
+if [ "$SOLO" = membranassalta ] && [ -z "$NUBE_URL" ] && [ "$ENTREGA" != 1 ]; then NUBE_URL=https://dszogvbwvnjkebziqjov.supabase.co; NUBE_KEY=sb_publishable_9sg4ArAnClQEmO2JTK414g_o0-7UJUa; fi
 # Con nube: NUBE_URL y NUBE_KEY (clave PUBLICABLE del proyecto) y elegir UN cliente. Nace sin ejemplos y con ingreso por correo y clave.
 if [ -n "$NUBE_URL" ]; then [ -n "$SOLO" ] || { echo "Con nube hay que elegir un cliente"; exit 1; }; export DEMO_NUBE=1 SUPABASE_URL="$NUBE_URL" SUPABASE_KEY="$NUBE_KEY" MUESTRA=0 EJ=0; fi
 # Entregado sin nube (31/12/2026): ENTREGA=1 y elegir UN cliente. Nace vacío, el dueño crea su cuenta y una versión nueva nunca borra lo cargado.
-# Membranas Salta ya está entregado: se arma SIEMPRE así mientras no tenga la nube.
-if [ -z "$NUBE_URL" ] && [ "$SOLO" = membranassalta ] && [ "$ENTREGA" != 0 ]; then ENTREGA=1; fi
 # Los módulos siguen el plan cargado en el portal (id del cliente ahí)
 [ "$SOLO" = membranassalta ] && export DEMO_PLAN_ID=c-membranassalta WEBCLI=https://vincularbusiness.github.io/membranas-salta/
 # «Ingresar con Google» en los sistemas entregados sin nube (credencial pública de Vincular Business). GOOGLE=0 lo apaga.

@@ -14,4 +14,5 @@ var b=Object.assign({},L),g=function(k,f){Object.defineProperty(L,k,{enumerable:
 g('razon',function(t){return t.legal||t.name;});g('cuit',function(t){return t.cuit;});g('iva',function(t){return t.iva;});g('dom',function(t){return t.address;});g('wa',function(t){return t.wa;});C.legal=L;})();
 """+s[j:]
 for x in ('cajaHoy===false','if(T.admin)'): assert x in s,'cambió vb_comercio.js: '+x
+s=s.replace('Abriendo la demo…','Abriendo el sistema…')
 open(p,'w',encoding='utf8').write(s);print('nube post ok')

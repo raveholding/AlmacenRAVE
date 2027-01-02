@@ -9,7 +9,7 @@ export RN=1 LT=1 ED=1 IV=1 QA=1 POS3=1 CI=0 R2AVE=0 VB2=1
 H="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:-/tmp/vbd}"; cd "$H/../../fuente"
 # V29.40 · lo aprobado en Almacén RAVE pasa a las demos (29/12/2026). A todas: permisos por rol, producto en pestañas, motivo de tickets sin
 # cobrar, calendario e informes, completar con ARCA, descuento por renglón y nota de crédito parcial. Lo demás, según el rubro.
-export LPR=1 PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1
+export EPS=1 LPR=1 PRM=1 PRD=1 MTV=1 CAL=1 CUI=1 BON=1 NCP=1
 case "$2" in
  carniceria) export LST=1 PRO=1 EXT=cheques,sorteos,zebra;;
  ropa|bazar) export LST=1 EXT=cheques,sorteos,dolar,zebra;;

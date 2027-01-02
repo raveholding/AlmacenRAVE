@@ -225,5 +225,6 @@ html.vbfx .fx-foot .vbleg b{color:#fff}
 html.vbfx #inst-bar{display:none!important}
 @media (max-width:640px){.fx-best{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.fx-best b{font-size:13px!important;min-height:34px!important}.fx-pr{flex-direction:column;align-items:stretch!important}.fx-pr span{font-size:15px!important}.fx-im{font-size:42px!important}html.vbfx .sheet{padding:0 14px!important}html.vbfx .section{grid-template-columns:1fr}html.vbfx .section .row,html.vbfx .section .featured{grid-template-columns:56px minmax(0,1fr)}html.vbfx .row-thumb,html.vbfx .featured .feat-img,html.vbfx .section .card>img{width:56px!important;height:56px!important}}
 `;
+window.VB_FRENTE=1; /* 2/1/2027: con nube, la cabecera V4 de la carta se encimaba con esta portada */
 const o=buildPubDoc;buildPubDoc=function(){const h=o.apply(this,arguments);const inj='<style id="vbfx-css">'+CSS+CSS2+'</style><script>('+FRONT.toString()+')();<\/script>';return h.includes('</body>')?h.replace(/<\/body>(?![\s\S]*<\/body>)/,inj+'</body>'):h+inj;};
 })();

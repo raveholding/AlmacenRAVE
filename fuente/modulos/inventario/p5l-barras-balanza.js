@@ -127,7 +127,7 @@ let frP=null;
 if(typeof frModal==='function'){const _fm=frModal;frModal=function(p){frP=p;const w=_fm.apply(this,arguments);try{frExtra(w,p);}catch(e){}return w;};}
 if(typeof scaleRead==='function'){const _sr=scaleRead;scaleRead=async function(){let kg=await _sr.apply(this,arguments);if(kg!=null&&frP&&+frP.tare>0&&document.querySelector('#fr-n')){const t=+frP.tare/1000;kg=Math.max(0,Math.round((kg-t)*1000)/1000);try{toast('Tara descontada: '+(+frP.tare)+' Gr.');}catch(e){}}return kg;};}
 function frExtra(w,p){if(!w||!p||p.unit!=='kg'||!balOn())return;const r=w.querySelector('#fr-r');if(!r||w.querySelector('#bb-tk'))return;style();
- const b=document.createElement('button');b.type='button';b.className='btn';b.id='bb-tk';b.style.cssText='margin-top:.6rem;width:100%;min-height:46px';b.textContent='🖨️ Imprimir ticket con código';
+ const b=document.createElement('button');b.type='button';b.className='btn';b.id='bb-tk';b.style.cssText='margin-top:.6rem;width:100%;min-height:46px';b.textContent=p.etq&&window.ETQP?'🖨️ Imprimir etiqueta':'🖨️ Imprimir ticket con código';
  if(!p.plu){b.disabled=true;b.title='Cargale un PLU al producto para poder imprimir el ticket con código';}
  if(+p.tare>0){const t=document.createElement('p');t.className='sm mut';t.style.margin='.4rem 0 0';t.textContent='Tara configurada: '+(+p.tare)+' Gr. (se descuenta al leer la balanza).';r.insertAdjacentElement('beforebegin',t);}
  r.insertAdjacentElement('afterend',b);
@@ -135,6 +135,7 @@ function frExtra(w,p){if(!w||!p||p.unit!=='kg'||!balOn())return;const r=w.queryS
   if(M&&M.value.trim()&&m>0)kg=Math.round(m*100/p.price*1000)/1000;else{const n=parseNum(N&&N.value||'');kg=n>0?Math.round(n*(+U.value)/1000*1000)/1000:0;}
   if(!(kg>0))return toast('Indicá el peso primero.',1);const F=scaleFmt();const code=genScaleEAN13(F.prefix,p.plu,F.pluLen,kg);if(!code)return toast('El peso no entra en la etiqueta (formato '+F.prefix+').',1);
   const imp=Math.round(kg*p.price);if(typeof audit==='function')audit('TICKET_BALANZA',p.name+' '+kg+' Kg. · '+code);
+  if(p.etq&&window.ETQP&&ETQP.imprime(p,kg))return;/* 2/1/2027: con la etiqueta elegida en la ficha */
   printHtml('Ticket '+p.name,`<h1>${E((S.tenant&&S.tenant.name)||'')}</h1><p class="big">${E(p.name)}</p><p>${numAR(kg,3)} Kg. × ${money(p.price)} / Kg.</p><p class="big">${money(imp)}</p>${ean13Svg(code,46)}<p>${new Date().toLocaleString('es-AR')}</p><p>Presentá este ticket en la caja</p>`);});}
 if(typeof frAdd==='function'){const _fa=frAdd;frAdd=function(){const r=_fa.apply(this,arguments);try{if(r!==false&&typeof pos!=='undefined'&&(String(pos.q||'').trim()||pos.rub)){pos.q='';pos.rub='';const s=document.getElementById('psearch');if(s)s.value='';
   document.querySelectorAll('[data-act="prub"]').forEach(x=>x.classList.toggle('on',x.dataset.id===''));if(typeof posGrid==='function')posGrid();}}catch(e){}return r;};}
