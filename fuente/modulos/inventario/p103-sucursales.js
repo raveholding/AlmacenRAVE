@@ -61,10 +61,12 @@ let estrenar=()=>{};
 if(nube()&&typeof VB30_COLS!=='undefined'&&typeof applyRec==='function'&&VB30_COLS.some(x=>x.c==='dstk')){
  VB30_COLS.find(x=>x.c==='dstk').key='dstkD';
  const D=()=>S.dstkD||(S.dstkD=[]),B=()=>S.dpB||(S.dpB={}),z=n=>Math.round((+n||0)*1000)/1000,pd=r=>r.pid||r.id;
- const suma=pid=>{const q={};let min={};D().forEach(r=>{if(pd(r)!==pid)return;if(r.min&&!r.q){min=r.min;return;}for(const k in r.q)q[k]=z((q[k]||0)+r.q[k]);});return{q,min};};
+ /* índice por artículo: se completa con lo que se agrega y se rehace si algo se quitó; sin esto, bajar todo recorría la lista entera por cada renglón */
+ let iA=null,iN=0,iU=null,iM=null;const de=pid=>{const L=D();if(iA!==L||L.length<iN||(iN&&L[iN-1]!==iU)){iA=L;iN=0;iM=new Map();}for(;iN<L.length;iN++){const k=pd(L[iN]),g=iM.get(k);g?g.push(L[iN]):iM.set(k,[L[iN]]);}iU=iN?L[iN-1]:null;return iM.get(pid)||[];};
+ const suma=pid=>{const q={};let min={};de(pid).forEach(r=>{if(r.min&&!r.q){min=r.min;return;}for(const k in r.q)q[k]=z((q[k]||0)+r.q[k]);});return{q,min};};
  const todo=()=>{const M=new Map();D().forEach(r=>{let x=M.get(pd(r));if(!x)M.set(pd(r),x={q:{},min:{}});if(r.min&&!r.q){x.min=r.min;return;}for(const k in r.q)x.q[k]=z((x.q[k]||0)+r.q[k]);});return M;};
  const ver=(pid,x)=>{const r=dpRec(pid);r.q=Object.assign({},x.q);r.min=Object.assign({},x.min);};
- const mio=(pid,k,d)=>{const id=cl.dev+'~'+pid;let r=D().find(x=>x.id===id);if(!r)D().push(r={id,pid,q:{}});r.q[k]=z((r.q[k]||0)+d);};
+ const mio=(pid,k,d)=>{const id=cl.dev+'~'+pid;let r=de(pid).find(x=>x.id===id);if(!r)D().push(r={id,pid,q:{}});r.q[k]=z((r.q[k]||0)+d);};
  const tot=x=>z(Object.values(x.q).reduce((a,b)=>a+(+b||0),0));
  estrenar=()=>{const M=todo();S.dpB={};for(const p of S.products)B()[p.id]=M.has(p.id)?tot(M.get(p.id)):0;S.cfg.dpV=S.dpV=(+S.cfg.dpV||0)+1;};
  /* pasa a «mis movimientos» lo que cambió en este equipo: traslados y conteos (S.dstk) y ventas, compras o ajustes (stock del artículo) */

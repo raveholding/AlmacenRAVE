@@ -21,7 +21,7 @@
 <meta property="og:locale" content="es_AR">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LiquorStore", "name": "Almacén y Licorería RAVE", "url": "https://raveholding.github.io/AlmacenRAVE/", "telephone": "+54 9 387 457 4892", "address": {"@type": "PostalAddress", "streetAddress": "Urquiza 1052", "addressLocality": "Salta", "addressRegion": "Salta", "addressCountry": "AR"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23242220'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23c9963e' font-family='Georgia,serif' font-weight='700'%3ER%3C/text%3E%3C/svg%3E">
-<script>window.RAVE_BUILD={"ver": "2027-01-02 15:26 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
+<script>window.RAVE_BUILD={"ver": "2027-01-02 15:43 UTC", "variant": "cliente", "db": "rave-almacenrave-v1", "publicUrl": "https://raveholding.github.io/AlmacenRAVE/", "capas": []};window.RAVE_CLOUD={"url": "https://rdvwrrroerxikfqvpgnh.supabase.co", "key": "sb_publishable_iueMw1V95YKMJb91FHL4CA_L94wugEs", "slug": "almacen-rave"};</script>
 <style>
 :root{--ink:#242220;--gold:#c9963e;--gold2:#a87a28;--bg:#f6f3ee;--card:#fff;--line:#e6e0d6;--mut:#6d675f;--red:#c0392b;--redbg:#fdecea;--ok:#1e7a46;--okbg:#e6f4ec;--warnbg:#fff4dc;--r:16px}
 *{box-sizing:border-box}
@@ -10603,7 +10603,7 @@ async function pushAll(){queueStock();const all=collectAll();const seen=new Set(
    const col=BYC[x.it.c];body.push({c:x.it.c,id:x.it.id,d:x.it.raw?x.it.w:await sealPii(col,x.it.id,x.it.w)});}
   const r=await rpc('sincronizar',{p_comercio:cl.comercio.id,p_dispositivo:cl.dev,p_cambios:body});
   const bad=new Map((r.rechazos||[]).map(z=>[z.c+'|'+z.id,z.motivo]));
-  for(const x of part){const key=x.key;if(x.del){delete cl.fp[key];}else cl.fp[key]=x.h;if(bad.has(key))noteReject(key,bad.get(key));}
+  for(const x of part){const key=x.key;if(x.del){delete cl.fp[key];}else cl.fp[key]=x.h;if(bad.has(key)){noteReject(key,bad.get(key));if(cl.otro&&x.it&&BYC[x.it.c])cl.revisar.push([x.it.c,String(x.it.id)]);}}
   sent+=part.length;await cloudMetaSave();}
  /* movimientos de stock: recién cuando el producto ya está en el servidor */
  for(;;){const ready=cl.outStock.filter(m=>cl.fp['prod|'+m.pid]!==undefined).slice(0,200);if(!ready.length)break;
@@ -10614,9 +10614,11 @@ async function pushAll(){queueStock();const all=collectAll();const seen=new Set(
 function noteReject(key,m){cl.rejects.push({key,m,ts:now()});if(cl.rejects.length>60)cl.rejects.shift();}
 /* ---------- bajar cambios ---------- */
 const arrOf=col=>{if(!Array.isArray(S[col.key]))S[col.key]=[];return S[col.key];};
+/* al bajar muchos registros juntos se busca cada uno por índice; se arma de nuevo en cada página */
+let ixPag=null;const ixDe=(k,L,f)=>ixPag[k]||(ixPag[k]=new Map(L.map(x=>[f(x),x])));
 async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
  if(c==='smov'||c==='cnotas'&&false)return;
- if(c==='audit'){const d=r.datos;if(d&&d.dev!==cl.dev){S.auditX=S.auditX||[];if(!S.auditX.some(a=>a.id===d.id))S.auditX.push(d);}return;}
+ if(c==='audit'){const d=r.datos;if(d&&d.dev!==cl.dev){S.auditX=S.auditX||[];if(ixPag){const m=ixDe('audit',S.auditX,a=>a&&a.id);if(!m.has(d.id)){m.set(d.id,d);S.auditX.push(d);}}else if(!S.auditX.some(a=>a.id===d.id))S.auditX.push(d);}return;}
  if(c==='sellos'){if(!S.loyalty.ledger.some(e=>e.id===id))S.loyalty.ledger.push(r.datos);return;}
  if(c==='otp'){S.loyalty.usedOtp[id]=r.datos.ts;return;}
  if(c==='cusos'){const cp=S.coupons.find(x=>x.id===r.datos.cp);if(cp){cp.uses=cp.uses||[];if(!cp.uses.some(u=>u.sale===r.datos.sale))cp.uses.push({ts:r.datos.ts,sale:r.datos.sale,cust:r.datos.cust||''});}return;}
@@ -10629,12 +10631,12 @@ async function applyRec(r){const c=r.coleccion,id=r.id,key=c+'|'+id;
   else if(id==='loyalty'){S.loyalty.goal=d.goal;S.loyalty.reward=d.reward;}
   cl.fp[key]=h;return;}
  const col=BYC[c];if(!col)return;const arr=arrOf(col);
- const idx=arr.findIndex(x=>x&&String(col.synth?col.synth(x):x.id)===id);
- if(r.borrado){if(idx>=0)arr.splice(idx,1);delete cl.fp[key];return;}
+ const idDe=x=>x&&String(col.synth?col.synth(x):x.id),ix=ixPag&&ixDe(c,arr,idDe);let loc=ix?ix.get(id):arr.find(x=>idDe(x)===id);
+ if(r.borrado){const i=loc?arr.indexOf(loc):-1;if(i>=0)arr.splice(i,1);if(ix)ix.delete(id);delete cl.fp[key];return;}
  let d=await openPii(col,id,r.datos);const srvStock=c==='prod'?+(d.stock||0):0;if(c==='prod')delete d.stock;
  const h=cyrb(canon(d));
- if(idx<0){const n=Object.assign({},d);if(col.strip&&col.strip.includes('uses'))n.uses=[];if(col.strip&&col.strip.includes('notes'))n.notes=[];if(c==='prod')n.stock=r3(srvStock+outSum(id));arr.push(n);cl.fp[key]=h;if(c==='prod')cl.base[id]=r3(srvStock+outSum(id));return;}
- const loc=arr[idx];const lh=cyrb(canon(stripOf(col,loc)));
+ if(!loc){const n=Object.assign({},d);if(col.strip&&col.strip.includes('uses'))n.uses=[];if(col.strip&&col.strip.includes('notes'))n.notes=[];if(c==='prod')n.stock=r3(srvStock+outSum(id));arr.push(n);if(ix)ix.set(id,n);cl.fp[key]=h;if(c==='prod')cl.base[id]=r3(srvStock+outSum(id));return;}
+ const lh=cyrb(canon(stripOf(col,loc)));
  /* V29.6: si la foto de este equipo nunca llegó a la nube (corte o rechazo), no se pierde al bajar: se conserva y se vuelve a subir */
  if(c==='prod'&&fotoHay(loc)&&!loc.imgOff&&!fotoHay(d)&&!d.imgOff&&!(+d.imgTs>+(loc.imgTs||0))){d.img=loc.img;d.imgTs=+loc.imgTs||Date.now();}
  if(c==='prod')fotoMerge(loc,d); /* V27.75: la foto del servidor no se pierde aunque este equipo tenga cambios sin subir */
@@ -10650,10 +10652,15 @@ const fotoHay=x=>!!(x&&x.img&&String(x.img).length>20);
 function fotoMerge(loc,d){const ts=x=>+(x&&x.imgTs||0),has=x=>!!(x&&x.img&&String(x.img).length>20);
  if(ts(d)>ts(loc)||(has(d)&&!has(loc)&&!loc.imgOff&&!ts(loc))){loc.img=d.img;if(d.imgOff!==undefined)loc.imgOff=d.imgOff;else delete loc.imgOff;if(d.imgTs)loc.imgTs=d.imgTs;}}
 function fixUses(){for(const cp of S.coupons){if(!cp.uses)continue;cp.uses=cp.uses.filter(u=>{const s=S.sales.find(x=>x.id===u.sale);return!s||s.status==='ok'||s.status==='pendiente';});}}
-async function pullAll(){let from=cl.cursor?new Date(Date.parse(cl.cursor)-30000).toISOString():null,max=cl.cursor,total=0,first=true;
- for(let page=0;page<200;page++){const rows=await rpc('bajar',{p_comercio:cl.comercio.id,p_desde:from,p_limite:500});
+/* la persona anterior dejó un cambio sin subir y la que entró no tiene permiso para subirlo: en este equipo vuelve a quedar lo que dice la nube */
+async function traeDeNuevo(L){const G={};for(const[c,id]of L)if(/^[\w:.~-]+$/.test(id))(G[c]=G[c]||[]).push(id);
+ for(const c of Object.keys(G))for(let i=0;i<G[c].length;i+=40){const rows=await sel('registros?select=coleccion,id,datos,borrado&comercio_id=eq.'+cl.comercio.id+'&coleccion=eq.'+c+'&id=in.('+G[c].slice(i,i+40).map(x=>'%22'+encodeURIComponent(x)+'%22').join(',')+')');
+  for(const r of(Array.isArray(rows)?rows:[])){try{await applyRec(r);cl.sucio=true;}catch(e){console.warn('traeDeNuevo',c,r.id,e);}}}}
+async function pullAll(){let from=cl.cursor?new Date(Date.parse(cl.cursor)-30000).toISOString():null,max=cl.cursor,total=0;
+ const pide=f=>{const p=rpc('bajar',{p_comercio:cl.comercio.id,p_desde:f,p_limite:1000});p.catch(()=>{});return p;};let sig=pide(from);
+ try{for(let page=0;page<400;page++){const rows=await sig;const sigue=rows.length>=500;if(sigue)sig=pide(rows[rows.length-1].actualizado);ixPag=rows.length>60?{}:null;
   for(const r of rows){try{await applyRec(r);}catch(e){console.warn('applyRec',r.coleccion,r.id,e);}if(!max||r.actualizado>max)max=r.actualizado;}
-  total+=rows.length;if(rows.length<500)break;from=rows[rows.length-1].actualizado;first=false;}
+  total+=rows.length;if(!sigue)break;if(!(page%8))lgPaso('Trayendo tus datos… '+numAR(total,0));}}finally{ixPag=null;}
  if(total){fixUses();cl.sucio=true;}if(total||max!==cl.cursor){cl.cursor=max;await cloudMetaSave();}return total;}
 /* ---------- estado local cifrado ---------- */
 async function cloudLoadState(){const st=await kvGet('state');if(st&&st.enc&&st.cid===cl.comercio.id){try{const o=await openJ(st,cl.dek,'state|'+cl.comercio.id);if(o&&o.v===3)return mergeDefaults(o);}catch(e){}}return null;}
@@ -10805,8 +10812,10 @@ async function cloudSignInFlow(email,pass,opts){
  }
  cl.dekRaw=raw;cl.dek=await dekKey(raw);
  if(opts.remember&&!offline)await googleRemember(cl.uid,raw);
- const m2=cl.meta&&cl.meta.comercio&&cl.meta.comercio.id===cl.comercio.id&&cl.meta.uid===cl.uid?cl.meta:null;
- cl.fp=m2?(m2.fp||{}):{};cl.base=m2?(m2.base||{}):{};cl.outStock=m2?(m2.outStock||[]):[];cl.cursor=m2?(m2.cursor||null):null;cl.rejects=m2?(m2.rejects||[]):[];cl.pubHash=m2?(m2.pubHash||''):'';
+ /* lo que este equipo ya tiene bajado y lo que le falta subir es del comercio, no de la persona: si entra otro usuario se sigue desde ahí.
+    Antes se descartaba: volvía a bajar todo (casi un minuto) y se perdía el descuento de stock que no había llegado a subir. */
+ const m2=cl.meta&&cl.meta.comercio&&cl.meta.comercio.id===cl.comercio.id?cl.meta:null;cl.otro=!!(m2&&m2.uid!==cl.uid&&!offline);cl.revisar=[];
+ cl.fp=m2?(m2.fp||{}):{};cl.base=m2?(m2.base||{}):{};cl.outStock=m2?(m2.outStock||[]):[];cl.cursor=m2?(m2.cursor||null):null;cl.rejects=m2&&m2.uid===cl.uid?(m2.rejects||[]):[];cl.pubHash=m2?(m2.pubHash||''):'';
  lgPaso('Abriendo tus datos…');let st=await cloudLoadState();
  if(!st){S=created?DEF():blankState();S.users=[];cl.fp={};cl.base={};cl.outStock=[];cl.cursor=null;if(created){S.tenant.legal=cl.comercio.nombre;S.tenant.name=cl.comercio.nombre.slice(0,24);S.customers=[];}}
  else{S=st;S.users=[];}
@@ -10840,9 +10849,10 @@ async function colsNube(){let v;try{v=+(await rpc('vb_version',{}))||0;}catch(e)
 async function cloudSync(force,corto){if(!cl.ready||cl.busy||!CLOUD.on)return; /* corto: al entrar, sólo subir y bajar; el resto sigue con la pantalla ya abierta */cl.busy=true;cloudBadge();
  try{
   if(!cl.cursor){await colsNube();await pullAll();}
-  await pushAll();await pullAll();
+  await pushAll();if(cl.otro){if(cl.revisar.length)await traeDeNuevo(cl.revisar.splice(0,400));cl.otro=false;}await pullAll();
   cl.lastOk=Date.now();cl.lastErr='';cl.online=true;
   if(corto)return;
+  if(!cl.clubPriv){try{await leeLlaveClub();}catch(e){}}
   if(cl.rol==='admin')autoPublish();
   if(Date.now()-(cl.lastAltas||0)>20000){cl.lastAltas=Date.now();try{await importAltas();}catch(e){}}
   if(typeof crmImport==='function'){try{await crmImport();}catch(e){}}
@@ -10870,7 +10880,12 @@ A.cloudForgot=async()=>{const email=(val('cl-em')||'').trim().toLowerCase();if(!
 A.cloudNewPass=async()=>{const p=val('cl-pw');if(p.length<10)return lerr('La contraseña necesita al menos 10 caracteres.');
  try{cl.ses={access:cl.recoveryToken,refresh:'',exp:Date.now()+3000000};await hreq('/auth/v1/user',{method:'PUT',body:{password:p}});cl.ses=null;cl.recoveryToken=null;loginMode='ingresar';cloudLogin('Contraseña cambiada. Ingresá con la nueva.');}catch(e){lerr(errTxt(e));}};
 /* ---------- llave pública del Club (alta anónima desde el menú, cifrada de punta a punta) ---------- */
+/* la llave del Club sólo bajaba en la primera descarga completa: en los ingresos siguientes se creaba otra y las altas hechas con la anterior no se
+   podían abrir. Ahora se lee de la nube antes; se crea sólo si la nube contesta que no hay ninguna. */
+async function leeLlaveClub(){if(cl.clubPriv)return true;const k=await sel('registros?select=coleccion,id,datos,borrado&comercio_id=eq.'+cl.comercio.id+'&coleccion=eq.cfg&id=eq.clubkey');if(!Array.isArray(k))return false;
+ if(!k.length)return'no hay';await applyRec(k[0]);return !!cl.clubPriv;}
 async function ensureClubKey(){if(cl.clubPriv||!cl.dek||cl.rol!=='admin'||!cl.online||!cl.lastOk)return; // sin haber leído la nube no se crea otra llave (dejaría sin abrir las altas ya hechas)
+ try{if(await leeLlaveClub()!=='no hay')return;}catch(e){return;}
  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
  const pub=await crypto.subtle.exportKey('jwk',kp.publicKey),priv=await crypto.subtle.exportKey('jwk',kp.privateKey);
  cl.clubPriv={pub,priv:await sealJ(priv,cl.dek,'clubkey|'+cl.comercio.id),jwk:priv,new:true};try{await cloudSync(true);}catch(e){}}
@@ -24298,10 +24313,12 @@ let estrenar=()=>{};
 if(nube()&&typeof VB30_COLS!=='undefined'&&typeof applyRec==='function'&&VB30_COLS.some(x=>x.c==='dstk')){
  VB30_COLS.find(x=>x.c==='dstk').key='dstkD';
  const D=()=>S.dstkD||(S.dstkD=[]),B=()=>S.dpB||(S.dpB={}),z=n=>Math.round((+n||0)*1000)/1000,pd=r=>r.pid||r.id;
- const suma=pid=>{const q={};let min={};D().forEach(r=>{if(pd(r)!==pid)return;if(r.min&&!r.q){min=r.min;return;}for(const k in r.q)q[k]=z((q[k]||0)+r.q[k]);});return{q,min};};
+ /* índice por artículo: se completa con lo que se agrega y se rehace si algo se quitó; sin esto, bajar todo recorría la lista entera por cada renglón */
+ let iA=null,iN=0,iU=null,iM=null;const de=pid=>{const L=D();if(iA!==L||L.length<iN||(iN&&L[iN-1]!==iU)){iA=L;iN=0;iM=new Map();}for(;iN<L.length;iN++){const k=pd(L[iN]),g=iM.get(k);g?g.push(L[iN]):iM.set(k,[L[iN]]);}iU=iN?L[iN-1]:null;return iM.get(pid)||[];};
+ const suma=pid=>{const q={};let min={};de(pid).forEach(r=>{if(r.min&&!r.q){min=r.min;return;}for(const k in r.q)q[k]=z((q[k]||0)+r.q[k]);});return{q,min};};
  const todo=()=>{const M=new Map();D().forEach(r=>{let x=M.get(pd(r));if(!x)M.set(pd(r),x={q:{},min:{}});if(r.min&&!r.q){x.min=r.min;return;}for(const k in r.q)x.q[k]=z((x.q[k]||0)+r.q[k]);});return M;};
  const ver=(pid,x)=>{const r=dpRec(pid);r.q=Object.assign({},x.q);r.min=Object.assign({},x.min);};
- const mio=(pid,k,d)=>{const id=cl.dev+'~'+pid;let r=D().find(x=>x.id===id);if(!r)D().push(r={id,pid,q:{}});r.q[k]=z((r.q[k]||0)+d);};
+ const mio=(pid,k,d)=>{const id=cl.dev+'~'+pid;let r=de(pid).find(x=>x.id===id);if(!r)D().push(r={id,pid,q:{}});r.q[k]=z((r.q[k]||0)+d);};
  const tot=x=>z(Object.values(x.q).reduce((a,b)=>a+(+b||0),0));
  estrenar=()=>{const M=todo();S.dpB={};for(const p of S.products)B()[p.id]=M.has(p.id)?tot(M.get(p.id)):0;S.cfg.dpV=S.dpV=(+S.cfg.dpV||0)+1;};
  /* pasa a «mis movimientos» lo que cambió en este equipo: traslados y conteos (S.dstk) y ventas, compras o ajustes (stock del artículo) */
