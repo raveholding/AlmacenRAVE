@@ -68,8 +68,9 @@ async function accessToken(){const s=cl.ses;if(!s)return'';
 function setSes(j){cl.ses={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000};if(j.user){cl.uid=j.user.id;cl.email=(j.user.email||cl.email||'').toLowerCase();}}
 const authCall=(p,b)=>hreq('/auth/v1/'+p,{method:'POST',auth:false,body:b});
 async function signIn(email,pass){const j=await authCall('token?grant_type=password',{email,password:pass});setSes(j);return j;}
-async function signUp(email,pass){const j=await authCall('signup',{email,password:pass});
+async function signUp(email,pass){const j=await authCall('signup?redirect_to='+encodeURIComponent(googleRedirectUrl()),{email,password:pass});
  if(j&&j.access_token){setSes(j);return{ok:true};}
+ const u=(j&&j.user)||j;if(u&&Array.isArray(u.identities)&&!u.identities.length)throw new ApiErr('User already registered',422,j); // con confirmación por correo, así contesta la nube si ya existía
  return{ok:false,confirm:true};}
 /* ---------- qué colección del servidor corresponde a qué parte del estado ---------- */
 const COLS=[
@@ -277,6 +278,7 @@ async function cloudBoot(){
  CLOUD_HOOK=cloudHook;
  loadPubSnap().then(()=>{if(location.hash===''||location.hash==='#menu')pubReload();});
  const m=/access_token=([^&]+).*type=recovery/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname+location.search+'#acceso');cl.recoveryToken=decodeURIComponent(m[1]);}
+ else{const c=/access_token=([^&]+).*type=(signup|email)\b/.exec(location.hash);if(c){history.replaceState(null,'',location.pathname+location.search+'#acceso');let e='';try{e=String(JSON.parse(atob(decodeURIComponent(c[1]).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||'').toLowerCase();}catch(x){}cl.confirmado=e||1;}} /* vuelve del correo «Confirmá tu correo»: la sesión del enlace no se usa, se entra con la clave */
  const gq=googleReturnParams();
  route();if(gq)googleReturn(gq);}
 function loginHtml(mode,msg,pre){const em=esc((pre&&pre.email)||(cl.meta&&cl.meta.email)||'');
@@ -304,6 +306,7 @@ A.cloudMode=el=>{loginMode=el.dataset.mode;cloudLogin();};
 const lerr=m=>{const e=$('#lerr');if(e){e.textContent=m||'';e.style.color='';}},lok=m=>{lerr(m);const e=$('#lerr');if(e)e.style.color='var(--ok,#15803d)';};
 const mailOk=s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)&&s.length<=120;
 function errTxt(e){if(e&&e.net)return'No hay conexión con la nube. Probá de nuevo cuando vuelva internet.';const m=String((e&&e.message)||e||'');
+ if(/not confirmed/i.test(m))return'Todavía falta confirmar tu correo: abrí el mensaje que te mandamos y tocá «Confirmar y entrar».';
  if(/invalid login|Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/already registered|already been registered/i.test(m))return'Ese correo ya tiene cuenta: usá "Ingresar".';
  if(/rate limit|too many/i.test(m))return'Demasiados intentos: esperá unos minutos.';return m;}
 A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;if(mode==='ingresar')lgPaso('Ingresando…');
@@ -314,8 +317,11 @@ A.cloudGo=async el=>{const mode=el.dataset.mode;lerr('');el.disabled=true;if(mod
   if(mode==='ingresar'){if(!pass)return lerr('Escribí tu contraseña.');await cloudSignInFlow(email,pass,{});return;}
   if(pass.length<10)return lerr('La contraseña necesita al menos 10 caracteres.');
   const code=val('cl-co').trim();if(code.length<6)return lerr('Falta el código.');
-  let r;try{r=await signUp(email,pass);}catch(e){if(/already/i.test(String(e.message))){await signIn(email,pass);r={ok:true};}else throw e;}
-  if(!r.ok)return lerr('Te mandamos un correo para confirmar la cuenta. Confirmala y volvé a "Ingresar".');
+  const espera=()=>window.VB_ESPERA?VB_ESPERA({email,code,mode}):lerr('Te mandamos un correo para confirmar la cuenta. Confirmala y volvé a tocar este botón.');
+  /* primero se prueba entrar: si ya creó la cuenta (y confirmó el correo), sigue donde quedó en vez de pedirle todo de nuevo */
+  let r=null;try{await signIn(email,pass);r={ok:true};}catch(e){if(e.net)throw e;if(/not confirmed/i.test(String(e.message)))return espera();if(!/invalid login/i.test(String(e.message)))throw e;}
+  if(!r)r=await signUp(email,pass);
+  if(!r.ok)return espera();
   if(mode==='crear'){const nm=val('cl-nm').trim();if(nm.length<2)return lerr('Escribí el nombre del comercio.');await cloudSignInFlow(email,pass,{newCommerce:{nombre:nm,codigo:code}});}
   else await cloudSignInFlow(email,pass,{inviteCode:code,already:true});
  }catch(e){lerr(errTxt(e));}finally{el.disabled=false;if(el.dataset&&el.dataset.t0){el.textContent=el.dataset.t0;delete el.dataset.t0;}}};
