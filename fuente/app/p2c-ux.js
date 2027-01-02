@@ -52,7 +52,7 @@ function uxSideHTML(nav,id,secOf){uxLast=uxBadges();const comp=uxCompact();const
  if(!comp){const n={};ents.forEach(e=>{if(e.k!=='vender')n[e.sec]=(n[e.sec]||0)+1;});for(let i=ents.length-1;i>=0;i--){const e=ents[i];if(e.k==='vender'||e.sec==='Resumen'||n[e.sec]!==1||!UX_GROUPS[e.key])continue;const I=uxGroupItems(e.key);if(I.length<2)continue;
   ents.splice(i,1,...I.map(([k,t],j)=>({k,key:k,title:t,icon:(SCREENS[k]||{}).icon||e.icon,target:k,on:k===id,sec:e.sec,i:e.i+j/100})));}}
  const pos=ents.find(e=>e.k==='vender');let h='';
- if(pos)h+=`<a data-act="nav" data-id="vender" data-ux="vender" class="ux-pos-btn${pos.on?' on':''}" tabindex="0" role="link" aria-keyshortcuts="F1">${ico('cart')}<span class="sp">Vender POS</span><kbd class="ux-kbd" aria-hidden="true">F1</kbd><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge('vender'))}</span></a>`;
+ if(pos)h+=`<a data-act="nav" data-id="vender" data-ux="vender" class="ux-pos-btn${pos.on?' on':''}" tabindex="0" role="link" aria-keyshortcuts="F1">${ico('cart')}<span class="sp">${window.VB_VENDER_TXT||'Vender POS'}</span><kbd class="ux-kbd" aria-hidden="true">F1</kbd><span class="ux-bdw">${uxBadgeHTML(uxEntryBadge('vender'))}</span></a>`;
  const rest=ents.filter(e=>e.k!=='vender').sort((a,b)=>{const x=UX_SEC_ORDER.indexOf(a.sec),y=UX_SEC_ORDER.indexOf(b.sec);return ((x<0?98:x)-(y<0?98:y))||(a.i-b.i);});
  const act=(rest.find(e=>e.on)||{}).sec||'';if(act!==uxAbreIn){uxAbreIn=act;uxAbre=null;}const pocos=rest.length<=8,cta=x=>rest.filter(e=>e.sec===x).length;let cur=null;
  const close=()=>{if(cur!==null)h+='</div>';};

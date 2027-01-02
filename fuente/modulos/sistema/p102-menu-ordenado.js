@@ -90,6 +90,8 @@ const CAT=[
  ['integ','Integraciones','Mercado Pago, WhatsApp, Google, Tiendanube y otras.','x','esencial',['integ']],
  ['impex','Importar y exportar','Pasar productos, clientes y ventas desde o hacia Excel.','x','esencial',['impex']]].filter(c=>has(c[0]));
 const TEMA=[['v','🛒','Vender y caja'],['s','📦','Productos, stock y compras'],['r','🚚','Pedidos y reparto'],['c','⭐','Clientes y Club'],['f','💰','Finanzas'],['e','👥','Equipo'],['w','🌐','Web y marketing'],['z','🏬','Tu rubro'],['x','⚙️','Sistema']];
+/* el rubro puede poner su nombre: entonces va primero y abierto */
+const temas=()=>{const r=window.VB_RUBRO_TEMA;return r?[['z',r[0],r[1]]].concat(TEMA.filter(t=>t[0]!=='z')):TEMA;};
 /* tema de cada función que ya tenía interruptor */
 const DE={pos_hold:'v',consulta_precio:'v',bonif:'v',nc_parcial:'v',dividir:'v',cuit_arca:'v',control:'v',motivo_ticket:'v',sucursales:'v',movpagos:'v',consumo:'s',
  price_hist:'s',price_bulk:'s',labels:'s',kiosk:'s',depots:'s',count:'s',stockpile:'s',repesc:'s',listas:'s',produccion:'s',dolar:'s',zebra:'s',foto_auto:'s',lista_prov:'s',
@@ -113,7 +115,7 @@ const veria=id=>{const f=VER[id];if(!f)return false;try{if(f())return true;const
 const visto=id=>{try{return!!(VER[id]&&VER[id]());}catch(e){return false;}};
 const NODEMO=['launch','centro','pedidos'];
 /* pantallas del rubro sin interruptor propio */
-function rubro(){const ya=new Set(FIJAS);CAT.forEach(c=>c[5].forEach(i=>ya.add(i)));GI_MODS.forEach(m=>{if(m.scr)ya.add(m.scr);if(giMod(m.k)&&DENTRO[m.k])DENTRO[m.k].forEach(i=>ya.add(i));});
+function rubro(){const ya=new Set(FIJAS.concat(window.VB_FIJAS_RUBRO||[]));CAT.forEach(c=>c[5].forEach(i=>ya.add(i)));GI_MODS.forEach(m=>{if(m.scr)ya.add(m.scr);if(giMod(m.k)&&DENTRO[m.k])DENTRO[m.k].forEach(i=>ya.add(i));});
  return[...new Set(NAV.map(x=>x[0]))].filter(id=>has(id)&&!ya.has(id)&&(visto(id)||m0()['s_'+id]===0));}
 const estado=c=>m0()['s_'+c[0]]!==0&&(!c[6]||c[6].on())&&(visto(c[0])||c[5].some(visto));
 function poner(k,v){if(!giAdm())return'Sólo el administrador activa o desactiva módulos.';const c=DUE[k]&&DUE[k][0]===k?DUE[k]:null;if(!c&&(!has(k)||FIJAS.includes(k)))return'Función inexistente.';
@@ -140,7 +142,7 @@ function filas(){vbModIni();if(window.VB_SUC_CUADRA)window.VB_SUC_CUADRA();const
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function fila(r){const ok=r.ok!==false,mas=r.plan&&!giInPlan(r.plan);
  return`<div class="vbm-row ${ok?'':'lock'}" data-mod="${esc(r.k)}" data-b="${esc(norm(r.t+' '+r.d))}"><button class="vbm-sw ${r.on?'on':''}" ${ok?'':'disabled'} data-act="${r.act}" data-k="${esc(r.k)}" data-on="${r.on?0:1}" role="switch" aria-checked="${!!r.on}" aria-label="${esc(r.t)}"></button><span class="sp"><b>${esc(r.t)}</b>${mas?` <span class="tag">${ok?'':'🔒 '}${esc(GI_PLANS[r.plan].t)}</span>`:ok?'':' <span class="tag">🔒 No contratado</span>'}<br><span class="sm mut">${esc(r.d)}${r.dep&&r.dep.length?' Necesita: '+r.dep.map(x=>esc((giMod(x)||{}).t||x)).join(', ')+'.':''}</span></span>${r.on&&r.scr&&has(r.scr)&&uxVis(r.scr)?`<button class="btn sm" data-act="nav" data-id="${r.scr}">Abrir</button>`:''}</div>`;}
-function lista(){const F=filas();let n=0,p=0;const H=TEMA.map(([z,ic,t])=>{const L=F[z];if(!L.length)return'';const e=L.filter(r=>r.on).length;n+=L.length;p+=e;
+function lista(){const F=filas();let n=0,p=0;if(window.VB_RUBRO_TEMA&&!ab.z0){ab.z0=1;ab.add('z');}const H=temas().map(([z,ic,t])=>{const L=F[z];if(!L.length)return'';const e=L.filter(r=>r.on).length;n+=L.length;p+=e;
   return`<details class="mn-g" data-z="${z}" ${ab.has(z)?'open':''}><summary><span aria-hidden="true">${ic}</span><b class="sp">${t}</b><span class="sm mut">${e} de ${L.length}<span class="mn-p"> prendidos</span></span></summary><div class="vbm-list">${L.map(fila).join('')}</div></details>`;}).join('');
  return`<h3 style="margin-top:0">Módulos del sistema</h3><p class="sm mut">Prendé sólo lo que usás. Apagar algo lo saca del menú y no borra datos. Cada cambio queda en Auditoría.</p>
  <label for="mn-q" class="sr-only">Buscar un módulo</label><input id="mn-q" type="search" autocomplete="off" placeholder="Buscar un módulo o función" value="${esc(q)}">

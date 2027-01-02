@@ -122,6 +122,11 @@ KINI_LOGO="$H/camping.svg" KINI_LOGO_TICKET="$H/camping-ticket.svg" KINI_C1='#24
  DEMO_NOMBRE="Club Camping Demo" DEMO_SLOGAN="Clubes de camping, cabañas, pileta y canchas · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=camping DEMO_FIJO=1 DEMO_CAPA=rubro,camping \
  DEMO_MODS=pos_hold,price_hist,labels,hr_vales python3 build.py kini "$OUT/camping/index.html" | tail -1
 exit 0; fi
+if [ "$2" = "contable" ]; then mk contable
+KINI_LOGO="$H/contable.svg" KINI_LOGO_TICKET="$H/contable-ticket.svg" KINI_C1='#242220' KINI_C2='#2563eb' KINI_C3='#1d4ed8' DEMO_ID=vb-demo-contable PUBLIC_URL=https://raveholding.github.io/SVB-Demo.Contable/ \
+ DEMO_NOMBRE="Estudio Contable Demo" DEMO_SLOGAN="Estudios contables y asesores impositivos · demo de Vincular Business" DEMO_CANAL=min DEMO_PLAN=pro DEMO_CATALOGO=contable DEMO_FIJO=1 DEMO_CAPA=rubro,contable \
+ DEMO_MODS=pos_hold python3 build.py kini "$OUT/contable/index.html" | tail -1
+exit 0; fi
 if [ "$2" = "corralon" ]; then mk corralon
 KINI_LOGO="$H/corralon.svg" KINI_LOGO_TICKET="$H/corralon-ticket.svg" KINI_C1='#242220' KINI_C2='#ca8a04' KINI_C3='#a16207' DEMO_ID=vb-demo-corralon PUBLIC_URL=https://raveholding.github.io/vb-demo.corralon/ \
  DEMO_NOMBRE="Corralón y Ferretería Demo" DEMO_SLOGAN="Corralón, ferretería y materiales para la construcción · demo de Vincular Business" DEMO_CANAL=both DEMO_PLAN=pro DEMO_CATALOGO=corralon DEMO_FIJO=1 DEMO_CAPA=rubro,corralon,obras \
