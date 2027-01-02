@@ -26,6 +26,8 @@ url=os.environ.get('SUPABASE_URL','').rstrip('/');key=os.environ.get('SUPABASE_K
 NUBE=os.environ.get('DEMO_NUBE')=='1'
 if NUBE: assert KINI and os.environ.get('DEMO_ID') and url and key and os.environ.get('RAVE_SLUG'),'DEMO_NUBE necesita DEMO_ID, SUPABASE_URL, SUPABASE_KEY y RAVE_SLUG'
 if V=='demo' and not NUBE: url='';key=''
+key=key.strip();url=url.strip()
+assert not key or re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]{20,60}|eyJ[A-Za-z0-9_.-]+',key) and key.count('sb_publishable_')<2,'La clave de la nube está mal formada (repetida, cortada o con saltos de línea): no se arma'  # 2/1/2027: una clave repetida dejó a la tienda sin nube
 assert not re.search(r'service_role|sb_secret_',key),'¡Esa es una clave SECRETA! Usá la clave publicable (sb_publishable_…)'
 if url: assert re.fullmatch(r'https://[A-Za-z0-9.-]+(:\d+)?',url),'URL inválida'
 slug=os.environ.get('RAVE_SLUG','almacen-rave' if V=='cliente' else '')
