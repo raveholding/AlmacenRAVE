@@ -5,7 +5,7 @@
    · Lo que el plan no trae sale del menú; los datos no se borran y vuelven al cambiar el plan.
    · La falta de pago NO pasa por acá: nunca apaga nada.
    · Sin internet, o si el portal no responde, vale lo último que llegó. Si nunca llegó nada, queda como se armó.
-   · Crecer o Pro sin módulos elegidos en el portal: no se oculta ninguno por eso.
+   · Crecer o Pro con módulos todavía sin elegir en el portal (Crecer 1, Pro 3): no se oculta ninguno por eso.
    · Lo que se gana con el plan nuevo se prende solo, una vez, cuando entra el administrador; después él lo apaga si quiere.
    ===================================================================== */
 (function(){const D=window.RAVE_DEMO||{};if(!D.planId||typeof GI_MODS==='undefined')return;
@@ -20,11 +20,13 @@ const NUBE=['crm','push','turnos_wa','wa_orders','b2b','asistia','menuadmin'];
 const lista=(t,O)=>[...new Set(String(t||'').split(',').filter(x=>Object.prototype.hasOwnProperty.call(O,x)))].sort();
 const sano=x=>x&&PL[x.plan]?{plan:x.plan,mods:lista(x.mods,PAQ),fx:lista(x.fx,FX)}:null;
 const sig=x=>x?[x.plan,x.mods,x.fx].join('|'):'';
+/* mientras no estén elegidos todos los módulos que trae el plan, no se oculta ninguno (dueño de VB, 2/1/2027) */
+const MAX={CRECER:1,PRO:3},falta=P=>P.mods.length<(MAX[P.plan]||0);
 const fuera=(P,k)=>{if(!P)return null;
  /* stock por sucursal en uso: apagarlo mezclaría los depósitos */
  if((k==='sucursales'||k==='depots')&&((S&&S.cfg&&S.cfg.mods)||{})[k])return false;
  if(P.fx.some(f=>FX[f].includes(k)))return false;
- if(P.plan==='TOTAL'||P.plan==='BASE'||!P.mods.length)return null;
+ if(P.plan==='TOTAL'||P.plan==='BASE'||falta(P))return null;
  const q=Object.keys(PAQ).find(p=>PAQ[p].includes(k));return q&&!P.mods.includes(q)?true:null;};
 let P=null;
 const poner=x=>{P=x;window.VB_PLAN_P=x?PL[x.plan]:undefined;};
@@ -54,5 +56,5 @@ addEventListener('online',()=>{if(user)leer();});
 /* Módulos: qué plan tiene y qué incluye */
 const NOM={ventas:'Ventas y fidelización',equipo:'Equipo',logistica:'Logística',digital:'Tienda online',rubro:'Paquete del rubro'};
 {let ok=false;const r0=route;route=function(){const x=r0.apply(this,arguments);if(!ok&&SCREENS.modulos&&SCREENS.modulos._mnR){ok=true;const c=SCREENS.modulos.render;SCREENS.modulos.render=function(){const h=c.apply(this,arguments);if(typeof h!=='string'||!P)return h;
- return h.replace(/(<div[^>]*id="mn-mods")/,()=>`<div class="card" id="pp-plan" style="margin-bottom:1rem"><h3 style="margin:0">Plan contratado: ${esc(GI_PLANS[giPlan()].t)}</h3>${P.mods.length&&['CRECER','PRO'].includes(P.plan)?`<p class="sm" style="margin:.3rem 0 0">Módulos elegidos: <b>${P.mods.map(m=>NOM[m]).join(', ')}</b>.</p>`:''}<p class="sm mut" style="margin:.3rem 0 0">Lo que no trae tu plan queda con candado. Tus datos no se borran. Para cambiarlo, hablá con Vincular Business.</p></div><div class="card" id="mn-mods"`);};if(curScreen==='modulos'&&user)rerender();}return x;};}
+ return h.replace(/(<div[^>]*id="mn-mods")/,()=>`<div class="card" id="pp-plan" style="margin-bottom:1rem"><h3 style="margin:0">Plan contratado: ${esc(GI_PLANS[giPlan()].t)}</h3>${['CRECER','PRO'].includes(P.plan)&&!falta(P)?`<p class="sm" style="margin:.3rem 0 0">Módulos elegidos: <b>${P.mods.map(m=>NOM[m]).join(', ')}</b>.</p>`:''}<p class="sm mut" style="margin:.3rem 0 0">Lo que no trae tu plan queda con candado. Tus datos no se borran. Para cambiarlo, hablá con Vincular Business.</p></div><div class="card" id="mn-mods"`);};if(curScreen==='modulos'&&user)rerender();}return x;};}
 })();

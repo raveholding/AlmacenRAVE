@@ -23,6 +23,8 @@ with sync_playwright() as p:
     def pone(*a):P(*a);e("VB_PLAN_LEER()");g.wait_for_timeout(700);return e(est)
     fijas=('#vender','#caja','#inventario','#clientes','pos_hold','depots','sucursales')
     z=pone('PRO');chk(all(z[k]==base[k] or k in('contable','#contable','wa_orders') for k in base if k!='err'),'Pro sin módulos elegidos: no saca nada de lo que es de Pro');chk(not z['#contable'] and not z['wa_orders'],'lo de Total queda afuera en Pro')
+    z=pone('PRO','logistica');chk(all(z[k]==base[k] or k in('contable','#contable','wa_orders') for k in base if k!='err'),'Pro con módulos todavía sin elegir: no oculta nada')
+    z=pone('PRO','logistica,digital,rubro');chk(not z['#personal'] and not z['club_plus'] and z['orders'] and z['#menuadmin'],'Pro con los 3 elegidos: oculta los otros')
     z=pone('CRECER','logistica');print(z);chk(z['orders'] and z['presale'] and z['count'] and z['listas'],'Crecer + Logística: pedidos, preventa, listas y toma de inventario');chk(not z['club_plus'] and not z['#finanzas'] and not z['cheques'] and not z['#personal'] and not z['#menuadmin'],'y nada de lo no contratado');chk(all(z[k] for k in fijas),'vender, caja, stock, clientes, depósitos y sucursales siguen')
     chk('se apagó' not in str(e("giSetMod('club_plus',true)")) and e("giSetMod('club_plus',true)")!='','no se puede prender lo no contratado')
     g.evaluate("go('modulos')");g.wait_for_timeout(900);t=g.inner_text('#view');chk('Plan contratado: VB Crecer' in t and 'Logística' in t,'Módulos muestra el plan');g.screenshot(path='/tmp/plan_mod.png')

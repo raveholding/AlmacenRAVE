@@ -11,7 +11,7 @@ const cat=(id,name,color)=>({id,name,color,mNom:name,mTitle:name,layout:'rows',a
 /* ---------- Membranas Salta ---------- */
 const M={
  nombre:'Membranas Salta',prov:'Salta',loc:'Salta',acc:'#FF6B00',
- tenant:{legal:'Membranas Salta (razón social a completar)',address:'Urquiza 1111, Salta Capital',phone:'(0387) 421-1169'},
+ tenant:{legal:'Membranas Salta (razón social a completar)',address:'Urquiza 1111, Salta Capital',phone:'(0387) 421-1169',wa:'5493875528110'},
  slogan:'Impermeabilización y construcción · Salta Capital',
  pitch:'Impermeabilización en **Urquiza 1111**; ferretería y construcción en **Parque La Vega**. Hacé tu pedido y te confirmamos stock y entrega por WhatsApp.',
  promo:'**Palet de membrana con precio especial** y cuenta corriente para clientes habituales (ejemplo).',
@@ -151,6 +151,8 @@ const FAM_M={CUB,CG,YBR,FZ,XR,TOR,BAJ,BOX,SKUA};
 const X=MOTO?R:M;
 window.DISCLI={X,MOTO,FAM_M};
 /* presupuesto de obra de Membranas Salta: lo que ya dice el suyo; el dueño lo cambia en Obras › Cambiar los textos */
+/* arrancó con el WhatsApp de Vincular Business: se cambia una vez por el del negocio; si el dueño ya puso otro, no se toca */
+if(!MOTO){const o=showPanel;showPanel=function(){try{if(user&&user.role==='admin'&&S.tenant&&S.tenant.wa==='5493874484132'){S.tenant.wa='5493875528110';audit('DATOS_NEGOCIO','WhatsApp del negocio corregido');save();}}catch(e){console.warn('wa',e&&e.message);}return o.apply(this,arguments);};}
 if(!MOTO)window.OBRA_BASE={sub:'Venta e instalación de productos impermeables para obras',resp:'Luis Herrera',mail:'membranassalta@gmail.com',
  alc:'El presente presupuesto contempla la venta e instalación de productos impermeabilizantes según las tareas y los materiales detallados. Incluye mano de obra especializada, herramientas y supervisión técnica, salvo que se indique lo contrario.',
  gar:'Garantía de 12 meses sobre la correcta ejecución de los trabajos realizados, aplicable sólo a los sectores intervenidos. No incluye filtraciones originadas en zonas no tratadas.',
