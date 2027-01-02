@@ -357,8 +357,8 @@ if (V=='cliente' or os.environ.get('PRD')=='1') and EX('p78-producto-rapido.js')
     if EX('p100-ordenar-productos.js') and (V=='cliente' or os.environ.get('ORD')=='1'): parts.append('p100-ordenar-productos.js')  # primero Almacén RAVE; en demos con ORD=1
     _of=' '.join('https://%s.%s.org'%(a,b) for b in('openfoodfacts','openbeautyfacts','openproductsfacts') for a in('world','images','static'))
     head=head.replace('connect-src ','connect-src '+_of+' ',1)
-# 2/1/2027 · Ficha del producto por peso (balanza en «Datos y precio», mayorista en kilos y pestaña «Etiqueta»): con EPS=1, primero las demos con balanza
-if os.environ.get('EPS')=='1' and EX('p110-ficha-peso.js') and all(x in parts for x in('p78-producto-rapido.js','p5l-barras-balanza.js','p18-etiquetas.js')): parts.append('p110-ficha-peso.js')
+# 2/1/2027 · Ficha del producto por peso (balanza en «Datos y precio», mayorista en kilos y pestaña «Etiqueta»): demos con EPS=1 y Almacén RAVE (aprobado por el dueño el 2/1)
+if (V=='cliente' or os.environ.get('EPS')=='1') and os.environ.get('EPS')!='0' and EX('p110-ficha-peso.js') and all(x in parts for x in('p78-producto-rapido.js','p5l-barras-balanza.js','p18-etiquetas.js')): parts.append('p110-ficha-peso.js')
 # V28.7 · demos: en la barra sólo los módulos de Vincular Business (lo propio del rubro que los repetía va en pestañas). Siempre último.
 if DEMO and VB2 and EX('p71-demo-menu.js'): parts.append('p71-demo-menu.js')
 if DEMO and VB2 and EX('p99-ejemplos.js') and os.environ.get('EJ')!='0': parts.append('p99-ejemplos.js')  # V29.42 · ejemplos de las funciones nuevas
